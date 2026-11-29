@@ -72,18 +72,30 @@
     localStorage.setItem('axis.home.theme', toLight ? 'light' : 'dark');
   });
 
-  // tiny demo: enter sends a fake message into the output panel
+  // Home composer: submit the brief to the existing CEO chat route.
+  const composer = document.getElementById('homeComposer');
   const brief = document.getElementById('brief');
-  brief.addEventListener('keydown', (e) => {
+  brief?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      const text = brief.value.trim();
-      if (!text) return;
-      brief.value = '';
-      document.querySelector('.rp-tab[data-tab="output"]').click();
-      document.querySelector('.rp-view[data-view="output"]').innerHTML =
-        '<div class="rp-empty"><div class="rp-icon"><svg class="ico"><use href="#i-chat"/></svg></div><b>demo only</b><p>คุณพิมพ์: ' + text.replace(/[<>&]/g, '') + '</p></div>';
+      composer?.requestSubmit();
     }
+  });
+  document.querySelectorAll('.suggestion').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!brief) return;
+      brief.value = btn.dataset.fill || btn.textContent.trim();
+      brief.focus();
+    });
+  });
+
+  // Client-side filter for the real task history.
+  const historySearch = document.getElementById('historySearch');
+  historySearch?.addEventListener('input', () => {
+    const q = historySearch.value.trim().toLowerCase();
+    document.querySelectorAll('.history-item').forEach((item) => {
+      item.hidden = Boolean(q) && !item.textContent.toLowerCase().includes(q);
+    });
   });
 
 

@@ -52,45 +52,46 @@
         <kbd>⌘K</kbd>
       </div>
       <nav class="nav">
-        <button class="nav-item active" data-nav="chat" title="แชท">
+        <a class="nav-item active" href="/" title="แชท" aria-current="page">
           <svg class="ico"><use href="#i-chat"/></svg><span class="label">แชท</span>
-        </button>
-        <button class="nav-item" data-nav="mcp" title="MCP — แคตตาล็อก">
+        </a>
+        <a class="nav-item" href="/modules" title="MCP — แคตตาล็อก">
           <svg class="ico"><use href="#i-grid"/></svg><span class="label">MCP</span><span class="nav-sub">แคตตาล็อก</span>
-        </button>
-        <button class="nav-item" data-nav="my-mcp" title="MCP ของฉัน — เปิด/ปิด">
-          <svg class="ico"><use href="#i-plug"/></svg><span class="label">MCP ของฉัน</span><span class="badge">3</span>
-        </button>
-        <button class="nav-item" data-nav="tasks" title="งาน">
+        </a>
+        <a class="nav-item" href="/modules" title="MCP ของฉัน — เปิด/ปิด">
+          <svg class="ico"><use href="#i-plug"/></svg><span class="label">MCP ของฉัน</span><span class="badge">{{ counts.total }}</span>
+        </a>
+        <a class="nav-item" href="/tasks" title="งาน">
           <svg class="ico"><use href="#i-task"/></svg><span class="label">งาน</span>
-        </button>
-        <button class="nav-item" data-nav="more" title="อื่น ๆ">
+        </a>
+        <a class="nav-item" href="/settings" title="อื่น ๆ">
           <svg class="ico"><use href="#i-more"/></svg><span class="label">อื่น ๆ</span>
-        </button>
+        </a>
       </nav>
       <div class="sb-status">
-        <div class="sb-status-top"><span class="dot-ok"></span><b>MCP พร้อมใช้งาน</b><span>4/5</span></div>
-        <p>Content · CTO · Central Bus · Legal</p>
-        <button class="sb-status-btn">จัดการ MCP</button>
+        <div class="sb-status-top"><span class="dot-{{ home.status_tone }}"></span><b>{{ home.mcp_label }}</b><span>{{ counts.connected }}/{{ counts.total }}</span></div>
+        <p>{% if home.connected_names %}{{ home.connected_names|join(' · ') }}{% else %}ยังไม่มี MCP เชื่อมต่อ{% endif %}</p>
+        <a class="sb-status-btn" href="/modules">จัดการ MCP</a>
       </div>
     </div>
 
     <div class="sb-bottom">
       <div class="history">
         <div class="history-head">
-          <span>ประวัติ</span>
+          <span>ประวัติงาน</span>
           <button title="ค้นหาประวัติ" aria-label="ค้นหาประวัติ"><svg class="ico"><use href="#i-search"/></svg></button>
         </div>
-        <div class="group-label">วันนี้</div>
-        <button class="history-item active">รีวิว Hook Studio</button>
-        <button class="history-item">วางแผน CCP-01</button>
-        <button class="history-item">ตรวจสอบระบบ</button>
-        <div class="group-label">เมื่อวาน</div>
-        <button class="history-item">สรุปงบประมาณเดือนนี้</button>
-        <button class="history-item">รีวิว UI หน้าแรก</button>
-        <div class="group-label">7 วันก่อน</div>
-        <button class="history-item">ตั้งค่า MCP Content</button>
-        <button class="history-item">ตรวจสอบสิทธิ์การเข้าถึง</button>
+        <input class="history-search" id="historySearch" type="search" placeholder="ค้นหางาน..." aria-label="ค้นหาประวัติงาน" />
+        {% set ns = namespace(first=true) %}
+        {% for group in home.task_groups %}
+          <div class="group-label">{{ group.label }}</div>
+          {% for task in group.tasks %}
+            <a class="history-item{% if ns.first %} active{% endif %}" href="/tasks" title="{{ task.task_id }} · {{ task.status }}">{{ task.label }}</a>
+            {% set ns.first = false %}
+          {% endfor %}
+        {% else %}
+          <div class="history-empty">ยังไม่มีประวัติงาน<br><a href="/chat">เริ่มแชทแรก</a></div>
+        {% endfor %}
       </div>
 
       <div class="settings">
@@ -122,7 +123,7 @@
       </button>
       <div class="crumb"><b>หน้าแรก</b><span>/</span><span>แชท</span></div>
       <span class="spacer"></span>
-      <span class="status-pill"><i></i> พร้อมใช้งาน</span>
+      <span class="status-pill status-pill--{{ home.status_tone }}"><i></i> {{ home.status_label }}</span>
       <button class="icon-btn panel-toggle" id="panelBtn" title="เปิด/ปิดแผงเครื่องมือ" aria-label="เปิด/ปิดแผงเครื่องมือ" aria-expanded="true">
         <svg class="ico"><use href="#i-panel"/></svg>
       </button>
@@ -135,20 +136,21 @@
         <p>วันนี้อยากให้ AXIS ช่วยอะไรครับ?</p>
       </div>
 
-      <div class="composer">
-        <textarea id="brief" rows="2" placeholder="พิมพ์ข้อความ หรือสั่งงาน AXIS..."></textarea>
+      <form class="composer" id="homeComposer" method="post" action="/chat">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <textarea id="brief" name="brief" rows="2" maxlength="2000" required placeholder="พิมพ์ข้อความ หรือสั่งงาน AXIS..."></textarea>
         <div class="composer-bar">
-          <button class="model-chip"><b>AXIS Core</b> · local</button>
-          <button class="icon-btn" title="แนบไฟล์" aria-label="แนบไฟล์"><svg class="ico"><use href="#i-clip"/></svg></button>
-          <button class="icon-btn" title="พูด" aria-label="พูด"><svg class="ico"><use href="#i-mic"/></svg></button>
-          <button class="send-btn" title="ส่ง" aria-label="ส่ง"><svg class="ico"><use href="#i-send"/></svg></button>
+          <button type="button" class="model-chip"><b>AXIS Core</b> · local</button>
+          <button type="button" class="icon-btn" title="แนบไฟล์" aria-label="แนบไฟล์"><svg class="ico"><use href="#i-clip"/></svg></button>
+          <button type="button" class="icon-btn" title="พูด" aria-label="พูด"><svg class="ico"><use href="#i-mic"/></svg></button>
+          <button type="submit" class="send-btn" title="ส่ง" aria-label="ส่ง"><svg class="ico"><use href="#i-send"/></svg></button>
         </div>
-      </div>
+      </form>
 
       <div class="suggestions">
-        <button class="suggestion">สรุปสถานะวันนี้</button>
-        <button class="suggestion">เปิดแคตตาล็อก MCP</button>
-        <button class="suggestion">ดูงานค้าง</button>
+        <button type="button" class="suggestion" data-fill="สรุปสถานะวันนี้">สรุปสถานะวันนี้</button>
+        <button type="button" class="suggestion" data-fill="เปิดแคตตาล็อก MCP">เปิดแคตตาล็อก MCP</button>
+        <button type="button" class="suggestion" data-fill="ดูงานค้าง">ดูงานค้าง</button>
       </div>
       <p class="hint">AXIS อาจใช้เครื่องมือ MCP ที่เปิดใช้งาน — ตรวจสอบก่อนสั่งงาน</p>
     </section>
@@ -171,38 +173,53 @@
     </div>
     <div class="rp-body">
       <div class="rp-view active" data-view="output">
+        {% if home.latest_task %}
+        <div class="rp-task">
+          <div class="rp-task-head">
+            <b>{{ home.latest_task.label }}</b>
+            <span class="rp-status rp-status--{{ home.latest_task.status }}">{{ home.latest_task.status }}</span>
+          </div>
+          <p class="rp-task-meta">{{ home.latest_task.when|short_ts }}</p>
+          {% if home.latest_task.result_ref %}<div class="rp-task-ref" title="{{ home.latest_task.result_ref }}">{{ home.latest_task.result_ref }}</div>{% endif %}
+          {% if home.latest_task.error_detail %}<div class="rp-task-error">{{ home.latest_task.error_detail }}</div>{% endif %}
+          <a class="rp-link" href="/tasks">ดูงานทั้งหมด →</a>
+        </div>
+        {% else %}
         <div class="rp-empty">
           <div class="rp-icon"><svg class="ico"><use href="#i-chat"/></svg></div>
           <b>ยังไม่มีผลลัพธ์</b>
           <p>เมื่อ AXIS ทำงาน ผลลัพธ์ ไฟล์ หรือ terminal จะแสดงที่นี่</p>
         </div>
+        {% endif %}
       </div>
       <div class="rp-view" data-view="files">
-        <div class="file-row"><svg class="ico"><use href="#i-file"/></svg><b>hook-studio-review.md</b><span>12 KB</span></div>
-        <div class="file-row"><svg class="ico"><use href="#i-file"/></svg><b>ccp-01-charter.md</b><span>8 KB</span></div>
-        <div class="file-row"><svg class="ico"><use href="#i-file"/></svg><b>axis-home-v0.html</b><span>24 KB</span></div>
+        {% for artifact in home.artifacts %}
+        <div class="file-row"><svg class="ico"><use href="#i-file"/></svg><b title="{{ artifact.path }}">{{ artifact.name }}</b><span>ผลลัพธ์</span></div>
+        {% else %}
+        <div class="rp-empty small"><b>ยังไม่มีไฟล์ผลลัพธ์</b><p>ไฟล์จากงานที่เสร็จแล้วจะแสดงที่นี่</p></div>
+        {% endfor %}
       </div>
       <div class="rp-view" data-view="terminal">
-        <div class="term">
-          <div><span class="cmd">$</span> axis status --short</div>
-          <div><span class="ok">✓</span> busd        ok</div>
-          <div><span class="ok">✓</span> cto         ok</div>
-          <div><span class="ok">✓</span> content     ok</div>
-          <div><span class="ok">✓</span> mcp         fresh</div>
-          <div class="term-muted">— 0 failed · 0 pending</div>
+        <div class="rp-empty">
+          <div class="rp-icon"><svg class="ico"><use href="#i-terminal"/></svg></div>
+          <b>ยังไม่เชื่อมต่อ terminal</b>
+          <p>จะเปิดใช้งานใน Phase 3</p>
         </div>
       </div>
       <div class="rp-view" data-view="browser">
-        <div class="browser-frame">
-          <div class="browser-bar"><span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-url">http://127.0.0.1:8099</span></div>
-          <div class="browser-body">เบราว์เซอร์จะแสดงที่นี่<br><span class="browser-sub">local · sandboxed</span></div>
+        <div class="rp-empty">
+          <div class="rp-icon"><svg class="ico"><use href="#i-browser"/></svg></div>
+          <b>ยังไม่เชื่อมต่อเบราว์เซอร์</b>
+          <p>จะเปิดใช้งานใน Phase 3</p>
         </div>
       </div>
       <div class="rp-view" data-view="inspect">
-        <div class="inspect-row"><span class="dot-ok"></span>Modules<b>5</b></div>
-        <div class="inspect-row"><span class="dot-ok"></span>Connected<b>4</b></div>
-        <div class="inspect-row"><span class="dot-ok"></span>Tasks<b>0</b></div>
-        <div class="inspect-row"><span class="dot-ok"></span>Provider<b>configured</b></div>
+        <div class="inspect-row"><span class="dot-{{ 'ok' if home.registry_ok else 'bad' }}"></span>Registry<b>{{ 'valid' if home.registry_ok else 'invalid' }}</b></div>
+        <div class="inspect-row"><span class="dot-ok"></span>Modules<b>{{ counts.total }}</b></div>
+        <div class="inspect-row"><span class="dot-{{ 'ok' if counts.connected else 'warn' }}"></span>Connected<b>{{ counts.connected }}</b></div>
+        <div class="inspect-row"><span class="dot-{{ 'bad' if counts.error else 'ok' }}"></span>Errors<b>{{ counts.error }}</b></div>
+        <div class="inspect-row"><span class="dot-{{ 'ok' if home.provider_state == 'configured' else 'warn' }}"></span>Provider<b>{{ home.provider_state }}</b></div>
+        <div class="inspect-row"><span class="dot-ok"></span>Tasks<b>{{ home.task_count }}</b></div>
       </div>
     </div>
     <div class="rp-foot">แผงนี้พับได้ · กดปุ่มมุมขวาบนเพื่อเปิด/ปิด</div>

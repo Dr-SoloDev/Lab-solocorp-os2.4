@@ -133,22 +133,25 @@
 - Theme toggle dark ↔ light.
 - Nav active state.
 - Right panel tab switching.
-- Enter in composer shows a demo message in Output (mockup only).
-- Responsive: right panel becomes overlay ≤980px; sidebar becomes drawer ≤720px.
+- Enter in composer submits the brief to `/chat` (app); the mockup file uses a demo response.
+- Responsive: right panel stays in-grid down to `900px`; below that it becomes an overlay; sidebar becomes a drawer ≤720px.
 
 ## 9. Boundaries
 
-- **v0 is a static mockup** — no backend, no data, no `solocorp_app` changes.
+- The mockup file remains static; the app now implements Phase 1 + Phase 2.
 - Do not add KPI cards, charts or tables to the home screen.
 - Do not touch publish/finance behavior.
+- Terminal and browser panels are placeholders until Phase 3.
 - Source of truth for visual review is the mockup file, not screenshots alone.
 
-## 10. Next implementation
+## 10. Implementation status
 
-- [x] **Phase 1:** static `/` home route in `solocorp_app` using this layout (no data wiring). Implemented on `feat/axis-home-v0`.
-- [ ] Keep `/chat`, `/modules`, `/tasks`, `/settings` available.
-- [ ] Wire real data in a later phase: modules/health, task history, provider status, MCP catalog.
-- [ ] Add keyboard/a11y polish: focus states, tab order, `aria-expanded`, reduced motion.
+- [x] **Phase 1:** static `/` home route in `solocorp_app` using this layout. Implemented on `feat/axis-home-v0`.
+- [x] `/chat`, `/modules`, `/tasks`, `/settings` remain available; sidebar links navigate to them.
+- [x] **Phase 2:** real modules/health/counts, provider state, registry validity, task history grouped by date, history search, right-panel output/files/inspect.
+- [x] Home composer posts the brief to the existing `/chat` CEO route (CSRF-protected).
+- [ ] Terminal/browser panels — Phase 3.
+- [ ] Keyboard/a11y polish: focus states, tab order, `aria-expanded`, reduced motion.
 
 ## 11. Open decisions
 

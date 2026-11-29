@@ -143,6 +143,8 @@ def test_home_page_includes_static_assets(shell):
     assert response.status_code == 200
     assert "/static/home.css" in response.text
     assert "/static/home.js" in response.text
+    assert 'name="csrf_token"' in response.text
+    assert 'action="/chat"' in response.text
     assert "style=" not in response.text
 
 
