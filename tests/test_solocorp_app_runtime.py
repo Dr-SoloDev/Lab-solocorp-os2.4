@@ -122,6 +122,7 @@ def read_config(shell) -> dict:
 @pytest.mark.parametrize(
     ("path", "marker"),
     [
+        ("/", "สวัสดีครับ Owner"),
         ("/chat", "Phase 2"),
         ("/modules", "Modules"),
         ("/tasks", "Task History"),
@@ -136,11 +137,36 @@ def test_phase1_pages_render(shell, path, marker):
     assert response.headers["content-security-policy"].startswith("default-src 'self'")
 
 
-def test_root_redirects_to_chat(shell):
-    response = shell.client.get("/", follow_redirects=False)
+def test_home_page_includes_static_assets(shell):
+    response = shell.client.get("/")
 
-    assert response.status_code == 303
-    assert response.headers["location"] == "/chat"
+    assert response.status_code == 200
+    assert "/static/home.css" in response.text
+    assert "/static/home.js" in response.text
+    assert 'name="csrf_token"' in response.text
+    assert 'action="/chat"' in response.text
+    assert "style=" not in response.text
+
+
+def test_home_summary_api(shell):
+    response = shell.client.get("/api/home/summary")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status_tone"] in {"ok", "warn", "bad"}
+    assert set(payload["counts"]) >= {"total", "enabled", "connected", "error"}
+    assert "latest_task" in payload
+    assert "generated_at" in payload
+
+
+def test_home_terminal_api(shell):
+    response = shell.client.get("/api/home/terminal")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["lines"]
+    assert payload["lines"][0]["kind"] == "cmd"
+    assert payload["lines"][0]["text"].startswith("$ axis status")
 
 
 def test_modules_page_lists_declared_capabilities(shell):
