@@ -52,7 +52,7 @@ This repository is a **pre-release**. **v2.4.0 is the product-pack line** (CFO, 
 > **License:** [MIT](LICENSE) — use, modify, and sell copies freely. Keep the copyright notice.
 > ⭐ If this helped you, **star the repo** and share your team in [Discussions](https://github.com/Dr-SoloDev/Lab-solocorp-os2.4/discussions).
 
-> **Current product direction (2026-11-01):** build a local-first SoloCorp App with one CEO experience, optional department MCPs, a module registry, and a task queue. Department MCPs remain independently usable from external MCP clients (PRD FR-07). The app is a **planned MVP, not a delivered feature** — the first-party app shell, registry UI, and provider flow are **not implemented** (PRD Phase 1 gate open). Source of truth: [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md).
+> **Current product direction (2026-11-29):** build a local-first SoloCorp App with one CEO experience, optional department MCPs, a module registry, and a task queue. Department MCPs remain independently usable from external MCP clients (PRD FR-07). The **app shell, home UI, module registry, provider settings and app-level tracked task path are implemented** in `solocorp_app`; the real Content module end-to-end run and independent app-shell certification are still pending. The app remains pre-release, not a delivered MVP. Source of truth: [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md) · current facts: [`docs/STATUS.md`](docs/STATUS.md).
 
 ---
 
@@ -78,7 +78,7 @@ git clone https://github.com/Dr-SoloDev/Lab-solocorp-os2.4.git
 cd Lab-solocorp-os2.4
 source .venv/bin/activate && export PYTHONPATH=.
 
-# Start the CEO session (default agent: ceo-turbo)
+# Start the CEO session (config default: axis-ceo; ceo-turbo alias available)
 opencode "@ceo-turbo Start my day — show me the queue, then brief me on what needs L2/L3 decisions."
 ```
 
@@ -90,7 +90,7 @@ From there:
 
 ### Pipeline commands
 
-Defined in `opencode.json` (`command` block, 20 commands):
+Defined in `opencode.jsonc` (`commands` block, 13 commands):
 
 | Command | Purpose |
 |:--------|:--------|
@@ -124,23 +124,20 @@ SoloCorp answers with named ownership, a Two-Tier control/data split, and tools 
 
 ## What is actually in the tree
 
-Counts verified 2026-11-08 (`feat/registry-c2`, commit `267241c`):
+Counts verified 2026-11-29 (PR base `origin/main` c3a8988). Regenerate with `python3 scripts/report-doc-counts.py`.
 
 | Item | Count | Source of truth | Verify |
 |:-----|:-----:|:----------------|:-------|
-| Profile directories | **20** | `profiles/` (`01-ceo` … `19-rd-lab`, incl. `02-coo`) | `ls -d profiles/*/ \| wc -l` → 20 |
-| Canonical skills | **12** | `skills/@axis/` (`SKILL.md` files) | `find skills/@axis -name 'SKILL.md' \| wc -l` → 12 |
-| OpenCode agent files | **21** | `.opencode/agents/*.md` | `ls .opencode/agents/*.md \| wc -l` → 21 |
-| Primary agents | **4** | `opencode.json` → `agent` (`ceo-turbo`, `build`, `plan`, `explore`) | `python3 -c "import json; print(list(json.load(open('opencode.json'))['agent']))"` |
-| MCP servers — runtime (primary truth) | **10 total: 9 connected + 1 disabled** (`stealth-browser` disabled) | OpenCode runtime: 9 connected — `central-bus`, `codegraph`, `concat`, `content-creator`, `cto`, `engineering`, `github`, `qa`, `solocorp`; 1 disabled — `stealth-browser` | `cto` = renamed `unified-technical` (Wave 1, `feat/cto-phase1-wave1`): `unified_technical_health` → healthy ×3 modules via direct fresh-process probe, exit 0; `opencode mcp list` re-verify pending host restart |
-| MCP servers — config files | **`opencode.json` = 9 · `opencode.jsonc` = 4** | `opencode.json`: `stealth-browser` (disabled), `solocorp`, `central-bus`, `cto` (→ `axis_mcp.cto.server`, Wave 1), `content-creator`, `engineering`, `qa`, `concat`, `github` (`engineering`+`qa` standalone kept per 2-step deprecation). `opencode.jsonc`: `stealth-browser` (disabled), `central-bus`, `cto` (renamed from `unified-technical`, → `axis_mcp.cto.server`), `content-creator`. Global `~/.config/opencode/opencode.json` binds `codegraph` (V1 shape, bounded inside `mcp.codegraph`) — tree counts never double-count it against the runtime row | `python3 -c "import json; s=json.load(open('opencode.json'))['mcp']['servers']; print(len(s), sorted(s))"` → `9 [...]` |
-| Pipeline commands | **20** | `opencode.json` → `command` | `python3 -c "import json; print(len(json.load(open('opencode.json'))['command']))"` |
+| Profile directories | **21** | `profiles/` (incl. `02-coo`, `cto`) | `python3 scripts/report-doc-counts.py` |
+| Canonical skills | **16** | `skills/@axis/**/SKILL.md` | `python3 scripts/report-doc-counts.py` |
+| OpenCode agent files | **87** | `.opencode/agents/*.md` | `python3 scripts/report-doc-counts.py` |
+| Config agents (primary) | **24 (3 primary)** | `opencode.jsonc` → `agents` (`axis-ceo`, `ceo-turbo`, `coo-kit`) | `python3 scripts/report-doc-counts.py` |
+| MCP servers — tracked config | **5 (4 enabled, 1 disabled)** | `opencode.jsonc` → `mcp.servers`; `stealth-browser` disabled | `python3 scripts/report-doc-counts.py` |
+| Pipeline commands | **13** | `opencode.jsonc` → `commands` | `python3 scripts/report-doc-counts.py` |
 
-> **Resolved (2026-11-08):** the earlier MCP discrepancy is closed — runtime and file truths now match one picture: `opencode mcp list` shows **10 servers (9 connected + 1 disabled)**. The file truth splits across two tracked configs: `opencode.json` carries 8 (`stealth-browser` disabled + `solocorp`, `central-bus`, `content-creator`, `engineering`, `qa`, `concat`, `github`), and `opencode.jsonc` carries 4 (`stealth-browser` disabled + `central-bus`, `unified-technical`, `content-creator`); `codegraph` is bound in global `~/.config/opencode/opencode.json` (V1 shape, bounded inside `mcp.codegraph`). `codegraph` and `unified-technical` never appear in `opencode.json` itself — they reach the runtime through `opencode.jsonc` and the global config, so the table above counts them once in the runtime row. See [Remaining unverified facts](#remaining-unverified-facts) for the one config item still pending a commit.
+> **Config note (2026-11-29):** `opencode.json` is retired; only `opencode.jsonc` is tracked. Historical ADRs may still mention the old file. Runtime MCP connections are host-dependent — use `opencode mcp list` for the live view, not a repo count.
 >
-> **Wave 1 rename (2026-11-13, branch `feat/cto-phase1-wave1`, unmerged):** `unified-technical` → **`cto`** (Phase 1 = Architect+Engineering+QA, CTO=C-Level reports CEO). `axis_mcp/unified_technical/` → `axis_mcp/cto/` (pure `git mv`, 16 files), command `python -m axis_mcp.cto.server`, DB `central_bus/unified_technical.db` → `central_bus/cto.db` (sha256-verified copy, source kept). Tool namespaces `architect_*`/`engineering_*`/`qa_*`/`unified_*` unchanged (no `cto_*` re-prefix); `engineering`+`qa` standalone entries kept (2-step deprecation). Counts above already reflect the renamed state. **Open contention:** an uncommitted parallel WIP adds a second `cto` key in the working tree (`axis_mcp.departments.cto_mcp` boundary wrapper) — exactly one `cto` key may survive to `main`; orchestrator adjudicates before merge (see ADR-036).
-
-> **Stale claims removed:** "9 canonical skills" → corrected to **12**; "4 primary agents" confirmed (**4**); the Copilot badge was dropped (no Copilot workflow in the active path); the Hermes/OpenCode/Codex/Grok platform matrix and the Codex-export / `.grok/skills` active paths were removed and folded into the `archive/multi-client-2026-11-08` note above.
+> **App shell:** `solocorp_app/` (home, chat, modules, tasks, settings, live); current facts in [`docs/STATUS.md`](docs/STATUS.md).
 
 ---
 
@@ -211,7 +208,7 @@ Source: `loop_runner/` (`runner.py`, `main.py`, `loops/`).
 
 `axis_mcp/cto/server.py` — Architect, Engineering, and QA modules in one process, sharing a SQLite store (`central_bus/cto.db`, sha256-copied from `unified_technical.db` in Wave 1, source kept) and cache. Run with `python3 -m axis_mcp.cto.server`. Renamed from `axis_mcp/unified_technical/` (Wave 1, pure `git mv` + rewire; tool namespaces unchanged). Lifespan fix (commit `267241c`): graceful shutdown stops the cache cleanup task and closes the SQLite connection; the `LockManager` is stateless (locks only) with no close hook.
 
-> Registration note: `cto` **is registered in `opencode.jsonc`** (renamed from `unified-technical`, Wave 1, tracked config) and **added to `opencode.json`** (same commit, anti-drift); `engineering`+`qa` standalone entries are kept until CTO is green (2-step deprecation). Any future registration change must update the table in [What is actually in the tree](#what-is-actually-in-the-tree) in the same commit.
+> Registration note: `cto` is registered in **`opencode.jsonc`** (tracked canonical config; renamed from `unified-technical`). `engineering`+`qa` standalone entries are kept until CTO is green (2-step deprecation). Any future registration change must update `docs/STATUS.md` and the table above in the same commit.
 
 ### Content Creator Pack — Phase 1–3 evidence (2026-11-07)
 
@@ -223,13 +220,13 @@ The Content Creator Pack (BYOM + Local-First MCP + Publish Gate) has three froze
 | 2 | `campaign_synth_phase2_20261107` v7 | `60d855b1203c5a86593c451236f03fd70bd79afa3193eb54f458f702cd0aca9b` | [`central_bus/content/ceo-phase2-completed-20261107.md`](central_bus/content/ceo-phase2-completed-20261107.md) |
 | 3 | `campaign_synth_phase3_20261107` v7 | `192ba6c5e0b0c74dcd02f262df5f8771e399a8573b220e75e267531f48a7cc32` | [`central_bus/content/ceo-phase3-completed-20261107_20261107T051235733316Z.md`](central_bus/content/ceo-phase3-completed-20261107_20261107T051235733316Z.md) |
 
-Local-only renderer: Piper + FFmpeg CLI (6×15s/10×10s, per-step/fallback/lock). Concat status (2026-11-07): **not suspended** — ADR-032 was amended the same day: the `--appimage-extract` path succeeded (`squashfs-root` 362M at `/home/drsolodev/.opencode/concat/`, `AppRun` = concat 0.2.8), `concat` MCP is `enabled` in `opencode.json`, and the MCP handshake was verified on 2026-11-07 (tools answer; `project_list()` → `[]`). **Still NOT proven: `render_campaign_with_concat` has never been run on this host** — no render proof exists; if the handshake later fails, the fallback is Option 1 disable per [`decisions/ADR-032-concat-host-2026-11-07.md`](decisions/ADR-032-concat-host-2026-11-07.md) (amended). Do not claim Concat rendering works here. Runbook: [`docs/runbooks/CONTENT-LOCAL-MEDIA-RENDER.md`](docs/runbooks/CONTENT-LOCAL-MEDIA-RENDER.md). **Image generation (commit `001b59e`):** `generate_image(prompt, provider="nvidia")` (default) calls NVIDIA NIM FLUX.3 Klein and stores the image under `central_bus/content/` with `gate_passed: false` / `published: false` — the tool never publishes outside the human publish gate. NIM output is always JPEG: a requested `.png` is saved as `.jpg` and noted as `requested_format`/`actual_format` in the provenance manifest. License: FLUX.3 Klein defaults to **FLUX Kommunity v1.0 non-commercial** terms, recorded in the provenance `license_note`. The legacy `provider="openrouter"` path (FLUX.3 Klein chat-completions) remains unchanged. Live smoke evidence: 1 image, 197,974 bytes, JPEG, SHA-256 `ec73af27aeb2e89f21c76f8aa6d2004853d02048f21b4a0cf4e15a04fbe1fdb4`, exit 0. Tests: 65 passed (targeted `tests/test_content_mcp.py` + `tests/test_mcp_stdio.py`, re-verified 2026-11-07).
+Local-only renderer: Piper + FFmpeg CLI (6×15s/10×10s, per-step/fallback/lock). Concat status (2026-11-07): **not suspended** — ADR-032 was amended the same day: the `--appimage-extract` path succeeded (`squashfs-root` 362M at `/home/drsolodev/.opencode/concat/`, `AppRun` = concat 0.2.8), `concat` MCP is `enabled` in `opencode.jsonc`, and the MCP handshake was verified on 2026-11-07 (tools answer; `project_list()` → `[]`). **Still NOT proven: `render_campaign_with_concat` has never been run on this host** — no render proof exists; if the handshake later fails, the fallback is Option 1 disable per [`decisions/ADR-032-concat-host-2026-11-07.md`](decisions/ADR-032-concat-host-2026-11-07.md) (amended). Do not claim Concat rendering works here. Runbook: [`docs/runbooks/CONTENT-LOCAL-MEDIA-RENDER.md`](docs/runbooks/CONTENT-LOCAL-MEDIA-RENDER.md). **Image generation (commit `001b59e`):** `generate_image(prompt, provider="nvidia")` (default) calls NVIDIA NIM FLUX.3 Klein and stores the image under `central_bus/content/` with `gate_passed: false` / `published: false` — the tool never publishes outside the human publish gate. NIM output is always JPEG: a requested `.png` is saved as `.jpg` and noted as `requested_format`/`actual_format` in the provenance manifest. License: FLUX.3 Klein defaults to **FLUX Kommunity v1.0 non-commercial** terms, recorded in the provenance `license_note`. The legacy `provider="openrouter"` path (FLUX.3 Klein chat-completions) remains unchanged. Live smoke evidence: 1 image, 197,974 bytes, JPEG, SHA-256 `ec73af27aeb2e89f21c76f8aa6d2004853d02048f21b4a0cf4e15a04fbe1fdb4`, exit 0. Tests: 65 passed (targeted `tests/test_content_mcp.py` + `tests/test_mcp_stdio.py`, re-verified 2026-11-07).
 
 ---
 
 ## The Team
 
-**On this chart: 18 named Heads.** Profile directories in the tree: 20 (includes `02-coo` and `19-rd-lab`). Specialist headcount is not printed here until a manifest exists.
+**Historical chart:** the table below is a 20-row historical view; the current roster has **21 profile directories** (includes `02-coo` and `cto`). See [`profiles/INDEX.md`](profiles/INDEX.md). Specialist headcount is not printed here until a manifest exists.
 
 | # | Department | Head | Scope |
 |:--:|:-----------|:-----|:------|
@@ -266,7 +263,7 @@ No percent bars. A row marked **In tree** means the files exist. It does not mea
 |:------|:--------|:-------:|:-------|
 | Foundation | ADRs + CEO profile + architecture docs | v0.1–v0.2 | In tree |
 | Pipeline agents | Architect-side pipeline agent files | v0.3 | In tree |
-| Department profiles | 20 directories, 18 charted above | v0.5 | In tree |
+| Department profiles | 21 directories; historical chart below | v0.5 | In tree |
 | Sub-agent teams | `team/*.SOUL.md` under most profiles | v0.6.1 | Partial — Content Creator has none |
 | Central Bus | `central_bus/` FastAPI daemon, SQLite + JSONL compat (`use_sqlite` switch) | v0.6 | In tree, pre-release |
 | Dashboard + compliance | Pipeline dashboard + audit UI | v0.7 | Planned |
@@ -285,11 +282,11 @@ No percent bars. A row marked **In tree** means the files exist. It does not mea
 
 Do not upgrade these to "done":
 
-- **Stealth browser MCP:** `disabled: true` in `opencode.json` (Owner). Its venv exists on disk (`tools/stealth-browser-mcp/venv/`) but the server is not started.
+- **Stealth browser MCP:** `disabled: true` in `opencode.jsonc` (Owner). Its venv exists on disk (`tools/stealth-browser-mcp/venv/`) but the server is not started.
 - **Concat render proof:** handshake verified 2026-11-07 but `render_campaign_with_concat` has never been run on this host — no render proof. Local-media renders do not need Concat.
 - **Degraded publication:** **NO-GO** pending architect D1 waiver + a real degraded render on a throwaway campaign.
-- **Certification:** D3 not passed (operational E2E runs, not independent D3/D4).
-- **SoloCorp App shell:** first-party app shell / registry UI / provider flow **not implemented** (PRD Phase 1 gate open). The Content Creator pilot and Central Bus are evidence, not proof the app is complete.
+- **App-shell certification:** independent D3/D4 not passed. Department certifications are tracked separately in [`profiles/CERTIFICATION-REGISTRY.md`](profiles/CERTIFICATION-REGISTRY.md) (`content-creator`, `product`, `legal` D3; `axis-status` D4).
+- **Real Content module E2E:** the app-level tracked task path is implemented and tested with a fake MCP client; a real provider + real Content MCP end-to-end run is still pending. See [`docs/STATUS.md`](docs/STATUS.md).
 
 ---
 
@@ -324,6 +321,8 @@ Still unverified — do not quote until someone verifies it in a commit:
 - `AGENTS.md` — agent quickstart (hierarchy, session protocol)
 - `rules/INDEX.md` — 30-second behavior map (one file per behavior)
 - `docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md` — current product direction (source of truth)
+- `docs/STATUS.md` — current implementation facts, inventory, certification snapshot
+- `solocorp_app/` — local-first app shell (home, chat, modules, tasks, settings, live)
 - `PROJECT.md` — longer tour; its status FAQ is stale where it disagrees with this page
 - `CHANGELOG.md` — version history and release notes
 - `decisions/` — Architecture Decision Records (ADRs)

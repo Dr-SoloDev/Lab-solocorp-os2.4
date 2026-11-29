@@ -123,7 +123,7 @@ def read_config(shell) -> dict:
     ("path", "marker"),
     [
         ("/", "สวัสดีครับ Owner"),
-        ("/chat", "Phase 2"),
+        ("/chat", "CEO Chat"),
         ("/modules", "Modules"),
         ("/tasks", "Task History"),
         ("/settings", "Configure provider"),
