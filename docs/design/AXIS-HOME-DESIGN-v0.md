@@ -36,6 +36,7 @@
 - Right panel: `380px`; closed: `0` + hidden.
 - Main chat column: `max-width: 740px`, centered.
 - Sidebar top `50%`; bottom `50%` with history `flex: 4` and settings `flex: 1` (≈80/20).
+- **Resizable panes (like OpenCode):** drag the 4px divider between sidebar/main or main/right panel. Sidebar range `220–420px`; right panel `300–640px`. Double-click resets (`280` / `380`); arrow keys nudge 10px; widths persist in `localStorage`.
 
 ## 3. Color tokens
 
@@ -125,6 +126,7 @@
 ## 8. Interactions (v0 mockup)
 
 - Sidebar collapse/expand.
+- Resize sidebar and right panel by dragging the dividers; double-click resets; keyboard arrows nudge.
 - Right panel open/close.
 - Theme toggle dark ↔ light.
 - Nav active state.
@@ -141,10 +143,10 @@
 
 ## 10. Next implementation
 
-1. Add a static `/` home route in `solocorp_app` using this layout (no data wiring).
-2. Keep `/chat`, `/modules`, `/tasks`, `/settings` available.
-3. Wire real data in a later phase: modules/health, task history, provider status, MCP catalog.
-4. Add keyboard/a11y polish: focus states, tab order, `aria-expanded`, reduced motion.
+- [x] **Phase 1:** static `/` home route in `solocorp_app` using this layout (no data wiring). Implemented on `feat/axis-home-v0`.
+- [ ] Keep `/chat`, `/modules`, `/tasks`, `/settings` available.
+- [ ] Wire real data in a later phase: modules/health, task history, provider status, MCP catalog.
+- [ ] Add keyboard/a11y polish: focus states, tab order, `aria-expanded`, reduced motion.
 
 ## 11. Open decisions
 

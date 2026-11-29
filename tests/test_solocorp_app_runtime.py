@@ -122,6 +122,7 @@ def read_config(shell) -> dict:
 @pytest.mark.parametrize(
     ("path", "marker"),
     [
+        ("/", "สวัสดีครับ Owner"),
         ("/chat", "Phase 2"),
         ("/modules", "Modules"),
         ("/tasks", "Task History"),
@@ -136,11 +137,13 @@ def test_phase1_pages_render(shell, path, marker):
     assert response.headers["content-security-policy"].startswith("default-src 'self'")
 
 
-def test_root_redirects_to_chat(shell):
-    response = shell.client.get("/", follow_redirects=False)
+def test_home_page_includes_static_assets(shell):
+    response = shell.client.get("/")
 
-    assert response.status_code == 303
-    assert response.headers["location"] == "/chat"
+    assert response.status_code == 200
+    assert "/static/home.css" in response.text
+    assert "/static/home.js" in response.text
+    assert "style=" not in response.text
 
 
 def test_modules_page_lists_declared_capabilities(shell):

@@ -43,6 +43,7 @@ STATIC_DIR = PACKAGE_DIR / "static"
 MODULE_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 NAV_ITEMS = (
+    {"key": "home", "href": "/", "label": "Home"},
     {"key": "chat", "href": "/chat", "label": "CEO Chat"},
     {"key": "live", "href": "/live", "label": "Live"},
     {"key": "modules", "href": "/modules", "label": "Modules"},
@@ -254,8 +255,8 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
     # ------------------------------------------------------------- CEO chat
 
     @reads.get("/", include_in_schema=False)
-    def index() -> RedirectResponse:
-        return _redirect("/chat")
+    def index(request: Request):
+        return _render(request, "home.html", active_page="home", extra={})
 
     @reads.get("/chat", include_in_schema=False)
     def chat_page(request: Request):

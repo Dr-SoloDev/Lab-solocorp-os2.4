@@ -13,6 +13,8 @@
 | `screenshots/light.png` | Light, sidebar expanded, right panel open |
 | `screenshots/dark-sidebar-collapsed.png` | Dark, icon rail, right panel open |
 | `screenshots/dark-panel-closed.png` | Dark, right panel closed |
+| `screenshots/app-dark.png` | Phase 1 app at `/` — dark |
+| `screenshots/app-light.png` | Phase 1 app at `/` — light |
 
 ## Try
 
@@ -23,3 +25,5 @@
 - Composer: type and press Enter to see a demo output.
 
 > Static mockup only. No backend or data wiring.
+>
+> **Phase 1:** `/` in `solocorp_app` now serves this layout statically; `/chat`, `/modules`, `/tasks`, `/settings` remain available.
