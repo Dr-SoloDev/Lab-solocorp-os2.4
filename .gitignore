@@ -35,6 +35,9 @@ central_bus/content/*-approval-*.json
 central_bus/module-registry.state.json
 central_bus/.module-registry.state.json.*.tmp
 config/.module-registry.json.*.tmp
+# Advisory lock held while seeding/writing the config. flock() locks an inode,
+# so the file is created once and never unlinked — it must stay out of git.
+config/.module-registry.json.lock
 
 # Registry rollback snapshot — written next to the tracked config before every
 # config write (see docs/runbooks/registry-schema-rollback.md). Never source.

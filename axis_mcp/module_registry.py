@@ -240,6 +240,20 @@ class _FlockContext:
             os.close(self._fd)
 
 
+def config_lock_path(config_path: Path) -> Path:
+    """Advisory-lock file that serialises writes to ``config_path``.
+
+    ``flock`` locks an inode, so the lock file is created once and never
+    unlinked — it stays behind empty. It is runtime-only and must never enter
+    git: ``.gitignore`` lists the exact name, and
+    ``tests/test_module_registry.py::test_default_lock_file_is_git_ignored``
+    fails if the two drift apart.
+    """
+
+    path = Path(config_path)
+    return path.with_name(f".{path.name}.lock")
+
+
 class ModuleRegistry:
     """Read/write module config and connection state from two separate files."""
 
@@ -310,6 +324,12 @@ class ModuleRegistry:
             module_id: DEFAULT_MODULES[module_id] for module_id in self.seed_module_ids
         }
 
+    @property
+    def lock_path(self) -> Path:
+        """Advisory-lock file for this registry's tracked config (runtime only)."""
+
+        return config_lock_path(self.path)
+
     def _config_lock(self) -> AbstractContextManager[None]:
         """Serialise seeding across threads and processes (POSIX advisory lock).
 
@@ -319,7 +339,7 @@ class ModuleRegistry:
         rather than failing a read-only install.
         """
 
-        lock_path = self.path.with_name(f".{self.path.name}.lock")
+        lock_path = self.lock_path
         try:
             lock_path.parent.mkdir(parents=True, exist_ok=True)
             fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o644)
