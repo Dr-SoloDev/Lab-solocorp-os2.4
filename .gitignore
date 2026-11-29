@@ -26,6 +26,11 @@ central_bus/bus.db-wal
 central_bus/content/campaign-*-manifest_*.json
 central_bus/content/campaign-*-publish-gate-*.md
 central_bus/content/*-approval-*.json
+# flock guards for campaign/local renders (content_service._campaign_lock /
+# _local_render_lock). Created on demand and never unlinked, because flock
+# locks the inode — runtime only, never source. Guarded by
+# tests/test_repo_runtime_hygiene.py.
+central_bus/content/.*.lock
 
 # Module registry runtime state (config lives in config/module-registry.json).
 # Atomic writes go through tempfile.NamedTemporaryFile(prefix=".<name>.", suffix=".tmp"),
