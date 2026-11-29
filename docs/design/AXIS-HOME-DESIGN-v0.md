@@ -1,0 +1,154 @@
+# AXIS Home — Design Spec v0
+
+**Status:** **Approved v0** — Owner 2026-11-29
+**Source of truth:** `docs/design/mockups/axis-home-v0/index.html`
+**Rule:** Do not drift from this direction without Owner approval.
+
+---
+
+## 1. Concept
+
+**Chat-first AI home.** One centered chat composer, a collapsible sidebar as the control plane, and a collapsible right tool panel. Familiar to users of modern AI apps; no dashboard clutter on the home screen.
+
+- Dark and light modes.
+- Sidebar top half = navigation; bottom half = history + settings.
+- Right panel = output / files / terminal / browser / inspect.
+- Accent = light blue + light mint green, used for primary actions and brand, not as page background.
+
+## 2. Layout
+
+```text
+┌───────────────┬──────────────────────────────────┬──────────────────┐
+│ SIDEBAR       │ MAIN                             │ RIGHT PANEL      │
+│ 280 / 72 px   │ 1fr                              │ 380 / 0 px       │
+│               │                                  │                  │
+│ brand         │ topbar: breadcrumb · status      │ tabs             │
+│ search        │                                  │ output/files/    │
+│ nav           │        AXIS mark                 │ terminal/browser/│
+│ MCP status    │        greeting                  │ inspect          │
+│ ───────────── │        composer                  │                  │
+│ history 80%   │        suggestions               │                  │
+│ settings 20%  │                                  │                  │
+└───────────────┴──────────────────────────────────┴──────────────────┘
+```
+
+- Sidebar: `280px`; collapsed icon rail: `72px`.
+- Right panel: `380px`; closed: `0` + hidden.
+- Main chat column: `max-width: 740px`, centered.
+- Sidebar top `50%`; bottom `50%` with history `flex: 4` and settings `flex: 1` (≈80/20).
+
+## 3. Color tokens
+
+### Dark
+
+| Token | Value |
+|:--|:--|
+| `--bg` | `#08090B` |
+| `--sidebar` | `#0B0C0F` |
+| `--panel` | `#0F1014` |
+| `--panel-2` | `#15171C` |
+| `--line` | `#22252C` |
+| `--line-soft` | `#1A1D22` |
+| `--text` | `#F3F5F8` |
+| `--muted` | `#9AA1AD` |
+| `--faint` | `#686F7B` |
+| `--hover` | `#15181E` |
+| `--accent` | `#7DD3FC` |
+| `--accent-2` | `#86EFAC` |
+| `--accent-ink` | `#062C3A` |
+| `--ok` | `#4ADE80` |
+
+### Light
+
+| Token | Value |
+|:--|:--|
+| `--bg` | `#FFFFFF` |
+| `--sidebar` | `#F7F8FA` |
+| `--panel` | `#FBFCFD` |
+| `--panel-2` | `#F1F4F8` |
+| `--line` | `#E3E7EE` |
+| `--line-soft` | `#EDF0F4` |
+| `--text` | `#111318` |
+| `--muted` | `#5E6673` |
+| `--faint` | `#8B929E` |
+| `--hover` | `#EEF4F8` |
+| `--accent` | `#7DD3FC` |
+| `--accent-2` | `#86EFAC` |
+| `--accent-ink` | `#073344` |
+| `--ok` | `#16A34A` |
+
+**Accent usage:** gradient `135deg, var(--accent), var(--accent-2)` only on the brand mark, hero mark, primary send button and similar primary actions. Text on accent uses `--accent-ink`.
+
+## 4. Typography
+
+- Stack: `"Noto Sans Thai", "Garuda", "Inter", system-ui, sans-serif`.
+- Base `14px`; body line-height `1.55`.
+- Hero `31px`, weight `650`, letter-spacing `-.02em`.
+- Nav `13.5px`; history `12.5px`; settings `12.5px`; meta `10–11px`.
+- Icons: line icons, `18px`, `stroke-width: 1.8`, `currentColor`.
+
+## 5. Sidebar anatomy
+
+| Zone | Content |
+|:--|:--|
+| Header | AXIS mark + “Local workspace” + collapse chevron |
+| Search | “ค้นหา MCP, งาน, ประวัติ...” + `⌘K` |
+| Navigation | แชท · MCP (แคตตาล็อก) · MCP ของฉัน (เปิด/ปิด) · งาน · อื่น ๆ |
+| MCP status | “MCP พร้อมใช้งาน 4/5” + list + “จัดการ MCP” |
+| History (80% of lower) | “วันนี้ / เมื่อวาน / 7 วันก่อน” + items |
+| Settings (20% of lower) | Theme toggle · Settings · Owner profile |
+
+**Active nav state:** `--hover` background + `inset 2px 0 0 var(--accent)`.
+
+**Collapsed state:** 72px icon rail; labels/history/search/status hidden; chevron rotates.
+
+## 6. Main area
+
+- Topbar: breadcrumb “หน้าแรก / แชท”, status pill “พร้อมใช้งาน”, right-panel toggle.
+- Hero: AXIS mark, “สวัสดีครับ Owner”, “วันนี้อยากให้ AXIS ช่วยอะไรครับ?”.
+- Composer: `740px` max, `18px` radius, panel background, subtle shadow; textarea + model chip “AXIS Core · local” + attach + mic + gradient send button.
+- Suggestions: 3 outlined chips.
+- Hint: small muted line about MCP tools.
+
+## 7. Right panel
+
+- Header “แผงเครื่องมือ” + close.
+- Tabs: ผลลัพธ์ · ไฟล์ · เทอร์มินัล · เบราว์เซอร์ · ตรวจสอบ.
+- Content:
+  - Output: centered empty state.
+  - Files: file rows.
+  - Terminal: dark terminal block with `axis status --short` demo.
+  - Browser: framed placeholder with URL bar.
+  - Inspect: module/task/provider rows with status dots.
+- Footer note: panel is collapsible.
+
+## 8. Interactions (v0 mockup)
+
+- Sidebar collapse/expand.
+- Right panel open/close.
+- Theme toggle dark ↔ light.
+- Nav active state.
+- Right panel tab switching.
+- Enter in composer shows a demo message in Output (mockup only).
+- Responsive: right panel becomes overlay ≤980px; sidebar becomes drawer ≤720px.
+
+## 9. Boundaries
+
+- **v0 is a static mockup** — no backend, no data, no `solocorp_app` changes.
+- Do not add KPI cards, charts or tables to the home screen.
+- Do not touch publish/finance behavior.
+- Source of truth for visual review is the mockup file, not screenshots alone.
+
+## 10. Next implementation
+
+1. Add a static `/` home route in `solocorp_app` using this layout (no data wiring).
+2. Keep `/chat`, `/modules`, `/tasks`, `/settings` available.
+3. Wire real data in a later phase: modules/health, task history, provider status, MCP catalog.
+4. Add keyboard/a11y polish: focus states, tab order, `aria-expanded`, reduced motion.
+
+## 11. Open decisions
+
+- `/` vs `/home` as the canonical route.
+- Right panel default open or closed.
+- History empty state vs demo items in the first integrated version.
+- Search behavior (static vs real).
