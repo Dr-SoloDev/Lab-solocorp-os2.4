@@ -5,7 +5,11 @@
     app.classList.toggle('sb-collapsed');
   });
   document.getElementById('mobileSidebar').addEventListener('click', () => {
-    app.classList.toggle('sb-open');
+    if (window.matchMedia('(max-width: 720px)').matches) {
+      app.classList.toggle('sb-open');
+    } else {
+      app.classList.toggle('sb-collapsed');
+    }
   });
 
   const panelBtn = document.getElementById('panelBtn');
