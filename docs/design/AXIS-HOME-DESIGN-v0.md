@@ -125,23 +125,27 @@
   - Inspect: module/task/provider rows with status dots.
 - Footer note: panel is collapsible.
 
-## 8. Interactions (v0 mockup)
+## 8. Interactions
 
 - Sidebar collapse/expand.
 - Resize sidebar and right panel by dragging the dividers; double-click resets; keyboard arrows nudge.
 - Right panel open/close.
-- Theme toggle dark ↔ light.
-- Nav active state.
-- Right panel tab switching.
+- Theme toggle dark ↔ light; persists.
+- Nav links to `/modules`, `/tasks`, `/settings`; active state on home.
+- Right panel tab switching; arrow keys move between tabs.
 - Enter in composer submits the brief to `/chat` (app); the mockup file uses a demo response.
+- Terminal tab loads a read-only `axis status --short`-style summary; refresh button.
+- Browser tab opens a local path in a new tab; external URLs are rejected.
+- Live status refresh every 10s; pauses while the page is hidden.
 - Responsive: right panel stays in-grid down to `900px`; below that it becomes an overlay; sidebar becomes a drawer ≤720px.
 
 ## 9. Boundaries
 
-- The mockup file remains static; the app now implements Phase 1 + Phase 2.
+- The mockup file remains static; the app implements Phase 1–3.
 - Do not add KPI cards, charts or tables to the home screen.
 - Do not touch publish/finance behavior.
-- Terminal and browser panels are placeholders until Phase 3.
+- Terminal is **read-only** — no arbitrary shell execution.
+- Browser is a **local page launcher** — no arbitrary external URLs; iframe embedding is deferred until the CSP/`X-Frame-Options` decision is reviewed.
 - Source of truth for visual review is the mockup file, not screenshots alone.
 
 ## 10. Implementation status
@@ -150,8 +154,10 @@
 - [x] `/chat`, `/modules`, `/tasks`, `/settings` remain available; sidebar links navigate to them.
 - [x] **Phase 2:** real modules/health/counts, provider state, registry validity, task history grouped by date, history search, right-panel output/files/inspect.
 - [x] Home composer posts the brief to the existing `/chat` CEO route (CSRF-protected).
-- [ ] Terminal/browser panels — Phase 3.
-- [ ] Keyboard/a11y polish: focus states, tab order, `aria-expanded`, reduced motion.
+- [x] **Phase 3:** read-only terminal status console; local page launcher; 10s live status refresh.
+- [x] A11y basics: skip link, focus-visible, tablist arrow keys, `aria-live` status, reduced-motion.
+- [ ] Embedded browser iframe — needs a CSP/`X-Frame-Options` security decision.
+- [ ] Drawer focus trap / inert background; optional keyboard shortcuts.
 
 ## 11. Open decisions
 

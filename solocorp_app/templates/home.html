@@ -8,6 +8,8 @@
 </head>
 <body>
 
+<a class="skip-link" href="#mainContent">ข้ามไปที่แชท</a>
+
 <!-- icon sprite -->
 <svg width="0" height="0" class="sprite" aria-hidden="true">
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-5.2A7.5 7.5 0 1 1 21 11.5z"/></symbol>
@@ -68,9 +70,9 @@
           <svg class="ico"><use href="#i-more"/></svg><span class="label">อื่น ๆ</span>
         </a>
       </nav>
-      <div class="sb-status">
-        <div class="sb-status-top"><span class="dot-{{ home.status_tone }}"></span><b>{{ home.mcp_label }}</b><span>{{ counts.connected }}/{{ counts.total }}</span></div>
-        <p>{% if home.connected_names %}{{ home.connected_names|join(' · ') }}{% else %}ยังไม่มี MCP เชื่อมต่อ{% endif %}</p>
+      <div class="sb-status" aria-live="polite">
+        <div class="sb-status-top"><span class="dot-{{ home.status_tone }}" id="sbStatusDot"></span><b id="sbStatusLabel">{{ home.mcp_label }}</b><span id="sbStatusCount">{{ counts.connected }}/{{ counts.total }}</span></div>
+        <p id="sbStatusNames">{% if home.connected_names %}{{ home.connected_names|join(' · ') }}{% else %}ยังไม่มี MCP เชื่อมต่อ{% endif %}</p>
         <a class="sb-status-btn" href="/modules">จัดการ MCP</a>
       </div>
     </div>
@@ -116,14 +118,14 @@
   <div class="resizer resizer-left" id="resizeSidebar" role="separator" aria-orientation="vertical" tabindex="0" title="ลากเพื่อปรับความกว้าง · ดับเบิลคลิกเพื่อรีเซ็ต"></div>
 
   <!-- ============ MAIN ============ -->
-  <main class="main">
+  <main class="main" id="mainContent">
     <header class="topbar">
       <button class="icon-btn" id="mobileSidebar" title="ย่อ/ขยายแถบด้านข้าง" aria-label="ย่อ/ขยายแถบด้านข้าง">
         <svg class="ico"><use href="#i-sidebar"/></svg>
       </button>
       <div class="crumb"><b>หน้าแรก</b><span>/</span><span>แชท</span></div>
       <span class="spacer"></span>
-      <span class="status-pill status-pill--{{ home.status_tone }}"><i></i> {{ home.status_label }}</span>
+      <span class="status-pill status-pill--{{ home.status_tone }}" id="homeStatusPill" role="status" aria-live="polite"><i></i><span id="homeStatusLabel">{{ home.status_label }}</span></span>
       <button class="icon-btn panel-toggle" id="panelBtn" title="เปิด/ปิดแผงเครื่องมือ" aria-label="เปิด/ปิดแผงเครื่องมือ" aria-expanded="true">
         <svg class="ico"><use href="#i-panel"/></svg>
       </button>
@@ -164,15 +166,15 @@
       <b>แผงเครื่องมือ</b>
       <button id="rpClose" title="ปิดแผง" aria-label="ปิดแผง"><svg class="ico"><use href="#i-close"/></svg></button>
     </div>
-    <div class="rp-tabs" role="tablist">
-      <button class="rp-tab active" data-tab="output" role="tab" aria-selected="true">ผลลัพธ์</button>
-      <button class="rp-tab" data-tab="files" role="tab" aria-selected="false">ไฟล์</button>
-      <button class="rp-tab" data-tab="terminal" role="tab" aria-selected="false">เทอร์มินัล</button>
-      <button class="rp-tab" data-tab="browser" role="tab" aria-selected="false">เบราว์เซอร์</button>
-      <button class="rp-tab" data-tab="inspect" role="tab" aria-selected="false">ตรวจสอบ</button>
+    <div class="rp-tabs" role="tablist" aria-label="แผงเครื่องมือ">
+      <button class="rp-tab active" id="rp-tab-output" data-tab="output" role="tab" aria-selected="true" aria-controls="rp-view-output" tabindex="0">ผลลัพธ์</button>
+      <button class="rp-tab" id="rp-tab-files" data-tab="files" role="tab" aria-selected="false" aria-controls="rp-view-files" tabindex="-1">ไฟล์</button>
+      <button class="rp-tab" id="rp-tab-terminal" data-tab="terminal" role="tab" aria-selected="false" aria-controls="rp-view-terminal" tabindex="-1">เทอร์มินัล</button>
+      <button class="rp-tab" id="rp-tab-browser" data-tab="browser" role="tab" aria-selected="false" aria-controls="rp-view-browser" tabindex="-1">เบราว์เซอร์</button>
+      <button class="rp-tab" id="rp-tab-inspect" data-tab="inspect" role="tab" aria-selected="false" aria-controls="rp-view-inspect" tabindex="-1">ตรวจสอบ</button>
     </div>
     <div class="rp-body">
-      <div class="rp-view active" data-view="output">
+      <div class="rp-view active" data-view="output" id="rp-view-output" role="tabpanel" aria-labelledby="rp-tab-output">
         {% if home.latest_task %}
         <div class="rp-task">
           <div class="rp-task-head">
@@ -192,34 +194,42 @@
         </div>
         {% endif %}
       </div>
-      <div class="rp-view" data-view="files">
+      <div class="rp-view" data-view="files" id="rp-view-files" role="tabpanel" aria-labelledby="rp-tab-files">
         {% for artifact in home.artifacts %}
         <div class="file-row"><svg class="ico"><use href="#i-file"/></svg><b title="{{ artifact.path }}">{{ artifact.name }}</b><span>ผลลัพธ์</span></div>
         {% else %}
         <div class="rp-empty small"><b>ยังไม่มีไฟล์ผลลัพธ์</b><p>ไฟล์จากงานที่เสร็จแล้วจะแสดงที่นี่</p></div>
         {% endfor %}
       </div>
-      <div class="rp-view" data-view="terminal">
-        <div class="rp-empty">
-          <div class="rp-icon"><svg class="ico"><use href="#i-terminal"/></svg></div>
-          <b>ยังไม่เชื่อมต่อ terminal</b>
-          <p>จะเปิดใช้งานใน Phase 3</p>
+      <div class="rp-view" data-view="terminal" id="rp-view-terminal" role="tabpanel" aria-labelledby="rp-tab-terminal">
+        <div class="term-toolbar">
+          <span>READ-ONLY STATUS</span>
+          <button type="button" class="term-refresh" id="termRefresh">รีเฟรช</button>
+        </div>
+        <pre class="term" id="terminalOutput" aria-live="polite">กำลังโหลดสถานะ…</pre>
+      </div>
+      <div class="rp-view" data-view="browser" id="rp-view-browser" role="tabpanel" aria-labelledby="rp-tab-browser">
+        <div class="browser-launcher">
+          <div class="browser-launcher-row">
+            <input class="browser-path" id="browserPath" value="/live" aria-label="หน้าที่ต้องการเปิด" />
+            <button type="button" class="browser-open" id="browserOpen">เปิด</button>
+          </div>
+          <p class="browser-note">เปิดได้เฉพาะหน้าในเครื่องนี้ · การฝัง iframe จะเปิดหลัง security review</p>
+          <div class="browser-links">
+            <a href="/live" target="_blank" rel="noopener">Live</a>
+            <a href="/chat" target="_blank" rel="noopener">CEO Chat</a>
+            <a href="/modules" target="_blank" rel="noopener">Modules</a>
+            <a href="/tasks" target="_blank" rel="noopener">Tasks</a>
+          </div>
         </div>
       </div>
-      <div class="rp-view" data-view="browser">
-        <div class="rp-empty">
-          <div class="rp-icon"><svg class="ico"><use href="#i-browser"/></svg></div>
-          <b>ยังไม่เชื่อมต่อเบราว์เซอร์</b>
-          <p>จะเปิดใช้งานใน Phase 3</p>
-        </div>
-      </div>
-      <div class="rp-view" data-view="inspect">
-        <div class="inspect-row"><span class="dot-{{ 'ok' if home.registry_ok else 'bad' }}"></span>Registry<b>{{ 'valid' if home.registry_ok else 'invalid' }}</b></div>
-        <div class="inspect-row"><span class="dot-ok"></span>Modules<b>{{ counts.total }}</b></div>
-        <div class="inspect-row"><span class="dot-{{ 'ok' if counts.connected else 'warn' }}"></span>Connected<b>{{ counts.connected }}</b></div>
-        <div class="inspect-row"><span class="dot-{{ 'bad' if counts.error else 'ok' }}"></span>Errors<b>{{ counts.error }}</b></div>
-        <div class="inspect-row"><span class="dot-{{ 'ok' if home.provider_state == 'configured' else 'warn' }}"></span>Provider<b>{{ home.provider_state }}</b></div>
-        <div class="inspect-row"><span class="dot-ok"></span>Tasks<b>{{ home.task_count }}</b></div>
+      <div class="rp-view" data-view="inspect" id="rp-view-inspect" role="tabpanel" aria-labelledby="rp-tab-inspect">
+        <div class="inspect-row" data-inspect="registry"><span class="dot-{{ 'ok' if home.registry_ok else 'bad' }}"></span>Registry<b data-val="registry">{{ 'valid' if home.registry_ok else 'invalid' }}</b></div>
+        <div class="inspect-row" data-inspect="modules"><span class="dot-ok"></span>Modules<b data-val="modules">{{ counts.total }}</b></div>
+        <div class="inspect-row" data-inspect="connected"><span class="dot-{{ 'ok' if counts.connected else 'warn' }}"></span>Connected<b data-val="connected">{{ counts.connected }}</b></div>
+        <div class="inspect-row" data-inspect="errors"><span class="dot-{{ 'bad' if counts.error else 'ok' }}"></span>Errors<b data-val="errors">{{ counts.error }}</b></div>
+        <div class="inspect-row" data-inspect="provider"><span class="dot-{{ 'ok' if home.provider_state == 'configured' else 'warn' }}"></span>Provider<b data-val="provider">{{ home.provider_state }}</b></div>
+        <div class="inspect-row" data-inspect="tasks"><span class="dot-ok"></span>Tasks<b data-val="tasks">{{ home.task_count }}</b></div>
       </div>
     </div>
     <div class="rp-foot">แผงนี้พับได้ · กดปุ่มมุมขวาบนเพื่อเปิด/ปิด</div>

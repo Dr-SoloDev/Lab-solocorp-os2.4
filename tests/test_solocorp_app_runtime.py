@@ -148,6 +148,27 @@ def test_home_page_includes_static_assets(shell):
     assert "style=" not in response.text
 
 
+def test_home_summary_api(shell):
+    response = shell.client.get("/api/home/summary")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status_tone"] in {"ok", "warn", "bad"}
+    assert set(payload["counts"]) >= {"total", "enabled", "connected", "error"}
+    assert "latest_task" in payload
+    assert "generated_at" in payload
+
+
+def test_home_terminal_api(shell):
+    response = shell.client.get("/api/home/terminal")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["lines"]
+    assert payload["lines"][0]["kind"] == "cmd"
+    assert payload["lines"][0]["text"].startswith("$ axis status")
+
+
 def test_modules_page_lists_declared_capabilities(shell):
     html = shell.client.get("/modules").text
 

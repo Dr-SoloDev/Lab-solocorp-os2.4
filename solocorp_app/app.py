@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -311,6 +311,11 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
         mcp_label = "MCP พร้อมใช้งาน"
 
     latest_task = _task_view(tasks[0]) if tasks else None
+    pending_count = sum(
+        1
+        for task in tasks
+        if str(task.get("status") or "") in {"pending", "running", "routed"}
+    )
     return {
         "modules": modules,
         "counts": counts,
@@ -325,6 +330,7 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
             "latest_task": latest_task,
             "artifacts": artifacts,
             "task_count": len(tasks),
+            "pending_count": pending_count,
             "provider_state": provider_state,
             "registry_ok": bool(registry.get("valid")),
         },
@@ -570,6 +576,73 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 "modules": runtime.modules(),
                 "counts": runtime.counts(),
                 "registry": runtime.registry_health(),
+            }
+        )
+
+    @reads.get("/api/home/summary", include_in_schema=False)
+    def api_home_summary() -> JSONResponse:
+        context = _home_context(runtime)
+        home = context["home"]
+        return JSONResponse(
+            {
+                "status_tone": home["status_tone"],
+                "status_label": home["status_label"],
+                "mcp_label": home["mcp_label"],
+                "connected_names": home["connected_names"],
+                "counts": context["counts"],
+                "provider_state": home["provider_state"],
+                "registry_ok": home["registry_ok"],
+                "task_count": home["task_count"],
+                "pending_count": home["pending_count"],
+                "latest_task": home["latest_task"],
+                "generated_at": datetime.now(timezone.utc).isoformat(
+                    timespec="seconds"
+                ),
+            }
+        )
+
+    @reads.get("/api/home/terminal", include_in_schema=False)
+    def api_home_terminal() -> JSONResponse:
+        context = _home_context(runtime)
+        home = context["home"]
+        counts = context["counts"]
+        provider = context["provider"]
+        lines = [
+            {"kind": "cmd", "text": "$ axis status --short"},
+            {"kind": "info", "text": f"app        {APP_VERSION}"},
+            {
+                "kind": "ok" if home["registry_ok"] else "bad",
+                "text": f"registry   {'valid' if home['registry_ok'] else 'invalid'}",
+            },
+            {
+                "kind": "ok" if counts["connected"] else "warn",
+                "text": (
+                    f"modules    {counts['total']} total · "
+                    f"{counts['connected']} connected · {counts['error']} error"
+                ),
+            },
+            {
+                "kind": "ok" if home["provider_state"] == "configured" else "warn",
+                "text": f"provider   {home['provider_state']}",
+            },
+            {
+                "kind": "ok" if not counts["error"] else "bad",
+                "text": (
+                    f"tasks      {home['task_count']} total · "
+                    f"{home['pending_count']} pending"
+                ),
+            },
+            {
+                "kind": "info",
+                "text": f"updated    {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+            },
+        ]
+        return JSONResponse(
+            {
+                "generated_at": datetime.now(timezone.utc).isoformat(
+                    timespec="seconds"
+                ),
+                "lines": lines,
             }
         )
 

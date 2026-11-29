@@ -17,6 +17,9 @@
 | `screenshots/app-light.png` | Phase 1 app at `/` — light |
 | `screenshots/phase2-dark.png` | Phase 2 data-wired home — dark |
 | `screenshots/phase2-light.png` | Phase 2 data-wired home — light |
+| `screenshots/phase3-terminal-dark.png` | Phase 3 read-only status terminal — dark |
+| `screenshots/phase3-terminal-light.png` | Phase 3 read-only status terminal — light |
+| `screenshots/phase3-browser-dark.png` | Phase 3 local page launcher — dark |
 
 ## Try
 
@@ -29,4 +32,5 @@
 > Static mockup only. No backend or data wiring.
 >
 > **Phase 1:** `/` in `solocorp_app` now serves this layout statically; `/chat`, `/modules`, `/tasks`, `/settings` remain available.
-> **Phase 2:** home is data-wired (modules/health, provider, registry, task history; composer posts to `/chat`). Terminal/browser panels are Phase 3.
+> **Phase 2:** home is data-wired (modules/health, provider, registry, task history; composer posts to `/chat`).
+> **Phase 3:** read-only status terminal, local page launcher, 10s live refresh, a11y basics. Embedded browser iframe awaits a CSP/`X-Frame-Options` decision.
