@@ -3,7 +3,44 @@
 > อัปเดตทุกครั้งก่อนเลิกงาน อ่านทุกครั้งตอนเริ่มงาน (`/bootstrap` แล้วเปิดไฟล์นี้)
 > กฎ: สั้น ตรงจุด มี commit hash + คำสั่งรันต่อเสมอ
 
-## สถานะล่าสุด (2026-11-19 ก่อน restart เครื่อง)
+## 🅿️ PARKED — 2026-11-30 (Owner พัก: "สมองตัน คิดไม่ออก")
+
+**หยุดตรงนี้โดยไม่มีอะไรค้างกลางอากาศ** — ทุกอย่าง commit/push แล้ว หรืออยู่ใน PR ที่เปิดรอ
+
+- `origin/main` = **`c43ff02`** (PR #59 brain sync merged)
+- worktree หลัก `/data/projects/Lab-solocorp-os2.4` = branch **`chore/main-baseline`** @ `c43ff02`
+- `curious-nebula` = branch `main` @ `c43ff02` สะอาด
+- **PR #60 เปิดอยู่ ยังไม่ merge** (CI เขียวครบ) — `fix/loop: brain auto-commit fails loud on wrong branch or rejected push`
+  https://github.com/Dr-SoloDev/Lab-solocorp-os2.4/pull/60
+- worktree ของ PR #60: `/tmp/opencode/brain-loop-fix` (ถ้าหายไป: `git fetch && git worktree add … origin/fix/brain-auto-commit-fail-loud`)
+
+### รอ Owner ตัดสิน (เรียงตามลำดับ)
+
+1. **merge PR #60 ไหม** — ถ้า merge: loop จะ "แดงดัง" ทุก 30 นาทีจนกว่าจะย้าย cron ไป worktree ที่ pin branch (นั่นคือพฤติกรรมที่ถูก)
+2. **ops หลัง merge** — เลือก: (ก) worktree เฉพาะ `brain/auto` + `SOLOCORP_BRAIN_BRANCH` ใน crontab (แนะนำ) / (ข) ย้าย cron ไป worktree ที่ checkout `main` (ระวัง `state.db` หาย → loop อื่น due พร้อมกัน)
+3. **Phase 3** — ตัด `bus/` (747 tracked files) + `decisions/` ออกจาก `_BRAIN_DIRS` ไหม
+4. **Phase 4** — merge loop + drift detector + alert (ยังไม่เริ่ม)
+5. **กฎใหม่ `rules/06`** — "งานอัตโนมัติจะรายงานสำเร็จได้ต่อเมื่อมาจาก exit code + หลักฐาน" (ยังไม่เขียน)
+
+### หลักฐานที่เก็บไว้ (เผื่อต้องดูซ้ำ)
+
+- scratch repo ทดสอบ 4 เคส: `/tmp/opencode/evidence-brain-loop` (ephemeral — สร้างใหม่ได้จาก PR #60 body)
+- rescue patch ของ `curious-nebula`: `~/.opencode/rescue/curious-nebula-staged-20261129.patch` (sha256 `64567d13…c9dbf1`)
+- หลักฐาน lock drift: PR #57 `84d510b` · PR #58 `c42675c` · PR #59 `c43ff02`
+
+### เริ่มงานครั้งหน้า (2 คำสั่ง)
+
+```bash
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น c43ff02
+gh pr view 60 && gh pr checks 60                               # ดูว่า PR ยังเปิด/เขียวอยู่ไหม
+```
+
+**ห้าม:** merge PR #60 ก่อนตัดสินข้อ 2 · apply patch jsonc parity ตรง ๆ (อยู่ใน `bus/evidence/misty-cabin-wip/`)
+
+---
+
+## สถานะล่าสุด (2026-11-19 ก่อน restart เครื่อง) — historical
+
 
 - `main` = `origin` = `canonical` = **`075f5b9`**
 - CI เขียวทั้งคู่ · validator **20/20** · full suite **1354 passed**
