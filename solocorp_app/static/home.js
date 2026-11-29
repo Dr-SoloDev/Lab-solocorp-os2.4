@@ -1,12 +1,22 @@
 
   const app = document.getElementById('app');
 
+  const isMobile = () => window.matchMedia('(max-width: 720px)').matches;
+
   document.getElementById('collapseBtn').addEventListener('click', () => {
-    app.classList.toggle('sb-collapsed');
+    if (isMobile()) {
+      app.classList.remove('sb-open');
+    } else {
+      app.classList.toggle('sb-collapsed');
+    }
   });
+  const sidebarBackdrop = document.getElementById('sbBackdrop');
+  sidebarBackdrop?.addEventListener('click', () => app.classList.remove('sb-open'));
+
   document.getElementById('mobileSidebar').addEventListener('click', () => {
-    if (window.matchMedia('(max-width: 720px)').matches) {
-      app.classList.toggle('sb-open');
+    if (isMobile()) {
+      const open = app.classList.toggle('sb-open');
+      if (open) app.classList.remove('sb-collapsed');
     } else {
       app.classList.toggle('sb-collapsed');
     }
@@ -40,6 +50,7 @@
     item.addEventListener('click', () => {
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       item.classList.add('active');
+      if (isMobile()) app.classList.remove('sb-open');
     });
   });
 

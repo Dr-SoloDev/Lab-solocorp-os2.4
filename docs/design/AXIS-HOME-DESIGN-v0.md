@@ -37,7 +37,7 @@
 - Main chat column: `max-width: 740px`, centered.
 - Sidebar top `50%`; bottom `50%` with history `flex: 4` and settings `flex: 1` (≈80/20).
 - **Resizable panes (like OpenCode):** drag the 4px divider between sidebar/main or main/right panel. Sidebar range `220–420px`; right panel `300–640px`. Double-click resets (`280` / `380`); arrow keys nudge 10px; widths persist in `localStorage`.
-- **Sidebar toggle:** visible in the topbar on all widths. Desktop toggles the icon rail; ≤720px opens the drawer. The sidebar’s own chevron remains.
+- **Sidebar toggle:** visible in the topbar on all widths. Desktop toggles the icon rail; ≤720px opens the drawer. The sidebar’s own chevron closes the drawer on mobile (and toggles the rail on desktop); a backdrop closes it too.
 - **Right panel reflow:** stays in the grid (pushes the chat, no overlay) down to `900px`; below that it becomes an overlay (responsive pass deferred).
 
 ## 3. Color tokens

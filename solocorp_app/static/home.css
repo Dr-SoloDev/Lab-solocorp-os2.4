@@ -66,6 +66,7 @@
   .app.rp-closed .rightpanel { display: none; }
   .app.rp-closed .resizer-right { display: none; }
   .sprite { position: absolute; }
+  .sb-backdrop { display: none; }
   .term-muted { color: #6b7280; }
   .browser-sub { font-size: 10px; }
   .resizer {
@@ -596,6 +597,13 @@
       box-shadow: var(--panel-shadow);
     }
     .app.sb-open .sidebar { transform: none; }
+    .app.sb-open .sb-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(0, 0, 0, .42);
+    }
     .app.sb-open .sidebar .history { display: block; }
     .app.sb-open .sidebar .brand-text,
     .app.sb-open .sidebar .nav-item .label,
