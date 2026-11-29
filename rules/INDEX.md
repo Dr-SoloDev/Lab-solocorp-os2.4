@@ -46,7 +46,7 @@ INDEX.md          ← คุณอยู่ตรงนี้ — behavior map
 
 | ที่ | อะไร |
 |:---|:-----|
-| `opencode.json` | Infrastructure config (permissions, MCP, references, commands) |
+| `opencode.jsonc` | Infrastructure config (permissions, MCP, references, commands) |
 | `profiles/` | Department identity (SOUL.md) |
 | `rules/` | **Behavior rules (คุณอยู่ตรงนี้)** |
 | `sop/` | Standard Operating Procedures |

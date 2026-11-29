@@ -2,8 +2,8 @@
 
 | Field | Value |
 |:--|:--|
-| Status | Phase 0 baseline closed; Phase 1 implementation in progress |
-| Date | 2026-11-02 |
+| Status | Phase 0 baseline closed; Phase 1 shell/UI/registry/provider/tracked task path implemented; real Content E2E pending |
+| Date | 2026-11-02 (status updated 2026-11-29) |
 | Author | Software Architect (Buffy) |
 | Reviewers | Engineering |
 | Parent | [`PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](../prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md) |
@@ -251,9 +251,10 @@ user brief → CEO (model adapter) ตัดสินใจ route (tool call เ
 ## 9. สถานะการทำงาน
 
 - Phase 0: ปิดแล้ว — architecture, contracts และลำดับงานสอดคล้องกับ PRD
-- Phase 1: กำลังทำ — ModuleHost รองรับ connect/disconnect/health polling/call tool และบันทึก runtime state แยกจาก config
-- ยังไม่ผ่าน Phase 1 gate: App API, provider settings, UI และการเปิด/ปิด Content module จากหน้าจอยังไม่ครบ
-- health_all() เป็น polling entrypoint; การตั้งรอบ background จะผูกกับ FastAPI lifespan เมื่อสร้าง app runtime
+- Phase 1: **shell/API/provider settings/registry UI/เปิด-ปิด Content module จากหน้าจอ implemented** ใน `solocorp_app` — ModuleHost รองรับ connect/disconnect/health polling/call tool และบันทึก runtime state แยกจาก config
+- Phase 1 gate: เงื่อนไข UI (ตั้ง provider + เปิด/ปิด Content module) ผ่านแล้วในโค้ด/หน้าจอ; การปิด gate ยังต้องมี **real Content module E2E** + independent verification — ดู `docs/STATUS.md`
+- tracked task path ระดับ app: implemented (`run_ceo_turn`) และ test ด้วย fake MCP client; real Content E2E ยัง pending
+- health_all() เป็น polling entrypoint; การตั้งรอบ background ผูกกับ FastAPI lifespan เมื่อสร้าง app runtime
 
 ---
 

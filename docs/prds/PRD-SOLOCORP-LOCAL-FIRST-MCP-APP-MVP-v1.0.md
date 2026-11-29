@@ -195,14 +195,15 @@ Known audit and production-readiness findings are recorded and handled in Phase 
 
 Targets are initial Beta thresholds, not public launch guarantees; revise them after the first cohort.
 
-## 13. Current State (2026-11-02)
+## 13. Current State (2026-11-29)
 
-- `axis_mcp.server` is the existing Core MCP for organization/profile/routing capabilities; it is not yet the SoloCorp App, a UI, or a host for other MCP servers.
+- `axis_mcp.server` remains the Core MCP for organization/profile/routing capabilities; it is not the SoloCorp App. The first-party app shell now lives in `solocorp_app/` (FastAPI + Jinja): `/`, `/chat`, `/modules`, `/tasks`, `/settings`, `/live`.
 - `axis_mcp.departments.content_mcp` is the first department MCP pilot and the MVP's initial module candidate. Existing pilot verification is historical evidence, not certification of the new app.
 - `central_bus/` already provides FastAPI services and a SQLite-backed queue. Reuse is preferred after validating task semantics and local-app boundaries.
-- Reusable substrate exists: ModuleRegistry, TaskTracker, MCPStdioClient, artifact storage and Central Bus. ModuleHost now manages persistent stdio connections and health polling for enabled modules.
-- Phase 0 architecture and contracts are closed in the companion runtime design note. Phase 1 is in progress; the app API, provider settings, UI and Content end-to-end path are still **NOT IMPLEMENTED**.
-- Phase 1 gate remains open until the user can configure provider settings and enable/disable the Content module in the app UI.
+- Reusable substrate exists: ModuleRegistry, TaskTracker, MCPStdioClient, artifact storage and Central Bus. ModuleHost manages persistent stdio connections and health polling for enabled modules.
+- Phase 0 architecture and contracts are closed. **Phase 1 shell/UI/provider/registry is implemented**, and the app-level tracked task path (`brief → route → task → module tool → terminal status`) is implemented and tested with a fake MCP client.
+- **Still pending:** a real Content module end-to-end run with a real provider, and independent app-shell certification. The Phase 1 gate condition “configure provider settings and enable/disable the Content module in the app UI” is satisfied in code/UI; closing the gate still requires the real E2E evidence, not just the UI.
+- Current facts and verify commands: [`docs/STATUS.md`](../STATUS.md).
 
 ## 14. Related Documents
 
