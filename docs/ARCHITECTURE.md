@@ -1,6 +1,6 @@
 # Lab-solocorp-os2.4 — Architecture Overview
 
-> **ขอบเขตและสถานะ:** เอกสารนี้อธิบายโครงสร้าง organization/agent และ Central Bus ที่มีอยู่ ส่วน product architecture เป้าหมายของ local-first SoloCorp App, CEO session, MCP registry และ task workflow ให้ยึด [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md). การประสาน Head-to-Head ภายในแผนกยังใช้ได้; การรับ brief จากมนุษย์และ route งานใน App ถูก implement ใน `solocorp_app` แล้ว (shell/home UI/registry/provider/tracked task path). Primary product direction = PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0 (local-first SoloCorp App, MVP = 1 CEO + department MCPs + registry + task queue). **สถานะปัจจุบัน 2026-11-29:** app shell/UI/registry/provider/tracked task path implemented; real Content module E2E + independent app-shell certification ยัง pending — ดู [`docs/STATUS.md`](STATUS.md). Content Creator Pack Phase 1–3 evidence and Concat host status (enabled + handshake verified 2026-11-07, render not yet proven): see §Content Creator Pack below + [`decisions/ADR-032-concat-host-2026-11-07.md`](../decisions/ADR-032-concat-host-2026-11-07.md) (amended). Counts source of truth: [`docs/STATUS.md`](STATUS.md) / `python3 scripts/report-doc-counts.py` (21 profile dirs, 87 agent files at 2026-11-29) — §Department Profiles counts below (2026-09-27) are historical.
+> **ขอบเขตและสถานะ:** เอกสารนี้อธิบายโครงสร้าง organization/agent และ Central Bus ที่มีอยู่ ส่วน product architecture เป้าหมายของ local-first SoloCorp App, CEO session, MCP registry และ task workflow ให้ยึด [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md). การประสาน Head-to-Head ภายในแผนกยังใช้ได้; การรับ brief จากมนุษย์และ route งานใน App ถูก implement ใน `solocorp_app` แล้ว (shell/home UI/registry/provider/app-level tracked task path). Primary product direction = PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0 (local-first SoloCorp App, MVP = 1 CEO + department MCPs + registry + task queue). **สถานะปัจจุบัน 2026-11-29:** app shell/UI/registry/provider/app-level tracked task path implemented; real Content module E2E + independent app-shell certification ยัง pending — ดู [`docs/STATUS.md`](STATUS.md). Content Creator Pack Phase 1–3 evidence and Concat host status (enabled + handshake verified 2026-11-07, render not yet proven): see §Content Creator Pack below + [`decisions/ADR-032-concat-host-2026-11-07.md`](../decisions/ADR-032-concat-host-2026-11-07.md) (amended). Counts source of truth: [`docs/STATUS.md`](STATUS.md) / `python3 scripts/report-doc-counts.py` (21 profile dirs, 87 agent files at 2026-11-29) — §Department Profiles counts below (2026-09-27) are historical.
 
 > System Architecture for SoloCorp OS
 > Designed: 2026-06-26 | Last Updated: 2026-11-29 | Version: 2.4
@@ -646,7 +646,7 @@ All three: 1080×1920 30fps 90s H.264/AAC 48kHz, −16.0 LUFS, `gate_passed: fal
 
 - Degraded publication: **NO-GO** pending architect D1 waiver + real degraded render on throwaway campaign (Phase 3 completion record; degraded render can never present as clean pass).
 - Concat render proof: MCP handshake is verified (2026-11-07) but `render_campaign_with_concat` has never been run on this host — no render proof; fallback if the handshake fails is Option 1 disable.
-- Certification: app-shell D3/D4 not passed (operational E2E runs, not independent D3/D4); department certifications are tracked in `profiles/CERTIFICATION-REGISTRY.md` (`content-creator`, `product`, `legal` D3; `axis-status` D4). The app shell/registry/provider/tracked task path are implemented in `solocorp_app`; real Content module E2E is still pending. See `docs/STATUS.md`.
+- Certification: app-shell D3/D4 not passed (operational E2E runs, not independent D3/D4); department certifications are tracked in `profiles/CERTIFICATION-REGISTRY.md` (`content-creator`, `product`, `legal` D3; `axis-status` D4). The app shell/registry/provider/app-level tracked task path are implemented in `solocorp_app`; real Content module E2E is still pending. See `docs/STATUS.md`.
 
 ---
 
@@ -668,7 +668,7 @@ Decision Records (ADRs) in the `decisions/` directory:
 ## Sources & References
 
 - **Repository:** `Lab-solocorp-os2.4` (Private — Dr-SoloDev)
-- **App shell:** `solocorp_app/` — local-first UI, provider settings, module registry, tracked task path
+- **App shell:** `solocorp_app/` — local-first UI, provider settings, module registry, app-level tracked task path
 - **Current status:** [`docs/STATUS.md`](STATUS.md) — facts, inventory, certification snapshot
 - **OpenCode Profiles:** `profiles/` — Department Heads + Specialist agents
 - **Worker Service:** `workers/agent_worker_service.py` — Queue-to-agent runtime

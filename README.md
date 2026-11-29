@@ -52,7 +52,7 @@ This repository is a **pre-release**. **v2.4.0 is the product-pack line** (CFO, 
 > **License:** [MIT](LICENSE) — use, modify, and sell copies freely. Keep the copyright notice.
 > ⭐ If this helped you, **star the repo** and share your team in [Discussions](https://github.com/Dr-SoloDev/Lab-solocorp-os2.4/discussions).
 
-> **Current product direction (2026-11-29):** build a local-first SoloCorp App with one CEO experience, optional department MCPs, a module registry, and a task queue. Department MCPs remain independently usable from external MCP clients (PRD FR-07). The **app shell, home UI, module registry, provider settings and tracked task path are implemented** in `solocorp_app`; the real Content module end-to-end run and independent app-shell certification are still pending. The app remains pre-release, not a delivered MVP. Source of truth: [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md) · current facts: [`docs/STATUS.md`](docs/STATUS.md).
+> **Current product direction (2026-11-29):** build a local-first SoloCorp App with one CEO experience, optional department MCPs, a module registry, and a task queue. Department MCPs remain independently usable from external MCP clients (PRD FR-07). The **app shell, home UI, module registry, provider settings and app-level tracked task path are implemented** in `solocorp_app`; the real Content module end-to-end run and independent app-shell certification are still pending. The app remains pre-release, not a delivered MVP. Source of truth: [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md) · current facts: [`docs/STATUS.md`](docs/STATUS.md).
 
 ---
 
@@ -124,7 +124,7 @@ SoloCorp answers with named ownership, a Two-Tier control/data split, and tools 
 
 ## What is actually in the tree
 
-Counts verified 2026-11-29 (`origin/main` c3a8988). Regenerate with `python3 scripts/report-doc-counts.py`.
+Counts verified 2026-11-29 (PR base `origin/main` c3a8988). Regenerate with `python3 scripts/report-doc-counts.py`.
 
 | Item | Count | Source of truth | Verify |
 |:-----|:-----:|:----------------|:-------|
@@ -226,7 +226,7 @@ Local-only renderer: Piper + FFmpeg CLI (6×15s/10×10s, per-step/fallback/lock)
 
 ## The Team
 
-**On this chart: 18 named Heads.** Profile directories in the tree: **21** (includes `02-coo` and `cto`; see [`profiles/INDEX.md`](profiles/INDEX.md)). Specialist headcount is not printed here until a manifest exists.
+**Historical chart:** the table below is a 20-row historical view; the current roster has **21 profile directories** (includes `02-coo` and `cto`). See [`profiles/INDEX.md`](profiles/INDEX.md). Specialist headcount is not printed here until a manifest exists.
 
 | # | Department | Head | Scope |
 |:--:|:-----------|:-----|:------|
@@ -263,7 +263,7 @@ No percent bars. A row marked **In tree** means the files exist. It does not mea
 |:------|:--------|:-------:|:-------|
 | Foundation | ADRs + CEO profile + architecture docs | v0.1–v0.2 | In tree |
 | Pipeline agents | Architect-side pipeline agent files | v0.3 | In tree |
-| Department profiles | 21 directories, 18 charted above | v0.5 | In tree |
+| Department profiles | 21 directories; historical chart below | v0.5 | In tree |
 | Sub-agent teams | `team/*.SOUL.md` under most profiles | v0.6.1 | Partial — Content Creator has none |
 | Central Bus | `central_bus/` FastAPI daemon, SQLite + JSONL compat (`use_sqlite` switch) | v0.6 | In tree, pre-release |
 | Dashboard + compliance | Pipeline dashboard + audit UI | v0.7 | Planned |

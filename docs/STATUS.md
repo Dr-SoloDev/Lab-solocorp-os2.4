@@ -1,7 +1,7 @@
 # SoloCorp OS — Current State (2026-11-29)
 
 **Scope:** single source of truth for the facts that README, ARCHITECTURE, AGENTS and the PRD link to.
-**Snapshot:** `origin/main` at `c3a8988` (PR #55 merged).
+**Snapshot:** docs branch based on `origin/main` at `c3a8988` (PR #55 merged).
 **Regenerate inventory:** `python3 scripts/report-doc-counts.py`
 
 ---
