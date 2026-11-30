@@ -457,11 +457,11 @@ def cfo_runway(months: int = 3) -> str:
             if not isinstance(row, dict):
                 continue
             amount = _usd(row.get("amount_usd"))
-            subs_monthly += (
-                amount
-                if str(row.get("cycle", "monthly")).lower() == "monthly"
-                else amount / 12
-            )
+            cycle = str(row.get("cycle") or "monthly").lower()
+            # Monthly and unknown cycles count at face value; only a declared
+            # yearly cycle is normalised. cfo_subscriptions flags the unknown
+            # ones; runway must not quietly divide them by 12 (D3 finding).
+            subs_monthly += amount / 12 if cycle == "yearly" else amount
         subs_monthly = round(subs_monthly, 2)
 
         llm_rows, _ = _llm_entries()

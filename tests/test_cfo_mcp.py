@@ -165,6 +165,13 @@ def test_runway_uses_all_components(finance) -> None:
     assert data["runway_months"] > 5
 
 
+def test_runway_counts_unknown_cycles_as_monthly(finance) -> None:
+    """D3 finding: a 'weekly' cycle was divided by 12 in runway but not in subscriptions."""
+
+    data = _payload(cfo_mcp.cfo_runway(3))
+    assert data["components"]["subscriptions_monthly_usd"] == 40  # A 20 + A 120/12 + B 10
+
+
 def test_runway_without_cash_is_insufficient_data(finance) -> None:
     budget = json.loads((finance / "budget.json").read_text())
     budget["cash_balance_usd"] = 0
