@@ -35,7 +35,10 @@ def _git_out(args: list[str]) -> str:
     return _git(args, check=True).stdout.strip()
 
 
-_BRAIN_DIRS = ("brain/", "memory/", "bus/", ".claude/", "decisions/")
+# Phase 3 (2026-11-30): bus/ (747 tracked files) and decisions/ (ADR
+# governance) were removed. Auto-committing raw bus artifacts mixed media
+# into log commits, and ADRs must go through review, not an L4 loop.
+_BRAIN_DIRS = ("brain/", "memory/", ".claude/")
 
 
 def _is_brain_path(path: str) -> bool:

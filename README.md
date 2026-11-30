@@ -192,15 +192,20 @@ Full design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Behavior map: [`rul
 ### Loop Runner (cron auto-pilot)
 
 ```bash
-*/30 * * * * cd /data/projects/Lab-solocorp-os2.4 && .venv/bin/python -m loop_runner.main >> logs/loop_runner_cron.log 2>&1
+# production line (pinned 2026-11-30): brain git ops run in the dedicated worktree
+*/30 * * * * cd /data/projects/Lab-solocorp-os2.4 && \
+  SOLOCORP_REPO=$HOME/.opencode/worktrees/brain-auto SOLOCORP_BRAIN_BRANCH=brain/auto \
+  .venv/bin/python -m loop_runner.main >> logs/loop_runner_cron.log 2>&1
 ```
 
 | Loop | Level | Interval | Action |
 |:-----|:-----:|:---------|:-------|
 | daily_brief | L1 | 20h | Finance + brain → stdout report |
 | subscription_audit | L4 | 30d | Scan recurring charges and subscriptions |
-| brain_auto_commit | L4 | 1h | Git commit brain files when changes detected |
+| brain_auto_commit | L4 | 1h | Commit brain/memory files; refuses an ambient branch; pushes `brain/auto` |
+| brain_merge | L4 | 2h | Merge `brain/auto` → `main`; raises on conflict, rejected push, or drift |
 | pipeline_executor | L4 | 30m | Pull queue → LLM execute → update status |
+| media_daily / news_daily / creator_daily | L4 | date-gate | Content/news/creator daily prep (approved-only, gate enforced) |
 
 Source: `loop_runner/` (`runner.py`, `main.py`, `loops/`).
 

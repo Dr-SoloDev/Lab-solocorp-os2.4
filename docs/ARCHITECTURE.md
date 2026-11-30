@@ -16,7 +16,7 @@
 5. [Department Profiles (historical 19; current roster 21)](#department-profiles)
 6. [Specialist Sub-Agents (62+)](#specialist-sub-agents)
 7. [Communication Protocols](#communication-protocols)
-8. [Loop Runner](#loop-runner) (4 Loops)
+8. [Loop Runner](#loop-runner) (8 Loops)
 9. [Agent Worker Service](#agent-worker-service)
 10. [LLM Provider](#llm-provider)
 11. [Open Design Integration](#open-design-integration) (Deprecated)
@@ -489,13 +489,14 @@ without human intervention.
   └── loops/
       ├── daily_brief.py         L1 — CEO morning report (finance+brain)
       ├── subscription_audit.py  L4 — CFO monthly subscription scan
-      ├── brain_auto_commit.py   L4 — Auto-commit brain/memory files
+      ├── brain_auto_commit.py   L4 — Commit brain files → brain/auto
+      ├── brain_merge.py         L4 — Merge brain/auto → main + drift detector
       └── pipeline_executor.py   L4 — Pull queue → LLM execute → update status
 ```
 
 **Cron:** `*/30 * * * * cd /data/projects/Lab-solocorp-os2.4 && .venv/bin/python -m loop_runner.main >> logs/loop_runner_cron.log 2>&1` (installed 2026-09-27; was missing → scheduler silent 2026-08-26–09-27)
 
-**Loops (2026-09-28):** daily_brief (20h) · subscription_audit (30d) · brain_auto_commit (1h) · pipeline_executor (30m) · **media_daily (date-gate ≥06:00, ≤2 segs/day, approved-only)** — fires Flow generations via `workers/flowkit_bridge.py` (dormant until Pro Day-1), logs `bus/media/credits.md`, alerts inbox `__human__` on failure.
+**Loops (2026-11-30):** daily_brief (20h) · subscription_audit (30d) · brain_auto_commit (1h, pinned to `brain/auto`) · **brain_merge (2h — merges `brain/auto` → `main`; conflict/drift = FAIL)** · pipeline_executor (30m) · **media_daily (date-gate ≥06:00, ≤2 segs/day, approved-only)** — fires Flow generations via `workers/flowkit_bridge.py` (dormant until Pro Day-1), logs `bus/media/credits.md`, alerts inbox `__human__` on failure.
 
 **Reliability (2026-09-27):** `main.py` has fcntl single-flight lock (overlapping runs SKIP) + `--dry-run` flag. Loops fetch Bus via `X-API-Key` header with JSON body `{"agent_id":…, "keys":["*"]}` and normalize fact shape `{key,value}` → `{id,content}` (fail-open). busd accepts `X-API-Key` primary + legacy `Authorization: Bearer` compat until 2026-10-04.
 
