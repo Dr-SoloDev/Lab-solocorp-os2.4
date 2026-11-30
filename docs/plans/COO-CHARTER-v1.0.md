@@ -16,8 +16,8 @@ COO (กิจ / Kit) = **L3 Gatekeeper** ของ Control Layer — กรอ�
 | **L5** | Owner (Dr.solodev) | วิสัยทัศน์ · โครงสร้างองค์กร · Core Product · อนุมัติขั้นสุดท้าย |
 | **L4** | CEO (เทอโบ) | กลยุทธ์ · ลำดับความสำคัญข้ามแผนก · ตัดสินเมื่อขัดแย้ง |
 | **L3** | COO (กิจ) | Daily ops · workflow verification · gatekeeper L1–L3 · handoff governance |
-| **L2** | Heads — **4 operational** (CTO · Content · Product · Legal) | คุณภาพงานในแผนก · ส่งสถานะใน Control Layer |
-| **L2 (designated)** | Heads ของ **6 planned** (COO · CFO · CMO · Sales · Support · Web3) | **ยังไม่มี MCP = ยังไม่อยู่ในลูปปฏิบัติการ** · มีสิทธิ์เมื่อผ่าน D1–D4 และมี MCP ของตัวเอง |
+| **L2** | Heads — **5 operational** (CTO · Content · Product · Legal · COO) | คุณภาพงานในแผนก · ส่งสถานะใน Control Layer |
+| **L2 (designated)** | Heads ของ **5 planned** (CFO · CMO · Sales · Support · Web3) | **ยังไม่มี MCP = ยังไม่อยู่ในลูปปฏิบัติการ** · มีสิทธิ์เมื่อผ่าน D1–D4 และมี MCP ของตัวเอง |
 | **L1** | Specialists (sub-agents) | ลงมือทำงาน · ส่งไฟล์ผ่าน **mailbox ของแผนก** (ไม่ถือ `bus_mcp`) |
 
 > หมายเหตุ: `04-orchestrator` ไม่ใช่หัวหน้าแยก — เป็น **function ภายใน COO** (B2)

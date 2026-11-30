@@ -7,8 +7,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`34599ee`** (P1 + CTO real + department runtime merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `34599ee` สะอาด · `brain/auto` @ `34599ee`
+- `origin/main` = **`e12fd19`** (org model + COO D1–D4 + **wiring/operational** merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `e12fd19` สะอาด · `brain/auto` @ `e12fd19`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -48,6 +48,75 @@
 
 > ยังไม่ผ่าน: CTO = D2 (ไม่ใช่ D3) · `engineering_build_*` ไม่ implement จริง · Desktop session ต้อง reconnect หลัง restart MCP
 
+
+### CTO MCP — D3 ปิดแล้ว (2026-11-30)
+
+| งาน | หลักฐาน |
+|:--|:--|
+| D1 (เดิมไม่มี — มีแต่ D1 ของ cto-triage) | `docs/certification/D1-cto-mcp.md` (PR #71) |
+| D2 | `verify-runtime-proof.py --cto` **15/15** · `tests/test_cto_real.py` **15 passed** |
+| **D3** — 33 เคส ผ่าน MCP stdio จริง ประกาศ expected ก่อนเรียก | `scripts/d3_cto_eval.py` · **33 PASS / 0 FAIL / 0 SKIP** · `docs/certification/D3-cto-2026-11-30.md` · `bus/evidence/2026-11-30/d3-cto/` |
+| ผู้ตรวจอิสระ `pipeline-auditor` 3 รอบ → **PASS + เซ็น D3** | `checker-report-final.md` · replay exit 0 · 11/12 product hashes |
+| ปิด finding F1 (A7 ยิงก่อนประกาศ) · F2 (R3 หลวม) · masking (R3 อ่าน DB ทั้งก้อน) | R3 scope `created_at >= run start` · mutate `engineering_module.py:48` → E4/Q3/R3 แดง |
+| registry | `profiles/CERTIFICATION-REGISTRY.md` → cto MCP **D1–D4 ✅ ครบ** |
+
+> ยังไม่รับรอง: `engineering_build_*` / `code_review` คืน `not_implemented` โดยเจตนา (E4–E6 ยืนยัน) · concurrency ไม่ได้ทดสอบ · D4 ยังไม่ทำ
+
+
+### CTO MCP — D4 ปิดแล้ว (2026-11-30)
+
+| งาน | หลักฐาน |
+|:--|:--|
+| Runbook rev2 | `docs/runbooks/CTO-MCP.md` — 4 คำสั่ง + ตัวเลข/exit code · stdio ตัวอย่าง · troubleshooting 9 อาการ · non-goals |
+| ผู้ตรวจอิสระ `Reality Checker` (ไม่เคยเห็นงาน) | เดินตามโดยไม่ใบ้: **4/4 คำสั่ง exit 0** · `15 passed` · `15/15` · `VERIFY PASSED` · `33/33` · tree สะอาด |
+| Finding ที่ผู้ตรวจจับได้ | **F1** §3 เดิม replay หลัง fresh eval → drift detector ไม่ทำงาน · **F2** อ้าง evidence dir ที่ยังไม่มี · **F3** `cd` path ตายตัว |
+| ปิด finding | rev2: baseline จาก `git show HEAD:…` และ replay **ก่อน** fresh eval · mutated baseline (`A1 PASS→FAIL`) → exit 1 พิสูจน์ว่า detector ไม่หลอก |
+| หลักฐาน | `bus/evidence/2026-11-30/d4-cto/` (report 2 รอบ + logs 14 ไฟล์) |
+| PR | #72 (merged `c5e570f`) |
+
+
+
+### COO — D1 + D2 ปิดแล้ว (2026-11-30)
+
+| งาน | หลักฐาน |
+|:--|:--|
+| Owner อนุมัติ charter | `docs/plans/COO-CHARTER-v1.0.md` **APPROVED** · decision matrix (อนุมัติโดยข้อยกเว้น) |
+| D1 scope | `docs/certification/D1-coo-mcp.md` — 7 tools · hard stops · orchestrator เป็น function ใต้ COO (B2) |
+| D2: busd บังคับกฎ (B1b) | `handoffs` table + `/v1/handoff` (policy/create/list/get/ack/sla) + `/v1/escalations` |
+| D2: COO MCP | `axis_mcp/coo.py` — ไม่ถือไบต์ artifact · bus ล่มรายงานไม่ throw |
+| หลักฐาน D2 | `scripts/verify-coo.py` **13/13 · exit 0** · `bus/evidence/2026-11-30/d2-coo/` |
+| tests | handoff 15 + coo 9 · full suite **1624 passed** |
+| D3: 27 เคส ผ่าน MCP + busd จริง | `scripts/d3_coo_eval.py` **27 PASS / 0 FAIL** · `docs/certification/D3-coo-2026-11-30.md` · `bus/evidence/2026-11-30/d3-coo/` |
+| ผู้ตรวจอิสระ 2 รอบ → PASS | รอบ 1 **NEEDS WORK** (evidence ข้าม tree) → re-run บน branch 8/8 hashes → รอบ 2 PASS · sign-off ใน §8 |
+| D4 runbook + ผู้ตรวจอิสระ 3 รอบ | `docs/runbooks/COO-MCP.md` · `Reality Checker` **4/4 exit 0** · sign-off ใน §10 · `bus/evidence/2026-11-30/d4-coo/` |
+| **COO ครบ D1–D4** | registry: coo MCP D1✅ D2✅ D3✅ **D4✅** |
+| PR | #74 (D2) + #75 (D3) + #76 (D4) merged `ce78606` |
+
+**Wiring ปิดแล้ว (2026-11-30):** registry 8 modules · opencode 7 servers · COO operational (5 dept)
+· busd รีสตาร์ท (user unit) → `/v1/handoff/policy` = 5 แผนก · heartbeat 8/8 · D2 13/13 · D3 27/27
+· **live check จาก session:** `coo_bus_policy` = handoff/1 (5 dept) · `coo_daily_digest` = ok (queue 0)
+
+**ถัดไป (เรียงตาม ADR-041 §D5):**
+1. **Security debt:** per-department API keys → ปิดช่อง "ack identity advisory"
+2. Cleanup: `department_mcp` ยัง list 21 profile dirs (มี classification แล้ว) → org view เต็มรูปแบบ
+3. แผนกถัดไป: **CFO** หรือ **Sales** (เลือกตามความเสี่ยง/รายได้)
+
+### Org model ล็อกแล้ว — 1 MCP = 1 แผนก (2026-11-30)
+
+| งาน | หลักฐาน |
+|:--|:--|
+| Owner decision (L5) + ADR-041 | `decisions/ADR-041-one-mcp-one-department.md` |
+| **Single source of truth** | `config/departments.json` — 5 operational · 5 planned · 7 function ใต้ CTO · support layers · bridge มีวันหมดอายุ |
+| Guard กันตัวเลขเพี้ยน | `tests/test_departments_map.py` 8 tests (operational ต้องมี MCP · planned ห้ามมี · ห้าม module ที่ถูกยุบกลับมา · profile ครบ 21 · CTO ต้องถือ tech ครบ 7) |
+| ถอดของซ้ำ | `engineering` + `qa` ออกจาก registry (**9 → 7**) |
+| `departments` MCP | เปลี่ยนบทบาทเป็น org directory (read-only bridge, expires 2027-01-31) + รายงาน `classification` |
+| INDEX/STATUS | ชี้ที่แผนที่ ไม่นับ 21 เอง |
+| CI | PR #73 merged `711bd7c` · full suite **1599 passed, 1 skipped** |
+
+**Operational (4):** CTO (ครอบ architect/engineering/design/ui/qa/neteng/cybersec) · Content · Product · Legal
+**Planned (6):** COO · CFO · CMO · Sales · Support · Web3
+**คิวถัดไป:** COO MCP D1→D4 (ยังไม่เริ่ม — รอเริ่มงานรอบใหม่) · คลังกำลังพลสำหรับ planned dept: `/home/drsolodev/projects/agency-agents`
+
 ### P0 house-audit ปิดแล้ว (2026-11-30)
 
 | งาน | หลักฐาน |
@@ -78,8 +147,9 @@
 4. เฝ้าผลรอบแรกของ cron ใหม่: `brain_merge` (ทุก 2 ชม.) และ monthly verify (1 ธ.ค. 09:00)
 5. (optional) Model health chain ผ่านจริง 5/5; candidate 37 ตัวยังไม่เพิ่ม — เพิ่มเมื่อต้องการ
 6. (optional) model chain refresh — 37 candidates ยังไม่เพิ่ม; 5/5 ที่มีอยู่ผ่านจริง
-7. **CTO D3** — ยังไม่มีตารางประเมิน ≥20 งานสำหรับ `cto` MCP (D2 = runtime proof แล้ว)
-8. **engineering_build_*** — ยังไม่ implement จริง (คืน `not_implemented` + route)
+7. **COO MCP** — D1–D4 ✅ + wiring ✅ · operational แล้ว · ถัดไป per-dept API keys / CFO หรือ Sales
+8. **engineering_build_*** — ยังไม่ implement จริง (คืน `not_implemented` + route) — ต้องมีการตัดสินใจว่าจะสร้าง codegen หรือไม่
+9. **เก็บกวาด runtime labels** — `department_mcp` ยัง list 21 profile dirs (มี `classification` แล้ว) ให้เปลี่ยนเป็น org view เต็มรูปแบบในรอบถัดไป
 
 ### 🔁 หลัง restart MCP (2026-11-30)
 
@@ -96,7 +166,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 34599ee หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น e12fd19 หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 

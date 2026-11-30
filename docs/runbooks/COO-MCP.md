@@ -62,7 +62,7 @@ python scripts/d3_coo_eval.py
 
 ## 4. MCP client (stdio)
 
-ยังไม่ wiring ใน `opencode.jsonc` (จะทำหลัง D4) — fragment สำหรับ client:
+wiring แล้วใน `opencode.jsonc` (PR #77) — fragment อ้างอิงสำหรับ client อื่น:
 
 ```jsonc
 "coo": {
@@ -158,7 +158,7 @@ git checkout -- bus/evidence/2026-11-30/d2-coo bus/evidence/2026-11-30/d3-coo do
 - **Ack identity เป็น advisory** — busd ยืนยัน client (API key) ไม่ใช่แผนก; per-department key เป็นงานแยก
 - dispatch **ไม่ idempotent** (ยังไม่มี dedupe key)
 - concurrency ไม่ได้ทดสอบ
-- COO **ยังไม่ wiring** registry/opencode — D4 นี้รับรองเฉพาะการรัน/ตรวจ
+- COO **wiring แล้ว** (registry + opencode, PR #77) — D4 นี้รับรองการรัน/ตรวจ ไม่ได้แปลว่า per-department key พร้อม
 - ไม่ใช่ gate อนุมัติ: งบ (CFO) · กฎหมาย (Legal) · publish · ใบรับรอง D3/D4 · L4/L5 ยังอยู่ที่เจ้าของเดิม
 
 ## 9. Replay evidence
@@ -180,5 +180,5 @@ git checkout -- bus/evidence/2026-11-30/d2-coo bus/evidence/2026-11-30/d3-coo do
 | §5 check | รายชื่อ 5 แผนกตรงกับ `config/departments.json` และ runtime policy |
 | Restore | §6 คืนทั้ง D2 + D3 → `git status` ว่าง |
 | Rounds | 1 **NEEDS WORK** (§4 crash) · 2 PASS + F7 · 3 ปิด F7 · 4 PASS บน 5 แผนก |
-| Post-sign edits | §7 (ชื่อเคสที่เปลี่ยน) + §10 metadata — ไม่กระทบ §2–§6 |
+| Post-sign edits | §4/§8 ปรับถ้อยคำ "wiring แล้ว" ตาม PR #77 · §7 ชื่อเคส · §10 metadata — ขั้นตอน/ตัวเลขไม่เปลี่ยน |
 | Verdict | **PASS** — `Reality Checker subagent · af01364 · 4/4 commands exit 0 · PASS` |
