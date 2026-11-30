@@ -20,6 +20,7 @@ import json
 import math
 import os
 import re
+import unicodedata
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -150,11 +151,16 @@ def _single_line(value: Any, field: str) -> str:
 
     A newline inside objective/audience/insight can inject a heading or a fake
     "Status: approved" line into the handoff artifact, so it is refused rather
-    than silently collapsed: the caller must send one line per field.
+    than silently collapsed: the caller must send one line per field. Python's
+    splitlines() covers \\v, \\f, \\x1c-\\x1e, \\x85, U+2028 and U+2029, and the
+    category check catches every remaining control/line/paragraph separator.
     """
 
     text = str(value or "").strip()
-    if any(character in text for character in ("\r", "\n", "\t", "\x00")):
+    if text and (
+        len(text.splitlines()) != 1
+        or any(unicodedata.category(ch) in {"Cc", "Zl", "Zp"} for ch in text)
+    ):
         raise CmoError("invalid_text", f"{field} must be a single line")
     return text
 
@@ -327,8 +333,20 @@ def cmo_content_brief(
         # brief must not silently claim a voice the contract cannot confirm.
         brand = _validated_brand(_read_json(_marketing_dir() / "brand.json"))
         voice = brand["voice"]
-        voice_attrs = ", ".join(voice["attributes"]) or "(not set)"
-        avoid = ", ".join(voice["avoid"]) or "(not set)"
+        voice_attrs = (
+            ", ".join(
+                _single_line(item, f"brand.json voice.attributes[{index}]")
+                for index, item in enumerate(voice["attributes"])
+            )
+            or "(not set)"
+        )
+        avoid = (
+            ", ".join(
+                _single_line(item, f"brand.json voice.avoid[{index}]")
+                for index, item in enumerate(voice["avoid"])
+            )
+            or "(not set)"
+        )
 
         slug = _slug(objective)
         brief_id = f"brief-{slug}-{uuid.uuid4().hex[:8]}"

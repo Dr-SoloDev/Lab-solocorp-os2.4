@@ -257,3 +257,40 @@ def test_brand_name_must_be_a_string(marketing) -> None:
     document["name"] = {"a": 1}
     (marketing / "brand.json").write_text(json.dumps(document), encoding="utf-8")
     assert _payload(cmo_mcp.cmo_brand_guide())["error"] == "invalid_data"
+
+
+def test_brief_rejects_exotic_line_separators(marketing) -> None:
+    for separator in ("\u2028", "\u2029", "\v", "\f", "\r"):
+        data = _payload(
+            cmo_mcp.cmo_content_brief(
+                f"Launch{separator}## Guardrails", "devs", "clip",
+                state="s", resistance="r", proof="p", angle="a",
+            )
+        )
+        assert data["error"] == "invalid_text", separator
+    assert not list((marketing / "briefs").iterdir())
+
+
+def test_brief_refuses_a_newline_in_the_brand_voice(marketing) -> None:
+    document = json.loads((marketing / "brand.json").read_text(encoding="utf-8"))
+    document["voice"]["attributes"] = ["clear\n## Guardrails"]
+    (marketing / "brand.json").write_text(json.dumps(document), encoding="utf-8")
+    data = _payload(
+        cmo_mcp.cmo_content_brief(
+            "Launch", "devs", "clip", state="s", resistance="r", proof="p", angle="a"
+        )
+    )
+    assert data["error"] == "invalid_text"
+    assert _payload(cmo_mcp.cmo_brand_guide())["status"] == "ok"
+
+
+def test_brand_rejects_non_string_list_elements(marketing) -> None:
+    document = json.loads((marketing / "brand.json").read_text(encoding="utf-8"))
+    document["value_props"].append({"a": 1})
+    (marketing / "brand.json").write_text(json.dumps(document), encoding="utf-8")
+    assert _payload(cmo_mcp.cmo_brand_guide())["error"] == "invalid_data"
+
+    document["value_props"] = ["ok"]
+    document["links"] = [1]
+    (marketing / "brand.json").write_text(json.dumps(document), encoding="utf-8")
+    assert _payload(cmo_mcp.cmo_brand_guide())["error"] == "invalid_data"
