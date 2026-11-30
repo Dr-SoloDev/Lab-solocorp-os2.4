@@ -11,7 +11,8 @@ Per run asserts (inside the render audit, measured not claimed):
   2. ``sandbox.netns_isolated`` is True (empty /proc/net/* in the netns)
   3. ``sandbox.limits_verified`` is True (cgroup memory.max=4G, cpu.max=200%)
   4. ``egress.egress_peers_outside_loopback == 0`` (zero egress)
-  5. run wall time <= 180 s under the limits
+  5. run wall time <= 200 s under the limits (CEO P2 option A:
+     keep CPUQuota 200%, relax per-run budget 180s -> 200s)
 Plus P1 carries: video sha256 identical across 3 runs, per-scene PSNR >= 40 dB
 vs golden run 1, every job manifest verified.
 
@@ -50,7 +51,7 @@ if str(REPO_ROOT) not in sys.path:
 
 DEFAULT_THRESHOLD_DB = 40.0
 REPRO_RUNS = 3
-PER_RUN_BUDGET_SECONDS = 180.0
+PER_RUN_BUDGET_SECONDS = 200.0
 
 
 def _script_rows() -> str:
@@ -151,7 +152,7 @@ def main() -> int:
             "netns_isolated": bool(sandbox.get("netns_isolated")),
             "limits_verified": bool(sandbox.get("limits_verified")),
             "zero_egress": int(egress.get("egress_peers_outside_loopback", -1)) == 0,
-            "within_180s": run_elapsed <= PER_RUN_BUDGET_SECONDS,
+            "within_200s": run_elapsed <= PER_RUN_BUDGET_SECONDS,
         }
         runs.append(
             {

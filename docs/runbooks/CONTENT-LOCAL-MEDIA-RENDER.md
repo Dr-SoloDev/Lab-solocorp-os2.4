@@ -264,7 +264,8 @@ captions. The synth bed is a local placeholder, not licensed music.
   P2 evidence records the real `memory.swap.max` value.
 - **Evidence harness (`scripts/verify_p2_sandbox.py`):** 3× real
   sandboxed renders on an isolated bus (never production), each
-  asserting launcher/netns/limits/zero-egress/≤180s, plus sha 3/3,
+  asserting launcher/netns/limits/zero-egress/≤200s (CEO P2 option A:
+  keep CPUQuota 200%, relax 180s → 200s), plus sha 3/3,
   per-scene PSNR ≥ 40 dB vs golden run 1, and 3/3 manifest verify.
   ```bash
   P2_SANDBOX_ROOT=/tmp/opencode/axis-p2-sandbox-001 \
