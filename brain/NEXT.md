@@ -7,8 +7,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`abfa058`** (P1 skills/config merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `abfa058` สะอาด · `brain/auto` @ `abfa058`
+- `origin/main` = **`34599ee`** (P1 + CTO real + department runtime merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `34599ee` สะอาด · `brain/auto` @ `34599ee`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -28,6 +28,25 @@
 - watchdog ตรวจชื่อโมเดลทุก 5 นาที · ตรวจจริงเดือนละครั้ง (วันที่ 1, 09:00)
 - `agent_worker` cron ปิด (เปิดคืน = uncomment บรรทัดใน crontab)
 - backups: `~/.opencode/crontab-backup-20261130.txt` (ก่อน pin) · `~/.opencode/crontab-before-levelbc-20261130.txt` (ก่อน B/C)
+
+
+### CTO MCP + Department runtime ปิดแล้ว (2026-11-30)
+
+| งาน | หลักฐาน |
+|:--|:--|
+| **CTO MCP เคยเป็น shell** — ไม่มีโค้ดไหนเขียน `tool_calls`/`build_artifacts`/`qa_evidence`; `qa_run_test` คืน "passed" โดยไม่รันอะไร; health hardcode | PR #69 |
+| recorder ครอบทุก tool → 1 แถว/ครั้ง (input/output/status/error) · `not_implemented` ไม่ถูกกลบ | `axis_mcp/cto/shared/recorder.py` · 3 tests |
+| `qa_run_test` รัน pytest จริงจาก allowlist `config/cto-qa-suites.json` + evidence sha256 + แถว `qa_evidence` | exit 0 · ไฟล์ตรง hash |
+| `architect_pipeline_define` persist + `architect_pipeline_get` | `central_bus/cto-pipelines.json` |
+| `engineering_build_*`/`code_review` = `not_implemented` (ไม่แกล้ง ok) · เพิ่ม `engineering_register_artifact` | 4 tests |
+| `unified_technical_health` probe DB + cache + usage — **fail ได้** | `checks: db/cache/modules` |
+| generic `departments` MCP — identity/roster/module/bus I/O ครบ 21 แผนก | `axis_mcp/departments/department_mcp.py` · `profile_data.py` |
+| registry 5 → 9 modules (+`departments`, `product`, `legal`, `cto`) · heartbeat 9/9 connected | `config/module-registry.json` |
+| `heartbeat()` ใช้ `portable_command()` → worktree ไม่มี `.venv` ไม่พังทั้งกระดาน | 9/9 connected |
+| หลักฐานรวม | `scripts/verify-runtime-proof.py` → departments 21/21 · cto 15/15 · PASS · evidence `bus/evidence/runtime-proof-20261130T063545Z.json` |
+| **ops gotcha:** `restart-mcp.sh --yes` แล้ว host ไม่ reconnect เอง | PR #70 · reconnect ด้วย `/api/experimental/mcp/<s>/connect?location[directory]=$PWD` |
+
+> ยังไม่ผ่าน: CTO = D2 (ไม่ใช่ D3) · `engineering_build_*` ไม่ implement จริง · Desktop session ต้อง reconnect หลัง restart MCP
 
 ### P0 house-audit ปิดแล้ว (2026-11-30)
 
@@ -59,11 +78,25 @@
 4. เฝ้าผลรอบแรกของ cron ใหม่: `brain_merge` (ทุก 2 ชม.) และ monthly verify (1 ธ.ค. 09:00)
 5. (optional) Model health chain ผ่านจริง 5/5; candidate 37 ตัวยังไม่เพิ่ม — เพิ่มเมื่อต้องการ
 6. (optional) model chain refresh — 37 candidates ยังไม่เพิ่ม; 5/5 ที่มีอยู่ผ่านจริง
+7. **CTO D3** — ยังไม่มีตารางประเมิน ≥20 งานสำหรับ `cto` MCP (D2 = runtime proof แล้ว)
+8. **engineering_build_*** — ยังไม่ implement จริง (คืน `not_implemented` + route)
+
+### 🔁 หลัง restart MCP (2026-11-30)
+
+`bash scripts/restart-mcp.sh --yes` จะ kill generation แต่ **host ไม่ reconnect เอง** — ต้องสั่งต่อ:
+
+```bash
+D=$PWD
+for s in cto departments axis-status central-bus content-creator; do
+  opencode api post "/api/experimental/mcp/$s/connect?location[directory]=$D"
+done
+opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected ครบ
+```
 
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น abfa058 หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 34599ee หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
