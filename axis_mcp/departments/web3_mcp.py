@@ -18,6 +18,7 @@ import json
 import math
 import os
 import re
+import unicodedata
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -47,6 +48,7 @@ UNLIMITED = {"unlimited", "max", "uint256_max", "infinite"}
 STALE_DAYS = 90
 LOW_LIQUIDITY_USD = 100_000
 MAX_NOTE = 500
+MAX_SUBJECT = 200
 _EVM_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
 _SELECTOR_RE = re.compile(r"^0x[0-9a-fA-F]{8}$")
 _B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
@@ -150,18 +152,74 @@ def _chains(config: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return normalized
 
 
+def _visible_text(text: str) -> str:
+    """Drop format/control and combining marks, then apply NFKC.
+
+    A key pasted with a zero-width space, a BOM or a combining accent is still
+    a key. Marks are removed before NFKC so an accent cannot compose with the
+    preceding character and hide one base58/hex symbol.
+    """
+
+    raw = str(text or "")
+
+    def strip_cm(value: str) -> str:
+        return "".join(
+            ch for ch in value if unicodedata.category(ch)[0] not in {"C", "M"}
+        )
+
+    return strip_cm(unicodedata.normalize("NFKC", strip_cm(raw)))
+
+
 def _secret_like(text: str) -> bool:
-    stripped = text.strip()
-    if re.fullmatch(r"[0-9a-fA-F]{64}", stripped):
+    visible = _visible_text(text)
+    lowered = visible.strip().strip("\"'`").lower()
+    if lowered.startswith(("private", "privkey", "seed", "mnemonic", "secret")):
         return True
-    words = stripped.split()
-    if len(words) in {12, 15, 18, 21, 24} and all(word.isalpha() for word in words):
+    words = re.findall(r"[A-Za-z]+", visible)
+    if len(words) in {12, 15, 18, 21, 24}:
         return True
-    lowered = stripped.lower()
-    return any(
-        lowered.startswith(prefix)
-        for prefix in ("private", "privkey", "seed", "mnemonic", "secret")
-    )
+    array = re.fullmatch(r"\[\s*\d{1,3}(?:\s*,\s*\d{1,3}){63}\s*\]", visible.strip())
+    if array and all(
+        0 <= int(value) <= 255 for value in re.findall(r"\d{1,3}", visible)
+    ):
+        return True
+
+    # A key stays a key when wrappers, separators or invisible marks are
+    # inserted. Slide a window over the text and reduce it to its hex and
+    # base58 characters: a window that is mostly one alphabet with a 64+
+    # hex run (or a 64-byte base58 decode) fails closed. Prose cannot reach
+    # 64 hex characters inside 140 characters, so ordinary notes still pass.
+    from itertools import accumulate
+
+    chars = visible
+    size = len(chars)
+    hex_flags = [1 if ch in "0123456789abcdefABCDEF" else 0 for ch in chars]
+    b58_flags = [1 if ch in _B58_ALPHABET else 0 for ch in chars]
+    ws_flags = [1 if ch.isspace() else 0 for ch in chars]
+    hex_prefix = [0, *accumulate(hex_flags)]
+    b58_prefix = [0, *accumulate(b58_flags)]
+    ws_prefix = [0, *accumulate(ws_flags)]
+    b58_set = set(_B58_ALPHABET)
+
+    for start in range(size):
+        for end in range(start + 64, min(start + 140, size) + 1):
+            length = end - start
+            hex_count = hex_prefix[end] - hex_prefix[start]
+            if hex_count >= 64 and length - hex_count <= 64:
+                return True
+            if ws_prefix[end] - ws_prefix[start] > 8:
+                continue
+            b58_count = b58_prefix[end] - b58_prefix[start]
+            if 64 <= b58_count <= 100 and length - b58_count <= 40:
+                candidate = "".join(ch for ch in chars[start:end] if ch in b58_set)
+                for sub_len in range(64, min(100, len(candidate)) + 1):
+                    for sub_start in range(len(candidate) - sub_len + 1):
+                        decoded = _b58decode(
+                            candidate[sub_start : sub_start + sub_len]
+                        )
+                        if decoded is not None and len(decoded) == 64:
+                            return True
+    return False
 
 
 def _b58decode(text: str) -> bytes | None:
@@ -235,6 +293,7 @@ def web3_department_info() -> str:
                 "no deployment",
                 "no investment advice — flags are information",
             ],
+            "requires_human_review": True,
             "control_rule": (
                 "ทบทวนจากไฟล์ที่มนุษย์ยืนยัน · ไม่เซ็น · ไม่ส่ง · ไม่ต่อ RPC · "
                 "ไม่ถือกุญแจ · ทุกคำตอบต้องมีคนตรวจ"
@@ -684,13 +743,23 @@ def web3_review_log(decision: str, subject: str, note: str = "") -> str:
         note = str(note or "").strip()
         if not subject:
             raise Web3Error("missing_subject", "subject is required")
+        if len(subject) > MAX_SUBJECT:
+            raise Web3Error(
+                "subject_too_long", f"subject exceeds {MAX_SUBJECT} characters"
+            )
+        if len(note) > MAX_NOTE:
+            raise Web3Error("note_too_long", f"note exceeds {MAX_NOTE} characters")
+        if _secret_like(subject) or _secret_like(note):
+            # A secret pasted into a review field must not be echoed or stored.
+            raise Web3Error(
+                "secret_refused",
+                "subject or note looks like a private key or seed phrase — never paste it here",
+            )
         if decision not in DECISIONS:
             raise Web3Error(
                 "invalid_decision",
                 f"decision must be one of: {', '.join(sorted(DECISIONS))}",
             )
-        if len(note) > MAX_NOTE:
-            raise Web3Error("note_too_long", f"note exceeds {MAX_NOTE} characters")
         record = {
             "ts": _now().isoformat(),
             "decision": decision,
@@ -721,6 +790,7 @@ def web3_review_log(decision: str, subject: str, note: str = "") -> str:
                 "record": record,
                 "total_reviews": len(rows) - 1,
                 "bad_lines": bad,
+                "requires_human_review": True,
             }
         )
     except Web3Error as exc:

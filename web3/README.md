@@ -53,6 +53,10 @@ echoed back.
 
 ## Hard stops
 
+Secret refusal applies to every text field the tools accept, including the
+review log's subject and note: a key or seed phrase is never echoed and never
+written to `reviews.jsonl`.
+
 No signing, no broadcasting, no RPC, no custody, no deployment, no investment
 advice. Every response carries `requires_human_review: true`; preflight is an
 advisory decision, not a transaction.

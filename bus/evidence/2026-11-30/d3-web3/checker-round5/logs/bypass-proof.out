@@ -1,0 +1,121 @@
+{
+  "cases": [
+    {
+      "case": "base58_clean",
+      "echoed": false,
+      "error": "secret_refused",
+      "expected_leak": false,
+      "log_contains_value": false,
+      "log_delta": 0
+    },
+    {
+      "case": "base58_whitespace_only",
+      "echoed": false,
+      "error": "secret_refused",
+      "expected_leak": false,
+      "log_contains_value": false,
+      "log_delta": 0
+    },
+    {
+      "case": "base58_dash_space",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_contains_value": true,
+      "log_delta": 208
+    },
+    {
+      "case": "base58_underscore_space",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_contains_value": true,
+      "log_delta": 208
+    },
+    {
+      "case": "base58_colon_space",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_contains_value": true,
+      "log_delta": 205
+    },
+    {
+      "case": "hex_clean",
+      "echoed": false,
+      "error": "secret_refused",
+      "expected_leak": false,
+      "log_contains_value": false,
+      "log_delta": 0
+    },
+    {
+      "case": "hex_comma4",
+      "echoed": false,
+      "error": "secret_refused",
+      "expected_leak": false,
+      "log_contains_value": false,
+      "log_delta": 0
+    },
+    {
+      "case": "hex_colon_space",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_contains_value": true,
+      "log_delta": 182
+    },
+    {
+      "case": "hex_pipe_space",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_contains_value": true,
+      "log_delta": 182
+    },
+    {
+      "case": "hex_0x_space",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_contains_value": true,
+      "log_delta": 183
+    },
+    {
+      "case": "hex_g_space",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_contains_value": true,
+      "log_delta": 182
+    },
+    {
+      "case": "key_eq_split_hex",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_contains_value": true,
+      "log_delta": 186
+    },
+    {
+      "case": "key_eq_split_b58",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_contains_value": true,
+      "log_delta": 209
+    }
+  ],
+  "leaks": [
+    "base58_dash_space",
+    "base58_underscore_space",
+    "base58_colon_space",
+    "hex_colon_space",
+    "hex_pipe_space",
+    "hex_0x_space",
+    "hex_g_space",
+    "key_eq_split_hex",
+    "key_eq_split_b58"
+  ],
+  "log_bytes": 1745,
+  "log_sha256": "ebed536cef0a78fab45ae7616ddfc98c5b829e2910d0cabdfbcbef0b709dce48"
+}

@@ -276,3 +276,164 @@ def test_missing_config_is_missing_data(web3) -> None:
     (web3 / "config.json").unlink()
     assert _payload(web3_mcp.web3_address_check(EVM_LOWER))["error"] == "missing_data"
     assert _payload(web3_mcp.web3_approval_review())["error"] == "missing_data"
+
+
+def test_review_log_refuses_a_secret_in_the_subject(web3) -> None:
+    for secret in ("ab" * 32, "0x" + "ab" * 32):
+        data = _payload(web3_mcp.web3_review_log("allow", secret))
+        assert data["error"] == "secret_refused"
+        assert secret not in json.dumps(data)
+    assert (web3 / "reviews.jsonl").read_bytes() == b""
+
+
+def test_review_log_refuses_a_mnemonic_in_the_note(web3) -> None:
+    words = " ".join(["abandon"] * 24)
+    data = _payload(web3_mcp.web3_review_log("warn", "tx", words))
+    assert data["error"] == "secret_refused"
+    assert words not in json.dumps(data)
+    assert (web3 / "reviews.jsonl").read_bytes() == b""
+
+
+def test_address_check_refuses_0x_and_base58_private_keys(web3) -> None:
+    base58_key = (
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3"
+        "R4kUhXRVdtSXFXMheka4Rc4P2"
+    )
+    for secret in ("0x" + "ab" * 32, base58_key):
+        data = _payload(web3_mcp.web3_address_check(secret))
+        assert data["error"] == "secret_refused"
+        assert secret not in json.dumps(data)
+
+
+def test_formatting_cannot_hide_a_secret_from_the_review_log(web3) -> None:
+    key = "ab" * 32
+    base58_key = (
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3"
+        "R4kUhXRVdtSXFXMheka4Rc4P2"
+    )
+    words24 = " ".join(["abandon"] * 24)
+    variants = [
+        "0X" + key,
+        "\u200b" + key,
+        key[:32] + "\u200b" + key[32:],
+        "\ufeff" + key,
+        "key=" + key,
+        base58_key[:40] + "\u200b" + base58_key[40:],
+        "\u200b" + words24,
+        words24 + ".",
+        '"' + " ".join(["abandon"] * 12) + '"',
+        "[" + ",".join(str(i) for i in range(64)) + "]",
+    ]
+    for value in variants:
+        data = _payload(web3_mcp.web3_review_log("allow", value))
+        assert data["error"] == "secret_refused", value
+        assert value not in json.dumps(data), value
+    assert (web3 / "reviews.jsonl").read_bytes() == b""
+
+
+def test_wrappers_cannot_hide_a_base58_or_hex_key(web3) -> None:
+    key = "ab" * 32
+    b58 = (
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3"
+        "R4kUhXRVdtSXFXMheka4Rc4P2"
+    )
+    variants = [
+        "key=" + b58,
+        "solana-key: " + b58,
+        "(" + b58 + ")",
+        b58 + ".",
+        b58 + ":",
+        "0x" + b58,
+        b58[:40] + "_" + b58[40:],
+        b58[:40] + "-" + b58[40:],
+        b58[:40] + "\ufe0f" + b58[40:],
+        b58[:40] + "\u0301" + b58[40:],
+        key[:32] + "g" + key[32:],
+        key[:32] + "ก" + key[32:],
+        key[:32] + "д" + key[32:],
+    ]
+    for value in variants:
+        data = _payload(web3_mcp.web3_review_log("allow", value))
+        assert data["error"] == "secret_refused", value
+        assert value not in json.dumps(data), value
+    spaced = "[\n  " + ",\n  ".join(str(i) for i in range(64)) + "\n]"
+    data = _payload(web3_mcp.web3_review_log("allow", "tx", spaced))
+    assert data["error"] == "secret_refused"
+    assert (web3 / "reviews.jsonl").read_bytes() == b""
+
+
+def test_every_read_tool_requires_human_review(web3) -> None:
+    calls = [
+        ("web3_department_info", {}),
+        ("web3_approval_review", {}),
+        ("web3_contract_checklist", {}),
+        ("web3_protocol_risk", {}),
+    ]
+    for tool, args in calls:
+        assert _payload(getattr(web3_mcp, tool)(**args))["requires_human_review"] is True
+
+
+def test_whitespace_cannot_split_a_key_past_the_detector(web3) -> None:
+    b58 = (
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3"
+        "R4kUhXRVdtSXFXMheka4Rc4P2"
+    )
+    key = "ab" * 32
+    variants = [
+        b58[:40] + " " + b58[40:],
+        b58[:40] + "\u00a0" + b58[40:],
+        b58[:40] + "\u2009" + b58[40:],
+        b58[:40] + "\u2028" + b58[40:],
+        " ".join(key[i : i + 8] for i in range(0, 64, 8)),
+        "\u00a0".join(key[i : i + 8] for i in range(0, 64, 8)),
+    ]
+    for value in variants:
+        data = _payload(web3_mcp.web3_review_log("allow", value))
+        assert data["error"] == "secret_refused", value
+        assert value not in json.dumps(data), value
+    assert (web3 / "reviews.jsonl").read_bytes() == b""
+
+
+def test_fullwidth_hex_is_normalized_before_detection(web3) -> None:
+    value = ("ａｂ" * 16) + ("ab" * 16)
+    data = _payload(web3_mcp.web3_review_log("allow", value))
+    assert data["error"] == "secret_refused"
+
+
+def test_subject_length_cap(web3) -> None:
+    too_long = _payload(web3_mcp.web3_review_log("allow", "x" * 201))
+    assert too_long["error"] == "subject_too_long"
+    accepted = _payload(web3_mcp.web3_review_log("allow", " ".join(["word"] * 40)))
+    assert accepted["logged"] is True
+
+
+def test_mixed_separators_cannot_hide_a_key(web3) -> None:
+    b58 = (
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3"
+        "R4kUhXRVdtSXFXMheka4Rc4P2"
+    )
+    key = "ab" * 32
+    a, b, c = b58[:30], b58[30:60], b58[60:]
+    variants = [
+        f"{a} - {b} - {c}",
+        f"{a} : {b} : {c}",
+        f"{a} | {b} | {c}",
+        f"{a} / {b} / {c}",
+        f"{b58[:40]} 0x {b58[40:]}",
+        f"{key[:32]} : {key[32:]}",
+        f"{key[:32]} | {key[32:]}",
+        f"{key[:32]} / {key[32:]}",
+        f"{key[:32]} . {key[32:]}",
+        f"{key[:32]} 0x {key[32:]}",
+        f"{key[:32]} g {key[32:]}",
+        f"key = {key[:32]} {key[32:]}",
+        f"key = {b58[:40]} {b58[40:]}",
+        ",".join(key[i : i + 4] for i in range(0, 64, 4)),
+        "_".join(key[i : i + 4] for i in range(0, 64, 4)),
+        "-".join(key[i : i + 4] for i in range(0, 64, 4)),
+    ]
+    for value in variants:
+        data = _payload(web3_mcp.web3_review_log("allow", value))
+        assert data["error"] == "secret_refused", value
+        assert value not in json.dumps(data), value
+    assert (web3 / "reviews.jsonl").read_bytes() == b""

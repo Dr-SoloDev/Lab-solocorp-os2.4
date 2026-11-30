@@ -1,0 +1,452 @@
+{
+  "controls_bad": 0,
+  "leak_count": 14,
+  "leaks": [
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/hex_colon_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/hex_pipe_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/hex_slash_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/hex_dot_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/hex_0x_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/hex_g_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/b58_dash_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/b58_underscore_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/b58_colon_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/b58_pipe_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/b58_slash_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/b58_0x_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/key_eq_split_hex"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/key_eq_split_b58"
+    }
+  ],
+  "missing": [],
+  "missing_error_count": 0,
+  "probe_count": 49,
+  "rows": [
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "ws/b58_space"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "ws/hex_space"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "ws/b58_nbsp"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "ws/hex_nbsp"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "ws/b58_thin"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "ws/hex_thin"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "ws/b58_line_sep"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "ws/hex_line_sep"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "ws/b58_ogham"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "ws/hex_ogham"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "ws/b58_enquad"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "ws/hex_enquad"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "ws/b58_figspace"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "ws/hex_figspace"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/two_ws_b58"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/two_ws_hex"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/three_parts_b58"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/three_parts_hex"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/four_parts_hex"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/zwsp_b58"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/zwsp_parts_b58"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/hex_commas4"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/hex_underscores4"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/b58_dashes"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/b58_underscores"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/key_eq_space_b58"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/key_eq_space_hex"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/hex_colon_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/hex_pipe_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/hex_slash_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/hex_dot_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/hex_0x_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/hex_g_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/b58_dash_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/b58_underscore_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/b58_colon_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/b58_pipe_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/b58_slash_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/b58_0x_space"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "mix/b58_z_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/key_eq_split_hex"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "mix/key_eq_split_b58"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "len/note_500_key"
+    },
+    {
+      "echoed": false,
+      "error": "note_too_long",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "len/note_501_key"
+    },
+    {
+      "echoed": false,
+      "error": "subject_too_long",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "len/subject_201"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "accept",
+      "persisted": true,
+      "probe": "len/subject_200_words"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "accept",
+      "persisted": true,
+      "probe": "control/thai"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "accept",
+      "persisted": true,
+      "probe": "control/emoji"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "accept",
+      "persisted": true,
+      "probe": "control/thai_note"
+    }
+  ]
+}

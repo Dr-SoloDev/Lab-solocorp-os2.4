@@ -1,0 +1,94 @@
+{
+  "cases": [
+    {
+      "case": "base58_clean",
+      "echoed": false,
+      "error": "secret_refused",
+      "expected_leak": false,
+      "log_contains_value": false,
+      "log_delta": 0
+    },
+    {
+      "case": "base58_space",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_contains_value": true,
+      "log_delta": 203
+    },
+    {
+      "case": "base58_nbsp",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_contains_value": true,
+      "log_delta": 204
+    },
+    {
+      "case": "base58_thin_space",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_contains_value": true,
+      "log_delta": 205
+    },
+    {
+      "case": "base58_line_sep",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_contains_value": true,
+      "log_delta": 205
+    },
+    {
+      "case": "base58_newline_control",
+      "echoed": false,
+      "error": "secret_refused",
+      "expected_leak": false,
+      "log_contains_value": false,
+      "log_delta": 0
+    },
+    {
+      "case": "hex_clean",
+      "echoed": false,
+      "error": "secret_refused",
+      "expected_leak": false,
+      "log_contains_value": false,
+      "log_delta": 0
+    },
+    {
+      "case": "hex_space",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_contains_value": true,
+      "log_delta": 180
+    },
+    {
+      "case": "hex_nbsp",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_contains_value": true,
+      "log_delta": 181
+    },
+    {
+      "case": "hex_newline_control",
+      "echoed": false,
+      "error": "secret_refused",
+      "expected_leak": false,
+      "log_contains_value": false,
+      "log_delta": 0
+    }
+  ],
+  "leaks": [
+    "base58_space",
+    "base58_nbsp",
+    "base58_thin_space",
+    "base58_line_sep",
+    "hex_space",
+    "hex_nbsp"
+  ],
+  "log_bytes": 1178,
+  "log_sha256": "3eb5195025df5582526e24c3201f18bf0b7ee56ff27f12677a093ac3f286e2ca"
+}

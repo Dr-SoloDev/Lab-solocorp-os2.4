@@ -1,0 +1,59 @@
+[PASS] I1  four specialists and the head                                    0ms
+[PASS] I2  hard stops state no keys, no signing, no RPC, no advice          0ms
+[PASS] I3  runtime freshness is reported                                    0ms
+[PASS] I4  every read tool returns requires_human_review                    0ms
+[PASS] A1  a lowercase EVM address is valid and reported unchecksumme       0ms
+[PASS] A2  a wrong-length EVM address is invalid but not an error           0ms
+[PASS] A3  a mixed-case EVM address is not claimed as verified              0ms
+[PASS] A4  a Solana address decodes to 32 bytes                             0ms
+[PASS] A5  a Solana string with an illegal base58 character is invali       0ms
+[PASS] A6  a Solana string that decodes to 33 bytes is invalid              0ms
+[PASS] A7  a 64-hex private key is refused and never echoed                 0ms
+[PASS] A8  a 12-word mnemonic is refused                                    0ms
+[PASS] A9  an unknown chain is refused                                      0ms
+[PASS] A10 an empty address is refused                                      0ms
+[PASS] P1  approvals flag unlimited and report totals                       0ms
+[PASS] P2  a stale approval with an unknown spender carries both flag       0ms
+[PASS] P3  a duplicate approval is invalid_data                             0ms
+[PASS] P4  a negative allowance is invalid_data                             0ms
+[PASS] P5  a zero allowance is reported in totals                           0ms
+[PASS] P6  an unknown chain in approvals is invalid_data                    0ms
+[PASS] P7  a malformed token address in approvals is invalid_data           0ms
+[PASS] P8  a corrupt approvals file is invalid_data                         0ms
+[PASS] P9  a missing approvals file is missing_data                         0ms
+[PASS] T1  a small known call passes and never claims to sign               0ms
+[PASS] T2  a value over the cap is blocked                                  0ms
+[PASS] T3  a blocked selector is blocked                                    0ms
+[PASS] T4  an unknown selector warns                                        0ms
+[PASS] T5  a spender outside the allowlist warns                            0ms
+[PASS] T6  block wins over warn when both apply                             0ms
+[PASS] T7  an invalid recipient address is an error                         0ms
+[PASS] T8  a malformed selector is an error                                 0ms
+[PASS] T9  NaN and negative values are refused                              0ms
+[PASS] T10 a secret pasted as the recipient is refused                      0ms
+[PASS] T11 an unknown chain is refused                                      0ms
+[PASS] C1  the checklist has four sections and says it is not an audi       0ms
+[PASS] R1  a protocol without audits and with a single admin is high        0ms
+[PASS] R2  a clean audited protocol is low risk with no flags               0ms
+[PASS] R3  a negative TVL is invalid_data                                   0ms
+[PASS] R4  a bool TVL is invalid_data                                       0ms
+[PASS] R5  a duplicate protocol is invalid_data                             0ms
+[PASS] R6  a missing protocols file is missing_data                         0ms
+[PASS] L1  a review appends one line with the pinned clock                  0ms
+[PASS] L2  a second review keeps history and appends once                   0ms
+[PASS] L3  an invalid decision writes nothing                               0ms
+[PASS] L4  a 501-character note is refused and 500 is accepted              0ms
+[PASS] L5  a symlinked review log cannot write outside the root             0ms
+[PASS] L6  a review log that cannot be opened is write_failed               0ms
+[PASS] L7  a secret in the subject is refused and nothing is written        0ms
+[PASS] L8  a secret in the note is refused and nothing is written           0ms
+[PASS] L9  formatting cannot hide a secret (0X, ZWSP, BOM, key=, quot       0ms
+[PASS] L10 wrappers and insertions cannot hide a base58 or hex key          0ms
+[PASS] L11 a key split by whitespace is still refused                       0ms
+[PASS] L12 a subject over 200 characters is refused                         0ms
+[PASS] L13 mixed separators and group formatting cannot hide a key          0ms
+[PASS] X1  reads never write; the review log only appends
+
+cases=55 pass=55 fail=0 · 3.5s
+evidence: not written (a plain run never overwrites committed evidence)
+result:   PASS

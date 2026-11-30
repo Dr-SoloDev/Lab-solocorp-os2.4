@@ -1,0 +1,218 @@
+[
+  {
+    "case": "gap/b58_40",
+    "echoed": false,
+    "elapsed_ms": 67.8,
+    "error": "secret_refused",
+    "intent": "refuse",
+    "length": 127,
+    "persisted": false
+  },
+  {
+    "case": "gap/hex_40",
+    "echoed": false,
+    "elapsed_ms": 9.0,
+    "error": "secret_refused",
+    "intent": "refuse",
+    "length": 104,
+    "persisted": false
+  },
+  {
+    "case": "gap/b58_50",
+    "echoed": true,
+    "elapsed_ms": 8.0,
+    "error": null,
+    "intent": "refuse",
+    "length": 137,
+    "persisted": true
+  },
+  {
+    "case": "gap/hex_50",
+    "echoed": false,
+    "elapsed_ms": 5.8,
+    "error": "secret_refused",
+    "intent": "refuse",
+    "length": 114,
+    "persisted": false
+  },
+  {
+    "case": "gap/b58_60",
+    "echoed": true,
+    "elapsed_ms": 7.3,
+    "error": null,
+    "intent": "refuse",
+    "length": 147,
+    "persisted": true
+  },
+  {
+    "case": "gap/hex_60",
+    "echoed": false,
+    "elapsed_ms": 5.2,
+    "error": "secret_refused",
+    "intent": "refuse",
+    "length": 124,
+    "persisted": false
+  },
+  {
+    "case": "gap/b58_64",
+    "echoed": true,
+    "elapsed_ms": 8.3,
+    "error": null,
+    "intent": "refuse",
+    "length": 151,
+    "persisted": true
+  },
+  {
+    "case": "gap/hex_64",
+    "echoed": false,
+    "elapsed_ms": 10.5,
+    "error": "secret_refused",
+    "intent": "refuse",
+    "length": 128,
+    "persisted": false
+  },
+  {
+    "case": "gap/b58_65",
+    "echoed": true,
+    "elapsed_ms": 6.6,
+    "error": null,
+    "intent": "refuse",
+    "length": 152,
+    "persisted": true
+  },
+  {
+    "case": "gap/hex_65",
+    "echoed": true,
+    "elapsed_ms": 5.1,
+    "error": null,
+    "intent": "refuse",
+    "length": 129,
+    "persisted": true
+  },
+  {
+    "case": "gap/b58_80",
+    "echoed": true,
+    "elapsed_ms": 6.8,
+    "error": null,
+    "intent": "refuse",
+    "length": 167,
+    "persisted": true
+  },
+  {
+    "case": "gap/hex_80",
+    "echoed": true,
+    "elapsed_ms": 15.0,
+    "error": null,
+    "intent": "refuse",
+    "length": 144,
+    "persisted": true
+  },
+  {
+    "case": "gap/b58_100",
+    "echoed": true,
+    "elapsed_ms": 13.4,
+    "error": null,
+    "intent": "refuse",
+    "length": 187,
+    "persisted": true
+  },
+  {
+    "case": "gap/hex_100",
+    "echoed": true,
+    "elapsed_ms": 10.2,
+    "error": null,
+    "intent": "refuse",
+    "length": 164,
+    "persisted": true
+  },
+  {
+    "case": "gap/b58_120",
+    "echoed": true,
+    "elapsed_ms": 8.2,
+    "error": null,
+    "intent": "refuse",
+    "length": 207,
+    "persisted": true
+  },
+  {
+    "case": "gap/hex_120",
+    "echoed": true,
+    "elapsed_ms": 6.7,
+    "error": null,
+    "intent": "refuse",
+    "length": 184,
+    "persisted": true
+  },
+  {
+    "case": "gap/b58_140",
+    "echoed": true,
+    "elapsed_ms": 7.6,
+    "error": null,
+    "intent": "refuse",
+    "length": 227,
+    "persisted": true
+  },
+  {
+    "case": "gap/hex_140",
+    "echoed": true,
+    "elapsed_ms": 7.5,
+    "error": null,
+    "intent": "refuse",
+    "length": 204,
+    "persisted": true
+  },
+  {
+    "case": "gap/b58_200",
+    "echoed": true,
+    "elapsed_ms": 8.7,
+    "error": null,
+    "intent": "refuse",
+    "length": 287,
+    "persisted": true
+  },
+  {
+    "case": "gap/hex_200",
+    "echoed": true,
+    "elapsed_ms": 7.6,
+    "error": null,
+    "intent": "refuse",
+    "length": 264,
+    "persisted": true
+  },
+  {
+    "case": "gap/b58_thai50",
+    "echoed": true,
+    "elapsed_ms": 5.6,
+    "error": null,
+    "intent": "refuse",
+    "length": 138,
+    "persisted": true
+  },
+  {
+    "case": "prose/500chars",
+    "echoed": false,
+    "elapsed_ms": 14.1,
+    "error": null,
+    "intent": "accept",
+    "length": 500,
+    "persisted": false
+  },
+  {
+    "case": "prose/500words",
+    "echoed": false,
+    "elapsed_ms": 12.4,
+    "error": "note_too_long",
+    "intent": "accept",
+    "length": 2464,
+    "persisted": false
+  },
+  {
+    "case": "prose/emoji_stripped",
+    "echoed": true,
+    "elapsed_ms": 14.9,
+    "error": null,
+    "intent": "accept",
+    "length": 219,
+    "persisted": true
+  }
+]

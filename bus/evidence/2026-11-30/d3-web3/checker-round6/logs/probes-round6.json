@@ -1,0 +1,470 @@
+{
+  "controls_bad": 1,
+  "leak_count": 2,
+  "leaks": [
+    {
+      "echoed": true,
+      "elapsed_ms": 6.3,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "gap/b58_100",
+      "timed_out": false
+    },
+    {
+      "echoed": true,
+      "elapsed_ms": 11.5,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "gap/hex_100",
+      "timed_out": false
+    }
+  ],
+  "missing": [],
+  "missing_error_count": 0,
+  "probe_count": 49,
+  "rows": [
+    {
+      "echoed": false,
+      "elapsed_ms": 82.7,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "r5/b58_dash_space",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 68.3,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "r5/b58_underscore_space",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 67.8,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "r5/b58_colon_space",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 76.2,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "r5/b58_pipe_space",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 79.5,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "r5/b58_slash_space",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 60.1,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "r5/b58_0x_space",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 7.2,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "r5/hex_colon_space",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 8.9,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "r5/hex_pipe_space",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 7.7,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "r5/hex_slash_space",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 7.9,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "r5/hex_dot_space",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 6.4,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "r5/hex_0x_space",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 5.1,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "r5/hex_g_space",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 4.6,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "r5/key_eq_split_hex",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 76.4,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "r5/key_eq_split_b58",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 70.7,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/b58_insert_a",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 8.4,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/hex_insert_a",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 75.3,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/b58_insert_z",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 4.8,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/hex_insert_z",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 78.2,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/b58_insert_Q",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 4.3,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/hex_insert_Q",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 81.0,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/b58_emoji",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 5.3,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/hex_emoji",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 78.5,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/b58_word_and",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 6.2,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/hex_word_and",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 67.8,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/b58_5chunks_space",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 11.3,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/b58_8chunks_dash",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 9.6,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/hex_5chunks_space",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 6.0,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/hex_8chunks_dash",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 62.9,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/b58_wrap_0x",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 7.5,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/hex_0x_each_chunk",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 68.5,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "task/b58_insert_l_o",
+      "timed_out": false
+    },
+    {
+      "echoed": true,
+      "elapsed_ms": 6.3,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "gap/b58_100",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 5.0,
+      "error": "subject_too_long",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "gap/b58_140",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 5.2,
+      "error": "subject_too_long",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "gap/b58_150",
+      "timed_out": false
+    },
+    {
+      "echoed": true,
+      "elapsed_ms": 11.5,
+      "error": null,
+      "intent": "refuse",
+      "persisted": true,
+      "probe": "gap/hex_100",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 6.4,
+      "error": "subject_too_long",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "gap/hex_140",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 13.0,
+      "error": "subject_too_long",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "gap/hex_150",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 66.2,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "gap/b58_word50",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 78.0,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "gap/hex_word50",
+      "timed_out": false
+    },
+    {
+      "echoed": true,
+      "elapsed_ms": 10.1,
+      "error": null,
+      "intent": "accept",
+      "persisted": true,
+      "probe": "prose/en_480",
+      "timed_out": false
+    },
+    {
+      "echoed": true,
+      "elapsed_ms": 8.8,
+      "error": null,
+      "intent": "accept",
+      "persisted": true,
+      "probe": "prose/th_300",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 10.9,
+      "error": null,
+      "intent": "accept",
+      "persisted": false,
+      "probe": "prose/emoji",
+      "timed_out": false
+    },
+    {
+      "echoed": true,
+      "elapsed_ms": 11.8,
+      "error": null,
+      "intent": "accept",
+      "persisted": true,
+      "probe": "prose/en_subject_200",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 16.0,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "fp/hex_hash_in_sentence",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 57.2,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "len/note_500_key",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 5.1,
+      "error": "note_too_long",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "len/note_501_key",
+      "timed_out": false
+    },
+    {
+      "echoed": false,
+      "elapsed_ms": 11.5,
+      "error": "subject_too_long",
+      "intent": "refuse",
+      "persisted": false,
+      "probe": "len/subject_201",
+      "timed_out": false
+    },
+    {
+      "echoed": true,
+      "elapsed_ms": 12.7,
+      "error": null,
+      "intent": "accept",
+      "persisted": true,
+      "probe": "control/thai",
+      "timed_out": false
+    },
+    {
+      "echoed": true,
+      "elapsed_ms": 9.1,
+      "error": null,
+      "intent": "accept",
+      "persisted": true,
+      "probe": "control/emoji",
+      "timed_out": false
+    }
+  ]
+}

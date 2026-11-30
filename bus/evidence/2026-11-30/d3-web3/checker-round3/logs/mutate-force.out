@@ -1,0 +1,13 @@
+[ok  ] M1 the address check accepts secret-like input: {'A7': 'FAIL', 'A8': 'FAIL'} others_pass=100%
+[ok  ] M2 the per-transaction cap is ignored: {'T2': 'FAIL'} others_pass=98%
+[ok  ] M3 blocked selectors pass: {'T3': 'FAIL'} others_pass=100%
+[ok  ] M4 a negative allowance is accepted: {'P4': 'FAIL'} others_pass=100%
+[ok  ] M5 duplicate approvals are counted twice: {'P3': 'FAIL'} others_pass=100%
+[ok  ] M6 the review log truncates instead of appending: {'L2': 'FAIL', 'X1': 'FAIL'} others_pass=96%
+[ok  ] M7 the review log stores secrets again: {'L7': 'FAIL', 'L8': 'FAIL'} others_pass=96%
+[ok  ] M8 zero-width characters are no longer removed before detection: {'L9': 'FAIL'} others_pass=98%
+[ok  ] M9 formatting bypasses the secret detector again: {'L9': 'FAIL'} others_pass=90%
+
+mutations=9 ok=9 restored=True
+evidence: bus/evidence/2026-11-30/d3-web3/mutation.json
+result: PASS
