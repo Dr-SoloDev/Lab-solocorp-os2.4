@@ -1,0 +1,29 @@
+[skill]
+name = "@axis/platform/automations"
+version = "0.1.0"
+description = "OpenCode Automations — ตั้งงานตามเวลา/เหตุการณ์ (at · every · cron · event) ด้วย prompt/code/shell พร้อมข้อจำกัดจริงและ playbook ทดสอบ"
+category = "platform"
+
+[dept]
+owner = "ceo"
+consumers = ["ceo", "coo", "orchestrator", "architect", "cto", "engineering", "content-creator", "qa"]
+
+[bus]
+# Platform workflow skill — ทำงานผ่าน Desktop/tools.automation.* โดยตรง
+# ไม่ได้ถูก invoke ผ่าน Central Bus queue (จึงไม่ประกาศ endpoint/queue_topic ปลอม)
+registered = false
+reason = "OpenCode platform workflow skill: สร้าง/ตรวจ automation ผ่าน tools.automation.* หรือ Desktop UI ไม่ผ่าน Central Bus queue"
+
+[mirror]
+minimum_level = "L1"
+check_on_invoke = false
+description = "การตั้งตารางงานไม่ใช่ decision — Mirror Check เกิดที่ตัวงานที่ automation ไปทำตามระดับของงานนั้น"
+
+[dependencies]
+skills = []
+bus_version = ">=0.6.0"
+
+[[triggers]]
+keyword = "/automations"
+description = "ตั้ง/ตรวจ/หยุดงานตามเวลา หรือ event ด้วย OpenCode Automations"
+platforms = ["opencode"]
