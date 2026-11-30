@@ -216,3 +216,6 @@ central_bus/*/handoff-ho-*.json
 # CFO runtime data (the tracked contract is budget.json/subscriptions.json)
 finance/expenses.jsonl
 finance/reports/
+
+# Sales runtime data (tracked contract: pipeline.json/targets.json)
+sales/activities.jsonl
