@@ -7,8 +7,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`ce78606`** (org model + COO D2/D3/**D4** merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `ce78606` สะอาด · `brain/auto` @ `ce78606`
+- `origin/main` = **`e12fd19`** (org model + COO D1–D4 + **wiring/operational** merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `e12fd19` สะอาด · `brain/auto` @ `e12fd19`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -92,12 +92,14 @@
 | **COO ครบ D1–D4** | registry: coo MCP D1✅ D2✅ D3✅ **D4✅** |
 | PR | #74 (D2) + #75 (D3) + #76 (D4) merged `ce78606` |
 
-**ถัดไป (wiring — คิวเดียว):**
-1. เพิ่ม `coo` ใน `config/module-registry.json` + `axis_mcp/module_registry.py` (DEFAULT_MODULES)
-2. เพิ่ม `coo` ใน `opencode.jsonc` mcp.servers
-3. ย้าย COO จาก `planned` → `operational` ใน `config/departments.json` + รัน guard
-4. **restart busd** ให้โหลด `/v1/handoff` (ตัวที่รันอยู่เป็นรุ่นเก่า → 404)
-5. heartbeat + `verify-runtime-proof.py` + D2/D3 หนึ่งรอบ
+**Wiring ปิดแล้ว (2026-11-30):** registry 8 modules · opencode 7 servers · COO operational (5 dept)
+· busd รีสตาร์ท (user unit) → `/v1/handoff/policy` = 5 แผนก · heartbeat 8/8 · D2 13/13 · D3 27/27
+· **live check จาก session:** `coo_bus_policy` = handoff/1 (5 dept) · `coo_daily_digest` = ok (queue 0)
+
+**ถัดไป (เรียงตาม ADR-041 §D5):**
+1. **Security debt:** per-department API keys → ปิดช่อง "ack identity advisory"
+2. Cleanup: `department_mcp` ยัง list 21 profile dirs (มี classification แล้ว) → org view เต็มรูปแบบ
+3. แผนกถัดไป: **CFO** หรือ **Sales** (เลือกตามความเสี่ยง/รายได้)
 
 ### Org model ล็อกแล้ว — 1 MCP = 1 แผนก (2026-11-30)
 
@@ -145,7 +147,7 @@
 4. เฝ้าผลรอบแรกของ cron ใหม่: `brain_merge` (ทุก 2 ชม.) และ monthly verify (1 ธ.ค. 09:00)
 5. (optional) Model health chain ผ่านจริง 5/5; candidate 37 ตัวยังไม่เพิ่ม — เพิ่มเมื่อต้องการ
 6. (optional) model chain refresh — 37 candidates ยังไม่เพิ่ม; 5/5 ที่มีอยู่ผ่านจริง
-7. **COO MCP** — D1–D4 ✅ ครบ · ถัดไป **wiring** (registry/opencode + operational + restart busd)
+7. **COO MCP** — D1–D4 ✅ + wiring ✅ · operational แล้ว · ถัดไป per-dept API keys / CFO หรือ Sales
 8. **engineering_build_*** — ยังไม่ implement จริง (คืน `not_implemented` + route) — ต้องมีการตัดสินใจว่าจะสร้าง codegen หรือไม่
 9. **เก็บกวาด runtime labels** — `department_mcp` ยัง list 21 profile dirs (มี `classification` แล้ว) ให้เปลี่ยนเป็น org view เต็มรูปแบบในรอบถัดไป
 
@@ -164,7 +166,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น ce78606 หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น e12fd19 หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
