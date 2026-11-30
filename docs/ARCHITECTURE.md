@@ -517,6 +517,12 @@ The Agent Worker Service (`workers/agent_worker_service.py`) is the runtime
 engine that activates agents. It polls the Central Bus queue, routes tasks
 to the correct agent worker, executes the task, and reports results back.
 
+> **Status 2026-11-30 (Model health Level C):** the every-5-minutes cron is
+> **disabled**. Evidence: 4,429 runs reported `processed 0 task(s)` versus one
+> run with work, and the queue is also served by `loop_runner.pipeline_executor`.
+> The script is unchanged; re-enable by uncommenting the crontab line (backup:
+> `~/.opencode/crontab-before-levelbc-20261130.txt`).
+
 ```
   1. Poll ───→ Central Bus queue (/v1/context) ───→ 2. Route to Agent
                                                           ↓
