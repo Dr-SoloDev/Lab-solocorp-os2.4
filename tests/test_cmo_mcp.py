@@ -168,3 +168,37 @@ def test_experiment_log_validates(marketing) -> None:
     assert _payload(
         cmo_mcp.cmo_experiment_log("h", "m", "r", "adopt", "x" * 801)
     )["error"] == "note_too_long"
+
+
+def test_brand_rejects_voice_that_is_not_an_object(marketing) -> None:
+    document = json.loads((marketing / "brand.json").read_text(encoding="utf-8"))
+    document["voice"] = ["clear"]
+    (marketing / "brand.json").write_text(json.dumps(document), encoding="utf-8")
+    assert _payload(cmo_mcp.cmo_brand_guide())["error"] == "invalid_data"
+
+
+def test_brand_rejects_value_props_that_is_a_string(marketing) -> None:
+    document = json.loads((marketing / "brand.json").read_text(encoding="utf-8"))
+    document["value_props"] = "one"
+    (marketing / "brand.json").write_text(json.dumps(document), encoding="utf-8")
+    data = _payload(cmo_mcp.cmo_brand_guide())
+    assert data["error"] == "invalid_data" and "value_props" not in data
+
+
+def test_channel_health_rejects_a_non_numeric_metric(marketing) -> None:
+    document = json.loads((marketing / "metrics.json").read_text(encoding="utf-8"))
+    document["channels"][0]["reach"] = "abc"
+    (marketing / "metrics.json").write_text(json.dumps(document), encoding="utf-8")
+    assert _payload(cmo_mcp.cmo_channel_health())["error"] == "invalid_data"
+
+
+def test_channel_health_rejects_a_row_that_is_not_an_object(marketing) -> None:
+    document = json.loads((marketing / "metrics.json").read_text(encoding="utf-8"))
+    document["channels"].append("oops")
+    (marketing / "metrics.json").write_text(json.dumps(document), encoding="utf-8")
+    assert _payload(cmo_mcp.cmo_channel_health())["error"] == "invalid_data"
+
+
+def test_campaign_plan_dedupes_channels(marketing) -> None:
+    data = _payload(cmo_mcp.cmo_campaign_plan("launch", "devs", "seo, SEO, paid, seo"))
+    assert [c["name"] for c in data["channels"]] == ["seo", "paid"]

@@ -1,0 +1,1379 @@
+{
+  "generated_at": "2026-11-30T17:11:44.243123+00:00",
+  "product_sha256": {
+    "axis_mcp/departments/cmo_mcp.py": "fb30d7c8487e567439e324c5a3d2af4070d2f93f4442e3c8c203d87a5357867c",
+    "marketing/README.md": "54472a1a0bcd3af9214084517d2c6930e92cdd2123c120a8fc14bcb792e8d307",
+    "marketing/brand.json": "047f1be606ebc8c28e12c395c139acf95fad25efda318b5967ea3b4ac7e58ab1",
+    "marketing/metrics.json": "46380df7df2a3cdb8cac2f05e42c8dee366172e6a17aad3695e24c991555af50",
+    "scripts/d3_cmo_eval.py": "a6ad980740f9754e7936de9f4690ae89d81677ce4c13aeac8db5c446e5142a1b",
+    "scripts/verify-cmo.py": "8b4176848354f2da98d7d7db5c2b2a2472a3a4c45fb72b93872d898d43e603da",
+    "tests/test_cmo_mcp.py": "4106314723e97f6f490798cd1823a777d8bee3ecc4043d09455b25ed9fda8e4b"
+  },
+  "repo_head": "7a3ec4f",
+  "results": [
+    {
+      "actual": "count=8 ids=['growth-hacker', 'social-media-strategist', 'brand-guardian', 'seo-specialist', 'agentic-search-optimizer', 'marketing-automation', 'audience-insight', 'marketing-analyst']",
+      "case_id": "I1",
+      "detail": {
+        "payload": {
+          "control_rule": "ไม่ผลิตสื่อ · ไม่ส่งข้อความ · ไม่อนุมัติงบหรือสัญญา · ไม่แต่งตัวเลข · ไม่ใช้ dark patterns",
+          "data_root": "marketing/",
+          "department": "cmo",
+          "head": {
+            "id": "cmo-mark",
+            "name": "มาร์ค (Mark)",
+            "profile": "profiles/03-cmo/SOUL.md",
+            "role": "Chief Marketing Officer"
+          },
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
+            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "scope": "direction, brand, demand and briefs",
+          "specialists": [
+            {
+              "id": "growth-hacker",
+              "role": "funnel, experiment, CAC/LTV"
+            },
+            {
+              "id": "social-media-strategist",
+              "role": "platform strategy, community"
+            },
+            {
+              "id": "brand-guardian",
+              "role": "positioning, voice, naming"
+            },
+            {
+              "id": "seo-specialist",
+              "role": "technical SEO, content, links, cannibalization"
+            },
+            {
+              "id": "agentic-search-optimizer",
+              "role": "WebMCP readiness (experimental)"
+            },
+            {
+              "id": "marketing-automation",
+              "role": "lifecycle flows, attribution plumbing"
+            },
+            {
+              "id": "audience-insight",
+              "role": "audience state, resistance, proof, angle"
+            },
+            {
+              "id": "marketing-analyst",
+              "role": "attribution, ROI, dashboard"
+            }
+          ],
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "8 specialists · audience-insight present · no 'psych' in any id",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "eight specialists including Audience Insight, no psychologist label",
+      "tool": "cmo_department_info"
+    },
+    {
+      "actual": "head=cmo-mark rule=ไม่ผลิตสื่อ · ไม่ส่งข้อความ · ไม่อนุมัติงบหรือสัญญา · ไม่แต่งตัวเลข · ไม่ใช้ dark patterns",
+      "case_id": "I2",
+      "detail": {
+        "payload": {
+          "control_rule": "ไม่ผลิตสื่อ · ไม่ส่งข้อความ · ไม่อนุมัติงบหรือสัญญา · ไม่แต่งตัวเลข · ไม่ใช้ dark patterns",
+          "data_root": "marketing/",
+          "department": "cmo",
+          "head": {
+            "id": "cmo-mark",
+            "name": "มาร์ค (Mark)",
+            "profile": "profiles/03-cmo/SOUL.md",
+            "role": "Chief Marketing Officer"
+          },
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
+            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "scope": "direction, brand, demand and briefs",
+          "specialists": [
+            {
+              "id": "growth-hacker",
+              "role": "funnel, experiment, CAC/LTV"
+            },
+            {
+              "id": "social-media-strategist",
+              "role": "platform strategy, community"
+            },
+            {
+              "id": "brand-guardian",
+              "role": "positioning, voice, naming"
+            },
+            {
+              "id": "seo-specialist",
+              "role": "technical SEO, content, links, cannibalization"
+            },
+            {
+              "id": "agentic-search-optimizer",
+              "role": "WebMCP readiness (experimental)"
+            },
+            {
+              "id": "marketing-automation",
+              "role": "lifecycle flows, attribution plumbing"
+            },
+            {
+              "id": "audience-insight",
+              "role": "audience state, resistance, proof, angle"
+            },
+            {
+              "id": "marketing-analyst",
+              "role": "attribution, ROI, dashboard"
+            }
+          ],
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "head cmo-mark · rule rejects production, sending, budget approval, dark patterns",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "head and control rule state the department boundary",
+      "tool": "cmo_department_info"
+    },
+    {
+      "actual": "runtime={'newer_source_count': 0, 'newer_sources': [], 'newest_source_at': '2026-11-30T17:11:35.035586+00:00', 'process_started_at': '2026-11-30T17:11:43.616176+00:00', 'reason': 'no source file is newer than this process', 'restart_required': False, 'status': 'current'}",
+      "case_id": "I3",
+      "detail": {
+        "payload": {
+          "control_rule": "ไม่ผลิตสื่อ · ไม่ส่งข้อความ · ไม่อนุมัติงบหรือสัญญา · ไม่แต่งตัวเลข · ไม่ใช้ dark patterns",
+          "data_root": "marketing/",
+          "department": "cmo",
+          "head": {
+            "id": "cmo-mark",
+            "name": "มาร์ค (Mark)",
+            "profile": "profiles/03-cmo/SOUL.md",
+            "role": "Chief Marketing Officer"
+          },
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
+            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "scope": "direction, brand, demand and briefs",
+          "specialists": [
+            {
+              "id": "growth-hacker",
+              "role": "funnel, experiment, CAC/LTV"
+            },
+            {
+              "id": "social-media-strategist",
+              "role": "platform strategy, community"
+            },
+            {
+              "id": "brand-guardian",
+              "role": "positioning, voice, naming"
+            },
+            {
+              "id": "seo-specialist",
+              "role": "technical SEO, content, links, cannibalization"
+            },
+            {
+              "id": "agentic-search-optimizer",
+              "role": "WebMCP readiness (experimental)"
+            },
+            {
+              "id": "marketing-automation",
+              "role": "lifecycle flows, attribution plumbing"
+            },
+            {
+              "id": "audience-insight",
+              "role": "audience state, resistance, proof, angle"
+            },
+            {
+              "id": "marketing-analyst",
+              "role": "attribution, ROI, dashboard"
+            }
+          ],
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "runtime object with restart_required",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "runtime freshness is reported",
+      "tool": "cmo_department_info"
+    },
+    {
+      "actual": "configured=True voice={'attributes': ['clear', 'direct'], 'avoid': ['hype']} links=['https://example.com']",
+      "case_id": "B1",
+      "detail": {
+        "payload": {
+          "configured": true,
+          "links": [
+            "https://example.com"
+          ],
+          "name": "SoloCorp OS",
+          "note": "",
+          "positioning": "AI-run organization",
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
+            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "value_props": [
+            "one CEO, many departments"
+          ],
+          "voice": {
+            "attributes": [
+              "clear",
+              "direct"
+            ],
+            "avoid": [
+              "hype"
+            ]
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "configured true · positioning · voice clear/direct · one link",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "brand guide reports a configured brand with voice and links",
+      "tool": "cmo_brand_guide"
+    },
+    {
+      "actual": "configured=False note=Owner has not filled positioning/value_props yet",
+      "case_id": "B2",
+      "detail": {
+        "payload": {
+          "configured": false,
+          "links": [],
+          "name": "X",
+          "note": "Owner has not filled positioning/value_props yet",
+          "positioning": "",
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
+            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "value_props": [],
+          "voice": {
+            "attributes": [],
+            "avoid": []
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "configured false · note says the Owner has not filled it",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "empty positioning is reported as not configured",
+      "tool": "cmo_brand_guide"
+    },
+    {
+      "actual": "error=missing_data",
+      "case_id": "B3",
+      "detail": {
+        "payload": {
+          "error": "missing_data",
+          "message": "brand.json does not exist at /tmp/opencode/cmo-d3-8p_q6dbk/marketing/brand.json",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error missing_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a missing brand file is missing_data",
+      "tool": "cmo_brand_guide"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "B4",
+      "detail": {
+        "payload": {
+          "error": "invalid_data",
+          "message": "brand.json: JSONDecodeError",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a corrupt brand file is invalid_data",
+      "tool": "cmo_brand_guide"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "B5",
+      "detail": {
+        "payload": {
+          "error": "invalid_data",
+          "message": "brand.json must be a JSON object",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a brand document that is not an object is invalid_data",
+      "tool": "cmo_brand_guide"
+    },
+    {
+      "actual": "error=invalid_data payload={'error': 'invalid_data', 'message': 'brand.json: voice must be an object', 'status': 'error'}",
+      "case_id": "B6",
+      "detail": {
+        "_root_cause": "a list was accepted as a voice object",
+        "payload": {
+          "error": "invalid_data",
+          "message": "brand.json: voice must be an object",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "voice with the wrong shape is invalid_data, not an empty voice",
+      "tool": "cmo_brand_guide"
+    },
+    {
+      "actual": "error=invalid_data props=None",
+      "case_id": "B7",
+      "detail": {
+        "_root_cause": "a string was iterated into characters",
+        "payload": {
+          "error": "invalid_data",
+          "message": "brand.json: value_props must be a list",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "value_props as a string is invalid_data, not one prop per character",
+      "tool": "cmo_brand_guide"
+    },
+    {
+      "actual": "status=ok inside=True sha_ok=True",
+      "case_id": "R1",
+      "detail": {
+        "body_head": "# Content Brief — Launch teaser\n\n**Status:** ready for Content · **Format:** clip\n**Audience:** solo devs\n**Deadline:** (not set)\n**Brand voice:** clear, direct\n**Avoid:** hype\n\n## Audience insight (required)\n\n- **State:** knows the pain\n- **Resistance:** price\n- **Proof:** 3-minute demo\n- **Angle:** one person, many departments\n\n## Objective\n\nLaunch teaser\n\n## Deliverable\n\nContent produces the cl",
+        "payload": {
+          "brief_id": "brief-launch-teaser-661805b1",
+          "format": "clip",
+          "handoff": "Content Creator (ผ่าน Central Bus หรือ /workspace)",
+          "path": "/tmp/opencode/cmo-d3-8p_q6dbk/marketing/briefs/brief-launch-teaser-661805b1.md",
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
+            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "sha256": "12d9e045f4260568bb0acfb9e637a4e383614201c5e254c073c743ca26e09443",
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "file inside briefs/ · sha256 matches · all four insight fields · brand voice",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a complete brief is written with the four insight fields and a hash",
+      "tool": "cmo_content_brief"
+    },
+    {
+      "actual": "missing={'state': ['state'], 'resistance': ['resistance'], 'proof': ['proof'], 'angle': ['angle']}",
+      "case_id": "R2",
+      "detail": {
+        "_root_cause": "missing fields were not listed one by one",
+        "payload": {
+          "angle": [
+            "angle"
+          ],
+          "proof": [
+            "proof"
+          ],
+          "resistance": [
+            "resistance"
+          ],
+          "state": [
+            "state"
+          ]
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "4/4: each omitted field alone → error missing_insight · missing == [that field]",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "omitting any one insight field reports exactly that field",
+      "tool": "cmo_content_brief"
+    },
+    {
+      "actual": "error=missing_insight missing=['state', 'resistance', 'proof', 'angle']",
+      "case_id": "R3",
+      "detail": {
+        "payload": {
+          "error": "missing_insight",
+          "message": "audience insight is required: state, resistance, proof, angle",
+          "missing": [
+            "state",
+            "resistance",
+            "proof",
+            "angle"
+          ],
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error missing_insight · missing == [state, resistance, proof, angle]",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "omitting all four insight fields lists all four in order",
+      "tool": "cmo_content_brief"
+    },
+    {
+      "actual": "error=invalid_format",
+      "case_id": "R4",
+      "detail": {
+        "payload": {
+          "error": "invalid_format",
+          "message": "format must be one of: article, clip, email, landing, post",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_format",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an unsupported format is refused",
+      "tool": "cmo_content_brief"
+    },
+    {
+      "actual": "error=invalid_slug",
+      "case_id": "R5",
+      "detail": {
+        "payload": {
+          "error": "invalid_slug",
+          "message": "objective must slug to 1-64 [a-z0-9_-]",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_slug",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an objective that cannot slug is refused",
+      "tool": "cmo_content_brief"
+    },
+    {
+      "actual": "error=missing_objective",
+      "case_id": "R6",
+      "detail": {
+        "payload": {
+          "error": "missing_objective",
+          "message": "objective is required",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error missing_objective",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a missing objective is refused",
+      "tool": "cmo_content_brief"
+    },
+    {
+      "actual": "error=missing_audience",
+      "case_id": "R7",
+      "detail": {
+        "payload": {
+          "error": "missing_audience",
+          "message": "audience is required",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error missing_audience",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a missing audience is refused",
+      "tool": "cmo_content_brief"
+    },
+    {
+      "actual": "error=missing_data",
+      "case_id": "R8",
+      "detail": {
+        "payload": {
+          "error": "missing_data",
+          "message": "brand.json does not exist at /tmp/opencode/cmo-d3-8p_q6dbk/marketing/brand.json",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error missing_data — the brief may not guess a voice",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a brief with the brand contract missing is refused",
+      "tool": "cmo_content_brief"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "R9",
+      "detail": {
+        "payload": {
+          "error": "invalid_data",
+          "message": "brand.json: JSONDecodeError",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a brief with a corrupt brand is refused",
+      "tool": "cmo_content_brief"
+    },
+    {
+      "actual": "status=ok format=clip",
+      "case_id": "R10",
+      "detail": {
+        "payload": {
+          "brief_id": "brief-launch-teaser-34564568",
+          "format": "clip",
+          "handoff": "Content Creator (ผ่าน Central Bus หรือ /workspace)",
+          "path": "/tmp/opencode/cmo-d3-8p_q6dbk/marketing/briefs/brief-launch-teaser-34564568.md",
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
+            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "sha256": "12d9e045f4260568bb0acfb9e637a4e383614201c5e254c073c743ca26e09443",
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "status ok · format clip · body says clip",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "format is case-insensitive and normalized",
+      "tool": "cmo_content_brief"
+    },
+    {
+      "actual": "status=ok name=brief-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-2fae9ceb.md",
+      "case_id": "R11",
+      "detail": {
+        "_root_cause": "slug length was not bounded",
+        "payload": {
+          "brief_id": "brief-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-2fae9ceb",
+          "format": "clip",
+          "handoff": "Content Creator (ผ่าน Central Bus หรือ /workspace)",
+          "path": "/tmp/opencode/cmo-d3-8p_q6dbk/marketing/briefs/brief-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-2fae9ceb.md",
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
+            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "sha256": "80b917f94b545ce67e6e1415a6cea051f2dd584733ec50d227e1a8e01f1b7c0d",
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "status ok · file name brief-<64 a's>-<8 hex>.md",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a long objective is slugged to 64 characters",
+      "tool": "cmo_content_brief"
+    },
+    {
+      "actual": "error=invalid_path outside_files=0",
+      "case_id": "R12",
+      "detail": {
+        "_root_cause": "symlinked briefs were followed outside the root",
+        "payload": {
+          "error": "invalid_path",
+          "message": "briefs directory escapes the marketing root",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_path · nothing written outside",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a briefs directory that escapes the marketing root is refused",
+      "tool": "cmo_content_brief"
+    },
+    {
+      "actual": "channels=['seo', 'social', 'content', 'email'] phases=5 kpis=['reach', 'engagement_rate', 'leads', 'cost_per_lead']",
+      "case_id": "C1",
+      "detail": {
+        "payload": {
+          "audience": "solo devs",
+          "budget_request": "ต้องยื่นผ่าน CFO (cfo_spend_request) — CMO อนุมัติงบเองไม่ได้",
+          "channels": [
+            {
+              "name": "seo",
+              "role": "ค้นหาเจตนาสูง — บทความ/หน้ารองรับคำค้น"
+            },
+            {
+              "name": "social",
+              "role": "การรับรู้และชุมชน — โพสต์/ตอบกลับ"
+            },
+            {
+              "name": "content",
+              "role": "หลักฐานเชิงลึก — คลิป/เคส/สาธิต"
+            },
+            {
+              "name": "email",
+              "role": " nurturing ผู้ที่สนใจแล้ว"
+            }
+          ],
+          "goal": "launch",
+          "kpis": [
+            "reach",
+            "engagement_rate",
+            "leads",
+            "cost_per_lead"
+          ],
+          "phases": [
+            {
+              "output": "audience insight 4 ข้อ + จุดต่าง",
+              "phase": "research"
+            },
+            {
+              "output": "content brief พร้อม proof",
+              "phase": "brief",
+              "tool": "cmo_content_brief"
+            },
+            {
+              "output": "สื่อจาก Content (ไม่ใช่ CMO)",
+              "phase": "produce"
+            },
+            {
+              "output": "โพสต์/เผยแพร่ตามช่อง",
+              "phase": "distribute"
+            },
+            {
+              "output": "metrics + experiment log",
+              "phase": "measure"
+            }
+          ],
+          "risks": [
+            "อย่าเริ่มผลิตก่อน brief มี insight ครบ",
+            "อย่าวัดด้วย reach อย่างเดียว — ต้องมี leads"
+          ],
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
+            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "seo/social/content/email · 5 phases · 4 KPIs · budget via CFO · reach-only risk",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "the plan has default channels, five phases, KPIs and a CFO budget route",
+      "tool": "cmo_campaign_plan"
+    },
+    {
+      "actual": "names=['seo', 'paid', 'podcast'] podcast_role=ตามความเหมาะสม",
+      "case_id": "C2",
+      "detail": {
+        "_root_cause": "duplicate channels were kept in the plan",
+        "payload": {
+          "audience": "devs",
+          "budget_request": "ต้องยื่นผ่าน CFO (cfo_spend_request) — CMO อนุมัติงบเองไม่ได้",
+          "channels": [
+            {
+              "name": "seo",
+              "role": "ค้นหาเจตนาสูง — บทความ/หน้ารองรับคำค้น"
+            },
+            {
+              "name": "paid",
+              "role": "เร่งการรับรู้ (ต้องขออนุมัติงบ)"
+            },
+            {
+              "name": "podcast",
+              "role": "ตามความเหมาะสม"
+            }
+          ],
+          "goal": "launch",
+          "kpis": [
+            "reach",
+            "engagement_rate",
+            "leads",
+            "cost_per_lead"
+          ],
+          "phases": [
+            {
+              "output": "audience insight 4 ข้อ + จุดต่าง",
+              "phase": "research"
+            },
+            {
+              "output": "content brief พร้อม proof",
+              "phase": "brief",
+              "tool": "cmo_content_brief"
+            },
+            {
+              "output": "สื่อจาก Content (ไม่ใช่ CMO)",
+              "phase": "produce"
+            },
+            {
+              "output": "โพสต์/เผยแพร่ตามช่อง",
+              "phase": "distribute"
+            },
+            {
+              "output": "metrics + experiment log",
+              "phase": "measure"
+            }
+          ],
+          "risks": [
+            "อย่าเริ่มผลิตก่อน brief มี insight ครบ",
+            "อย่าวัดด้วย reach อย่างเดียว — ต้องมี leads"
+          ],
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
+            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "seo, paid, podcast exactly once each · podcast role is the fallback",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "explicit channels are deduped and unknown ones get a fallback role",
+      "tool": "cmo_campaign_plan"
+    },
+    {
+      "actual": "no_goal=missing_field no_audience=missing_field",
+      "case_id": "C3",
+      "detail": {
+        "payload": {
+          "no_audience": {
+            "error": "missing_field",
+            "message": "goal and audience are required",
+            "status": "error"
+          },
+          "no_goal": {
+            "error": "missing_field",
+            "message": "goal and audience are required",
+            "status": "error"
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error missing_field in both cases",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a plan without a goal or audience is refused",
+      "tool": "cmo_campaign_plan"
+    },
+    {
+      "actual": "paid={'cost_per_lead_usd': 5.0, 'engagement': 100, 'engagement_rate': 0.05, 'leads': 20, 'name': 'paid', 'reach': 2000, 'revenue_usd': 300.0, 'roi': 2.0, 'spend_usd': 100.0} seo_roi=None empty={'cost_per_lead_usd': None, 'engagement': 0, 'engagement_rate': None, 'leads': 0, 'name': 'empty', 'reach': 0, 'revenue_usd': 0.0, 'roi': None, 'spend_usd': 0.0}",
+      "case_id": "N1",
+      "detail": {
+        "payload": {
+          "channels": [
+            {
+              "cost_per_lead_usd": 0.0,
+              "engagement": 50,
+              "engagement_rate": 0.05,
+              "leads": 10,
+              "name": "seo",
+              "reach": 1000,
+              "revenue_usd": 0.0,
+              "roi": null,
+              "spend_usd": 0.0
+            },
+            {
+              "cost_per_lead_usd": 5.0,
+              "engagement": 100,
+              "engagement_rate": 0.05,
+              "leads": 20,
+              "name": "paid",
+              "reach": 2000,
+              "revenue_usd": 300.0,
+              "roi": 2.0,
+              "spend_usd": 100.0
+            },
+            {
+              "cost_per_lead_usd": null,
+              "engagement": 0,
+              "engagement_rate": null,
+              "leads": 0,
+              "name": "empty",
+              "reach": 0,
+              "revenue_usd": 0.0,
+              "roi": null,
+              "spend_usd": 0.0
+            }
+          ],
+          "count": 3,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
+            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "totals": {
+            "cost_per_lead_usd": 3.33,
+            "engagement": 150,
+            "engagement_rate": 0.05,
+            "leads": 30,
+            "reach": 3000,
+            "revenue_usd": 300.0,
+            "roi": 2.0,
+            "spend_usd": 100.0
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "paid cpl 5.0 roi 2.0 · seo cpl 0.0 roi null · empty all ratios null",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "per-channel ratios are correct and null on zero denominators",
+      "tool": "cmo_channel_health"
+    },
+    {
+      "actual": "totals={'cost_per_lead_usd': 3.33, 'engagement': 150, 'engagement_rate': 0.05, 'leads': 30, 'reach': 3000, 'revenue_usd': 300.0, 'roi': 2.0, 'spend_usd': 100.0}",
+      "case_id": "N2",
+      "detail": {
+        "payload": {
+          "channels": [
+            {
+              "cost_per_lead_usd": 0.0,
+              "engagement": 50,
+              "engagement_rate": 0.05,
+              "leads": 10,
+              "name": "seo",
+              "reach": 1000,
+              "revenue_usd": 0.0,
+              "roi": null,
+              "spend_usd": 0.0
+            },
+            {
+              "cost_per_lead_usd": 5.0,
+              "engagement": 100,
+              "engagement_rate": 0.05,
+              "leads": 20,
+              "name": "paid",
+              "reach": 2000,
+              "revenue_usd": 300.0,
+              "roi": 2.0,
+              "spend_usd": 100.0
+            },
+            {
+              "cost_per_lead_usd": null,
+              "engagement": 0,
+              "engagement_rate": null,
+              "leads": 0,
+              "name": "empty",
+              "reach": 0,
+              "revenue_usd": 0.0,
+              "roi": null,
+              "spend_usd": 0.0
+            }
+          ],
+          "count": 3,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
+            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "totals": {
+            "cost_per_lead_usd": 3.33,
+            "engagement": 150,
+            "engagement_rate": 0.05,
+            "leads": 30,
+            "reach": 3000,
+            "revenue_usd": 300.0,
+            "roi": 2.0,
+            "spend_usd": 100.0
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "reach 3000 · leads 30 · engagement_rate 0.05 · cpl 3.33 · roi 2.0",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "totals aggregate channels with the same null rule",
+      "tool": "cmo_channel_health"
+    },
+    {
+      "actual": "error=invalid_metric",
+      "case_id": "N3",
+      "detail": {
+        "payload": {
+          "error": "invalid_metric",
+          "message": "negative metric on channel seo",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_metric",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a negative metric is invalid_metric",
+      "tool": "cmo_channel_health"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "N4",
+      "detail": {
+        "_root_cause": "int('abc') raised inside the tool",
+        "payload": {
+          "error": "invalid_data",
+          "message": "channel paid: reach must be a number",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a non-numeric metric is invalid_data, not a crash",
+      "tool": "cmo_channel_health"
+    },
+    {
+      "actual": "error=invalid_data count=None",
+      "case_id": "N5",
+      "detail": {
+        "_root_cause": "a non-object row was silently dropped",
+        "payload": {
+          "error": "invalid_data",
+          "message": "channels[3] must be an object",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a channel row that is not an object is invalid_data, not skipped",
+      "tool": "cmo_channel_health"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "N6",
+      "detail": {
+        "payload": {
+          "error": "invalid_data",
+          "message": "channels must be a list",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "channels that are not a list are invalid_data",
+      "tool": "cmo_channel_health"
+    },
+    {
+      "actual": "error=missing_data",
+      "case_id": "N7",
+      "detail": {
+        "payload": {
+          "error": "missing_data",
+          "message": "metrics.json does not exist at /tmp/opencode/cmo-d3-8p_q6dbk/marketing/metrics.json",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error missing_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a missing metrics file is missing_data",
+      "tool": "cmo_channel_health"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "N8",
+      "detail": {
+        "payload": {
+          "error": "invalid_data",
+          "message": "metrics.json: JSONDecodeError",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a corrupt metrics file is invalid_data",
+      "tool": "cmo_channel_health"
+    },
+    {
+      "actual": "count=0 totals={'cost_per_lead_usd': None, 'engagement': 0, 'engagement_rate': None, 'leads': 0, 'reach': 0, 'revenue_usd': 0.0, 'roi': None, 'spend_usd': 0.0}",
+      "case_id": "N9",
+      "detail": {
+        "payload": {
+          "channels": [],
+          "count": 0,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
+            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "totals": {
+            "cost_per_lead_usd": null,
+            "engagement": 0,
+            "engagement_rate": null,
+            "leads": 0,
+            "reach": 0,
+            "revenue_usd": 0.0,
+            "roi": null,
+            "spend_usd": 0.0
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "count 0 · totals zero · all ratio totals null",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an empty channel list reports zero channels and null totals",
+      "tool": "cmo_channel_health"
+    },
+    {
+      "actual": "keys=['cannibalization', 'content', 'links', 'technical']",
+      "case_id": "S1",
+      "detail": {
+        "payload": {
+          "note": "advisory only — no crawl, no Search Console, no page changes",
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
+            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "sections": {
+            "cannibalization": [
+              "ตรวจ GSC (page+query) ก่อนแก้ title/H1",
+              "หนึ่งคีย์เวิร์ดมีเจ้าของหน้าเดียว",
+              "ถ้าชน → รวม/รีไรต์/ทำ internal link หาเจ้าของ"
+            ],
+            "content": [
+              "หนึ่งหน้า = หนึ่งเจตนาค้นหา",
+              "H1 เดียว + H2/H3 ตาม PAA",
+              "E-E-A-T: ผู้เขียน/แหล่งอ้างอิง",
+              "คำตอบสั้นสำหรับ featured snippet"
+            ],
+            "links": [
+              "internal links ไป pillar/cluster",
+              "backlinks คุณภาพ (ไม่ใช่ link scheme)",
+              "unlinked mentions → ขอลิงก์"
+            ],
+            "technical": [
+              "robots.txt และ sitemap ถูกต้อง",
+              "Core Web Vitals: LCP<2.5s · INP<200ms · CLS<0.1",
+              "canonical self-referencing",
+              "structured data (Article/Product/FAQ) ไม่มี error"
+            ]
+          },
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "technical/content/links/cannibalization · every section non-empty",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "the SEO checklist has exactly four non-empty sections",
+      "tool": "cmo_seo_checklist"
+    },
+    {
+      "actual": "note=advisory only — no crawl, no Search Console, no page changes",
+      "case_id": "S2",
+      "detail": {
+        "payload": {
+          "note": "advisory only — no crawl, no Search Console, no page changes",
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
+            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "sections": {
+            "cannibalization": [
+              "ตรวจ GSC (page+query) ก่อนแก้ title/H1",
+              "หนึ่งคีย์เวิร์ดมีเจ้าของหน้าเดียว",
+              "ถ้าชน → รวม/รีไรต์/ทำ internal link หาเจ้าของ"
+            ],
+            "content": [
+              "หนึ่งหน้า = หนึ่งเจตนาค้นหา",
+              "H1 เดียว + H2/H3 ตาม PAA",
+              "E-E-A-T: ผู้เขียน/แหล่งอ้างอิง",
+              "คำตอบสั้นสำหรับ featured snippet"
+            ],
+            "links": [
+              "internal links ไป pillar/cluster",
+              "backlinks คุณภาพ (ไม่ใช่ link scheme)",
+              "unlinked mentions → ขอลิงก์"
+            ],
+            "technical": [
+              "robots.txt และ sitemap ถูกต้อง",
+              "Core Web Vitals: LCP<2.5s · INP<200ms · CLS<0.1",
+              "canonical self-referencing",
+              "structured data (Article/Product/FAQ) ไม่มี error"
+            ]
+          },
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "note says advisory · no crawl · no page changes",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "the SEO checklist is advisory and never claims to crawl or change pages",
+      "tool": "cmo_seo_checklist"
+    },
+    {
+      "actual": "ts=2026-12-01T12:00:00+00:00 total=1 bad=1 lines=3",
+      "case_id": "E1",
+      "detail": {
+        "payload": {
+          "bad_lines": 1,
+          "experiment_id": "exp-c3bf858c84",
+          "logged": true,
+          "record": {
+            "decision": "adopt",
+            "hypothesis": "shorter hook wins",
+            "metric": "CTR",
+            "note": "",
+            "result": "+12%",
+            "ts": "2026-12-01T12:00:00+00:00"
+          },
+          "status": "ok",
+          "total_experiments": 1
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "logged · ts 2026-12-01T12:00:00+00:00 · total 1 · bad_lines 1 · file grew to 3 lines",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a valid experiment appends one line with the pinned clock",
+      "tool": "cmo_experiment_log"
+    },
+    {
+      "actual": "prefix_kept=True lines=4 total=2",
+      "case_id": "E2",
+      "detail": {
+        "_root_cause": "history was truncated instead of appended",
+        "payload": {
+          "bad_lines": 1,
+          "experiment_id": "exp-256a9dec85",
+          "logged": true,
+          "record": {
+            "decision": "iterate",
+            "hypothesis": "pricing page wins",
+            "metric": "leads",
+            "note": "",
+            "result": "+3",
+            "ts": "2026-12-01T12:00:00+00:00"
+          },
+          "status": "ok",
+          "total_experiments": 2
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "seed prefix unchanged · 4 lines · total 2 · bad_lines 1",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a second experiment keeps history and appends exactly one more line",
+      "tool": "cmo_experiment_log"
+    },
+    {
+      "actual": "error=invalid_decision unchanged=True",
+      "case_id": "E3",
+      "detail": {
+        "payload": {
+          "error": "invalid_decision",
+          "message": "decision must be one of: adopt, iterate, stop",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_decision · file unchanged",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an invalid decision is refused and writes nothing",
+      "tool": "cmo_experiment_log"
+    },
+    {
+      "actual": "errors={'hypothesis': 'missing_field', 'metric': 'missing_field', 'result': 'missing_field'}",
+      "case_id": "E4",
+      "detail": {
+        "payload": {
+          "hypothesis": "missing_field",
+          "metric": "missing_field",
+          "result": "missing_field"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "3/3 → missing_field",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a missing hypothesis, metric or result is refused",
+      "tool": "cmo_experiment_log"
+    },
+    {
+      "actual": "too_long=note_too_long accepted=True total=3",
+      "case_id": "E5",
+      "detail": {
+        "payload": {
+          "accepted": {
+            "bad_lines": 1,
+            "experiment_id": "exp-3c88d06147",
+            "logged": true,
+            "record": {
+              "decision": "stop",
+              "hypothesis": "h2",
+              "metric": "m",
+              "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "result": "r",
+              "ts": "2026-12-01T12:00:00+00:00"
+            },
+            "status": "ok",
+            "total_experiments": 3
+          },
+          "too_long": {
+            "error": "note_too_long",
+            "message": "note exceeds 800 characters",
+            "status": "error"
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "801 → note_too_long · 800 → logged · total 3",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a 801-character note is refused and 800 is accepted",
+      "tool": "cmo_experiment_log"
+    },
+    {
+      "actual": "decision=adopt total=4",
+      "case_id": "E6",
+      "detail": {
+        "payload": {
+          "bad_lines": 1,
+          "experiment_id": "exp-f86dad93f0",
+          "logged": true,
+          "record": {
+            "decision": "adopt",
+            "hypothesis": "caps",
+            "metric": "m",
+            "note": "",
+            "result": "r",
+            "ts": "2026-12-01T12:00:00+00:00"
+          },
+          "status": "ok",
+          "total_experiments": 4
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "record.decision adopt · total 4",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "decision is case-insensitive and stored lowercase",
+      "tool": "cmo_experiment_log"
+    },
+    {
+      "actual": "contract_unchanged=True prefix_kept=True appended=4 valid=5 bad=1 briefs=3 inside=True stray=[]",
+      "case_id": "X1",
+      "detail": {
+        "after": {
+          "/tmp/opencode/cmo-d3-8p_q6dbk/marketing/brand.json": "2351fd79d8cc99d8348e962bf69feb932819e660c2c70e70c8ca9a3ea79b27da",
+          "/tmp/opencode/cmo-d3-8p_q6dbk/marketing/metrics.json": "3d493acc935b39311be5e79f92e80cc63839a72fd5e115fcf1a32a528c79151c"
+        },
+        "before": {
+          "/tmp/opencode/cmo-d3-8p_q6dbk/marketing/brand.json": "2351fd79d8cc99d8348e962bf69feb932819e660c2c70e70c8ca9a3ea79b27da",
+          "/tmp/opencode/cmo-d3-8p_q6dbk/marketing/metrics.json": "3d493acc935b39311be5e79f92e80cc63839a72fd5e115fcf1a32a528c79151c"
+        },
+        "briefs": [
+          "brief-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-2fae9ceb.md",
+          "brief-launch-teaser-34564568.md",
+          "brief-launch-teaser-661805b1.md"
+        ]
+      },
+      "duration_ms": 0.0,
+      "expectation": "brand/metrics hashes unchanged · seed prefix kept · exactly 4 appended lines · 5 valid + 1 bad row · 3 briefs, all inside briefs/ · no stray files",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "reads never write; the log only appends; briefs stay inside briefs/",
+      "tool": "files"
+    }
+  ],
+  "schema_version": 1,
+  "stamp": "20261130T171142Z",
+  "summary": {
+    "cases": 43,
+    "fail": 0,
+    "pass": 43
+  }
+}

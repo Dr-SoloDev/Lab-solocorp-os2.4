@@ -90,6 +90,69 @@ def _read_json(path: Path) -> dict[str, Any]:
     return document
 
 
+def _validated_brand(document: dict[str, Any]) -> dict[str, Any]:
+    """Normalize brand.json, refusing shapes that would silently mislead.
+
+    A string where a list belongs is the dangerous case: iterating it produces
+    one value per character, which looks like data instead of an error.
+    """
+
+    positioning = document.get("positioning")
+    if positioning is None:
+        positioning = ""
+    if not isinstance(positioning, str):
+        raise CmoError("invalid_data", "brand.json: positioning must be a string")
+
+    value_props = document.get("value_props")
+    if value_props is None:
+        value_props = []
+    if not isinstance(value_props, list):
+        raise CmoError("invalid_data", "brand.json: value_props must be a list")
+
+    links = document.get("links")
+    if links is None:
+        links = []
+    if not isinstance(links, list):
+        raise CmoError("invalid_data", "brand.json: links must be a list")
+
+    voice = document.get("voice")
+    if voice is None:
+        voice = {}
+    if not isinstance(voice, dict):
+        raise CmoError("invalid_data", "brand.json: voice must be an object")
+    for key in ("attributes", "avoid"):
+        values = voice.get(key)
+        if values is None:
+            continue
+        if not isinstance(values, list):
+            raise CmoError("invalid_data", f"brand.json: voice.{key} must be a list")
+
+    return {
+        "name": str(document.get("name") or ""),
+        "positioning": positioning.strip(),
+        "value_props": [str(item) for item in value_props],
+        "voice": {
+            "attributes": [str(item) for item in voice.get("attributes") or []],
+            "avoid": [str(item) for item in voice.get("avoid") or []],
+        },
+        "links": [str(item) for item in links],
+    }
+
+
+def _channel_metric(row: dict[str, Any], name: str, key: str, kind: type) -> Any:
+    value = row.get(key)
+    if value is None:
+        value = 0
+    if isinstance(value, bool):
+        raise CmoError("invalid_data", f"channel {name}: {key} must be a number")
+    try:
+        return kind(value)
+    except (TypeError, ValueError) as exc:
+        raise CmoError(
+            "invalid_data", f"channel {name}: {key} must be a number"
+        ) from exc
+
+
 def _read_jsonl(path: Path) -> tuple[list[dict[str, Any]], int]:
     if not path.is_file():
         return [], 0
@@ -177,22 +240,16 @@ def cmo_brand_guide() -> str:
     """Brand positioning, voice and links from marketing/brand.json."""
 
     try:
-        document = _read_json(_marketing_dir() / "brand.json")
-        positioning = str(document.get("positioning") or "").strip()
-        value_props = [str(item) for item in document.get("value_props") or []]
-        voice = document.get("voice") or {}
-        configured = bool(positioning and value_props)
+        brand = _validated_brand(_read_json(_marketing_dir() / "brand.json"))
+        configured = bool(brand["positioning"] and brand["value_props"])
         return as_json(
             {
                 "status": "ok",
-                "name": str(document.get("name") or ""),
-                "positioning": positioning,
-                "value_props": value_props,
-                "voice": {
-                    "attributes": [str(x) for x in (voice.get("attributes") or [])],
-                    "avoid": [str(x) for x in (voice.get("avoid") or [])],
-                },
-                "links": [str(x) for x in document.get("links") or []],
+                "name": brand["name"],
+                "positioning": brand["positioning"],
+                "value_props": brand["value_props"],
+                "voice": brand["voice"],
+                "links": brand["links"],
                 "configured": configured,
                 "note": ""
                 if configured
@@ -244,14 +301,12 @@ def cmo_content_brief(
                 missing=missing,
             )
 
-        # The brand file is optional context, but if it is corrupt the brief
-        # must not silently claim a voice that the contract cannot confirm.
-        brand = _read_json(_marketing_dir() / "brand.json")
-        voice = brand.get("voice") or {}
-        voice_attrs = (
-            ", ".join(str(x) for x in voice.get("attributes") or []) or "(not set)"
-        )
-        avoid = ", ".join(str(x) for x in voice.get("avoid") or []) or "(not set)"
+        # brand.json is a tracked contract file. If it is missing or corrupt the
+        # brief must not silently claim a voice the contract cannot confirm.
+        brand = _validated_brand(_read_json(_marketing_dir() / "brand.json"))
+        voice = brand["voice"]
+        voice_attrs = ", ".join(voice["attributes"]) or "(not set)"
+        avoid = ", ".join(voice["avoid"]) or "(not set)"
 
         slug = _slug(objective)
         brief_id = f"brief-{slug}-{uuid.uuid4().hex[:8]}"
@@ -320,9 +375,11 @@ def cmo_campaign_plan(goal: str, audience: str, channels: str = "") -> str:
         audience = (audience or "").strip()
         if not goal or not audience:
             raise CmoError("missing_field", "goal and audience are required")
-        channel_list = [
-            c.strip().lower() for c in (channels or "").split(",") if c.strip()
-        ]
+        channel_list: list[str] = []
+        for item in (channels or "").split(","):
+            name = item.strip().lower()
+            if name and name not in channel_list:
+                channel_list.append(name)
         if not channel_list:
             channel_list = ["seo", "social", "content", "email"]
         roles = {
@@ -386,15 +443,15 @@ def cmo_channel_health() -> str:
             "spend_usd": 0.0,
             "revenue_usd": 0.0,
         }
-        for row in rows:
+        for index, row in enumerate(rows):
             if not isinstance(row, dict):
-                continue
+                raise CmoError("invalid_data", f"channels[{index}] must be an object")
             name = str(row.get("name") or "unknown")
-            reach = int(row.get("reach") or 0)
-            engagement = int(row.get("engagement") or 0)
-            leads = int(row.get("leads") or 0)
-            spend = float(row.get("spend_usd") or 0)
-            revenue = float(row.get("revenue_usd") or 0)
+            reach = _channel_metric(row, name, "reach", int)
+            engagement = _channel_metric(row, name, "engagement", int)
+            leads = _channel_metric(row, name, "leads", int)
+            spend = _channel_metric(row, name, "spend_usd", float)
+            revenue = _channel_metric(row, name, "revenue_usd", float)
             if min(reach, engagement, leads, spend, revenue) < 0:
                 raise CmoError("invalid_metric", f"negative metric on channel {name}")
             totals["reach"] += reach
