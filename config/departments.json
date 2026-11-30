@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": 1,
-    "updated_at": "2026-12-01T18:30:00+00:00",
+    "updated_at": "2026-12-01T20:00:00+00:00",
     "principle": "1 MCP = 1 department. A unit is an operational department only if it owns an MCP module; profiles without an MCP are functions, planned work, or support layers.",
     "decided_by": "Owner (L5) + CEO — session 2026-11-30",
     "adr": "decisions/ADR-041-one-mcp-one-department.md",
@@ -100,6 +100,16 @@
       "function_profiles": [],
       "certification": "D1–D4 (2026-12-01)",
       "scope": "direction, brand, demand and briefs — 8 specialists incl. Audience Insight; never produces media, sends, or approves budget/contracts"
+    },
+    {
+      "id": "web3",
+      "name": "Web3",
+      "head": "อัยวา",
+      "mcp": "web3",
+      "head_profile": "14-web3",
+      "function_profiles": [],
+      "certification": "D1–D4 (2026-12-01)",
+      "scope": "offline on-chain review — addresses, approvals, advisory preflight, protocol risk; no keys, no signing, no RPC, no custody"
     }
   ],
   "planned": [
@@ -111,15 +121,6 @@
       "head_profile": "12-support",
       "priority": 5,
       "why": "customer success"
-    },
-    {
-      "id": "web3",
-      "name": "Web3",
-      "head": "อัยวา",
-      "mcp": null,
-      "head_profile": "14-web3",
-      "priority": 6,
-      "why": "Solana/DeFi — แยกเพราะเป็นสายธุรกิจ ไม่ใช่ทีมเทคภายใน"
     }
   ],
   "support_layers": [

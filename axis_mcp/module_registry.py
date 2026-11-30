@@ -258,6 +258,22 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
             "experiment log. Never produces media, sends, or approves budget."
         ),
     },
+    "web3": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.web3_mcp"],
+        "name": "Web3",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "Web3 offline review: address check (EVM/Solana, secret refusal), approval "
+            "review, advisory transaction preflight (never signs or broadcasts), contract "
+            "checklist, protocol risk and append-only review log."
+        ),
+    },
     "departments": {
         "status": "enabled",
         "transport": "stdio",

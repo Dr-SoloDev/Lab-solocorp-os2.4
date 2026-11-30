@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": 2,
-    "total_modules": 11
+    "total_modules": 12
   },
   "solocorp": {
     "status": "enabled",
@@ -226,5 +226,25 @@
     ],
     "entry_repo": "internal",
     "description": "CMO direction and briefs: brand guide, content brief (four audience-insight fields required), campaign plan, channel health, SEO checklist, append-only experiment log. Never produces media, sends, or approves budget."
+  },
+  "web3": {
+    "status": "enabled",
+    "transport": "stdio",
+    "command": [
+      ".venv/bin/python3",
+      "-m",
+      "axis_mcp.departments.web3_mcp"
+    ],
+    "name": "Web3",
+    "version": "0.1.0",
+    "capabilities": [
+      "tools"
+    ],
+    "dependencies": [],
+    "permissions": [
+      "public"
+    ],
+    "entry_repo": "internal",
+    "description": "Web3 offline review: address check (EVM/Solana, secret refusal), approval review, advisory transaction preflight (never signs or broadcasts), contract checklist, protocol risk and append-only review log."
   }
 }
