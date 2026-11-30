@@ -49,7 +49,10 @@ PRODUCT_FILES = [
     "scripts/d3_sales_eval.py",
 ]
 HARNESS_NOTES = [
-    "Run #1 (2026-11-30): cases were re-run after every fix; failures stay in the table with a root cause.",
+    "Checker round 1 (2026-11-30) was NEEDS WORK: S1 did not flip when the closed-deal filter was "
+    "removed, because the closed deals were seeded fresh and could never be stale; L1/X1 did not "
+    "catch a truncating write because activities.jsonl started empty. Fixtures now seed a stale "
+    "lost deal and a pre-existing activity line; the mutations flip S1/S2 and L1/X1.",
 ]
 
 
@@ -889,7 +892,7 @@ def _seed(root: Path) -> Path:
                         "owner": "sales",
                         "next_step": "archive",
                         "email_status": "risky",
-                        "updated_at": REFERENCE.isoformat(),
+                        "updated_at": (REFERENCE - timedelta(days=60)).isoformat(),
                     },
                 ]
             }
@@ -918,7 +921,18 @@ def _seed(root: Path) -> Path:
         ),
         encoding="utf-8",
     )
-    (sales / "activities.jsonl").write_text("", encoding="utf-8")
+    (sales / "activities.jsonl").write_text(
+        json.dumps(
+            {
+                "ts": (REFERENCE - timedelta(days=70)).isoformat(),
+                "deal_id": "D-3",
+                "kind": "note",
+                "note": "seeded history",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     return sales
 
 
@@ -964,19 +978,22 @@ def run_all() -> tuple[list[Result], dict[str, str], float, str]:
         after = _hashes(watched)
         activity_after = (sales / "activities.jsonl").read_bytes()
         contract_unchanged = before == after
-        added = activity_after[len(activity_before):]
+        added = activity_after[len(activity_before) :]
         new_lines = added.count(b"\n")
-        ok = contract_unchanged and new_lines == 1
+        history_kept = activity_before in activity_after
+        ok = contract_unchanged and new_lines == 1 and history_kept
         results.append(
             Result(
                 case_id="X1",
                 title="contract files are untouched; exactly one activity line was added",
                 tool="files",
                 expectation="pipeline/targets/signals hashes unchanged · activities grew by exactly one line",
-                actual=f"contract_unchanged={contract_unchanged} new_lines={new_lines}",
+                actual=f"contract_unchanged={contract_unchanged} new_lines={new_lines} history_kept={history_kept}",
                 status="PASS" if ok else "FAIL",
                 detail={"before": before, "after": after},
-                root_cause="" if ok else "a read tool wrote, or log wrote more than once",
+                root_cause=""
+                if ok
+                else "a read tool wrote, or log wrote more than once",
             )
         )
         print(
