@@ -63,6 +63,11 @@ HARNESS_NOTES = [
     "actual `32 == 32`. Root cause: the recorder inserts the running row BEFORE the tool body runs, "
     "so the counter already includes the call itself. The expectation was wrong; product unchanged. "
     "Fixed the expectation and kept the case.",
+    "Checker round #1 (pipeline-auditor subagent, 2026-11-30): PASS with two rigor defects. "
+    "F1 — A7 issued both MCP calls before _run() registered its expectation; the calls now live "
+    "inside check(). F2 — R3 accepted any non-success row; it now requires the three named tools "
+    "(engineering_build_backend/frontend, engineering_code_review) to have left not_implemented rows. "
+    "Harness-only changes; product code and verdicts unchanged.",
     "The failing-suite path (exit_code != 0 -> result 'failed') is exercised through Q3: the "
     "`cto-mcp` suite contains tests/test_cto_real.py::test_qa_run_test_reports_a_failing_suite, "
     "which asserts that mapping in-process.",
@@ -364,17 +369,21 @@ def a6(rt: Runtime) -> Result:
 @case("A7", "re-defining a pipeline replaces it (last write wins, readably)")
 def a7(rt: Runtime) -> Result:
     new_phases = ["architect", "qa"]
-    define = _decode(
-        rt.client.call_tool(
-            "architect_pipeline_define",
-            {"pipeline_id": rt.pipeline_id, "phase_sequence": new_phases},
-        )
-    )
-    readback = _decode(
-        rt.client.call_tool("architect_pipeline_get", {"pipeline_id": rt.pipeline_id})
-    )
 
     def check() -> tuple[bool, str, dict[str, Any]]:
+        # The calls live inside check() so the expectation is registered by
+        # _run() *before* anything is called (checker finding F1, 2026-11-30).
+        define = _decode(
+            rt.client.call_tool(
+                "architect_pipeline_define",
+                {"pipeline_id": rt.pipeline_id, "phase_sequence": new_phases},
+            )
+        )
+        readback = _decode(
+            rt.client.call_tool(
+                "architect_pipeline_get", {"pipeline_id": rt.pipeline_id}
+            )
+        )
         ok = readback.get("phases") == new_phases and define.get("phases") == new_phases
         return (
             ok,
@@ -1056,35 +1065,57 @@ def r2(rt: Runtime) -> Result:
     )
 
 
-@case("R3", "the recorder stores the failure status instead of flattening it")
+@case("R3", "the recorder stores each honest refusal as not_implemented")
 def r3(rt: Runtime) -> Result:
+    """Name the three tools, not just "some non-success rows exist".
+
+    Checker finding F2 (2026-11-30): the first version counted any non-success
+    row, so an unrelated `error` elsewhere could satisfy it. This version
+    requires E4, E5 and E6 each to have left a ``not_implemented`` row.
+    """
+
+    expected = {
+        "engineering_build_backend",
+        "engineering_build_frontend",
+        "engineering_code_review",
+    }
+
     def check() -> tuple[bool, str, dict[str, Any]]:
         conn = sqlite3.connect(f"file:{CTO_DB}?mode=ro", uri=True)
         try:
-            failed = conn.execute(
-                "SELECT COUNT(*) FROM tool_calls WHERE status IN ('not_implemented','error','failed')"
-            ).fetchone()[0]
-            sample = conn.execute(
-                "SELECT tool_name, status FROM tool_calls WHERE status='not_implemented' LIMIT 3"
+            rows = conn.execute(
+                "SELECT tool_name, status, COUNT(*) FROM tool_calls "
+                "WHERE tool_name IN (?, ?, ?) "
+                "GROUP BY tool_name, status",
+                tuple(sorted(expected)),
             ).fetchall()
+            stuck = conn.execute(
+                "SELECT COUNT(*) FROM tool_calls WHERE status IN ('running','pending')"
+            ).fetchone()[0]
         finally:
             conn.close()
-        # E4/E5/E6 ran above and must be visible as not_implemented.
+        not_implemented = {
+            name for name, status, _count in rows if status == "not_implemented"
+        }
+        ok = not_implemented == expected and stuck == 0
         return (
-            failed >= 3,
-            f"non-success rows={failed} sample={sample}",
+            ok,
+            f"not_implemented={sorted(not_implemented)} stuck={stuck} rows={rows}",
             {
-                "non_success": failed,
-                "sample": sample,
+                "expected": sorted(expected),
+                "not_implemented": sorted(not_implemented),
+                "stuck": stuck,
+                "rows": rows,
             },
         )
 
     return _run(
         rt,
         "R3",
-        "the recorder stores the failure status instead of flattening it",
+        "the recorder stores each honest refusal as not_implemented",
         "tool_calls(table)",
-        ">=3 non-success rows exist (E4/E5/E6 recorded as not_implemented)",
+        "engineering_build_backend/frontend and engineering_code_review each recorded "
+        "not_implemented; no row stuck in running/pending",
         check,
     )
 
