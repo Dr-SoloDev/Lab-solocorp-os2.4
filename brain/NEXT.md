@@ -149,8 +149,9 @@ live test: dept ส่งเอง 200 · ปลอมเป็น cto 403 · �
 **Sales patterns ปิดแล้ว (PR #90):** `email_status` · `sales_pre_send_check` (advisory, send:false) · `sales_signals`
 · harness **16/16** · tests **19** · full suite **1674** · ไม่มีโค้ด upstream (clean-room)
 
-**⚠️ Process:** PR หลายตัว merge ก่อน CI รายงานผล (ไม่มี required check)
-→ ควรเปิด branch protection ที่ require `Tests + Coverage Gate` + `Config Lint` (ต้อง Owner สั่ง)
+**✅ Process fix (2026-11-30):** เปิด branch protection บน `main` แล้ว —
+require `Tests + Coverage Gate` + `Config Lint (skills / agents / permissions)`
+· force-push / delete branch ปิด · admin ไม่ถูกบังคับ (Owner ยัง bypass ได้ถ้าจำเป็น)
 
 **ถัดไป:** **Sales D3** (≥20 เคส) → D4 → wiring/operational
 
