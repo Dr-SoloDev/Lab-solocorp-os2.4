@@ -8,11 +8,11 @@
 **หยุดตรงนี้โดยไม่มีอะไรค้างกลางอากาศ** — ทุกอย่าง commit/push แล้ว หรืออยู่ใน PR ที่เปิดรอ
 
 - `origin/main` = **`c43ff02`** (PR #59 brain sync merged)
-- worktree หลัก `/data/projects/Lab-solocorp-os2.4` = branch **`chore/main-baseline`** @ `c43ff02`
+- worktree หลัก `/data/projects/Lab-solocorp-os2.4` = branch **`chore/main-baseline`** @ **`6919d73`** (parking commit) · main line = `c43ff02`
 - `curious-nebula` = branch `main` @ `c43ff02` สะอาด
 - **PR #60 เปิดอยู่ ยังไม่ merge** (CI เขียวครบ) — `fix/loop: brain auto-commit fails loud on wrong branch or rejected push`
   https://github.com/Dr-SoloDev/Lab-solocorp-os2.4/pull/60
-- worktree ของ PR #60: `/tmp/opencode/brain-loop-fix` (ถ้าหายไป: `git fetch && git worktree add … origin/fix/brain-auto-commit-fail-loud`)
+- worktree ของ PR #60: **ถูกลบแล้ว** (tmp ถูกเคลียร์) — สร้างใหม่: `git fetch && git worktree add /tmp/opencode/brain-loop-fix origin/fix/brain-auto-commit-fail-loud`
 
 ### รอ Owner ตัดสิน (เรียงตามลำดับ)
 
@@ -24,14 +24,22 @@
 
 ### หลักฐานที่เก็บไว้ (เผื่อต้องดูซ้ำ)
 
-- scratch repo ทดสอบ 4 เคส: `/tmp/opencode/evidence-brain-loop` (ephemeral — สร้างใหม่ได้จาก PR #60 body)
-- rescue patch ของ `curious-nebula`: `~/.opencode/rescue/curious-nebula-staged-20261129.patch` (sha256 `64567d13…c9dbf1`)
-- หลักฐาน lock drift: PR #57 `84d510b` · PR #58 `c42675c` · PR #59 `c43ff02`
+- scratch repo ทดสอบ 4 เคส: **ถูกลบแล้ว** (tmp) — สร้างใหม่ได้จาก PR #60 body (ตาราง 4 เคส)
+- rescue patch ของ `curious-nebula`: `~/.opencode/rescue/curious-nebula-staged-20261129.patch` (sha256 `64567d13…c9dbf1`) — ✅ ยังอยู่
+- หลักฐาน lock drift: PR #57 `84d510b` · PR #58 `c42675c` · PR #59 `c43ff02` — ✅ อยู่บน main ครบ
+
+### ⚠️ ตรวจซ้ำ 2026-11-30 (หลังพัก 1 วัน)
+
+- PR #60: ยัง **OPEN · CLEAN · MERGEABLE** · head `31513e0` · CI เขียวครบ — ไม่มีใครแตะ
+- `origin/main` ยัง `c43ff02` · `curious-nebula` สะอาด · rescue patch sha256 ตรง
+- **cron ยังรันอยู่** — รอบล่าสุด `2026-11-30 11:00`: daily_brief ✅ · news_daily ✅ (95 ข่าว) · creator_daily ✅ · media_daily ⏭ (flowkit refused) · pipeline_executor ⏭ (queue ว่าง) · brain_auto_commit ⏭ (1 change = `out/` ไม่ใช่ brain)
+- **ของใหม่ที่ยังไม่ commit:** `bus/media/creator/dr-solodev/2026-11-30/` **21 ไฟล์** (creator_daily, gate ไม่ผ่าน 2–3 ข้อ — ห้ามโพสต์จนแก้)
+- ⚠️ รอบ `brain_auto_commit` ถัดไป (~12:00) จะกวาด 21 ไฟล์นี้เข้า commit ในชื่อ "brain" เพราะ `bus/` ยังอยู่ใน `_BRAIN_DIRS` (นี่คือหลักฐานสดของ Phase 3) — และ push จะล้มเงียบ (โค้ดเก่า) → commit อยู่แค่เครื่อง ไม่หาย แต่เป็น drift
 
 ### เริ่มงานครั้งหน้า (2 คำสั่ง)
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น c43ff02
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 6919d73 (parking) หรือใหม่กว่า
 gh pr view 60 && gh pr checks 60                               # ดูว่า PR ยังเปิด/เขียวอยู่ไหม
 ```
 
