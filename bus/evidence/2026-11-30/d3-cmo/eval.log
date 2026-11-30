@@ -1,6 +1,6 @@
 [PASS] I1 eight specialists including Audience Insight, no psychologist label: count=8 ids=['growth-hacker', 'social-media-strategist', 'brand-guardian', 'seo-specialist', 'agentic-search-optimizer', 'marketing-automation', 'audience-insight', 'marketing-analyst']
 [PASS] I2 head and control rule state the department boundary: head=cmo-mark rule=ไม่ผลิตสื่อ · ไม่ส่งข้อความ · ไม่อนุมัติงบหรือสัญญา · ไม่แต่งตัวเลข · ไม่ใช้ dark patterns
-[PASS] I3 runtime freshness is reported: runtime={'newer_source_count': 0, 'newer_sources': [], 'newest_source_at': '2026-11-30T17:11:35.035586+00:00', 'process_started_at': '2026-11-30T17:11:43.616176+00:00', 'reason': 'no source file is newer than this process', 'restart_required': False, 'status': 'current'}
+[PASS] I3 runtime freshness is reported: runtime={'newer_source_count': 0, 'newer_sources': [], 'newest_source_at': '2026-11-30T17:33:27.759553+00:00', 'process_started_at': '2026-11-30T17:33:28.932747+00:00', 'reason': 'no source file is newer than this process', 'restart_required': False, 'status': 'current'}
 [PASS] B1 brand guide reports a configured brand with voice and links: configured=True voice={'attributes': ['clear', 'direct'], 'avoid': ['hype']} links=['https://example.com']
 [PASS] B2 empty positioning is reported as not configured: configured=False note=Owner has not filled positioning/value_props yet
 [PASS] B3 a missing brand file is missing_data: error=missing_data
@@ -18,7 +18,7 @@
 [PASS] R8 a brief with the brand contract missing is refused: error=missing_data
 [PASS] R9 a brief with a corrupt brand is refused: error=invalid_data
 [PASS] R10 format is case-insensitive and normalized: status=ok format=clip
-[PASS] R11 a long objective is slugged to 64 characters: status=ok name=brief-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-2fae9ceb.md
+[PASS] R11 a long objective is slugged to 64 characters: status=ok name=brief-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-49145ad6.md
 [PASS] R12 a briefs directory that escapes the marketing root is refused: error=invalid_path outside_files=0
 [PASS] C1 the plan has default channels, five phases, KPIs and a CFO budget route: channels=['seo', 'social', 'content', 'email'] phases=5 kpis=['reach', 'engagement_rate', 'leads', 'cost_per_lead']
 [PASS] C2 explicit channels are deduped and unknown ones get a fallback role: names=['seo', 'paid', 'podcast'] podcast_role=ตามความเหมาะสม
@@ -40,6 +40,11 @@
 [PASS] E4 a missing hypothesis, metric or result is refused: errors={'hypothesis': 'missing_field', 'metric': 'missing_field', 'result': 'missing_field'}
 [PASS] E5 a 801-character note is refused and 800 is accepted: too_long=note_too_long accepted=True total=3
 [PASS] E6 decision is case-insensitive and stored lowercase: decision=adopt total=4
+[PASS] R13 line breaks in any brief field are refused (no markdown injection): errors={'objective': 'invalid_text', 'audience': 'invalid_text', 'deadline': 'invalid_text', 'state': 'invalid_text', 'resistance': 'invalid_text', 'proof': 'invalid_text', 'angle': 'invalid_text'}
+[PASS] N10 NaN, Infinity and fractional counts are invalid_data: codes={'nan': 'invalid_data', 'inf': 'invalid_data', 'fraction': 'invalid_data'}
+[PASS] N11 duplicate channel rows are invalid_data, not double counted: error=invalid_data count=None
+[PASS] E7 a symlinked experiment log cannot write outside the marketing root: error=invalid_path outside_bytes=0
+[PASS] E8 an experiment log that cannot be opened is write_failed: error=write_failed
 [PASS] X1 reads never write; the log only appends; briefs stay inside briefs/: contract_unchanged=True prefix_kept=True appended=4 valid=5 bad=1 briefs=3 inside=True stray=[]
 
 result: PASS

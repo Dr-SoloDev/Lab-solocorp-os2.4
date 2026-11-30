@@ -1,0 +1,28 @@
+original sha256 fb30d7c8487e567439e324c5a3d2af4070d2f93f4442e3c8c203d87a5357867c
+{
+  "id": "MA",
+  "defect": "campaign plan keeps duplicate channels (dedupe removed)",
+  "mutated_sha256": "d8a48bb1540be6e7fd11c7972ee7bd462076c39695c6b46ab1cde62cbf83af3b",
+  "exit_code": 1,
+  "red_cases": [
+    "C2"
+  ],
+  "green_count": 42,
+  "restored_sha256": "fb30d7c8487e567439e324c5a3d2af4070d2f93f4442e3c8c203d87a5357867c",
+  "restored_ok": true,
+  "stderr": ""
+}
+{
+  "id": "MB",
+  "defect": "a non-numeric metric silently becomes 0 instead of invalid_data",
+  "mutated_sha256": "39206dc17876833bf9b2618b01489f5ca3867494d8e6d40c49522d4c8dbeec79",
+  "exit_code": 1,
+  "red_cases": [
+    "N4"
+  ],
+  "green_count": 42,
+  "restored_sha256": "fb30d7c8487e567439e324c5a3d2af4070d2f93f4442e3c8c203d87a5357867c",
+  "restored_ok": true,
+  "stderr": ""
+}
+final sha256 fb30d7c8487e567439e324c5a3d2af4070d2f93f4442e3c8c203d87a5357867c restored=True

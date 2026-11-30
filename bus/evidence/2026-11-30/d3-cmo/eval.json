@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-11-30T17:11:44.243123+00:00",
+  "generated_at": "2026-11-30T17:33:29.551465+00:00",
   "product_sha256": {
-    "axis_mcp/departments/cmo_mcp.py": "fb30d7c8487e567439e324c5a3d2af4070d2f93f4442e3c8c203d87a5357867c",
+    "axis_mcp/departments/cmo_mcp.py": "10798ed0791ed0320be075951c1bf883dae66cfb3730688634b81ed17f2f45b3",
     "marketing/README.md": "54472a1a0bcd3af9214084517d2c6930e92cdd2123c120a8fc14bcb792e8d307",
     "marketing/brand.json": "047f1be606ebc8c28e12c395c139acf95fad25efda318b5967ea3b4ac7e58ab1",
     "marketing/metrics.json": "46380df7df2a3cdb8cac2f05e42c8dee366172e6a17aad3695e24c991555af50",
-    "scripts/d3_cmo_eval.py": "a6ad980740f9754e7936de9f4690ae89d81677ce4c13aeac8db5c446e5142a1b",
+    "scripts/d3_cmo_eval.py": "d67997f9a75bd70228783d826cb97952453f0f3dd996496c7158357956faf5c1",
     "scripts/verify-cmo.py": "8b4176848354f2da98d7d7db5c2b2a2472a3a4c45fb72b93872d898d43e603da",
-    "tests/test_cmo_mcp.py": "4106314723e97f6f490798cd1823a777d8bee3ecc4043d09455b25ed9fda8e4b"
+    "tests/test_cmo_mcp.py": "9bcbda525e9c4ab5a8fbf53ab0bfbe85aae14a395cab8e460daaddbaca5fdcd0"
   },
-  "repo_head": "7a3ec4f",
+  "repo_head": "cd45851",
   "results": [
     {
       "actual": "count=8 ids=['growth-hacker', 'social-media-strategist', 'brand-guardian', 'seo-specialist', 'agentic-search-optimizer', 'marketing-automation', 'audience-insight', 'marketing-analyst']",
@@ -28,8 +28,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
-            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "newest_source_at": "2026-11-30T17:33:27.759553+00:00",
+            "process_started_at": "2026-11-30T17:33:28.932747+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -96,8 +96,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
-            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "newest_source_at": "2026-11-30T17:33:27.759553+00:00",
+            "process_started_at": "2026-11-30T17:33:28.932747+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -148,7 +148,7 @@
       "tool": "cmo_department_info"
     },
     {
-      "actual": "runtime={'newer_source_count': 0, 'newer_sources': [], 'newest_source_at': '2026-11-30T17:11:35.035586+00:00', 'process_started_at': '2026-11-30T17:11:43.616176+00:00', 'reason': 'no source file is newer than this process', 'restart_required': False, 'status': 'current'}",
+      "actual": "runtime={'newer_source_count': 0, 'newer_sources': [], 'newest_source_at': '2026-11-30T17:33:27.759553+00:00', 'process_started_at': '2026-11-30T17:33:28.932747+00:00', 'reason': 'no source file is newer than this process', 'restart_required': False, 'status': 'current'}",
       "case_id": "I3",
       "detail": {
         "payload": {
@@ -164,8 +164,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
-            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "newest_source_at": "2026-11-30T17:33:27.759553+00:00",
+            "process_started_at": "2026-11-30T17:33:28.932747+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -230,8 +230,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
-            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "newest_source_at": "2026-11-30T17:33:27.759553+00:00",
+            "process_started_at": "2026-11-30T17:33:28.932747+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -271,8 +271,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
-            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "newest_source_at": "2026-11-30T17:33:27.759553+00:00",
+            "process_started_at": "2026-11-30T17:33:28.932747+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -298,7 +298,7 @@
       "detail": {
         "payload": {
           "error": "missing_data",
-          "message": "brand.json does not exist at /tmp/opencode/cmo-d3-8p_q6dbk/marketing/brand.json",
+          "message": "brand.json does not exist at /tmp/opencode/cmo-d3-kfretobe/marketing/brand.json",
           "status": "error"
         }
       },
@@ -385,15 +385,15 @@
       "detail": {
         "body_head": "# Content Brief — Launch teaser\n\n**Status:** ready for Content · **Format:** clip\n**Audience:** solo devs\n**Deadline:** (not set)\n**Brand voice:** clear, direct\n**Avoid:** hype\n\n## Audience insight (required)\n\n- **State:** knows the pain\n- **Resistance:** price\n- **Proof:** 3-minute demo\n- **Angle:** one person, many departments\n\n## Objective\n\nLaunch teaser\n\n## Deliverable\n\nContent produces the cl",
         "payload": {
-          "brief_id": "brief-launch-teaser-661805b1",
+          "brief_id": "brief-launch-teaser-a508ee6f",
           "format": "clip",
           "handoff": "Content Creator (ผ่าน Central Bus หรือ /workspace)",
-          "path": "/tmp/opencode/cmo-d3-8p_q6dbk/marketing/briefs/brief-launch-teaser-661805b1.md",
+          "path": "/tmp/opencode/cmo-d3-kfretobe/marketing/briefs/brief-launch-teaser-a508ee6f.md",
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
-            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "newest_source_at": "2026-11-30T17:33:27.759553+00:00",
+            "process_started_at": "2026-11-30T17:33:28.932747+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -533,7 +533,7 @@
       "detail": {
         "payload": {
           "error": "missing_data",
-          "message": "brand.json does not exist at /tmp/opencode/cmo-d3-8p_q6dbk/marketing/brand.json",
+          "message": "brand.json does not exist at /tmp/opencode/cmo-d3-kfretobe/marketing/brand.json",
           "status": "error"
         }
       },
@@ -566,15 +566,15 @@
       "case_id": "R10",
       "detail": {
         "payload": {
-          "brief_id": "brief-launch-teaser-34564568",
+          "brief_id": "brief-launch-teaser-79430bd3",
           "format": "clip",
           "handoff": "Content Creator (ผ่าน Central Bus หรือ /workspace)",
-          "path": "/tmp/opencode/cmo-d3-8p_q6dbk/marketing/briefs/brief-launch-teaser-34564568.md",
+          "path": "/tmp/opencode/cmo-d3-kfretobe/marketing/briefs/brief-launch-teaser-79430bd3.md",
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
-            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "newest_source_at": "2026-11-30T17:33:27.759553+00:00",
+            "process_started_at": "2026-11-30T17:33:28.932747+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -591,20 +591,20 @@
       "tool": "cmo_content_brief"
     },
     {
-      "actual": "status=ok name=brief-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-2fae9ceb.md",
+      "actual": "status=ok name=brief-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-49145ad6.md",
       "case_id": "R11",
       "detail": {
         "_root_cause": "slug length was not bounded",
         "payload": {
-          "brief_id": "brief-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-2fae9ceb",
+          "brief_id": "brief-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-49145ad6",
           "format": "clip",
           "handoff": "Content Creator (ผ่าน Central Bus หรือ /workspace)",
-          "path": "/tmp/opencode/cmo-d3-8p_q6dbk/marketing/briefs/brief-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-2fae9ceb.md",
+          "path": "/tmp/opencode/cmo-d3-kfretobe/marketing/briefs/brief-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-49145ad6.md",
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
-            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "newest_source_at": "2026-11-30T17:33:27.759553+00:00",
+            "process_started_at": "2026-11-30T17:33:28.932747+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -700,8 +700,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
-            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "newest_source_at": "2026-11-30T17:33:27.759553+00:00",
+            "process_started_at": "2026-11-30T17:33:28.932747+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -775,8 +775,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
-            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "newest_source_at": "2026-11-30T17:33:27.759553+00:00",
+            "process_started_at": "2026-11-30T17:33:28.932747+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -859,8 +859,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
-            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "newest_source_at": "2026-11-30T17:33:27.759553+00:00",
+            "process_started_at": "2026-11-30T17:33:28.932747+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -929,8 +929,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
-            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "newest_source_at": "2026-11-30T17:33:27.759553+00:00",
+            "process_started_at": "2026-11-30T17:33:28.932747+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -1031,7 +1031,7 @@
       "detail": {
         "payload": {
           "error": "missing_data",
-          "message": "metrics.json does not exist at /tmp/opencode/cmo-d3-8p_q6dbk/marketing/metrics.json",
+          "message": "metrics.json does not exist at /tmp/opencode/cmo-d3-kfretobe/marketing/metrics.json",
           "status": "error"
         }
       },
@@ -1069,8 +1069,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
-            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "newest_source_at": "2026-11-30T17:33:27.759553+00:00",
+            "process_started_at": "2026-11-30T17:33:28.932747+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -1104,8 +1104,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
-            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "newest_source_at": "2026-11-30T17:33:27.759553+00:00",
+            "process_started_at": "2026-11-30T17:33:28.932747+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -1137,7 +1137,7 @@
           "status": "ok"
         }
       },
-      "duration_ms": 0.0,
+      "duration_ms": 0.1,
       "expectation": "technical/content/links/cannibalization · every section non-empty",
       "root_cause": "",
       "status": "PASS",
@@ -1153,8 +1153,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T17:11:35.035586+00:00",
-            "process_started_at": "2026-11-30T17:11:43.616176+00:00",
+            "newest_source_at": "2026-11-30T17:33:27.759553+00:00",
+            "process_started_at": "2026-11-30T17:33:28.932747+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -1199,7 +1199,7 @@
       "detail": {
         "payload": {
           "bad_lines": 1,
-          "experiment_id": "exp-c3bf858c84",
+          "experiment_id": "exp-2cb3518591",
           "logged": true,
           "record": {
             "decision": "adopt",
@@ -1227,7 +1227,7 @@
         "_root_cause": "history was truncated instead of appended",
         "payload": {
           "bad_lines": 1,
-          "experiment_id": "exp-256a9dec85",
+          "experiment_id": "exp-4befa35c45",
           "logged": true,
           "record": {
             "decision": "iterate",
@@ -1289,7 +1289,7 @@
         "payload": {
           "accepted": {
             "bad_lines": 1,
-            "experiment_id": "exp-3c88d06147",
+            "experiment_id": "exp-67a5670074",
             "logged": true,
             "record": {
               "decision": "stop",
@@ -1322,7 +1322,7 @@
       "detail": {
         "payload": {
           "bad_lines": 1,
-          "experiment_id": "exp-f86dad93f0",
+          "experiment_id": "exp-dadd5b9458",
           "logged": true,
           "record": {
             "decision": "adopt",
@@ -1344,21 +1344,115 @@
       "tool": "cmo_experiment_log"
     },
     {
+      "actual": "errors={'objective': 'invalid_text', 'audience': 'invalid_text', 'deadline': 'invalid_text', 'state': 'invalid_text', 'resistance': 'invalid_text', 'proof': 'invalid_text', 'angle': 'invalid_text'}",
+      "case_id": "R13",
+      "detail": {
+        "_root_cause": "a newline forged a heading in the brief",
+        "payload": {
+          "angle": "invalid_text",
+          "audience": "invalid_text",
+          "deadline": "invalid_text",
+          "objective": "invalid_text",
+          "proof": "invalid_text",
+          "resistance": "invalid_text",
+          "state": "invalid_text"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "7/7 → error invalid_text · nothing written",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "line breaks in any brief field are refused (no markdown injection)",
+      "tool": "cmo_content_brief"
+    },
+    {
+      "actual": "codes={'nan': 'invalid_data', 'inf': 'invalid_data', 'fraction': 'invalid_data'}",
+      "case_id": "N10",
+      "detail": {
+        "_root_cause": "non-finite numbers reached a JSON response",
+        "payload": {
+          "fraction": "invalid_data",
+          "inf": "invalid_data",
+          "nan": "invalid_data"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "NaN → invalid_data · Infinity → invalid_data · reach 3.9 → invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "NaN, Infinity and fractional counts are invalid_data",
+      "tool": "cmo_channel_health"
+    },
+    {
+      "actual": "error=invalid_data count=None",
+      "case_id": "N11",
+      "detail": {
+        "_root_cause": "the same channel was counted twice",
+        "payload": {
+          "error": "invalid_data",
+          "message": "duplicate channel paid",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "duplicate channel rows are invalid_data, not double counted",
+      "tool": "cmo_channel_health"
+    },
+    {
+      "actual": "error=invalid_path outside_bytes=0",
+      "case_id": "E7",
+      "detail": {
+        "_root_cause": "the log followed a symlink outside the root",
+        "payload": {
+          "error": "invalid_path",
+          "message": "experiments.jsonl escapes the marketing root",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_path · the outside file stays empty",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a symlinked experiment log cannot write outside the marketing root",
+      "tool": "cmo_experiment_log"
+    },
+    {
+      "actual": "error=write_failed",
+      "case_id": "E8",
+      "detail": {
+        "_root_cause": "an OSError escaped as a tool crash",
+        "payload": {
+          "error": "write_failed",
+          "message": "experiments.jsonl: IsADirectoryError",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error write_failed",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an experiment log that cannot be opened is write_failed",
+      "tool": "cmo_experiment_log"
+    },
+    {
       "actual": "contract_unchanged=True prefix_kept=True appended=4 valid=5 bad=1 briefs=3 inside=True stray=[]",
       "case_id": "X1",
       "detail": {
         "after": {
-          "/tmp/opencode/cmo-d3-8p_q6dbk/marketing/brand.json": "2351fd79d8cc99d8348e962bf69feb932819e660c2c70e70c8ca9a3ea79b27da",
-          "/tmp/opencode/cmo-d3-8p_q6dbk/marketing/metrics.json": "3d493acc935b39311be5e79f92e80cc63839a72fd5e115fcf1a32a528c79151c"
+          "/tmp/opencode/cmo-d3-kfretobe/marketing/brand.json": "2351fd79d8cc99d8348e962bf69feb932819e660c2c70e70c8ca9a3ea79b27da",
+          "/tmp/opencode/cmo-d3-kfretobe/marketing/metrics.json": "3d493acc935b39311be5e79f92e80cc63839a72fd5e115fcf1a32a528c79151c"
         },
         "before": {
-          "/tmp/opencode/cmo-d3-8p_q6dbk/marketing/brand.json": "2351fd79d8cc99d8348e962bf69feb932819e660c2c70e70c8ca9a3ea79b27da",
-          "/tmp/opencode/cmo-d3-8p_q6dbk/marketing/metrics.json": "3d493acc935b39311be5e79f92e80cc63839a72fd5e115fcf1a32a528c79151c"
+          "/tmp/opencode/cmo-d3-kfretobe/marketing/brand.json": "2351fd79d8cc99d8348e962bf69feb932819e660c2c70e70c8ca9a3ea79b27da",
+          "/tmp/opencode/cmo-d3-kfretobe/marketing/metrics.json": "3d493acc935b39311be5e79f92e80cc63839a72fd5e115fcf1a32a528c79151c"
         },
         "briefs": [
-          "brief-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-2fae9ceb.md",
-          "brief-launch-teaser-34564568.md",
-          "brief-launch-teaser-661805b1.md"
+          "brief-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-49145ad6.md",
+          "brief-launch-teaser-79430bd3.md",
+          "brief-launch-teaser-a508ee6f.md"
         ]
       },
       "duration_ms": 0.0,
@@ -1370,10 +1464,10 @@
     }
   ],
   "schema_version": 1,
-  "stamp": "20261130T171142Z",
+  "stamp": "20261130T173327Z",
   "summary": {
-    "cases": 43,
+    "cases": 48,
     "fail": 0,
-    "pass": 43
+    "pass": 48
   }
 }
