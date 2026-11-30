@@ -49,7 +49,7 @@
 | D1 | เอกสารนี้ + ขอบเขตตรงกับโค้ด | ไฟล์นี้ |
 | D2 | เรียก tool จริงแล้วได้ผลจริง + exit code | `scripts/verify-runtime-proof.py --cto` **15/15** · `tests/test_cto_real.py` **15 passed** · evidence `bus/evidence/runtime-proof-20261130T063545Z.json` |
 | D3 | ≥20 งาน: expected vs actual, ไม่ cherry-pick, FAIL มี root cause | `scripts/d3_cto_eval.py` **33 cases** · `docs/certification/D3-cto-2026-11-30.md` · `bus/evidence/2026-11-30/d3-cto/` |
-| D4 | คนอื่นรันตาม runbook ได้ผลเดิม | ยังไม่ทำ |
+| D4 | คนอื่นรันตาม runbook ได้ผลเดิม | ✅ `docs/runbooks/CTO-MCP.md` + `Reality Checker` (2026-11-30) |
 
 ## 6. สิ่งที่ D3 นี้ **ไม่** รับรอง
 

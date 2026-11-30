@@ -4,12 +4,14 @@
 
 ## 1. Hierarchy — ใครอยู่ตรงไหนใน chain
 
+> โครงสร้างด้านล่างเป็นภาพเชิงประวัติ — **roster จริง = `config/departments.json`** (ADR-041)
+
 ```
 Dr.solodev (Owner) — Vision + Final Say (L5 only)
   └── CEO (เทอโบ) — Supreme AI Authority
         ├── CFO (meetoo)
         ├── CMO (มาร์ค)
-        ├── Orchestrator (พี่วุฒิ)
+        ├── COO (กิจ) — L3 gatekeeper; orchestrator เป็น function ใต้ COO
         ├── Architect (พี่ทรงศักดิ์)
         ├── Product (โปรดัค)
         ├── Engineering (ช่างฟูล)
@@ -46,7 +48,7 @@ Dr.solodev (Owner) — Vision + Final Say (L5 only)
 | รูปแบบ | % | เมื่อไหร่ |
 |:------|:-:|:---------|
 | Head-to-Head | 80% | งานทั่วไป, cross-dept |
-| Via Orchestrator | 15% | งานซับซ้อน, หลายฝ่าย |
+| Via Orchestrator function (ใต้ COO) | 15% | งานซับซ้อน, หลายฝ่าย |
 | Escalate CEO | 5% | L4 ขึ้นไป, หาข้อยุติไม่ได้ |
 | Cross-Instance | — | งานที่ต้องใช้เครื่องมือ/สภาพแวดล้อมเฉพาะของอีก instance — [`SOP-07`](../sop/SOP-07-cross-instance-dispatch.md) |
 

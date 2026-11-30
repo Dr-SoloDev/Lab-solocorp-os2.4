@@ -106,7 +106,7 @@
 | งาน | หลักฐาน |
 |:--|:--|
 | Owner decision (L5) + ADR-041 | `decisions/ADR-041-one-mcp-one-department.md` |
-| **Single source of truth** | `config/departments.json` — 4 operational · 6 planned · 7 function ใต้ CTO · support layers · bridge มีวันหมดอายุ |
+| **Single source of truth** | `config/departments.json` — 5 operational · 5 planned · 7 function ใต้ CTO · support layers · bridge มีวันหมดอายุ |
 | Guard กันตัวเลขเพี้ยน | `tests/test_departments_map.py` 8 tests (operational ต้องมี MCP · planned ห้ามมี · ห้าม module ที่ถูกยุบกลับมา · profile ครบ 21 · CTO ต้องถือ tech ครบ 7) |
 | ถอดของซ้ำ | `engineering` + `qa` ออกจาก registry (**9 → 7**) |
 | `departments` MCP | เปลี่ยนบทบาทเป็น org directory (read-only bridge, expires 2027-01-31) + รายงาน `classification` |

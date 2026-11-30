@@ -181,7 +181,7 @@ COO ต้องประกาศ `bottleneck_rule`, และห้ามก�
 
 | ข้อเสนอ | ของจริง | ผลถ้า不做แก้ |
 |:--|:--|:--|
-| "18 แผนก" | 4 operational + 6 planned (ADR-041) | ตัวเลขแตกเป็นสองชุดอีกครั้ง |
+| "18 แผนก" | 5 operational + 5 planned (ADR-041; COO promoted 2026-11-30) | ตัวเลขแตกเป็นสองชุดอีกครั้ง |
 | "ทำงานร่วมกับ CAIO" | ไม่มี CAIO ใน org | ตั้ง role ผีที่ไม่มี MCP/เจ้าของ |
 | "สร้าง `skills/@axis/coo/daily-ops`" | **มีอยู่แล้ว** | สร้างซ้ำ → skill id ชนกัน (validator fail) |
 | "สร้าง `profiles/02-coo/HEAD.md`" | convention = `SOUL.md` เดียว | identity สองที่ → drift |
