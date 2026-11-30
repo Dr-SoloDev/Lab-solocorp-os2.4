@@ -7,8 +7,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`711bd7c`** (P1 + CTO D3/D4 + **org model 1 MCP = 1 แผนก** merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `711bd7c` สะอาด · `brain/auto` @ `711bd7c`
+- `origin/main` = **`682f5d6`** (org model + **COO D2** merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `682f5d6` สะอาด · `brain/auto` @ `682f5d6`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -75,6 +75,21 @@
 | PR | #72 (merged `c5e570f`) |
 
 
+
+### COO — D1 + D2 ปิดแล้ว (2026-11-30)
+
+| งาน | หลักฐาน |
+|:--|:--|
+| Owner อนุมัติ charter | `docs/plans/COO-CHARTER-v1.0.md` **APPROVED** · decision matrix (อนุมัติโดยข้อยกเว้น) |
+| D1 scope | `docs/certification/D1-coo-mcp.md` — 7 tools · hard stops · orchestrator เป็น function ใต้ COO (B2) |
+| D2: busd บังคับกฎ (B1b) | `handoffs` table + `/v1/handoff` (policy/create/list/get/ack/sla) + `/v1/escalations` |
+| D2: COO MCP | `axis_mcp/coo.py` — ไม่ถือไบต์ artifact · bus ล่มรายงานไม่ throw |
+| หลักฐาน D2 | `scripts/verify-coo.py` **13/13 · exit 0** · `bus/evidence/2026-11-30/d2-coo/` |
+| tests | handoff 15 + coo 9 · full suite **1624 passed** |
+| PR | #74 merged `682f5d6` |
+
+**ถัดไป:** D3 (≥20 เคส: validation/SLA/downtime + ผู้ตรวจอิสระ) → D4 (runbook) → wiring registry/opencode
+
 ### Org model ล็อกแล้ว — 1 MCP = 1 แผนก (2026-11-30)
 
 | งาน | หลักฐาน |
@@ -121,7 +136,7 @@
 4. เฝ้าผลรอบแรกของ cron ใหม่: `brain_merge` (ทุก 2 ชม.) และ monthly verify (1 ธ.ค. 09:00)
 5. (optional) Model health chain ผ่านจริง 5/5; candidate 37 ตัวยังไม่เพิ่ม — เพิ่มเมื่อต้องการ
 6. (optional) model chain refresh — 37 candidates ยังไม่เพิ่ม; 5/5 ที่มีอยู่ผ่านจริง
-7. **COO MCP** — คิวถัดไปตาม ADR-041 §D5 (D1 → D2 → D3 → D4) · ยังไม่เริ่ม
+7. **COO MCP** — D1 ✅ D2 ✅ · ถัดไป **D3** (≥20 เคส + ผู้ตรวจอิสระ) → D4 → wiring registry/opencode
 8. **engineering_build_*** — ยังไม่ implement จริง (คืน `not_implemented` + route) — ต้องมีการตัดสินใจว่าจะสร้าง codegen หรือไม่
 9. **เก็บกวาด runtime labels** — `department_mcp` ยัง list 21 profile dirs (มี `classification` แล้ว) ให้เปลี่ยนเป็น org view เต็มรูปแบบในรอบถัดไป
 
@@ -140,7 +155,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 711bd7c หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 682f5d6 หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
