@@ -17,8 +17,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`90e38dd`** (org + COO + auth + org view + CFO D1–D4 + **CFO operational** merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `90e38dd` สะอาด · `brain/auto` @ `90e38dd`
+- `origin/main` = **`118b0a3`** (CFO operational + **Sales catalog entry** merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `118b0a3` สะอาด · `brain/auto` @ `118b0a3`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -135,9 +135,13 @@ live test: dept ส่งเอง 200 · ปลอมเป็น cto 403 · �
 · heartbeat 9/9 · departments 21/21 · full suite 1655 · live `cfo_budget_status` 6 แผนก
 · MCP generations ถูกรวมเหลือชุดเดียว (restart + reconnect 7 servers)
 
-**ถัดไป (แนะนำ):** **CMO** — สร้าง positioning/offer ก่อน แล้วค่อย Sales
-(Sales ยังไม่มีของขาย; CMO จะผลิต demand + นิยาม offer ให้ Sales ใช้)
-· ทางเลือกอื่น: Sales ก่อนถ้ามี offer อยู่แล้ว
+**Sales = แผนกแยก (Owner 2026-11-30):** ไม่ยุบรวม CMO — ชื่อเป็นสินทรัพย์แบรนด์
+· catalog entry: `docs/showcase/SALES-DEPARTMENT-CATALOG.md` (one-liner + 6 clip hooks)
+· สถานะจริง: planned · ยังไม่มี MCP → ถ้าจะให้ operational ต้อง D1–D4
+
+**ถัดไป (เลือก):**
+- **CMO** — สร้าง positioning/offer (แนะนำถ้ายังไม่มีของขาย)
+- **Sales D1** — ถ้าต้องการสร้าง MCP ของ Sales จริง
 
 **SOL experiment trigger:** ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน
 
@@ -206,7 +210,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 90e38dd หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 118b0a3 หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
