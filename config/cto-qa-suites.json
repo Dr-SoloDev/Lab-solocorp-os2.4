@@ -1,0 +1,28 @@
+{
+  "_meta": {
+    "schema_version": 1,
+    "note": "Allowlist for the CTO MCP qa_run_test tool. A suite id maps to explicit pytest paths inside this repository — the tool never accepts free-form paths, so it cannot be used to run arbitrary code. Add a suite here (and a test that it still exists) instead of passing a path."
+  },
+  "suites": {
+    "smoke": {
+      "description": "Fast organization-level smoke: read-only status aggregation.",
+      "paths": ["tests/test_axis_status.py"],
+      "timeout_seconds": 180
+    },
+    "config-lint": {
+      "description": "OpenCode config/skill validator suite (the CI config gate).",
+      "paths": ["tests/test_validate_opencode_config.py"],
+      "timeout_seconds": 240
+    },
+    "cto-mcp": {
+      "description": "CTO MCP self-test: tool recording, real pytest execution, evidence writing.",
+      "paths": ["tests/test_cto_real.py"],
+      "timeout_seconds": 300
+    },
+    "department-mcp": {
+      "description": "Generic department MCP: profile parsing, bus I/O, standalone launch.",
+      "paths": ["tests/test_department_mcp.py"],
+      "timeout_seconds": 240
+    }
+  }
+}

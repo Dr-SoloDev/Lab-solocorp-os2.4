@@ -30,7 +30,9 @@
 | Canonical skills (`skills/@axis/**/SKILL.md`) | **25** |
 | OpenCode agent files (`.opencode/agents/*.md`) | **87** |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
-| MCP servers (`opencode.jsonc` → `mcp.servers`) | **5** (4 enabled, `stealth-browser` disabled) |
+| MCP servers (`opencode.jsonc` → `mcp.servers`) | **6** (5 enabled, `stealth-browser` disabled) |
+| Registry modules (`config/module-registry.json`) | **9** (all heartbeated `connected`, 2026-11-30) |
+| Departments with a runtime surface | **21/21** (13 via the generic `departments` MCP + 8 via dedicated modules / core) |
 | Pipeline commands (`opencode.jsonc` → `commands`) | **13** |
 
 Canonical config is **`opencode.jsonc` only**. `opencode.json` is retired; historical ADRs may still mention it.
@@ -40,6 +42,11 @@ Canonical config is **`opencode.jsonc` only**. `opencode.json` is retired; histo
 - `content-creator-sek` — D1 + D2 + D3
 - `product-produck` — D1 + D2 + D3
 - `legal-tulya` — D1 + D2 + D3
+- `cto` MCP — D2 (2026-11-30: 15/15 runtime checks via
+  `scripts/verify-runtime-proof.py --cto`; calls recorded in `cto.db:tool_calls`,
+  real pytest run + evidence sha256). D3 not claimed.
+- `departments` MCP — D2 (2026-11-30: 21/21 departments answered over stdio via
+  `scripts/verify-runtime-proof.py --departments`). D3 not claimed.
 - `axis-status MCP` — D1–D4
 - App shell — D3 not passed (operational runs, not independent D3/D4)
 
@@ -48,6 +55,9 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 ## 4. Explicitly NOT done
 
 - Real Content module E2E with a real provider and real Content MCP (only fake-client tests so far).
+- CTO MCP **build** tools (`engineering_build_backend/frontend`, `engineering_code_review`)
+  do not build or review anything: they return `not_implemented` with the real route.
+  Only `engineering_register_artifact` (hashes an existing file) and `qa_*` are real.
 - Independent app-shell D3/D4 certification.
 - Concat render proof (`render_campaign_with_concat` has never run on this host).
 - Degraded publication (NO-GO pending a D1 waiver + real degraded render).

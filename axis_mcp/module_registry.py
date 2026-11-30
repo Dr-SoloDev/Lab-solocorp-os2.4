@@ -182,6 +182,64 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
         "entry_repo": "internal",
         "description": "QA Department",
     },
+    "product": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.product_mcp"],
+        "name": "Product",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": "Product department MCP: identity, roadmap features, PRD drafts (no LLM, no publish)",
+    },
+    "legal": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.legal_mcp"],
+        "name": "Legal",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": "Legal department MCP: identity, matters, review requests — every output requires human review",
+    },
+    "cto": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": [".venv/bin/python3", "-m", "axis_mcp.cto.server"],
+        "name": "CTO — Architect + Engineering + QA",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "CTO MCP: architect routing/pipelines, engineering artifact "
+            "registration, QA pytest execution with evidence (records tool_calls)"
+        ),
+    },
+    "departments": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": [
+            ".venv/bin/python3",
+            "-m",
+            "axis_mcp.departments.department_mcp",
+        ],
+        "name": "Departments — generic runtime",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "Runtime surface for departments without a dedicated MCP: identity, "
+            "roster, module/bus status, and read/write on their own bus channel"
+        ),
+    },
 }
 
 
@@ -436,9 +494,7 @@ class ModuleRegistry:
     def _save_config(self, modules: dict[str, Any]) -> None:
         errors = validate_config(modules)
         if errors:
-            raise RegistrySchemaError(
-                f"config violates schema: {'; '.join(errors)}"
-            )
+            raise RegistrySchemaError(f"config violates schema: {'; '.join(errors)}")
         data = self._config_document(modules)
         self._snapshot_config()
         self._atomic_write_json(self.path, data)
@@ -480,9 +536,7 @@ class ModuleRegistry:
         }
         errors = validate_state(pruned, config_ids)
         if errors:
-            raise RegistrySchemaError(
-                f"state violates schema: {'; '.join(errors)}"
-            )
+            raise RegistrySchemaError(f"state violates schema: {'; '.join(errors)}")
         data = dict(pruned)
         data["_meta"] = {
             "last_updated": self._now(),
@@ -523,11 +577,7 @@ class ModuleRegistry:
 
     def _load_config(self) -> dict[str, Any]:
         data = load_and_validate_config(self.path)
-        return {
-            key: value
-            for key, value in data.items()
-            if key != "_meta"
-        }
+        return {key: value for key, value in data.items() if key != "_meta"}
 
     def _config_meta(self) -> dict[str, Any]:
         """Best-effort ``_meta`` read for status; never raises."""
@@ -584,9 +634,7 @@ class ModuleRegistry:
         """Strip runtime observations so they never reach the tracked file."""
 
         return {
-            key: value
-            for key, value in entry.items()
-            if key not in RUNTIME_ONLY_FIELDS
+            key: value for key, value in entry.items() if key not in RUNTIME_ONLY_FIELDS
         }
 
     def _merged(
@@ -653,9 +701,7 @@ class ModuleRegistry:
         warnings = [] if errors else _state_warnings(state)
 
         def count(status: str) -> int:
-            return sum(
-                1 for value in modules.values() if value.get("status") == status
-            )
+            return sum(1 for value in modules.values() if value.get("status") == status)
 
         return {
             "registry_path": str(self.path),
@@ -875,7 +921,14 @@ class ModuleRegistry:
         # The config schema requires a non-empty command list for stdio, so
         # there is no "missing command" branch here. ModuleHost keeps that
         # guard for callers that pass their own config dict.
-        command = entry["command"]
+        #
+        # A registry is shared between checkouts while `.venv` is per-checkout
+        # (and git-ignored), so a stored `.venv/bin/python3` may not exist where
+        # the heartbeat runs. portable_command() rewrites only the interpreter,
+        # and only when the configured path is missing — without it every
+        # heartbeat on a fresh worktree failed with FileNotFoundError and the
+        # registry looked broken instead of unbuilt.
+        command = portable_command(entry["command"])
 
         self._record_state(module_id, status="connecting")
 
@@ -934,9 +987,9 @@ class ModuleRegistry:
             "status": status,
             "connected": connected,
             "error": error,
-            "response_time_ms": self._load_state().get(module_id, {}).get(
-                "response_time_ms"
-            ),
+            "response_time_ms": self._load_state()
+            .get(module_id, {})
+            .get("response_time_ms"),
         }
 
     def _record_state(

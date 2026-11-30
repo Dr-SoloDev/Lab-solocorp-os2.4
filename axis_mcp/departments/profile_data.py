@@ -1,0 +1,222 @@
+"""Read-only loaders for department profiles.
+
+One source of truth for the generic department MCP: ``profiles/INDEX.md`` for
+identity and scope (the roster the human maintains), and the agent ``SOUL.md``
+files on disk for the team. Nothing here invents a department, a head, or an
+agent — a missing profile is reported as missing.
+
+The parsers are deliberately tolerant: INDEX.md is hand-written Markdown, so a
+row that does not match the expected shape is skipped rather than raising.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+PROFILES_DIR = ROOT / "profiles"
+INDEX_PATH = PROFILES_DIR / "INDEX.md"
+REGISTRY_PATH = ROOT / "config" / "module-registry.json"
+BUS_ROOT = ROOT / "central_bus"
+
+# ``| `06-product` | **Product** | [โปรดัค](06-product/SOUL.md) | Feature Roadmap | Active |``
+_HEAD_ROW = re.compile(
+    r"^\|\s*`(?P<id>\d{2}-[a-z0-9-]+)`\s*\|\s*\*{0,2}(?P<name>[^|*]+)\*{0,2}\s*\|"
+    r"\s*\[(?P<head>[^\]]+)\]\((?P<href>[^)]+)\)\s*\|"
+    r"\s*(?P<scope>[^|]*)\|\s*(?P<status>[^|]*)\|",
+    re.MULTILINE,
+)
+_TITLE = re.compile(r"^#\s+(.+)$", re.MULTILINE)
+_INLINE_NAME = re.compile(r"\*\*ชื่อ:\*\*\s*([^\n*]+)")
+
+# Modules that already expose a real, dedicated department MCP. The generic
+# server reports this so a caller knows to use the dedicated tools instead of
+# expecting department-specific behaviour here.
+DEDICATED_MODULES: dict[str, str] = {
+    "15-content-creator": "content-creator",
+    "06-product": "product",
+    "13-legal": "legal",
+    "10-qa": "qa",
+    "07-engineering": "engineering",
+    "05-architect": "cto",
+    "cto": "cto",
+    "01-ceo": "solocorp",
+}
+
+
+def _clean(text: str) -> str:
+    return " ".join(text.split()).strip()
+
+
+def _strip_emoji(text: str) -> str:
+    return "".join(ch for ch in text if ord(ch) < 0x1F000).strip()
+
+
+def index_rows() -> list[dict[str, str]]:
+    """Parse the department table in ``profiles/INDEX.md``."""
+
+    if not INDEX_PATH.exists():
+        return []
+    text = INDEX_PATH.read_text(encoding="utf-8")
+    rows: list[dict[str, str]] = []
+    for match in _HEAD_ROW.finditer(text):
+        head = _clean(match.group("head"))
+        # "เทอโบ ไชยศรีรัมย์ (Turbo)" -> keep the full label, drop the latin alias
+        rows.append(
+            {
+                "id": match.group("id"),
+                "name": _strip_emoji(_clean(match.group("name"))),
+                "head": head,
+                "profile": match.group("href").strip(),
+                "scope": _clean(match.group("scope")),
+                "status": _strip_emoji(_clean(match.group("status"))),
+            }
+        )
+    return rows
+
+
+def head_soul(directory: Path) -> Path | None:
+    """The department head's SOUL file.
+
+    Most departments ship ``SOUL.md``; ``profiles/cto`` ships ``CTO.SOUL.md``.
+    Both are the head's identity — the loader accepts either instead of
+    silently dropping the directory from the roster (it did, until 2026-11-30).
+    """
+
+    plain = directory / "SOUL.md"
+    if plain.is_file():
+        return plain
+    candidates = sorted(directory.glob("*.SOUL.md"))
+    return candidates[0] if candidates else None
+
+
+def list_departments() -> list[dict[str, Any]]:
+    """Every directory under ``profiles/`` that has a head SOUL, enriched."""
+
+    by_id = {row["id"]: row for row in index_rows()}
+    departments: list[dict[str, Any]] = []
+    for directory in sorted(PROFILES_DIR.iterdir()):
+        if not directory.is_dir():
+            continue
+        soul = head_soul(directory)
+        if soul is None:
+            continue
+        row = by_id.get(directory.name, {})
+        departments.append(
+            {
+                "id": directory.name,
+                "name": row.get("name") or directory.name,
+                "head": row.get("head") or _head_from_soul(soul),
+                "scope": row.get("scope", ""),
+                "status": row.get("status", "unknown"),
+                "profile": row.get("profile") or _relative(soul),
+                "has_index_row": bool(row),
+            }
+        )
+    return departments
+
+
+def by_id(dept: str) -> dict[str, Any] | None:
+    for entry in list_departments():
+        if entry["id"] == dept:
+            return entry
+    return None
+
+
+def _head_from_soul(soul: Path) -> str:
+    text = soul.read_text(encoding="utf-8", errors="replace")[:2000]
+    inline = _INLINE_NAME.search(text)
+    if inline:
+        return _clean(inline.group(1))
+    title = _TITLE.search(text)
+    if title:
+        return _clean(title.group(1)).split("—")[0].strip()
+    return ""
+
+
+def agents_for(dept: str) -> list[dict[str, str]]:
+    """Agent SOUL files under the department (the head's SOUL.md excluded)."""
+
+    directory = PROFILES_DIR / dept
+    if not directory.is_dir():
+        return []
+    head = head_soul(directory)
+    agents: list[dict[str, str]] = []
+    for soul in sorted(directory.rglob("*.SOUL.md")):
+        if head is not None and soul == head:
+            continue
+        agents.append(
+            {
+                "name": _head_from_soul(soul),
+                "file": _relative(soul),
+                "slug": soul.name.removesuffix(".SOUL.md"),
+            }
+        )
+    return agents
+
+
+def module_for(dept: str) -> str | None:
+    """Registered module id that owns this department, if any."""
+
+    if dept in DEDICATED_MODULES:
+        return DEDICATED_MODULES[dept]
+    return None
+
+
+def registry_state(dept: str) -> dict[str, Any] | None:
+    """Runtime observation for this department's module (never raises)."""
+
+    import json
+
+    module_id = module_for(dept)
+    if module_id is None:
+        return None
+    state_path = BUS_ROOT / "module-registry.state.json"
+    try:
+        document = json.loads(state_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeError):
+        return None
+    entry = document.get(module_id) if isinstance(document, dict) else None
+    return entry if isinstance(entry, dict) else None
+
+
+def bus_summary(dept: str) -> dict[str, Any]:
+    """Files this department owns on the Central Bus (Data Layer)."""
+
+    directory = BUS_ROOT / dept
+    if not directory.is_dir():
+        return {
+            "dir": _relative(directory),
+            "exists": False,
+            "files": 0,
+            "newest": None,
+        }
+    files = [p for p in directory.iterdir() if p.is_file()]
+    newest = max(files, key=lambda p: p.stat().st_mtime, default=None)
+    age_hours = None
+    if newest is not None:
+        age_hours = round(
+            (
+                datetime.now(timezone.utc)
+                - datetime.fromtimestamp(newest.stat().st_mtime, tz=timezone.utc)
+            ).total_seconds()
+            / 3600,
+            1,
+        )
+    return {
+        "dir": _relative(directory),
+        "exists": True,
+        "files": len(files),
+        "newest": newest.name if newest else None,
+        "newest_age_hours": age_hours,
+    }
+
+
+def _relative(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(path)

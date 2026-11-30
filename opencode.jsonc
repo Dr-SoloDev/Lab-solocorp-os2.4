@@ -465,6 +465,18 @@
         },
         "description": "AXIS Content Creator MCP — Content production, video, audio, campaign artifacts (includes Concat + Earshot)"
       },
+      "departments": {
+        "type": "local",
+        "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.department_mcp"],
+        "cwd": ".",
+        "disabled": false,
+        "timeout": {
+          "startup": 120000,
+          "catalog": 120000,
+          "execution": 120000
+        },
+        "description": "AXIS Departments (generic runtime) — identity/roster/module+bus status and own-channel bus I/O for the 16 departments without a dedicated MCP. Verified by scripts/verify-runtime-proof.py --departments"
+      },
       "axis-status": {
         "type": "local",
         "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.status.server"],
