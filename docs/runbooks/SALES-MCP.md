@@ -116,6 +116,7 @@ PY
 `sales_pre_send_check` — **เมื่อสำเร็จ** คืน `ok` + `issues[]` + `checks[]` + **`send:false` เสมอ**
 · **เมื่อไม่พบดีล** คืน `status:error` + `error:deal_not_found` โดย **ไม่มี** `ok/issues/send`
 → client ต้องเช็ก `status` ก่อนอ่าน field ตัดสินใจ (อย่าอ่าน `payload["send"]` ตรง ๆ)
+· `status:"ok"` = call ทำงานจบ · `ok` = **ผลของ gate** (true=ผ่าน) — คนละความหมายกัน
 issues ที่พบบ่อย: `email_verified` · `merge_tags_filled` · `no_banned_phrases` · `links_bounded` · `opt_out_present`
 · `checks[].detail` เป็นเหตุผลของกฎนั้น อ่านร่วมกับ `ok` (ข้อความอาจเป็นเชิงลบแม้กฎผ่าน)
 
@@ -166,8 +167,12 @@ git checkout -- bus/evidence/2026-11-30/d2-sales bus/evidence/2026-11-30/d3-sale
 
 | Field | Value |
 |:--|:--|
-| Verifier | _(เติมโดยผู้ตรวจ)_ |
-| Commit ที่ตรวจ | _(เติมโดยผู้ตรวจ)_ |
-| คำสั่งที่รัน + exit code | _(เติมโดยผู้ตรวจ)_ |
-| Environment | _(เติมโดยผู้ตรวจ)_ |
-| Verdict | _(เติมโดยผู้ตรวจ)_ |
+| Verifier | `Reality Checker` subagent — independent session, 2 rounds |
+| Commit ที่ตรวจ | `95c4daf` (runbook rev2) |
+| คำสั่งที่รัน + exit code | pytest `19 passed` (0) · D2 `16/16` (0) · replay vs `git show HEAD` baseline `VERIFY PASSED 31` (0) · fresh D3 `31/31` (0) |
+| §4 snippet | `ok 0 None` (pipeline ว่าง) — ไม่มี traceback |
+| §8 check | `D-missing` → `deal_not_found` (ไม่มี decision fields) · hash 3 ไฟล์ไม่เปลี่ยน |
+| Restore | §6 → `git status` ว่าง |
+| Findings | รอบ 1 PASS + F1 (§5 สัญญา field ที่ไม่มีบน error path) + F3/F4/F6 (เอกสาร) · รอบ 2 ปิดครบ + ยืนยัน 4/4 |
+| Post-sign | เพิ่ม 1 ประโยค: `status:"ok"` = call จบ · `ok` = ผล gate (residual จากผู้ตรวจ) — ไม่กระทบคำสั่ง/ตัวเลข |
+| Verdict | `Reality Checker subagent · 95c4daf · 4/4 commands exit 0 · PASS` |
