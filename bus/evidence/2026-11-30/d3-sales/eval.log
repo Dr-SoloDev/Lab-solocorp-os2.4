@@ -1,0 +1,33 @@
+[PASS] B1 pipeline summary counts and weighted value: deals=5 open=3 total=3800.0 weighted=1600.0
+[PASS] B2 summary counts email verification states: by_email={'guess': 1, 'invalid': 1, 'risky': 1, 'unknown': 1, 'verified': 1}
+[PASS] B3 summary splits value by stage: proposal={'amount_usd': 2000.0, 'count': 1} won={'amount_usd': 500.0, 'count': 1}
+[PASS] H1 health flags a missing next step: flags=['no_next_step'] idle=0.0
+[PASS] H2 health flags a stale deal: flags=['stale'] idle=20.0
+[PASS] H3 health flags a zero amount: flags=['no_next_step', 'stale', 'no_amount']
+[PASS] H4 an unknown deal is refused: error=deal_not_found
+[PASS] S1 stale list excludes closed deals and sorts by age: count=2 ids=['D-4', 'D-2']
+[PASS] S2 a stricter threshold narrows the list: ids=['D-4']
+[PASS] F1 forecast uses weighted open deals and the target: weighted=1100.0 gap=3400.0 coverage=0.22
+[PASS] F2 a zero target reports null coverage, not zero: coverage=None note=target is 0 until the Owner sets sales/targets.json
+[PASS] P1 a clean verified email passes the gate: ok=True issues=[] send=False
+[PASS] P2 an unverified address blocks the gate: issues=['email_verified']
+[PASS] P3 an unfilled merge tag blocks the gate: issues=['merge_tags_filled']
+[PASS] P4 a banned phrase blocks the gate: issues=['no_banned_phrases']
+[PASS] P5 more than two links block the gate: issues=['links_bounded']
+[PASS] P6 a missing opt-out blocks the gate: issues=['opt_out_present']
+[PASS] P7 an empty subject and body block the gate: issues=['body_present', 'opt_out_present', 'subject_present']
+[PASS] G1 the signal catalog reports confirmation state: count=2 confirmed=1
+[PASS] G2 a missing signal catalog is missing_data: error=missing_data
+[PASS] V1 an invalid stage is refused: error=invalid_stage
+[PASS] V2 a duplicate deal id is refused: error=duplicate_deal_id
+[PASS] V3 a negative amount is refused: error=invalid_amount
+[PASS] V4 an invalid email status is refused: error=invalid_email_status
+[PASS] V5 a missing pipeline is missing_data: error=missing_data
+[PASS] V6 a corrupt pipeline is invalid_data: error=invalid_data
+[PASS] L1 logging an activity appends exactly one line: logged=True new_lines=1
+[PASS] L2 an invalid activity kind is refused: error=invalid_kind
+[PASS] L3 an activity for an unknown deal is refused: error=deal_not_found
+[PASS] L4 an overlong note is refused: error=note_too_long
+[PASS] X1 contract files are untouched; exactly one activity line was added: contract_unchanged=True new_lines=1
+
+result: PASS

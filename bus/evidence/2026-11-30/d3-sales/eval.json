@@ -1,0 +1,1335 @@
+{
+  "generated_at": "2026-11-30T15:56:18.247971+00:00",
+  "product_sha256": {
+    "axis_mcp/departments/sales_mcp.py": "15f751c8446b7a20b0d53a05dc0f3f7526b459977cb9ce3eb79dfe566c0efb4e",
+    "sales/README.md": "2c45dfe4784f5efac571ee707cfa692dc978e10f13f418e61eaea5833f06ef9a",
+    "sales/pipeline.json": "94c0867854fa0e167d193ac36a97b0333e98ed536f7afa4bb098882ff8e4365d",
+    "sales/signals.json": "8dc566008f5c5f875561392f5443091ffd6a05e68354eec3e3b31218f6784bf1",
+    "sales/targets.json": "ede6af6d09761d8dee1949e20ebd1ba0f08f0f556d20a2c5e83f643cd3a55bbf",
+    "scripts/d3_sales_eval.py": "489b96a37f555b0536eb49a3129cfa8fefef4c9e0076114548d5f9b8680014ef",
+    "scripts/verify-sales.py": "e202f72155436147e3719bd35afe53cde68c40784f78a2167d7ad0798da46f12",
+    "tests/test_sales_mcp.py": "6052f8dcca901b35b6df2a77310af08287644984a9ffd7414f391d7ed72b4b06"
+  },
+  "repo_head": "00b000b",
+  "results": [
+    {
+      "actual": "deals=5 open=3 total=3800.0 weighted=1600.0",
+      "case_id": "B1",
+      "detail": {
+        "payload": {
+          "bad_activity_lines": 0,
+          "by_email_status": {
+            "guess": 1,
+            "invalid": 1,
+            "risky": 1,
+            "unknown": 1,
+            "verified": 1
+          },
+          "by_owner": [
+            {
+              "amount_usd": 3300.0,
+              "count": 4,
+              "owner": "sales"
+            },
+            {
+              "amount_usd": 500.0,
+              "count": 1,
+              "owner": "founder"
+            }
+          ],
+          "by_stage": {
+            "lead": {
+              "amount_usd": 1000.0,
+              "count": 1
+            },
+            "lost": {
+              "amount_usd": 300.0,
+              "count": 1
+            },
+            "negotiation": {
+              "amount_usd": 0.0,
+              "count": 1
+            },
+            "proposal": {
+              "amount_usd": 2000.0,
+              "count": 1
+            },
+            "qualified": {
+              "amount_usd": 0.0,
+              "count": 0
+            },
+            "won": {
+              "amount_usd": 500.0,
+              "count": 1
+            }
+          },
+          "deals": 5,
+          "lost_amount_usd": 300.0,
+          "open_deals": 3,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "total_amount_usd": 3800.0,
+          "weighted_amount_usd": 1600.0,
+          "won_amount_usd": 500.0
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "deals 5 · open 3 · total 3800 · weighted 1600",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "pipeline summary counts and weighted value",
+      "tool": "sales_pipeline_summary"
+    },
+    {
+      "actual": "by_email={'guess': 1, 'invalid': 1, 'risky': 1, 'unknown': 1, 'verified': 1}",
+      "case_id": "B2",
+      "detail": {
+        "payload": {
+          "bad_activity_lines": 0,
+          "by_email_status": {
+            "guess": 1,
+            "invalid": 1,
+            "risky": 1,
+            "unknown": 1,
+            "verified": 1
+          },
+          "by_owner": [
+            {
+              "amount_usd": 3300.0,
+              "count": 4,
+              "owner": "sales"
+            },
+            {
+              "amount_usd": 500.0,
+              "count": 1,
+              "owner": "founder"
+            }
+          ],
+          "by_stage": {
+            "lead": {
+              "amount_usd": 1000.0,
+              "count": 1
+            },
+            "lost": {
+              "amount_usd": 300.0,
+              "count": 1
+            },
+            "negotiation": {
+              "amount_usd": 0.0,
+              "count": 1
+            },
+            "proposal": {
+              "amount_usd": 2000.0,
+              "count": 1
+            },
+            "qualified": {
+              "amount_usd": 0.0,
+              "count": 0
+            },
+            "won": {
+              "amount_usd": 500.0,
+              "count": 1
+            }
+          },
+          "deals": 5,
+          "lost_amount_usd": 300.0,
+          "open_deals": 3,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "total_amount_usd": 3800.0,
+          "weighted_amount_usd": 1600.0,
+          "won_amount_usd": 500.0
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "verified 1 · guess 1 · unknown 1 · invalid 1 · risky 1",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "summary counts email verification states",
+      "tool": "sales_pipeline_summary"
+    },
+    {
+      "actual": "proposal={'amount_usd': 2000.0, 'count': 1} won={'amount_usd': 500.0, 'count': 1}",
+      "case_id": "B3",
+      "detail": {
+        "payload": {
+          "bad_activity_lines": 0,
+          "by_email_status": {
+            "guess": 1,
+            "invalid": 1,
+            "risky": 1,
+            "unknown": 1,
+            "verified": 1
+          },
+          "by_owner": [
+            {
+              "amount_usd": 3300.0,
+              "count": 4,
+              "owner": "sales"
+            },
+            {
+              "amount_usd": 500.0,
+              "count": 1,
+              "owner": "founder"
+            }
+          ],
+          "by_stage": {
+            "lead": {
+              "amount_usd": 1000.0,
+              "count": 1
+            },
+            "lost": {
+              "amount_usd": 300.0,
+              "count": 1
+            },
+            "negotiation": {
+              "amount_usd": 0.0,
+              "count": 1
+            },
+            "proposal": {
+              "amount_usd": 2000.0,
+              "count": 1
+            },
+            "qualified": {
+              "amount_usd": 0.0,
+              "count": 0
+            },
+            "won": {
+              "amount_usd": 500.0,
+              "count": 1
+            }
+          },
+          "deals": 5,
+          "lost_amount_usd": 300.0,
+          "open_deals": 3,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "total_amount_usd": 3800.0,
+          "weighted_amount_usd": 1600.0,
+          "won_amount_usd": 500.0
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "proposal count 1 / 2000 · won 500",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "summary splits value by stage",
+      "tool": "sales_pipeline_summary"
+    },
+    {
+      "actual": "flags=['no_next_step'] idle=0.0",
+      "case_id": "H1",
+      "detail": {
+        "payload": {
+          "deal": {
+            "account": "Acme",
+            "amount_usd": 1000.0,
+            "deal_id": "D-1",
+            "email_status": "verified",
+            "next_step": "",
+            "owner": "sales",
+            "stage": "lead",
+            "updated_at": "2026-11-30T12:00:00+00:00"
+          },
+          "flags": [
+            "no_next_step"
+          ],
+          "idle_days": 0.0,
+          "probable": 0.1,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "weighted_usd": 100.0
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "D-1: no_next_step · idle 0",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "health flags a missing next step",
+      "tool": "sales_deal_health"
+    },
+    {
+      "actual": "flags=['stale'] idle=20.0",
+      "case_id": "H2",
+      "detail": {
+        "payload": {
+          "deal": {
+            "account": "Beta",
+            "amount_usd": 2000.0,
+            "deal_id": "D-2",
+            "email_status": "guess",
+            "next_step": "send quote",
+            "owner": "sales",
+            "stage": "proposal",
+            "updated_at": "2026-11-10T12:00:00+00:00"
+          },
+          "flags": [
+            "stale"
+          ],
+          "idle_days": 20.0,
+          "probable": 0.5,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "weighted_usd": 1000.0
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "D-2: stale · idle 20",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "health flags a stale deal",
+      "tool": "sales_deal_health"
+    },
+    {
+      "actual": "flags=['no_next_step', 'stale', 'no_amount']",
+      "case_id": "H3",
+      "detail": {
+        "payload": {
+          "deal": {
+            "account": "Delta",
+            "amount_usd": 0.0,
+            "deal_id": "D-4",
+            "email_status": "invalid",
+            "next_step": "",
+            "owner": "sales",
+            "stage": "negotiation",
+            "updated_at": "2026-10-21T12:00:00+00:00"
+          },
+          "flags": [
+            "no_next_step",
+            "stale",
+            "no_amount"
+          ],
+          "idle_days": 40.0,
+          "probable": 0.75,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "weighted_usd": 0.0
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "D-4: no_amount · stale · no_next_step",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "health flags a zero amount",
+      "tool": "sales_deal_health"
+    },
+    {
+      "actual": "error=deal_not_found",
+      "case_id": "H4",
+      "detail": {
+        "payload": {
+          "error": "deal_not_found",
+          "message": "no deal nope",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error=deal_not_found",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an unknown deal is refused",
+      "tool": "sales_deal_health"
+    },
+    {
+      "actual": "count=2 ids=['D-4', 'D-2']",
+      "case_id": "S1",
+      "detail": {
+        "payload": {
+          "count": 2,
+          "deals": [
+            {
+              "account": "Delta",
+              "amount_usd": 0.0,
+              "deal_id": "D-4",
+              "idle_days": 40.0,
+              "next_step": "",
+              "stage": "negotiation"
+            },
+            {
+              "account": "Beta",
+              "amount_usd": 2000.0,
+              "deal_id": "D-2",
+              "idle_days": 20.0,
+              "next_step": "send quote",
+              "stage": "proposal"
+            }
+          ],
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "threshold_days": 14
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "count 2 · [D-4, D-2] (won/lost excluded)",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "stale list excludes closed deals and sorts by age",
+      "tool": "sales_stale_deals"
+    },
+    {
+      "actual": "ids=['D-4']",
+      "case_id": "S2",
+      "detail": {
+        "payload": {
+          "count": 1,
+          "deals": [
+            {
+              "account": "Delta",
+              "amount_usd": 0.0,
+              "deal_id": "D-4",
+              "idle_days": 40.0,
+              "next_step": "",
+              "stage": "negotiation"
+            }
+          ],
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "threshold_days": 30
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "days=30 → only D-4",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a stricter threshold narrows the list",
+      "tool": "sales_stale_deals"
+    },
+    {
+      "actual": "weighted=1100.0 gap=3400.0 coverage=0.22",
+      "case_id": "F1",
+      "detail": {
+        "payload": {
+          "coverage": 0.22,
+          "gap_usd": 3400.0,
+          "month": "2026-11",
+          "note": "",
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "target_usd": 5000.0,
+          "weighted_open_usd": 1100.0,
+          "won_usd": 500.0
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "weighted 1100 · won 500 · gap 3400 · coverage 0.22",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "forecast uses weighted open deals and the target",
+      "tool": "sales_forecast"
+    },
+    {
+      "actual": "coverage=None note=target is 0 until the Owner sets sales/targets.json",
+      "case_id": "F2",
+      "detail": {
+        "payload": {
+          "coverage": null,
+          "gap_usd": 0,
+          "month": "2026-11",
+          "note": "target is 0 until the Owner sets sales/targets.json",
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "target_usd": 0.0,
+          "weighted_open_usd": 1100.0,
+          "won_usd": 500.0
+        }
+      },
+      "duration_ms": 8.9,
+      "expectation": "coverage null · note explains the zero target",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a zero target reports null coverage, not zero",
+      "tool": "sales_forecast"
+    },
+    {
+      "actual": "ok=True issues=[] send=False",
+      "case_id": "P1",
+      "detail": {
+        "payload": {
+          "checks": [
+            {
+              "check": "email_verified",
+              "detail": "email_status=verified",
+              "ok": true
+            },
+            {
+              "check": "subject_present",
+              "detail": "subject is empty",
+              "ok": true
+            },
+            {
+              "check": "body_present",
+              "detail": "body is empty",
+              "ok": true
+            },
+            {
+              "check": "subject_length",
+              "detail": "25 chars (max 80)",
+              "ok": true
+            },
+            {
+              "check": "body_length",
+              "detail": "47 chars (max 1200)",
+              "ok": true
+            },
+            {
+              "check": "merge_tags_filled",
+              "detail": "unfilled: []",
+              "ok": true
+            },
+            {
+              "check": "no_banned_phrases",
+              "detail": "found: []",
+              "ok": true
+            },
+            {
+              "check": "links_bounded",
+              "detail": "0 links (max 2)",
+              "ok": true
+            },
+            {
+              "check": "opt_out_present",
+              "detail": "no opt-out wording",
+              "ok": true
+            }
+          ],
+          "deal_id": "D-1",
+          "issues": [],
+          "note": "advisory only — AXIS does not send email; a human decides",
+          "ok": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "send": false,
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "ok=true · issues empty · send=false",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a clean verified email passes the gate",
+      "tool": "sales_pre_send_check"
+    },
+    {
+      "actual": "issues=['email_verified']",
+      "case_id": "P2",
+      "detail": {
+        "payload": {
+          "checks": [
+            {
+              "check": "email_verified",
+              "detail": "email_status=guess",
+              "ok": false
+            },
+            {
+              "check": "subject_present",
+              "detail": "subject is empty",
+              "ok": true
+            },
+            {
+              "check": "body_present",
+              "detail": "body is empty",
+              "ok": true
+            },
+            {
+              "check": "subject_length",
+              "detail": "2 chars (max 80)",
+              "ok": true
+            },
+            {
+              "check": "body_length",
+              "detail": "17 chars (max 1200)",
+              "ok": true
+            },
+            {
+              "check": "merge_tags_filled",
+              "detail": "unfilled: []",
+              "ok": true
+            },
+            {
+              "check": "no_banned_phrases",
+              "detail": "found: []",
+              "ok": true
+            },
+            {
+              "check": "links_bounded",
+              "detail": "0 links (max 2)",
+              "ok": true
+            },
+            {
+              "check": "opt_out_present",
+              "detail": "no opt-out wording",
+              "ok": true
+            }
+          ],
+          "deal_id": "D-2",
+          "issues": [
+            "email_verified"
+          ],
+          "note": "advisory only — AXIS does not send email; a human decides",
+          "ok": false,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "send": false,
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "email_verified in issues",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an unverified address blocks the gate",
+      "tool": "sales_pre_send_check"
+    },
+    {
+      "actual": "issues=['merge_tags_filled']",
+      "case_id": "P3",
+      "detail": {
+        "payload": {
+          "checks": [
+            {
+              "check": "email_verified",
+              "detail": "email_status=verified",
+              "ok": true
+            },
+            {
+              "check": "subject_present",
+              "detail": "subject is empty",
+              "ok": true
+            },
+            {
+              "check": "body_present",
+              "detail": "body is empty",
+              "ok": true
+            },
+            {
+              "check": "subject_length",
+              "detail": "17 chars (max 80)",
+              "ok": true
+            },
+            {
+              "check": "body_length",
+              "detail": "17 chars (max 1200)",
+              "ok": true
+            },
+            {
+              "check": "merge_tags_filled",
+              "detail": "unfilled: ['{{first_name}}']",
+              "ok": false
+            },
+            {
+              "check": "no_banned_phrases",
+              "detail": "found: []",
+              "ok": true
+            },
+            {
+              "check": "links_bounded",
+              "detail": "0 links (max 2)",
+              "ok": true
+            },
+            {
+              "check": "opt_out_present",
+              "detail": "no opt-out wording",
+              "ok": true
+            }
+          ],
+          "deal_id": "D-1",
+          "issues": [
+            "merge_tags_filled"
+          ],
+          "note": "advisory only — AXIS does not send email; a human decides",
+          "ok": false,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "send": false,
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "merge_tags_filled in issues",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an unfilled merge tag blocks the gate",
+      "tool": "sales_pre_send_check"
+    },
+    {
+      "actual": "issues=['no_banned_phrases']",
+      "case_id": "P4",
+      "detail": {
+        "payload": {
+          "checks": [
+            {
+              "check": "email_verified",
+              "detail": "email_status=verified",
+              "ok": true
+            },
+            {
+              "check": "subject_present",
+              "detail": "subject is empty",
+              "ok": true
+            },
+            {
+              "check": "body_present",
+              "detail": "body is empty",
+              "ok": true
+            },
+            {
+              "check": "subject_length",
+              "detail": "17 chars (max 80)",
+              "ok": true
+            },
+            {
+              "check": "body_length",
+              "detail": "17 chars (max 1200)",
+              "ok": true
+            },
+            {
+              "check": "merge_tags_filled",
+              "detail": "unfilled: []",
+              "ok": true
+            },
+            {
+              "check": "no_banned_phrases",
+              "detail": "found: ['guarantee']",
+              "ok": false
+            },
+            {
+              "check": "links_bounded",
+              "detail": "0 links (max 2)",
+              "ok": true
+            },
+            {
+              "check": "opt_out_present",
+              "detail": "no opt-out wording",
+              "ok": true
+            }
+          ],
+          "deal_id": "D-1",
+          "issues": [
+            "no_banned_phrases"
+          ],
+          "note": "advisory only — AXIS does not send email; a human decides",
+          "ok": false,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "send": false,
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "no_banned_phrases in issues",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a banned phrase blocks the gate",
+      "tool": "sales_pre_send_check"
+    },
+    {
+      "actual": "issues=['links_bounded']",
+      "case_id": "P5",
+      "detail": {
+        "payload": {
+          "checks": [
+            {
+              "check": "email_verified",
+              "detail": "email_status=verified",
+              "ok": true
+            },
+            {
+              "check": "subject_present",
+              "detail": "subject is empty",
+              "ok": true
+            },
+            {
+              "check": "body_present",
+              "detail": "body is empty",
+              "ok": true
+            },
+            {
+              "check": "subject_length",
+              "detail": "2 chars (max 80)",
+              "ok": true
+            },
+            {
+              "check": "body_length",
+              "detail": "41 chars (max 1200)",
+              "ok": true
+            },
+            {
+              "check": "merge_tags_filled",
+              "detail": "unfilled: []",
+              "ok": true
+            },
+            {
+              "check": "no_banned_phrases",
+              "detail": "found: []",
+              "ok": true
+            },
+            {
+              "check": "links_bounded",
+              "detail": "3 links (max 2)",
+              "ok": false
+            },
+            {
+              "check": "opt_out_present",
+              "detail": "no opt-out wording",
+              "ok": true
+            }
+          ],
+          "deal_id": "D-1",
+          "issues": [
+            "links_bounded"
+          ],
+          "note": "advisory only — AXIS does not send email; a human decides",
+          "ok": false,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "send": false,
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "links_bounded in issues",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "more than two links block the gate",
+      "tool": "sales_pre_send_check"
+    },
+    {
+      "actual": "issues=['opt_out_present']",
+      "case_id": "P6",
+      "detail": {
+        "payload": {
+          "checks": [
+            {
+              "check": "email_verified",
+              "detail": "email_status=verified",
+              "ok": true
+            },
+            {
+              "check": "subject_present",
+              "detail": "subject is empty",
+              "ok": true
+            },
+            {
+              "check": "body_present",
+              "detail": "body is empty",
+              "ok": true
+            },
+            {
+              "check": "subject_length",
+              "detail": "2 chars (max 80)",
+              "ok": true
+            },
+            {
+              "check": "body_length",
+              "detail": "11 chars (max 1200)",
+              "ok": true
+            },
+            {
+              "check": "merge_tags_filled",
+              "detail": "unfilled: []",
+              "ok": true
+            },
+            {
+              "check": "no_banned_phrases",
+              "detail": "found: []",
+              "ok": true
+            },
+            {
+              "check": "links_bounded",
+              "detail": "0 links (max 2)",
+              "ok": true
+            },
+            {
+              "check": "opt_out_present",
+              "detail": "no opt-out wording",
+              "ok": false
+            }
+          ],
+          "deal_id": "D-1",
+          "issues": [
+            "opt_out_present"
+          ],
+          "note": "advisory only — AXIS does not send email; a human decides",
+          "ok": false,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "send": false,
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "opt_out_present in issues",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a missing opt-out blocks the gate",
+      "tool": "sales_pre_send_check"
+    },
+    {
+      "actual": "issues=['body_present', 'opt_out_present', 'subject_present']",
+      "case_id": "P7",
+      "detail": {
+        "payload": {
+          "checks": [
+            {
+              "check": "email_verified",
+              "detail": "email_status=verified",
+              "ok": true
+            },
+            {
+              "check": "subject_present",
+              "detail": "subject is empty",
+              "ok": false
+            },
+            {
+              "check": "body_present",
+              "detail": "body is empty",
+              "ok": false
+            },
+            {
+              "check": "subject_length",
+              "detail": "0 chars (max 80)",
+              "ok": true
+            },
+            {
+              "check": "body_length",
+              "detail": "0 chars (max 1200)",
+              "ok": true
+            },
+            {
+              "check": "merge_tags_filled",
+              "detail": "unfilled: []",
+              "ok": true
+            },
+            {
+              "check": "no_banned_phrases",
+              "detail": "found: []",
+              "ok": true
+            },
+            {
+              "check": "links_bounded",
+              "detail": "0 links (max 2)",
+              "ok": true
+            },
+            {
+              "check": "opt_out_present",
+              "detail": "no opt-out wording",
+              "ok": false
+            }
+          ],
+          "deal_id": "D-1",
+          "issues": [
+            "subject_present",
+            "body_present",
+            "opt_out_present"
+          ],
+          "note": "advisory only — AXIS does not send email; a human decides",
+          "ok": false,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "send": false,
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "subject_present and body_present in issues",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an empty subject and body block the gate",
+      "tool": "sales_pre_send_check"
+    },
+    {
+      "actual": "count=2 confirmed=1",
+      "case_id": "G1",
+      "detail": {
+        "payload": {
+          "confirmed_count": 1,
+          "count": 2,
+          "note": "confirmation is an Owner edit of sales/signals.json; this tool never writes",
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T15:50:16.161825+00:00",
+            "process_started_at": "2026-11-30T15:56:17.801768+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "signals": [
+            {
+              "confirmed": false,
+              "description": "",
+              "id": "no-online-booking",
+              "name": "No online booking"
+            },
+            {
+              "confirmed": true,
+              "description": "",
+              "id": "hiring-ops",
+              "name": "Hiring an ops role"
+            }
+          ],
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "count 2 · confirmed 1",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "the signal catalog reports confirmation state",
+      "tool": "sales_signals"
+    },
+    {
+      "actual": "error=missing_data",
+      "case_id": "G2",
+      "detail": {
+        "payload": {
+          "error": "missing_data",
+          "message": "signals.json does not exist at /tmp/opencode/sales-d3-6uk7np44/sales/signals.json",
+          "status": "error"
+        }
+      },
+      "duration_ms": 6.8,
+      "expectation": "error=missing_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a missing signal catalog is missing_data",
+      "tool": "sales_signals"
+    },
+    {
+      "actual": "error=invalid_stage",
+      "case_id": "V1",
+      "detail": {
+        "payload": {
+          "error": "invalid_stage",
+          "message": "deal D-1 has stage 'maybe'",
+          "status": "error"
+        }
+      },
+      "duration_ms": 6.1,
+      "expectation": "error=invalid_stage",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an invalid stage is refused",
+      "tool": "sales_pipeline_summary"
+    },
+    {
+      "actual": "error=duplicate_deal_id",
+      "case_id": "V2",
+      "detail": {
+        "payload": {
+          "error": "duplicate_deal_id",
+          "message": "deal_id D-1 appears twice",
+          "status": "error"
+        }
+      },
+      "duration_ms": 6.7,
+      "expectation": "error=duplicate_deal_id",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a duplicate deal id is refused",
+      "tool": "sales_pipeline_summary"
+    },
+    {
+      "actual": "error=invalid_amount",
+      "case_id": "V3",
+      "detail": {
+        "payload": {
+          "error": "invalid_amount",
+          "message": "deal D-1 has a negative amount",
+          "status": "error"
+        }
+      },
+      "duration_ms": 6.5,
+      "expectation": "error=invalid_amount",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a negative amount is refused",
+      "tool": "sales_pipeline_summary"
+    },
+    {
+      "actual": "error=invalid_email_status",
+      "case_id": "V4",
+      "detail": {
+        "payload": {
+          "error": "invalid_email_status",
+          "message": "deal D-1 has email_status 'maybe' (allowed: guess, invalid, risky, unknown, verified)",
+          "status": "error"
+        }
+      },
+      "duration_ms": 5.7,
+      "expectation": "error=invalid_email_status",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an invalid email status is refused",
+      "tool": "sales_pipeline_summary"
+    },
+    {
+      "actual": "error=missing_data",
+      "case_id": "V5",
+      "detail": {
+        "payload": {
+          "error": "missing_data",
+          "message": "pipeline.json does not exist at /tmp/opencode/sales-d3-6uk7np44/sales/pipeline.json",
+          "status": "error"
+        }
+      },
+      "duration_ms": 5.7,
+      "expectation": "error=missing_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a missing pipeline is missing_data",
+      "tool": "sales_pipeline_summary"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "V6",
+      "detail": {
+        "payload": {
+          "error": "invalid_data",
+          "message": "pipeline.json: JSONDecodeError",
+          "status": "error"
+        }
+      },
+      "duration_ms": 6.2,
+      "expectation": "error=invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a corrupt pipeline is invalid_data",
+      "tool": "sales_pipeline_summary"
+    },
+    {
+      "actual": "logged=True new_lines=1",
+      "case_id": "L1",
+      "detail": {
+        "payload": {
+          "activity_id": "act-a7d9c52732",
+          "logged": true,
+          "path": "/tmp/opencode/sales-d3-6uk7np44/sales/activities.jsonl",
+          "record": {
+            "deal_id": "D-2",
+            "kind": "call",
+            "note": "spoke",
+            "ts": "2026-11-30T12:00:00+00:00"
+          },
+          "status": "ok"
+        }
+      },
+      "duration_ms": 6.8,
+      "expectation": "logged true · one new line · history unchanged",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "logging an activity appends exactly one line",
+      "tool": "sales_log_activity"
+    },
+    {
+      "actual": "error=invalid_kind",
+      "case_id": "L2",
+      "detail": {
+        "payload": {
+          "error": "invalid_kind",
+          "message": "kind must be one of: call, email, meeting, note, proposal",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error=invalid_kind",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an invalid activity kind is refused",
+      "tool": "sales_log_activity"
+    },
+    {
+      "actual": "error=deal_not_found",
+      "case_id": "L3",
+      "detail": {
+        "payload": {
+          "error": "deal_not_found",
+          "message": "no deal nope",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error=deal_not_found",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an activity for an unknown deal is refused",
+      "tool": "sales_log_activity"
+    },
+    {
+      "actual": "error=note_too_long",
+      "case_id": "L4",
+      "detail": {
+        "payload": {
+          "error": "note_too_long",
+          "message": "note exceeds 500 characters",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error=note_too_long",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an overlong note is refused",
+      "tool": "sales_log_activity"
+    },
+    {
+      "actual": "contract_unchanged=True new_lines=1",
+      "case_id": "X1",
+      "detail": {
+        "after": {
+          "/tmp/opencode/sales-d3-6uk7np44/sales/pipeline.json": "38555e69d0c96bcb75dfe3629741ff4cb8db9018d9bd0283155169fff06dd36d",
+          "/tmp/opencode/sales-d3-6uk7np44/sales/signals.json": "3b0ff1ad3c05cfcffefcd145f6626f4de1c5f5d8633ff7423537829ad5fd2c6b",
+          "/tmp/opencode/sales-d3-6uk7np44/sales/targets.json": "36f2974fcad5f3f337e916b2fcf077aa947d8a0d84b69dd402bbaefbd6bd3c52"
+        },
+        "before": {
+          "/tmp/opencode/sales-d3-6uk7np44/sales/pipeline.json": "38555e69d0c96bcb75dfe3629741ff4cb8db9018d9bd0283155169fff06dd36d",
+          "/tmp/opencode/sales-d3-6uk7np44/sales/signals.json": "3b0ff1ad3c05cfcffefcd145f6626f4de1c5f5d8633ff7423537829ad5fd2c6b",
+          "/tmp/opencode/sales-d3-6uk7np44/sales/targets.json": "36f2974fcad5f3f337e916b2fcf077aa947d8a0d84b69dd402bbaefbd6bd3c52"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "pipeline/targets/signals hashes unchanged · activities grew by exactly one line",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "contract files are untouched; exactly one activity line was added",
+      "tool": "files"
+    }
+  ],
+  "schema_version": 1,
+  "stamp": "20261130T155616Z",
+  "summary": {
+    "cases": 31,
+    "fail": 0,
+    "pass": 31
+  }
+}
