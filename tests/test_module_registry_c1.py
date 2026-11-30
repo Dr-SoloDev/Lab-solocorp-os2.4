@@ -65,7 +65,7 @@ def test_register_adds_module_and_status_sees_it(registry: ModuleRegistry) -> No
     status = registry.status()
     assert status["modules"]["ghost"]["status"] == "enabled"
     assert status["modules"]["ghost"]["transport"] == "stdio"
-    assert status["count"] == 6
+    assert status["count"] == len(module_registry.DEFAULT_MODULES) + 1
 
     on_disk = _read(Path(registry.path))
     assert on_disk["ghost"]["command"] == ["/bin/echo", "hello"]
@@ -173,7 +173,7 @@ def test_status_keeps_legacy_contract_fields(registry: ModuleRegistry) -> None:
         assert key in status, key
     assert isinstance(status["modules"], dict)
     assert isinstance(status["count"], int)
-    assert status["count"] == 5
+    assert status["count"] == len(module_registry.DEFAULT_MODULES)
     # New keys are additive only.
     assert isinstance(status["valid"], bool)
     assert isinstance(status["errors"], list)
@@ -299,7 +299,7 @@ def test_persistent_view_blocks_runtime_keys_and_meta_has_schema_version(
     registry.update("qa", "disabled")
     meta = _read(Path(registry.path))["_meta"]
     assert meta["schema_version"] == SCHEMA_VERSION
-    assert meta["total_modules"] == 5
+    assert meta["total_modules"] == len(module_registry.DEFAULT_MODULES)
 
 
 def test_module_registry_validate_reports_invalid(tmp_path: Path) -> None:
@@ -363,14 +363,8 @@ def test_state_not_utf8_is_warning_and_status_keeps_full_view(
     status = registry.status()
     assert status["valid"] is True
     assert status["errors"] == []
-    assert status["count"] == 5
-    assert set(status["modules"]) == {
-        "solocorp",
-        "central-bus",
-        "content-creator",
-        "engineering",
-        "qa",
-    }
+    assert status["count"] == len(module_registry.DEFAULT_MODULES)
+    assert set(status["modules"]) == set(module_registry.DEFAULT_MODULES)
     assert status["modules"]["qa"]["status"] == "enabled"
     assert status["state_error"] is not None
     assert "UTF-8" in status["state_error"]

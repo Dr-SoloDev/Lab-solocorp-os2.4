@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": 2,
-    "total_modules": 5
+    "total_modules": 9
   },
   "solocorp": {
     "status": "enabled",
@@ -106,5 +106,85 @@
     ],
     "entry_repo": "internal",
     "description": "QA Department"
+  },
+  "departments": {
+    "status": "enabled",
+    "transport": "stdio",
+    "command": [
+      ".venv/bin/python3",
+      "-m",
+      "axis_mcp.departments.department_mcp"
+    ],
+    "name": "Departments — generic runtime",
+    "version": "0.1.0",
+    "capabilities": [
+      "tools"
+    ],
+    "dependencies": [],
+    "permissions": [
+      "public"
+    ],
+    "entry_repo": "internal",
+    "description": "Runtime surface for departments without a dedicated MCP: identity, roster, module/bus status, and read/write on their own bus channel"
+  },
+  "cto": {
+    "status": "enabled",
+    "transport": "stdio",
+    "command": [
+      ".venv/bin/python3",
+      "-m",
+      "axis_mcp.cto.server"
+    ],
+    "name": "CTO — Architect + Engineering + QA",
+    "version": "0.1.0",
+    "capabilities": [
+      "tools"
+    ],
+    "dependencies": [],
+    "permissions": [
+      "public"
+    ],
+    "entry_repo": "internal",
+    "description": "CTO MCP: architect routing/pipelines, engineering artifact registration, QA pytest execution with evidence (records tool_calls)"
+  },
+  "product": {
+    "status": "enabled",
+    "transport": "stdio",
+    "command": [
+      ".venv/bin/python3",
+      "-m",
+      "axis_mcp.departments.product_mcp"
+    ],
+    "name": "Product",
+    "version": "0.1.0",
+    "capabilities": [
+      "tools"
+    ],
+    "dependencies": [],
+    "permissions": [
+      "public"
+    ],
+    "entry_repo": "internal",
+    "description": "Product department MCP: identity, roadmap features, PRD drafts (no LLM, no publish)"
+  },
+  "legal": {
+    "status": "enabled",
+    "transport": "stdio",
+    "command": [
+      ".venv/bin/python3",
+      "-m",
+      "axis_mcp.departments.legal_mcp"
+    ],
+    "name": "Legal",
+    "version": "0.1.0",
+    "capabilities": [
+      "tools"
+    ],
+    "dependencies": [],
+    "permissions": [
+      "public"
+    ],
+    "entry_repo": "internal",
+    "description": "Legal department MCP: identity, matters, review requests — every output requires human review"
   }
 }

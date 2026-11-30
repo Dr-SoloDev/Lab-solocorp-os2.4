@@ -1,0 +1,325 @@
+{
+  "generated_at": "2026-11-30T06:35:36.364576+00:00",
+  "passed": true,
+  "repo_head": "abfa058",
+  "schema_version": 1,
+  "sections": [
+    {
+      "command": [
+        "/home/drsolodev/projects/Lab-solocorp-os2.4/.venv/bin/python",
+        "-m",
+        "axis_mcp.departments.department_mcp"
+      ],
+      "departments": [
+        {
+          "head": "เทอโบ ไชยศรีรัมย์ (Turbo)",
+          "id": "01-ceo",
+          "module": "solocorp",
+          "ok": true,
+          "runtime_state": "connected",
+          "specialists": 0
+        },
+        {
+          "head": "meetoo",
+          "id": "02-cfo",
+          "module": null,
+          "ok": true,
+          "runtime_state": "generic",
+          "specialists": 3
+        },
+        {
+          "head": "กิจ (Kit)",
+          "id": "02-coo",
+          "module": null,
+          "ok": true,
+          "runtime_state": "generic",
+          "specialists": 0
+        },
+        {
+          "head": "มาร์ค",
+          "id": "03-cmo",
+          "module": null,
+          "ok": true,
+          "runtime_state": "generic",
+          "specialists": 3
+        },
+        {
+          "head": "พี่วุฒิ (Wut)",
+          "id": "04-orchestrator",
+          "module": null,
+          "ok": true,
+          "runtime_state": "generic",
+          "specialists": 3
+        },
+        {
+          "head": "พี่ทรงศักดิ์ (Songsak)",
+          "id": "05-architect",
+          "module": "cto",
+          "ok": true,
+          "runtime_state": "connected",
+          "specialists": 6
+        },
+        {
+          "head": "โปรดัค",
+          "id": "06-product",
+          "module": "product",
+          "ok": true,
+          "runtime_state": "connected",
+          "specialists": 3
+        },
+        {
+          "head": "ช่างฟูล",
+          "id": "07-engineering",
+          "module": "engineering",
+          "ok": true,
+          "runtime_state": "connected",
+          "specialists": 3
+        },
+        {
+          "head": "ครีเอท",
+          "id": "08-design",
+          "module": null,
+          "ok": true,
+          "runtime_state": "generic",
+          "specialists": 3
+        },
+        {
+          "head": "UI-Designer",
+          "id": "09-ui-designer",
+          "module": null,
+          "ok": true,
+          "runtime_state": "generic",
+          "specialists": 3
+        },
+        {
+          "head": "QA-ทีม",
+          "id": "10-qa",
+          "module": "qa",
+          "ok": true,
+          "runtime_state": "connected",
+          "specialists": 3
+        },
+        {
+          "head": "เซลส์",
+          "id": "11-sales",
+          "module": null,
+          "ok": true,
+          "runtime_state": "generic",
+          "specialists": 3
+        },
+        {
+          "head": "ซัพพอร์ต",
+          "id": "12-support",
+          "module": null,
+          "ok": true,
+          "runtime_state": "generic",
+          "specialists": 3
+        },
+        {
+          "head": "ตุลย์",
+          "id": "13-legal",
+          "module": "legal",
+          "ok": true,
+          "runtime_state": "connected",
+          "specialists": 3
+        },
+        {
+          "head": "อัยวา",
+          "id": "14-web3",
+          "module": null,
+          "ok": true,
+          "runtime_state": "generic",
+          "specialists": 4
+        },
+        {
+          "head": "เสก",
+          "id": "15-content-creator",
+          "module": "content-creator",
+          "ok": true,
+          "runtime_state": "connected",
+          "specialists": 6
+        },
+        {
+          "head": "นีต (Neet)",
+          "id": "16-neteng",
+          "module": null,
+          "ok": true,
+          "runtime_state": "generic",
+          "specialists": 4
+        },
+        {
+          "head": "ซาย (Sai)",
+          "id": "17-cybersec",
+          "module": null,
+          "ok": true,
+          "runtime_state": "generic",
+          "specialists": 4
+        },
+        {
+          "head": "จิต (Jit)",
+          "id": "18-psychology",
+          "module": null,
+          "ok": true,
+          "runtime_state": "generic",
+          "specialists": 3
+        },
+        {
+          "head": "Lead Researcher",
+          "id": "19-rd-lab",
+          "module": null,
+          "ok": true,
+          "runtime_state": "generic",
+          "specialists": 7
+        },
+        {
+          "head": "CTO",
+          "id": "cto",
+          "module": "cto",
+          "ok": true,
+          "runtime_state": "connected",
+          "specialists": 0
+        }
+      ],
+      "duration_ms": 1558.0,
+      "failed": [],
+      "ok_count": 21,
+      "passed": true,
+      "section": "departments",
+      "tools": [
+        "department_bus_fetch",
+        "department_bus_list",
+        "department_bus_submit",
+        "department_info",
+        "department_list",
+        "department_status"
+      ],
+      "total": 21
+    },
+    {
+      "check_count": 15,
+      "checks": [
+        {
+          "check": "tools_advertised",
+          "detail": [
+            "architect_pipeline_define",
+            "architect_pipeline_get",
+            "architect_route",
+            "engineering_build_backend",
+            "engineering_build_frontend",
+            "engineering_code_review",
+            "engineering_register_artifact",
+            "qa_record_evidence",
+            "qa_run_test",
+            "unified_list_tools_tool",
+            "unified_pipeline_status",
+            "unified_technical_health"
+          ],
+          "ok": true
+        },
+        {
+          "check": "db_connected",
+          "detail": "connected",
+          "ok": true
+        },
+        {
+          "check": "cache_active",
+          "detail": "active",
+          "ok": true
+        },
+        {
+          "check": "pipeline_define",
+          "detail": "central_bus/cto-pipelines.json",
+          "ok": true
+        },
+        {
+          "check": "pipeline_readback",
+          "detail": [
+            "architect",
+            "engineering",
+            "qa"
+          ],
+          "ok": true
+        },
+        {
+          "check": "artifact_hashed",
+          "detail": {
+            "path": "README.md",
+            "sha256": "c6ceedc233c77b520a4d2614d7f11763143f2027beadaa5340895436487aaa93"
+          },
+          "ok": true
+        },
+        {
+          "check": "qa_ran_pytest",
+          "detail": null,
+          "ok": true
+        },
+        {
+          "check": "qa_exit_code_0",
+          "detail": 0,
+          "ok": true
+        },
+        {
+          "check": "qa_result_passed",
+          "detail": "passed",
+          "ok": true
+        },
+        {
+          "check": "qa_evidence_on_disk",
+          "detail": "/tmp/opencode/c1/central_bus/content/qa_results/qa-smoke-cto-c1607463.json",
+          "ok": true
+        },
+        {
+          "check": "qa_evidence_hash",
+          "detail": "b1a1e289ccf6da0e7def8db80b303f2dc6ebc039cbca0dc64e10f312957b84b6",
+          "ok": true
+        },
+        {
+          "check": "qa_record_evidence",
+          "detail": "2026-11-30T06:35:45.629564+00:00",
+          "ok": true
+        },
+        {
+          "check": "pipeline_status_artifacts",
+          "detail": 5,
+          "ok": true
+        },
+        {
+          "check": "tool_calls_recorded",
+          "detail": [
+            33,
+            40
+          ],
+          "ok": true
+        },
+        {
+          "check": "qa_rows_recorded",
+          "detail": 10,
+          "ok": true
+        }
+      ],
+      "command": [
+        "/home/drsolodev/projects/Lab-solocorp-os2.4/.venv/bin/python",
+        "-m",
+        "axis_mcp.cto.server"
+      ],
+      "duration_ms": 7952.9,
+      "failed": [],
+      "passed": true,
+      "section": "cto",
+      "tools": [
+        "architect_pipeline_define",
+        "architect_pipeline_get",
+        "architect_route",
+        "engineering_build_backend",
+        "engineering_build_frontend",
+        "engineering_code_review",
+        "engineering_register_artifact",
+        "qa_record_evidence",
+        "qa_run_test",
+        "unified_list_tools_tool",
+        "unified_pipeline_status",
+        "unified_technical_health"
+      ]
+    }
+  ]
+}

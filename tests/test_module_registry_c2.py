@@ -753,7 +753,7 @@ def test_department_status_tool_works_without_api_key(
 
     payload = json.loads(raw)
     assert payload["valid"] is True
-    assert payload["count"] == 5
+    assert payload["count"] == len(module_registry.DEFAULT_MODULES)
     assert "error" not in payload
 
 
@@ -773,7 +773,7 @@ def test_tracked_config_validates_with_current_schema() -> None:
 
     assert validate_config(document) == []
     assert document["_meta"]["schema_version"] == SCHEMA_VERSION
-    assert document["_meta"]["total_modules"] == 5
+    assert document["_meta"]["total_modules"] == len(module_registry.DEFAULT_MODULES)
 
 
 def test_tracked_config_permissions_match_declared_scopes() -> None:

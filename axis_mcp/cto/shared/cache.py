@@ -43,6 +43,11 @@ class TTLCache:
         async with self._lock:
             self._data.pop(key, None)
 
+    def is_running(self) -> bool:
+        """True when the cleanup task exists and has not finished."""
+
+        return self._cleanup_task is not None and not self._cleanup_task.done()
+
     async def _cleanup_loop(self) -> None:
         while True:
             await asyncio.sleep(60)

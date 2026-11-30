@@ -187,8 +187,16 @@ def test_modules_page_counts_are_rendered_and_refreshable(shell):
 
     html = shell.client.get("/modules").text
 
-    # Server-rendered truth first...
-    assert 'data-count="enabled">4 enabled' in html
+    # Server-rendered truth first... (the enabled count is derived, never
+    # hardcoded: the registry grew from 5 to 9 modules on 2026-11-30)
+    enabled = len(
+        [
+            key
+            for key, entry in read_config(shell).items()
+            if key != "_meta" and entry.get("status") == "enabled"
+        ]
+    )
+    assert f'data-count="enabled">{enabled} enabled' in html
     assert 'data-count="connected">0 connected' in html
     # ...and the hooks the poller rewrites, so a connected card can never sit
     # next to a stale "0 connected" chip (the page contradicting itself reads
@@ -277,14 +285,11 @@ def test_toggle_rejects_an_unknown_module_with_a_notice(shell):
 
     assert response.status_code == 303
     assert "notice=module-unknown" in response.headers["location"]
-    assert set(read_config(shell)) == {
-        "solocorp",
-        "central-bus",
-        "content-creator",
-        "engineering",
-        "qa",
-        "_meta",
+    declared = {
+        key for key, entry in read_config(shell).items() if key != "_meta"
     }
+    assert {"solocorp", "central-bus", "content-creator"} <= declared
+    assert "not-a-module" not in declared
 
 
 def test_toggle_rejects_a_traversal_style_module_id(shell):
@@ -357,8 +362,16 @@ def test_api_modules_returns_one_view_per_declared_module(shell):
     payload = shell.client.get("/api/modules").json()
 
     assert set(payload) == {"modules", "counts", "registry"}
-    assert payload["counts"]["total"] == 5
-    assert payload["counts"]["enabled"] == 5
+    assert payload["counts"]["total"] == len(read_config(shell)) - 1
+    config = read_config(shell)
+    expected_enabled = len(
+        [
+            key
+            for key, entry in config.items()
+            if key != "_meta" and entry.get("status") == "enabled"
+        ]
+    )
+    assert payload["counts"]["enabled"] == expected_enabled
     assert payload["registry"]["valid"] is True
     module = payload["modules"][0]
     assert {
@@ -381,7 +394,7 @@ def test_healthz_reports_registry_and_provider_state(shell):
     assert payload["status"] == "ok"
     assert payload["registry_valid"] is True
     assert payload["provider_state"] == "unconfigured"
-    assert payload["modules"]["total"] == 5
+    assert payload["modules"]["total"] == len(read_config(shell)) - 1
 
 
 # ---------------------------------------------------------------------- tasks
