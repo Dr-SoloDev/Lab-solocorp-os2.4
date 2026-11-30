@@ -1,6 +1,6 @@
-# COO Operating Charter — v1.0 (DRAFT for Owner approval)
+# COO Operating Charter — v1.0 (APPROVED 2026-11-30)
 
-> **Status:** DRAFT — รวมฉบับที่ Owner ร่าง + แก้ 5 จุดที่ขัดกับ ADR-041 / B1b / B2
+> **Status:** **APPROVED** — Owner 2026-11-30 ("เอาตาม CEO เลย") · รวมฉบับที่ Owner ร่าง + แก้ 5 จุด
 > **Date:** 2026-11-30 · **Owner (L5) อนุมัติก่อนมีผล** · **เขียนโดย:** CEO
 > **อ่านคู่กับ:** `config/departments.json` · ADR-041 · `docs/plans/COO-BUS-DESIGN-v0.1.md` · `docs/certification/D1-coo-mcp.md`
 
