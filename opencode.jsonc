@@ -477,6 +477,18 @@
         },
         "description": "AXIS Departments (generic runtime) — identity/roster/module+bus status and own-channel bus I/O for the 16 departments without a dedicated MCP. Verified by scripts/verify-runtime-proof.py --departments"
       },
+      "sales": {
+        "type": "local",
+        "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.sales_mcp"],
+        "cwd": ".",
+        "disabled": false,
+        "timeout": {
+          "startup": 120000,
+          "catalog": 120000,
+          "execution": 120000
+        },
+        "description": "AXIS Sales (เซลส์) — read-only pipeline, deal health, stale, forecast, advisory pre-send gate (never sends) and signal catalog. D1-D4; runbook docs/runbooks/SALES-MCP.md"
+      },
       "cfo": {
         "type": "local",
         "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.cfo_mcp"],

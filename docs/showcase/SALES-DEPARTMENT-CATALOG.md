@@ -1,6 +1,6 @@
 # Sales — Department Catalog Entry
 
-> **Status:** **Planned (catalog)** — ยังไม่มี MCP จึงยังไม่ operational ตาม ADR-041
+> **Status:** **Operational** (2026-11-30) — MCP `sales` ผ่าน D1–D4 · pipeline อ่านจาก `sales/`
 > **Owner decision (2026-11-30):** Sales **แยกเป็นแผนกของตัวเอง** ไม่ยุบรวมกับ CMO
 > — ชื่อ "Sales" มีคุณค่าเชิงแบรนด์ ใช้สร้างกระแสและทำคอนเทนต์ได้ด้วยตัวเอง
 > **ที่มา:** `profiles/11-sales/SOUL.md` · specialist 3 คนภายใต้หัวหน้า
@@ -13,8 +13,8 @@
 | Category | Revenue |
 | Head | เซลส์ — Sales Manager, 10+ ปี B2B SaaS |
 | Specialists | Deal Strategist · Pipeline Analyst · Outbound Strategist |
-| Status | **Planned** (profile + roster ready, no MCP) |
-| MCP | — (ต้องผ่าน D1–D4 ก่อนจึงเป็น operational) |
+| Status | **Operational** — MCP `sales`, D1–D4 |
+| MCP | `axis_mcp.departments.sales_mcp` (read-only pipeline) |
 | Reports to | CEO (เทอโบ) |
 | Motto | *"Deals are won before you pitch"* |
 
@@ -56,7 +56,7 @@
 
 ## 6. สิ่งที่ยังไม่เกิดขึ้น (ห้ามเขียนอวด)
 
-- ไม่มี MCP, ไม่มี tool, ไม่มีข้อมูลลูกค้า
-- ไม่มีรายได้จริง
+- MCP มีแล้ว (read-only) แต่ **ไม่มีข้อมูลลูกค้า/ดีลจริง** และไม่มีรายได้
+- ไม่มีการส่งอีเมล — pre-send gate เป็น advisory
 - เมื่อจะสร้างจริง: D1 (scope) → D2 (harness) → D3 (≥20 เคส) → D4 (runbook)
   แล้วค่อยย้าย `planned` → `operational` ใน `config/departments.json`
