@@ -129,7 +129,7 @@ Counts verified 2026-11-29 (PR base `origin/main` c3a8988). Regenerate with `pyt
 | Item | Count | Source of truth | Verify |
 |:-----|:-----:|:----------------|:-------|
 | Profile directories | **21** | `profiles/` (incl. `02-coo`, `cto`) | `python3 scripts/report-doc-counts.py` |
-| Canonical skills | **17** | `skills/@axis/**/SKILL.md` | `python3 scripts/report-doc-counts.py` |
+| Canonical skills | **25** | `skills/@axis/**/SKILL.md` | `python3 scripts/report-doc-counts.py` |
 | OpenCode agent files | **87** | `.opencode/agents/*.md` | `python3 scripts/report-doc-counts.py` |
 | Config agents (primary) | **24 (3 primary)** | `opencode.jsonc` → `agents` (`axis-ceo`, `ceo-turbo`, `coo-kit`) | `python3 scripts/report-doc-counts.py` |
 | MCP servers — tracked config | **5 (4 enabled, 1 disabled)** | `opencode.jsonc` → `mcp.servers`; `stealth-browser` disabled | `python3 scripts/report-doc-counts.py` |
