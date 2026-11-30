@@ -42,12 +42,12 @@ def test_update_tool_accepts_command_and_transport(
 ) -> None:
     mcp = _server(monkeypatch, registry)
     raw = mcp._tool_manager.get_tool("module_registry_update").fn(
-        "qa", "enabled", "", ["/bin/echo", "tool"], "stdio"
+        "product", "enabled", "", ["/bin/echo", "tool"], "stdio"
     )
 
     payload = json.loads(raw)
     assert payload["updated"] is True
-    assert registry.module_config("qa")["command"] == ["/bin/echo", "tool"]
+    assert registry.module_config("product")["command"] == ["/bin/echo", "tool"]
 
 
 def test_register_tool_end_to_end(
@@ -73,7 +73,7 @@ def test_call_department_tool_reports_registry_invalid_not_module_not_found(
     mcp = _server(monkeypatch, registry)
 
     raw = mcp._tool_manager.get_tool("solocorp_call_department_tool").fn(
-        "qa", "qa_department_info", "{}"
+        "product", "qa_department_info", "{}"
     )
     payload = json.loads(raw)
 

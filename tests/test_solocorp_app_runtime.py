@@ -341,7 +341,7 @@ def test_check_health_connects_an_enabled_idle_module(shell):
 
 
 def test_check_all_probes_only_live_connections(shell):
-    shell.host.connect("qa")
+    shell.host.connect("product")
     shell.clients[0].fail = True
 
     response = shell.client.post(
@@ -351,8 +351,8 @@ def test_check_all_probes_only_live_connections(shell):
     )
 
     assert response.status_code == 303
-    assert module_state(shell, "qa")["status_text"] == "error"
-    assert "module process exited" in (module_state(shell, "qa")["last_error"] or "")
+    assert module_state(shell, "product")["status_text"] == "error"
+    assert "module process exited" in (module_state(shell, "product")["last_error"] or "")
 
 
 # ------------------------------------------------------------------- api/health
@@ -442,7 +442,7 @@ def test_start_clears_observations_left_by_a_previous_process(tmp_path: Path):
     registry.state_path.write_text(
         json.dumps(
             {
-                "qa": {
+                "product": {
                     "status": "connected",
                     "last_checked": "2026-11-02T03:59:09.498370+00:00",
                     "response_time_ms": 1338.36,
@@ -470,11 +470,11 @@ def test_start_clears_observations_left_by_a_previous_process(tmp_path: Path):
     with TestClient(create_app(runtime), base_url=BASE_URL) as client:
         modules = client.get("/api/modules").json()["modules"]
 
-    qa = next(module for module in modules if module["id"] == "qa")
+    qa = next(module for module in modules if module["id"] == "product")
     assert qa["observation"] is None
     assert qa["status_text"] == "enabled"
     assert qa["last_error"] is None
-    assert "qa" not in json.loads(registry.state_path.read_text(encoding="utf-8"))
+    assert "product" not in json.loads(registry.state_path.read_text(encoding="utf-8"))
     runtime.close()
 
 

@@ -209,13 +209,13 @@ def test_csrf_header_works_for_a_scripted_client(runtime):
         client.get("/modules")
         token = client.cookies.get("solocorp_csrf")
         response = client.post(
-            "/modules/qa/toggle",
+            "/modules/product/toggle",
             headers={"X-CSRF-Token": token},
             follow_redirects=False,
         )
 
     assert response.status_code == 303
-    assert runtime.registry.module_config("qa")["status"] == "disabled"
+    assert runtime.registry.module_config("product")["status"] == "disabled"
 
 
 def test_csrf_cookie_is_http_only_and_same_site(runtime):
