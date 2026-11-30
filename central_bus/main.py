@@ -116,6 +116,10 @@ async def api_key_auth(request: Request, call_next):
             log.warning("compat Bearer auth used on %s — migrate to X-API-Key",
                         request.url.path)
     if api_key == _ADMIN_KEY:
+        # Admin is a deliberate superuser; handoff endpoints record it as such.
+        request.state.agent_id = "admin"
+        request.state.key_scope = "admin"
+        request.state.department_id = None
         return await call_next(request)
     if api_key:
         try:
@@ -124,6 +128,7 @@ async def api_key_auth(request: Request, call_next):
             if key_data:
                 request.state.agent_id = key_data["agent_id"]
                 request.state.key_scope = key_data["scope"]
+                request.state.department_id = key_data["department_id"]
                 return await call_next(request)
         except Exception:
             pass
@@ -339,6 +344,16 @@ async def list_ceo_alerts(acknowledged: str = "all", limit: int = 50):
 # ═══════════════════════════════════════════════════════════════════════
 
 
+def _handoff_actor(request: Request) -> dict[str, Any]:
+    """Who is calling? Admin, a department, or the COO control key."""
+
+    return {
+        "scope": getattr(request.state, "key_scope", "admin"),
+        "agent_id": getattr(request.state, "agent_id", "admin"),
+        "department_id": getattr(request.state, "department_id", None),
+    }
+
+
 @app.get("/v1/handoff/policy")
 async def handoff_policy():
     """The rules currently enforced: operational departments, SLA, limits."""
@@ -363,7 +378,9 @@ async def create_handoff(request: Request):
 
     services = await _get_services()
     try:
-        result = await handoff_service.create_handoff(services["db"], payload)
+        result = await handoff_service.create_handoff(
+            services["db"], payload, _handoff_actor(request)
+        )
     except handoff_service.HandoffError as exc:
         return JSONResponse(status_code=exc.status_code, content=_error_response(
             code=exc.code.upper(), message=exc.message, detail={"field": exc.code},
@@ -373,27 +390,44 @@ async def create_handoff(request: Request):
 
 
 @app.get("/v1/handoff")
-async def list_handoffs(dept: str | None = None, status: str | None = None, limit: int = 50):
-    """List handoffs, optionally for one recipient and/or one status."""
+async def list_handoffs(
+    request: Request, dept: str | None = None, status: str | None = None, limit: int = 50
+):
+    """List handoffs; a department key only sees its own mailbox."""
     services = await _get_services()
-    items = await handoff_service.list_handoffs(
-        services["db"], dept=dept, status=status, limit=limit
-    )
+    try:
+        items = await handoff_service.list_handoffs(
+            services["db"], dept=dept, status=status, limit=limit,
+            actor=_handoff_actor(request),
+        )
+    except handoff_service.HandoffError as exc:
+        return JSONResponse(status_code=exc.status_code, content=_error_response(
+            code=exc.code.upper(), message=exc.message, detail={}, request_id="",
+        ))
     return {"count": len(items), "handoffs": items}
 
 
 @app.get("/v1/handoff/sla/report")
-async def handoff_sla():
-    """Pending handoffs with age and overdue flag (read-only, not in the hot path)."""
+async def handoff_sla(request: Request):
+    """Pending handoffs with age and overdue flag (control/admin only)."""
     services = await _get_services()
-    return await handoff_service.sla_report(services["db"])
+    try:
+        return await handoff_service.sla_report(
+            services["db"], actor=_handoff_actor(request)
+        )
+    except handoff_service.HandoffError as exc:
+        return JSONResponse(status_code=exc.status_code, content=_error_response(
+            code=exc.code.upper(), message=exc.message, detail={}, request_id="",
+        ))
 
 
 @app.get("/v1/handoff/{handoff_id}")
-async def get_handoff(handoff_id: str):
+async def get_handoff(handoff_id: str, request: Request):
     services = await _get_services()
     try:
-        return await handoff_service.get_handoff(services["db"], handoff_id)
+        return await handoff_service.get_handoff(
+            services["db"], handoff_id, actor=_handoff_actor(request)
+        )
     except handoff_service.HandoffError as exc:
         return JSONResponse(status_code=exc.status_code, content=_error_response(
             code=exc.code.upper(), message=exc.message, detail={"id": handoff_id},
@@ -416,6 +450,7 @@ async def ack_handoff(handoff_id: str, request: Request):
             str(payload.get("status", "")).strip(),
             str(payload.get("note", ""))[:400],
             str(payload.get("agent_id", ""))[:80],
+            actor=_handoff_actor(request),
         )
     except handoff_service.HandoffError as exc:
         return JSONResponse(status_code=exc.status_code, content=_error_response(
@@ -436,9 +471,10 @@ async def create_escalation(request: Request):
         ))
     services = await _get_services()
     try:
+        actor = _handoff_actor(request)
         return await handoff_service.create_escalation(
             services["db"],
-            source=str(payload.get("source", "coo"))[:80],
+            source=str(actor.get("department_id") or payload.get("source", "coo"))[:80],
             title=str(payload.get("title", "")),
             detail=str(payload.get("detail", "")),
             severity=str(payload.get("severity", "warning")),

@@ -155,7 +155,7 @@ git checkout -- bus/evidence/2026-11-30/d2-coo bus/evidence/2026-11-30/d3-coo do
 
 ## 8. Non-goals — สิ่งที่ runbook นี้ **ไม่** รับรอง
 
-- **Ack identity เป็น advisory** — busd ยืนยัน client (API key) ไม่ใช่แผนก; per-department key เป็นงานแยก
+- **Ack identity บังคับใช้แล้วเมื่อใช้ dept key** — busd ตรวจ `department_id` + `scope`: ส่งได้เฉพาะจากแผนกตัวเอง, ack ได้เฉพาะผู้รับ, SLA เฉพาะ control/admin (`central_bus/tests/test_handoff_auth.py`). **admin key ยังเป็น superuser โดยเจตนา**
 - dispatch **ไม่ idempotent** (ยังไม่มี dedupe key)
 - concurrency ไม่ได้ทดสอบ
 - COO **wiring แล้ว** (registry + opencode, PR #77) — D4 นี้รับรองการรัน/ตรวจ ไม่ได้แปลว่า per-department key พร้อม
