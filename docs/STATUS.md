@@ -31,9 +31,15 @@
 | OpenCode agent files (`.opencode/agents/*.md`) | **87** |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
 | MCP servers (`opencode.jsonc` → `mcp.servers`) | **6** (5 enabled, `stealth-browser` disabled) |
-| Registry modules (`config/module-registry.json`) | **9** (all heartbeated `connected`, 2026-11-30) |
-| Departments with a runtime surface | **21/21** (13 via the generic `departments` MCP + 8 via dedicated modules / core) |
+| Registry modules (`config/module-registry.json`) | **7** (4 department + 3 platform/bridge; `engineering`/`qa` retired — ADR-041) |
+| **Operational departments** (own MCP, per ADR-041) | **4** — CTO · Content · Product · Legal |
+| Planned departments (profile only, no MCP) | **6** — COO · CFO · CMO · Sales · Support · Web3 |
+| Profile classification | **21/21** in `config/departments.json` (operational / function / planned / support) |
 | Pipeline commands (`opencode.jsonc` → `commands`) | **13** |
+
+**Org model source of truth:** [`config/departments.json`](../config/departments.json) + [`ADR-041`](../decisions/ADR-041-one-mcp-one-department.md).
+A "department" means it owns an MCP; profiles without one are functions, planned work, or support layers.
+`profiles/INDEX.md` describes this map — it must not define a second count.
 
 Canonical config is **`opencode.jsonc` only**. `opencode.json` is retired; historical ADRs may still mention it.
 

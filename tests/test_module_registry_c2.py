@@ -76,7 +76,7 @@ def _entry(**overrides: Any) -> dict[str, Any]:
 
 
 def _config(
-    entry: dict[str, Any] | None = None, module_id: str = "qa"
+    entry: dict[str, Any] | None = None, module_id: str = "product"
 ) -> dict[str, Any]:
     return {module_id: entry if entry is not None else _entry()}
 
@@ -114,7 +114,7 @@ def test_v1_config_without_meta_loads(config_path: Path) -> None:
     _write(
         config_path,
         {
-            "qa": {
+            "product": {
                 "status": "enabled",
                 "transport": "stdio",
                 "command": ["/bin/echo"],
@@ -125,8 +125,8 @@ def test_v1_config_without_meta_loads(config_path: Path) -> None:
 
     loaded = load_and_validate_config(config_path)
 
-    assert loaded["qa"]["description"] == "legacy"
-    assert "permissions" not in loaded["qa"]
+    assert loaded["product"]["description"] == "legacy"
+    assert "permissions" not in loaded["product"]
 
 
 def test_v1_config_with_declared_version_1_loads(config_path: Path) -> None:
@@ -135,7 +135,7 @@ def test_v1_config_with_declared_version_1_loads(config_path: Path) -> None:
 
     loaded = load_and_validate_config(config_path)
 
-    assert set(loaded) == {"qa", "_meta"}
+    assert set(loaded) == {"product", "_meta"}
 
 
 def test_registry_reads_v1_config_then_writes_current_version(
@@ -144,7 +144,7 @@ def test_registry_reads_v1_config_then_writes_current_version(
     _write(
         config_path,
         {
-            "qa": {
+            "product": {
                 "status": "enabled",
                 "transport": "stdio",
                 "command": ["/bin/echo"],
@@ -159,14 +159,14 @@ def test_registry_reads_v1_config_then_writes_current_version(
 
     assert registry.validate()["valid"] is True
 
-    registry.update("qa", "disabled")
+    registry.update("product", "disabled")
     saved = _read(config_path)
 
     assert saved["_meta"]["schema_version"] == SCHEMA_VERSION
-    assert saved["qa"]["status"] == "disabled"
-    assert saved["qa"]["description"] == "legacy"
+    assert saved["product"]["status"] == "disabled"
+    assert saved["product"]["description"] == "legacy"
     # v2 never invents manifest values the human did not declare.
-    assert "permissions" not in saved["qa"]
+    assert "permissions" not in saved["product"]
 
 
 # ── F2: older code refuses newer config, and says why ────────────────
@@ -238,7 +238,7 @@ def test_error_kind_covers_valid_corrupt_invalid_and_missing(
     assert registry.status()["error_kind"] == "corrupt"
     assert registry.validate()["error_kind"] == "corrupt"
 
-    _write(config_path, {"qa": {"status": "banana"}})
+    _write(config_path, {"product": {"status": "banana"}})
     assert registry.status()["error_kind"] == "invalid"
     assert registry.validate()["error_kind"] == "invalid"
 
@@ -252,8 +252,8 @@ def test_status_never_raises_on_unhashable_enum_values(
 ) -> None:
     config_path = Path(registry.path)
     document = _read(config_path)
-    document["qa"]["transport"] = ["stdio"]
-    document["qa"]["status"] = {"value": "enabled"}
+    document["product"]["transport"] = ["stdio"]
+    document["product"]["status"] = {"value": "enabled"}
     _write(config_path, document)
 
     status = registry.status()
@@ -268,7 +268,7 @@ def test_status_never_raises_on_unhashable_enum_values(
     state_path.write_text(
         json.dumps(
             {
-                "qa": {
+                "product": {
                     "status": ["connected"],
                     "last_checked": "2026-11-06T00:00:00+00:00",
                 }
@@ -295,7 +295,7 @@ def test_newer_state_meta_is_ignored_and_rewritten_by_the_next_heartbeat(
         json.dumps(
             {
                 "_meta": {"schema_version": _newer_version()},
-                "qa": {
+                "product": {
                     "status": "connected",
                     "last_checked": "2026-11-06T00:00:00+00:00",
                 },
@@ -308,9 +308,9 @@ def test_newer_state_meta_is_ignored_and_rewritten_by_the_next_heartbeat(
     assert status["valid"] is True
     assert status["error_kind"] is None
     assert status["state_error"] is None
-    assert status["modules"]["qa"]["status"] == "connected"
+    assert status["modules"]["product"]["status"] == "connected"
 
-    registry.record_runtime_state("qa", "connected")
+    registry.record_runtime_state("product", "connected")
 
     assert _read(state_path)["_meta"]["schema_version"] == SCHEMA_VERSION
 
@@ -323,7 +323,7 @@ def test_unknown_state_entry_field_quarantines_state_but_not_config(
     state_path.write_text(
         json.dumps(
             {
-                "qa": {
+                "product": {
                     "status": "connected",
                     "last_checked": "2026-11-06T00:00:00+00:00",
                     "observed_version": "0.2.0",  # field this build does not know
@@ -478,7 +478,7 @@ def test_capabilities_must_be_a_list() -> None:
 def test_dependencies_accept_infra_and_declared_modules() -> None:
     assert INFRA_DEPENDENCIES == frozenset({"busd"})
     config = {
-        "qa": _entry(dependencies=["busd", "content-creator"]),
+        "product": _entry(dependencies=["busd", "content-creator"]),
         "content-creator": _entry(),
     }
 
@@ -492,7 +492,7 @@ def test_dependencies_reject_dangling_module() -> None:
 
 
 def test_dependencies_reject_self_reference() -> None:
-    errors = validate_config(_config(_entry(dependencies=["qa"])))
+    errors = validate_config(_config(_entry(dependencies=["product"])))
 
     assert any("itself" in error for error in errors)
 
@@ -592,7 +592,7 @@ def test_read_does_not_reorder_or_rewrite_the_config(
 ) -> None:
     config_path = Path(registry.path)
     document = _read(config_path)
-    document["qa"]["permissions"] = ["team", "public"]
+    document["product"]["permissions"] = ["team", "public"]
     _write(config_path, document)
     before = config_path.read_bytes()
 
@@ -606,16 +606,16 @@ def test_config_write_snapshots_the_previous_file(registry: ModuleRegistry) -> N
     config_path = Path(registry.path)
     before = _read(config_path)
 
-    registry.update("qa", "disabled")
+    registry.update("product", "disabled")
 
     backup = config_path.with_name(config_path.name + ".bak")
     assert backup.exists()
     assert _read(backup) == before
-    assert _read(config_path)["qa"]["status"] == "disabled"
+    assert _read(config_path)["product"]["status"] == "disabled"
 
 
 def test_state_write_does_not_snapshot(registry: ModuleRegistry) -> None:
-    registry.record_runtime_state("qa", "connected")
+    registry.record_runtime_state("product", "connected")
 
     state_path = Path(registry.state_path)
     assert not state_path.with_name(state_path.name + ".bak").exists()
@@ -783,8 +783,8 @@ def test_tracked_config_permissions_match_declared_scopes() -> None:
     # The department status tool is public (§4.2), so content-creator has no
     # team-scoped tool left in the department MCP.
     assert document["content-creator"]["permissions"] == ["public"]
-    assert document["qa"]["permissions"] == ["public"]
-    assert document["engineering"]["permissions"] == ["public"]
+    assert document["product"]["permissions"] == ["public"]
+    assert document["cto"]["permissions"] == ["public"]
     assert document["central-bus"]["permissions"] == ["public"]
 
 
@@ -859,8 +859,8 @@ def test_registry_repair_strips_newer_fields_and_keeps_modules(
 
     assert result.returncode == 0, result.stderr
     saved = _read(config_path)
-    assert set(saved) == {"qa", "_meta"}
-    assert saved["qa"] == {
+    assert set(saved) == {"product", "_meta"}
+    assert saved["product"] == {
         "status": "enabled",
         "transport": "stdio",
         "command": ["/bin/echo", "hello"],
@@ -884,7 +884,7 @@ def _seeded_ids(config_path: Path) -> set[str]:
 def test_concurrent_first_run_seeding_keeps_every_module(tmp_path: Path) -> None:
     config_path = tmp_path / "config" / "module-registry.json"
     state_path = tmp_path / "state" / "module-registry.state.json"
-    module_ids = ["solocorp", "central-bus", "content-creator", "engineering", "qa"]
+    module_ids = ["solocorp", "central-bus", "content-creator", "cto", "product"]
     barrier = threading.Barrier(len(module_ids))
     failures: list[BaseException] = []
 
@@ -927,12 +927,12 @@ def test_seeding_does_not_overwrite_an_existing_valid_config(
     ModuleRegistry(
         registry_path=config_path,
         state_path=tmp_path / "state" / "module-registry.state.json",
-        seed_module_ids=("qa",),
+        seed_module_ids=("product",),
     )
 
     saved = _read(config_path)
     assert saved["ghost"]["description"] == "kept as written"
-    assert _seeded_ids(config_path) == {"ghost", "qa"}
+    assert _seeded_ids(config_path) == {"ghost", "product"}
 
 
 def test_seeding_skips_when_existing_config_is_invalid(tmp_path: Path) -> None:
@@ -945,7 +945,7 @@ def test_seeding_skips_when_existing_config_is_invalid(tmp_path: Path) -> None:
     registry = ModuleRegistry(
         registry_path=config_path,
         state_path=tmp_path / "state" / "module-registry.state.json",
-        seed_module_ids=("qa",),
+        seed_module_ids=("product",),
     )
 
     assert config_path.read_text(encoding="utf-8") == "{not json"
@@ -959,15 +959,15 @@ def test_seeding_is_idempotent(tmp_path: Path) -> None:
     ModuleRegistry(
         registry_path=config_path,
         state_path=state_path,
-        seed_module_ids=("qa",),
+        seed_module_ids=("product",),
     )
     after_first = config_path.read_bytes()
 
     ModuleRegistry(
         registry_path=config_path,
         state_path=state_path,
-        seed_module_ids=("qa",),
+        seed_module_ids=("product",),
     )
 
-    assert _seeded_ids(config_path) == {"qa"}
+    assert _seeded_ids(config_path) == {"product"}
     assert config_path.read_bytes() == after_first

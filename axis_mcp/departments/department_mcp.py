@@ -45,10 +45,11 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 mcp = FastMCP(
     "departments",
     instructions=(
-        "SoloCorp department runtime. One process serves every department that "
-        "has no dedicated MCP: identity and roster from profiles/, module "
-        "registration and bus channel state, and read/write access limited to "
-        "that department's own Central Bus directory."
+        "SoloCorp org directory (read-only bridge, expires 2027-01-31). "
+        "This server is NOT a department and not a department runtime: 1 MCP = "
+        "1 department (ADR-041). It reports identity, roster, module state and "
+        "the bus channel for planned/functional profiles, and it classifies each "
+        "profile as operational, function, planned or support."
     ),
 )
 
@@ -83,6 +84,7 @@ def department_list() -> str:
                 "head": entry["head"],
                 "status": entry["status"],
                 "dedicated_mcp": module,
+                "classification": profile_data.classification_for(entry["id"]),
                 "bus_files": bus["files"],
             }
         )
@@ -117,6 +119,7 @@ def department_info(dept: str) -> str:
         specialist_count=len(agents),
         specialists=agents,
         dedicated_mcp=profile_data.module_for(entry["id"]),
+        classification=profile_data.classification_for(entry["id"]),
         control_rule="client ส่งงานผ่านหัวหน้า; specialist เป็น implementation ภายในแผนก",
         runtime=freshness(),
     )
