@@ -4,6 +4,7 @@
 > โดยไม่ต้องเดา และได้ตัวเลขเดิม: **pytest 15 passed · D2 15/15 · D3 33 PASS**
 > **สถานะ:** D4 = เอกสารนี้ + ผลรันของผู้ตรวจอิสระ (ดู §9)
 > **อ่านคู่กับ:** `docs/certification/D1-cto-mcp.md` · `docs/certification/D3-cto-2026-11-30.md`
+> **Revision:** rev2 (2026-11-30) — แก้ลำดับ §3 ตาม D4 finding F1 (replay ต้องมาก่อน fresh eval)
 
 ## 1. Purpose + scope
 
@@ -37,7 +38,7 @@ input/output summary, status, error, เวลา)
 ## 3. Install / verify (4 commands)
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4        # repo root ของคุณ
+cd <repo-root>          # repo หรือ worktree root ของคุณ (ไม่ใช่ path ตายตัว)
 source .venv/bin/activate && export PYTHONPATH=.
 
 # 1) unit/integration tests ของ server เอง
@@ -46,19 +47,25 @@ python -m pytest tests/test_cto_real.py -q -p no:cacheprovider --no-cov
 # 2) D2 harness — ยิง MCP จริง 15 checks
 python scripts/verify-runtime-proof.py --cto
 
-# 3) D3 eval — 33 เคส expected vs actual (ใช้เวลา ~25–40s)
-python scripts/d3_cto_eval.py
+# 3) replay เทียบกับ baseline ที่ commit ไว้ — "ดึงจาก git" ไม่ใช่ไฟล์ที่เพิ่งเขียน
+git show HEAD:bus/evidence/2026-11-30/d3-cto/eval.json > /tmp/cto-d3-baseline.json
+python scripts/d3_cto_eval.py --verify-against /tmp/cto-d3-baseline.json
 
-# 4) replay เทียบกับหลักฐานที่ commit ไว้
-python scripts/d3_cto_eval.py --verify-against bus/evidence/2026-11-30/d3-cto/eval.json
+# 4) fresh D3 eval — 33 เคส expected vs actual (ใช้เวลา ~20–40s)
+#    หมายเหตุ: ขั้นนี้เขียนทับ evidence + doc ที่ tracked (ต้อง restore ตาม §6)
+python scripts/d3_cto_eval.py
 ```
+
+> ⚠️ **ลำดับสำคัญ (D4 finding F1, 30 พ.ย. 2569):** ต้อง replay (ข้อ 3) **ก่อน** fresh eval (ข้อ 4)
+> ถ้าสลับกัน ข้อ 3 จะเทียบกับไฟล์ที่ข้อ 4 เพิ่งเขียนทับเอง → drift detector ไม่มีทางทำงาน
+> baseline ต้องมาจาก `git show HEAD:…` เท่านั้น
 
 | # | Command | Expected | Exit |
 |:-:|:--|:--|:--:|
 | 1 | pytest | `15 passed` | 0 |
 | 2 | D2 harness | `cto: 15/15 checks passed` + `result: PASS` | 0 |
-| 3 | D3 eval | `cases=33 pass=33 fail=0 skip=0` + `result: PASS` | 0 |
-| 4 | verify | `VERIFY PASSED — 33 cases reproduced` (11 of 12 files compared) | 0 |
+| 3 | replay vs committed baseline | `VERIFY PASSED — 33 cases reproduced` (11 of 12 files compared) | 0 |
+| 4 | fresh D3 eval | `cases=33 pass=33 fail=0 skip=0` + `result: PASS` | 0 |
 
 > ตัวเลขต้องตรงตามนี้ ถ้าไม่ตรง **อย่าเดาว่าผ่าน** — ไป §6 แล้วรายงานส่วนต่างพร้อม output
 
@@ -169,7 +176,7 @@ git checkout -- bus/evidence/2026-11-30/d3-cto docs/certification/D3-cto-2026-11
 | D2 (15/15) | `bus/evidence/runtime-proof-20261130T063545Z.json` |
 | D3 (33 cases) | `bus/evidence/2026-11-30/d3-cto/{eval.json,eval.log,env.txt,sha256.txt,table.md}` |
 | D3 ผู้ตรวจ 3 รอบ | `bus/evidence/2026-11-30/d3-cto/checker-report-final.md` |
-| D4 ผลรันของผู้ตรวจ | `bus/evidence/2026-11-30/d4-cto/` (verifier logs + report) |
+| D4 ผลรันของผู้ตรวจ | `bus/evidence/2026-11-30/d4-cto/` — verifier report + 9 raw logs (อยู่ใน commit เดียวกับ runbook นี้) |
 
 ## 10. Sign-off (ผู้ตรวจ ≠ ผู้ทำ)
 
