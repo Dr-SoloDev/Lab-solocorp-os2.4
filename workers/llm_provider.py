@@ -194,16 +194,20 @@ def audit_models(use_cache: bool = True) -> dict:
 
     chain = list(MODEL_FALLBACKS)
     if not available:
+        # "ตรวจไม่ได้" ต้องไม่ถูกอ่านเป็น "ผ่าน" (Level A, 2026-11-30):
+        # เดิมคืน ok=True + usable=chain → watchdog พิมพ์
+        # "[OK] LLM chain ปกติ (5/5)" ทั้งที่อ่าน `opencode models` ไม่ได้เลย
         return {
-            "ok": True,
+            "ok": False,
+            "checked": False,
             "chain": chain,
             "available": [],
             "missing": [],
-            "usable": chain,
+            "usable": [],
             "candidates": [],
             "checked_at": checked_at,
             "stale": stale,
-            "error": "อ่านรายชื่อโมเดลไม่ได้ (ข้ามการตรวจ)",
+            "error": "อ่านรายชื่อโมเดลไม่ได้ — ตรวจไม่ได้ ≠ ผ่าน",
         }
 
     avail_set = set(available)
@@ -213,6 +217,7 @@ def audit_models(use_cache: bool = True) -> dict:
 
     return {
         "ok": not missing,
+        "checked": True,
         "chain": chain,
         "available": available,
         "missing": missing,
