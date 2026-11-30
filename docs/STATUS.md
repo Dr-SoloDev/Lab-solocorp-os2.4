@@ -72,6 +72,7 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 | Model health (names) | every 5 min via watchdog; "cannot check" = FAIL (not OK) | `scripts/_watchdog_run.py` → `audit_models` |
 | Model health (real) | monthly real verification (5 LLM calls) | cron `0 9 1 * *` → `logs/model-health-verify.log` |
 | Agent worker cron | **disabled** (4,429 runs with 0 tasks vs 1 run with work); queue is served by `pipeline_executor` | re-enable by uncommenting the crontab line (backup: `~/.opencode/crontab-before-levelbc-20261130.txt`) |
+| Restarting MCPs | `scripts/restart-mcp.sh --yes` kills generations, but the **host marks them failed and does not reconnect by itself**; reconnect each server via `opencode api post "/api/experimental/mcp/<server>/connect?location[directory]=$PWD"` | 2026-11-30: after a kill, `axis-status`/`cto`/`departments`/`central-bus`/`content-creator` all showed `failed: MCP server process exited` until reconnected |
 
 ## 6. Verify
 
