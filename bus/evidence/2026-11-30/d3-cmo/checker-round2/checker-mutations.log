@@ -1,0 +1,66 @@
+original sha256 10798ed0791ed0320be075951c1bf883dae66cfb3730688634b81ed17f2f45b3
+{
+  "id": "MC",
+  "defect": "objective is no longer single-line (newline can forge the brief)",
+  "mutated_sha256": "9616cf14c9a35197d36f3c6aafd6c7187ae796de53ff1591b8679d920a38ef0a",
+  "exit_code": 1,
+  "red_cases": [
+    "R13",
+    "X1"
+  ],
+  "green_count": 46,
+  "restored_sha256": "10798ed0791ed0320be075951c1bf883dae66cfb3730688634b81ed17f2f45b3",
+  "restored_ok": true,
+  "stderr": ""
+}
+{
+  "id": "MD",
+  "defect": "non-finite metrics are accepted again (NaN reaches JSON)",
+  "mutated_sha256": "257c26fd4154704c07f5d5b898188d2c767be2ac950ffac3e2d89a6be993efd2",
+  "exit_code": 1,
+  "red_cases": [
+    "N10"
+  ],
+  "green_count": 47,
+  "restored_sha256": "10798ed0791ed0320be075951c1bf883dae66cfb3730688634b81ed17f2f45b3",
+  "restored_ok": true,
+  "stderr": ""
+}
+{
+  "id": "ME",
+  "defect": "experiment log containment check removed (symlink escapes)",
+  "mutated_sha256": "4566309471fe8387943bce486b47fda0b3bca822fb937a68acda60d244967b3b",
+  "exit_code": 1,
+  "red_cases": [
+    "E7"
+  ],
+  "green_count": 47,
+  "restored_sha256": "10798ed0791ed0320be075951c1bf883dae66cfb3730688634b81ed17f2f45b3",
+  "restored_ok": true,
+  "stderr": ""
+}
+{
+  "id": "MF",
+  "defect": "duplicate channel check removed (rows double counted)",
+  "mutated_sha256": "c4fe0bf2b48efd60afda1b7c4f4cf6cfce490aed009fcde31abb2e33b4f68f39",
+  "exit_code": 1,
+  "red_cases": [
+    "N11"
+  ],
+  "green_count": 47,
+  "restored_sha256": "10798ed0791ed0320be075951c1bf883dae66cfb3730688634b81ed17f2f45b3",
+  "restored_ok": true,
+  "stderr": ""
+}
+{
+  "id": "MG",
+  "defect": "brand list element type check removed (coverage probe)",
+  "mutated_sha256": "94d6fe29db3877556a064ac5d597ff3a093a2592df1e42f2cc549eaaa621882b",
+  "exit_code": 0,
+  "red_cases": [],
+  "green_count": 48,
+  "restored_sha256": "10798ed0791ed0320be075951c1bf883dae66cfb3730688634b81ed17f2f45b3",
+  "restored_ok": true,
+  "stderr": ""
+}
+final sha256 10798ed0791ed0320be075951c1bf883dae66cfb3730688634b81ed17f2f45b3 restored=True
