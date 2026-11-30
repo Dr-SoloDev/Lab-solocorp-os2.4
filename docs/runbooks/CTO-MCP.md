@@ -176,14 +176,16 @@ git checkout -- bus/evidence/2026-11-30/d3-cto docs/certification/D3-cto-2026-11
 | D2 (15/15) | `bus/evidence/runtime-proof-20261130T063545Z.json` |
 | D3 (33 cases) | `bus/evidence/2026-11-30/d3-cto/{eval.json,eval.log,env.txt,sha256.txt,table.md}` |
 | D3 ผู้ตรวจ 3 รอบ | `bus/evidence/2026-11-30/d3-cto/checker-report-final.md` |
-| D4 ผลรันของผู้ตรวจ | `bus/evidence/2026-11-30/d4-cto/` — verifier report + 9 raw logs (อยู่ใน commit เดียวกับ runbook นี้) |
+| D4 ผลรันของผู้ตรวจ | `bus/evidence/2026-11-30/d4-cto/` — verifier report (รอบ 1 + final) + logs (8 `.log` + `committed-eval.json`) อยู่ใน commit เดียวกับ runbook นี้ |
 
 ## 10. Sign-off (ผู้ตรวจ ≠ ผู้ทำ)
 
 | Field | Value |
 |:--|:--|
-| Verifier | _(เติมโดยผู้ตรวจ)_ |
-| Commit ที่ตรวจ | _(เติมโดยผู้ตรวจ)_ |
-| คำสั่งที่รัน + exit code | _(เติมโดยผู้ตรวจ)_ |
-| Environment | _(เติมโดยผู้ตรวจ)_ |
-| Verdict | _(เติมโดยผู้ตรวจ)_ |
+| Verifier | `Reality Checker` subagent — independent session, did not build the MCP |
+| Commit ที่ตรวจ | `9806835` (rev2) · branch `cert/cto-d4` |
+| คำสั่งที่รัน + exit code | `15 passed` (0) · D2 `15/15` (0) · replay vs `git show HEAD:…` baseline (0) · mutated baseline `A1 PASS→FAIL` (**1**, expected) · fresh D3 `33/33` (0) |
+| Environment | Ubuntu 24.04.5 LTS · Python 3.12.3 · worktree `.venv` → repo `.venv` (runbook §2) |
+| Verdict | **PASS** — `Reality Checker subagent · 9806835 · 4/4 commands exit 0 · rev2 · PASS` |
+| Findings | F1 (replay after overwrite) + F2 (evidence dir missing) + F3 (`cd` fixed path) — ทั้งสามปิดใน rev2 |
+| หมายเหตุ | หลังเซ็น แก้เฉพาะ §9/§10 (metadata) — ไม่มีการเปลี่ยนคำสั่งหรือตัวเลขใน §3 |
