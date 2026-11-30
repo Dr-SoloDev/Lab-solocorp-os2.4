@@ -17,8 +17,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`522fd96`** (Sales D1/D2/patterns + **Sales D3** merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `522fd96` สะอาด · `brain/auto` @ `522fd96`
+- `origin/main` = **`e71a57a`** (Sales D1–D3 + **Sales D4** merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `e71a57a` สะอาด · `brain/auto` @ `e71a57a`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -156,7 +156,10 @@ require `Tests + Coverage Gate` + `Config Lint (skills / agents / permissions)`
 **Sales D3 ปิดแล้ว (PR #91):** 31 เคส · ผู้ตรวจ 2 รอบ (รอบ 1 จับ guard หลอก: closed filter + truncate log)
 · แก้ fixture ให้ mutation แดงจริง · registry: **Sales D1–D3 ✅**
 
-**ถัดไป:** **Sales D4** — runbook + ผู้ตรวจอิสระเดินตาม → wiring/operational
+**Sales D4 ปิดแล้ว (PR #92):** runbook + `Reality Checker` 2 รอบ · 4/4 exit 0
+· F1 สำคัญ: §5 สัญญา field ที่ไม่มีบน error path → แก้แล้ว · registry **Sales D1–D4 ✅**
+
+**ถัดไป:** **wiring Sales** — registry/opencode + operational (7 แผนก) + heartbeat + D2/D3 หนึ่งรอบ
 
 **SOL experiment trigger:** ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน
 
@@ -225,7 +228,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 522fd96 หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น e71a57a หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
