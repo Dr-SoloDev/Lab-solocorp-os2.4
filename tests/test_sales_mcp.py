@@ -26,9 +26,10 @@ def sales_dir(tmp_path, monkeypatch):
             {
                 "deals": [
                     {"deal_id": "D-1", "account": "Acme", "stage": "lead", "amount_usd": 1000,
-                     "owner": "sales", "next_step": "", "updated_at": _iso(REFERENCE)},
+                     "owner": "sales", "next_step": "", "email_status": "verified",
+                     "updated_at": _iso(REFERENCE)},
                     {"deal_id": "D-2", "account": "Beta", "stage": "proposal", "amount_usd": 2000,
-                     "owner": "sales", "next_step": "send quote",
+                     "owner": "sales", "next_step": "send quote", "email_status": "guess",
                      "updated_at": _iso(REFERENCE - timedelta(days=20))},
                     {"deal_id": "D-3", "account": "Gamma", "stage": "won", "amount_usd": 500,
                      "owner": "founder", "next_step": "onboard", "updated_at": _iso(REFERENCE)},
@@ -142,3 +143,64 @@ def test_duplicate_and_negative_deals_are_refused(sales_dir) -> None:
 def test_bad_activity_line_is_counted(sales_dir) -> None:
     (sales_dir / "activities.jsonl").write_text("{not json\n", encoding="utf-8")
     assert _payload(sales_mcp.sales_pipeline_summary())["bad_activity_lines"] == 1
+
+
+def test_summary_counts_email_status(sales_dir) -> None:
+    data = _payload(sales_mcp.sales_pipeline_summary())
+    assert data["by_email_status"]["verified"] == 1
+    assert data["by_email_status"]["guess"] == 1
+    assert data["by_email_status"]["unknown"] == 1
+
+
+def test_pre_send_check_passes_a_clean_verified_email(sales_dir) -> None:
+    data = _payload(
+        sales_mcp.sales_pre_send_check(
+            "D-1",
+            "Quick question about Acme",
+            "Hi there, saw your site. Reply stop to opt out.",
+        )
+    )
+    assert data["ok"] is True and data["issues"] == [] and data["send"] is False
+
+
+def test_pre_send_check_blocks_unverified_and_bad_copy(sales_dir) -> None:
+    unverified = _payload(sales_mcp.sales_pre_send_check("D-2", "Hi", "Body. unsubscribe"))
+    assert "email_verified" in unverified["issues"]
+
+    merge_tag = _payload(
+        sales_mcp.sales_pre_send_check("D-1", "Hi {{first_name}}", "Body. unsubscribe")
+    )
+    assert "merge_tags_filled" in merge_tag["issues"]
+
+    banned = _payload(
+        sales_mcp.sales_pre_send_check("D-1", "Guarantee results", "Body. unsubscribe")
+    )
+    assert "no_banned_phrases" in banned["issues"]
+
+    links = _payload(
+        sales_mcp.sales_pre_send_check(
+            "D-1", "Hi", "https://a https://b https://c unsubscribe"
+        )
+    )
+    assert "links_bounded" in links["issues"]
+
+    no_optout = _payload(sales_mcp.sales_pre_send_check("D-1", "Hi", "Just a body"))
+    assert "opt_out_present" in no_optout["issues"]
+
+
+def test_invalid_email_status_is_refused(sales_dir) -> None:
+    document = json.loads((sales_dir / "pipeline.json").read_text())
+    document["deals"][0]["email_status"] = "maybe"
+    (sales_dir / "pipeline.json").write_text(json.dumps(document))
+    assert _payload(sales_mcp.sales_pipeline_summary())["error"] == "invalid_email_status"
+
+
+def test_signals_catalog_is_read_only(sales_dir) -> None:
+    (sales_dir / "signals.json").write_text(
+        json.dumps({"signals": [{"id": "s1", "name": "One", "confirmed": False}]})
+    )
+    data = _payload(sales_mcp.sales_signals())
+    assert data["count"] == 1 and data["confirmed_count"] == 0
+    before = (sales_dir / "signals.json").read_text()
+    _payload(sales_mcp.sales_signals())
+    assert (sales_dir / "signals.json").read_text() == before
