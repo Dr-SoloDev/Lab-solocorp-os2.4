@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": 2,
-    "total_modules": 7
+    "total_modules": 8
   },
   "solocorp": {
     "status": "enabled",
@@ -146,5 +146,25 @@
     ],
     "entry_repo": "internal",
     "description": "Legal department MCP: identity, matters, review requests — every output requires human review"
+  },
+  "coo": {
+    "status": "enabled",
+    "transport": "stdio",
+    "command": [
+      ".venv/bin/python3",
+      "-m",
+      "axis_mcp.coo"
+    ],
+    "name": "COO — L3 gatekeeper",
+    "version": "0.1.0",
+    "capabilities": [
+      "tools"
+    ],
+    "dependencies": [],
+    "permissions": [
+      "public"
+    ],
+    "entry_repo": "internal",
+    "description": "COO control layer: handoff policy/digest/inbox/ack/SLA/escalate. Rules are enforced by busd; this server carries no artifact bytes."
   }
 }

@@ -108,7 +108,7 @@ PY
 
 | `error.code` | ความหมาย | ทำอะไร |
 |:--|:--|:--|
-| `NOT_OPERATIONAL` | ปลายทางไม่ใช่แผนก operational | ใช้ 4 แผนก: cto · content-creator · product · legal |
+| `NOT_OPERATIONAL` | ปลายทางไม่ใช่แผนก operational | ใช้ 5 แผนก: cto · content-creator · product · legal · coo (ดู `config/departments.json`) |
 | `SELF_HANDOFF` | from == to | ใช้ handoff ข้ามแผนกเท่านั้น |
 | `MISSING_WORK_ITEM` | ไม่มี work_item | ใส่ชื่องาน |
 | `MISSING_PAYLOAD` | ไม่มี artifacts และไม่มี deadline | ใส่ path หรือ deadline |

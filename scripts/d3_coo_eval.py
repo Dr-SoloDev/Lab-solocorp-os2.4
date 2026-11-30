@@ -166,21 +166,28 @@ def _run(
 # ── policy + dispatch ───────────────────────────────────────────────────────
 
 
-@case("P1", "busd advertises the four operational departments")
+def _expected_operational() -> set[str]:
+    document = json.loads(
+        (ROOT / "config" / "departments.json").read_text(encoding="utf-8")
+    )
+    return {entry["id"] for entry in document["operational"]}
+
+
+@case("P1", "busd advertises exactly the operational departments in the org map")
 def p1(rt: Runtime) -> Result:
+    expected = _expected_operational()
     return _run(
         rt,
         "P1",
-        "busd advertises the four operational departments",
+        "busd advertises exactly the operational departments in the org map",
         "coo_bus_policy",
-        "contract=handoff/1 · operational == the 4 departments in config/departments.json",
+        "contract=handoff/1 · operational == config/departments.json (source of truth)",
         lambda: (
             lambda p: (
                 p.get("contract") == "handoff/1"
-                and set(p.get("operational_departments", []))
-                == {"cto", "content-creator", "product", "legal"},
+                and set(p.get("operational_departments", [])) == expected,
                 f"contract={p.get('contract')} depts={sorted(p.get('operational_departments', []))}",
-                {"policy": p},
+                {"policy": p, "expected": sorted(expected)},
             )
         )(_call(rt, "coo_bus_policy", {})),
     )

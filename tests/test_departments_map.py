@@ -58,8 +58,8 @@ def test_every_operational_department_owns_a_registered_mcp(org, module_ids) -> 
 def test_orchestrator_is_a_coo_function_not_a_head(org) -> None:
     """Owner decision 2026-11-30: COO is the orchestrator; 04-orchestrator is a role."""
 
-    coo = next(d for d in org["planned"] if d["id"] == "coo")
-    assert "04-orchestrator" in coo.get("planned_functions", [])
+    coo = next(d for d in org["operational"] if d["id"] == "coo")
+    assert "04-orchestrator" in coo.get("function_profiles", [])
     assert coo.get("bottleneck_rule"), (
         "COO must declare how it avoids becoming a bottleneck (control-only, "
         "no artifact bytes, store-and-forward, read-only digest)"

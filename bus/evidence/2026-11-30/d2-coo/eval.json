@@ -1,5 +1,5 @@
 {
-  "bus_url": "http://127.0.0.1:34507",
+  "bus_url": "http://127.0.0.1:48021",
   "check_count": 13,
   "checks": [
     {
@@ -16,20 +16,30 @@
       "ok": true
     },
     {
-      "check": "policy_four_operational",
-      "detail": [
-        "content-creator",
-        "cto",
-        "legal",
-        "product"
-      ],
+      "check": "policy_operational_set",
+      "detail": {
+        "actual": [
+          "content-creator",
+          "coo",
+          "cto",
+          "legal",
+          "product"
+        ],
+        "expected": [
+          "content-creator",
+          "coo",
+          "cto",
+          "legal",
+          "product"
+        ]
+      },
       "ok": true
     },
     {
       "check": "dispatch_delivers",
       "detail": {
-        "envelope": "/tmp/opencode/coo-d2-kzdsrj80/central_bus/product/handoff-ho-3724ed9c63ab402d.json",
-        "id": "ho-3724ed9c63ab402d"
+        "envelope": "/tmp/opencode/coo-d2-vt_272f2/central_bus/product/handoff-ho-3ebcabe8a4c5408d.json",
+        "id": "ho-3ebcabe8a4c5408d"
       },
       "ok": true
     },
@@ -41,8 +51,8 @@
           "detail": {
             "field": "not_operational"
           },
-          "message": "to_dept 'cfo' is not an operational department (ADR-041; operational: content-creator, cto, legal, product)",
-          "request_id": "11b50598-a9b9-4d80-ab7e-2b7812bdcc2d"
+          "message": "to_dept 'cfo' is not an operational department (ADR-041; operational: content-creator, coo, cto, legal, product)",
+          "request_id": "09578a33-c56f-4d85-b7ac-7c1d1cd22297"
         },
         "http_status": 422,
         "status": "error"
@@ -58,7 +68,7 @@
             "field": "self_handoff"
           },
           "message": "from_dept and to_dept must differ",
-          "request_id": "36e09078-f817-4328-b7d5-615e03af7b78"
+          "request_id": "e410369a-e95a-4d64-ae79-7577460f143f"
         },
         "http_status": 422,
         "status": "error"
@@ -74,7 +84,7 @@
             "field": "missing_work_item"
           },
           "message": "work_item is required",
-          "request_id": "c323d47a-583f-424d-b66a-5d55cefdd846"
+          "request_id": "4cb726d7-31a2-4503-9de0-962acacf951b"
         },
         "http_status": 422,
         "status": "error"
@@ -106,7 +116,7 @@
     },
     {
       "check": "escalation_recorded",
-      "detail": "esc-3250d5d328f1",
+      "detail": "esc-f49696a34b23",
       "ok": true
     },
     {
@@ -121,16 +131,16 @@
     },
     {
       "check": "busd_still_healthy",
-      "detail": "http://127.0.0.1:34507",
+      "detail": "http://127.0.0.1:48021",
       "ok": true
     }
   ],
   "duration_seconds": null,
   "failed": [],
-  "generated_at": "2026-11-30T09:31:27.378242+00:00",
+  "generated_at": "2026-11-30T10:18:08.922151+00:00",
   "passed": true,
-  "repo_head": "06bffd0",
+  "repo_head": "d5ec2aa",
   "schema_version": 1,
-  "stamp": "20261130T093124Z",
-  "workdir": "/tmp/opencode/coo-d2-kzdsrj80"
+  "stamp": "20261130T101806Z",
+  "workdir": "/tmp/opencode/coo-d2-vt_272f2"
 }

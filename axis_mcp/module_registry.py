@@ -197,6 +197,21 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
             "registration, QA pytest execution with evidence (records tool_calls)"
         ),
     },
+    "coo": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": [".venv/bin/python3", "-m", "axis_mcp.coo"],
+        "name": "COO — L3 gatekeeper",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "COO control layer: handoff policy/digest/inbox/ack/SLA/escalate. "
+            "Rules are enforced by busd; this server carries no artifact bytes."
+        ),
+    },
     "departments": {
         "status": "enabled",
         "transport": "stdio",

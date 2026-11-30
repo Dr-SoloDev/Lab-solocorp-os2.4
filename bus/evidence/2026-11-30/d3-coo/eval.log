@@ -1,8 +1,8 @@
-[PASS] P1 busd advertises the four operational departments: contract=handoff/1 depts=['content-creator', 'cto', 'legal', 'product']
+[PASS] P1 busd advertises exactly the operational departments in the org map: contract=handoff/1 depts=['content-creator', 'coo', 'cto', 'legal', 'product']
 [PASS] P2 policy states the SLA and the envelope cap: sla=24 cap=8192 rate=30
-[PASS] H1 a valid handoff is delivered to the recipient channel: id=ho-f004059e3dd14f8d envelope=on-disk
-[PASS] H2 the recipient sees the handoff in its inbox: count=1 first=ho-f004059e3dd14f8d
-[PASS] H3 a handoff can be read back by id: id=ho-f004059e3dd14f8d item=D3-H1 status=pending
+[PASS] H1 a valid handoff is delivered to the recipient channel: id=ho-ad027f3e88ae4264 envelope=on-disk
+[PASS] H2 the recipient sees the handoff in its inbox: count=1 first=ho-ad027f3e88ae4264
+[PASS] H3 a handoff can be read back by id: id=ho-ad027f3e88ae4264 item=D3-H1 status=pending
 [PASS] H4 the envelope carries paths, not payloads: keys=['acked_at', 'artifacts', 'contract', 'created_at', 'deadline', 'from', 'handoff_id', 'note', 'priority', 'sla_hours', 'status', 'to', 'trace_id', 'work_item'] extra=[]
 [PASS] A1 ack moves the handoff to accepted and stamps the time: status=accepted acked_at=set
 [PASS] A2 a second ack is a conflict: http=409 code=ALREADY_ACKNOWLEDGED
@@ -19,11 +19,11 @@
 [PASS] V10 an oversized envelope is refused (paths, not payloads): http=422 code=ENVELOPE_TOO_LARGE
 [PASS] V11 the ack status is validated: http=422 code=INVALID_STATUS
 [PASS] S1 an overdue handoff is flagged by the SLA report: pending=1 overdue=1
-[PASS] S2 an overdue handoff can be escalated to the CEO: status=ok escalation=esc-98cfaf932687
+[PASS] S2 an overdue handoff can be escalated to the CEO: status=ok escalation=esc-ba38cc9d1524
 [PASS] S3 escalating an unknown handoff is refused: http=404 code=HANDOFF_NOT_FOUND
 [PASS] D1 the daily digest reflects queue, pending and overdue: pending=1 overdue=1 attention=True
 [PASS] R1 a sender is rate limited after 30 handoffs in an hour: http=429 code=RATE_LIMITED
-[PASS] X1 a handoff works while the COO MCP is stopped: http=200 id=ho-efd0705ab5cc4b1f
+[PASS] X1 a handoff works while the COO MCP is stopped: http=200 id=ho-52756e1c8bef4dd0
 [PASS] X2 a bus outage is reported, not raised: error=bus_unavailable message=URLError: <urlopen error [Errno 111] Connection refused>
 
 result: PASS

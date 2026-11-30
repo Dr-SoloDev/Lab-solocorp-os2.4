@@ -51,6 +51,7 @@ DEDICATED_MODULES: dict[str, str] = {
     "17-cybersec": "cto",
     "cto": "cto",
     "01-ceo": "solocorp",
+    "02-coo": "coo",
 }
 
 # Profile -> classification in config/departments.json (single source of truth).
