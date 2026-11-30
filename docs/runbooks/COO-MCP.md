@@ -93,13 +93,13 @@ send({"jsonrpc":"2.0","id":2,"method":"tools/call",
       "params":{"name":"coo_bus_policy","arguments":{}}})
 r = json.loads(p.stdout.readline())["result"]
 payload = json.loads(r["content"][0]["text"])
-print(payload.get("contract") or payload.get("error"))
+print(payload.get("contract") or payload.get("error") or payload.get("detail") or payload)
 p.stdin.close(); p.wait(timeout=10)
 PY
 ```
 
-ต้องได้ `handoff/1` เมื่อ busd ทันสมัย · ถ้า busd ไม่รัน/เป็นรุ่นเก่า จะพิมพ์ `bus_unavailable`
-(ไม่ใช่ traceback) — ทั้งสองกรณีคือ "ทำงานถูก" แต่คนละสถานะ
+ต้องได้ `handoff/1` เมื่อ busd ทันสมัย · ถ้า busd ไม่รัน จะพิมพ์ `bus_unavailable` ·
+ถ้า busd เป็นรุ่นเก่า (404) จะพิมพ์ `detail` ของ error — ไม่มีกรณีใดเป็น traceback
 
 ## 5. Reading the output
 
