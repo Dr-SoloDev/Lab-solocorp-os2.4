@@ -7,19 +7,19 @@
 
 | | |
 |:--|:--|
-| `origin/main` | **`5edb692`** (CMO D3 signed PASS + merged) |
-| Operational (7) | CTO · COO · CFO · Sales · Content · Product · Legal |
-| Planned (3) | **CMO** (D1 ✅ D2 ✅ D3 ✅ → **D4 ถัดไป**) · Support · Web3 |
-| Registry / servers | 10 modules · 9 opencode servers · heartbeats 10/10 |
+| `origin/main` | **`29c195e`** (CMO D4 PASSED + wiring merged) |
+| Operational (8) | CTO · COO · CFO · Sales · Content · Product · Legal · **CMO** |
+| Planned (2) | Support · Web3 |
+| Registry / servers | 11 modules · 10 opencode servers (9 enabled) |
 | กติกาเหล็ก | **1 MCP = 1 แผนก** (ADR-041) · branch protection require Tests+Config Lint · Sellbird = AGPL (ideas only) · test knob (`*_NOW`) ห้ามใช้ prod · Sales/pre-send = advisory ไม่ส่ง |
-| ถัดไป | **CMO D4** (runbook + Reality Checker) → wiring/operational → แล้วค่อย Support/Web3 หรือ SOL experiment |
+| ถัดไป | **Support หรือ Web3** (เลือก 1) — เริ่ม D1 → D4 → wiring · หรือ SOL experiment เมื่อ trigger ครบ |
 | SOL trigger | ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน |
 
 **คำสั่งเริ่มงาน:**
 ```bash
 cd /data/projects/Lab-solocorp-os2.4
 source .venv/bin/activate && export PYTHONPATH=.
-pytest tests/ central_bus/tests/ -q          # 1687 passed baseline
+pytest tests/ central_bus/tests/ -q          # 1700 passed baseline
 python scripts/validate-opencode-config.py   # OK
 python scripts/verify-<dept>.py              # ตามแผนกที่ทำ
 ```
@@ -39,8 +39,8 @@ python scripts/verify-<dept>.py              # ตามแผนกที่ท
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`5edb692`** (CMO D3 signed PASS + merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `5edb692` สะอาด · `brain/auto` @ `5edb692`
+- `origin/main` = **`29c195e`** (CMO D4 PASSED + wiring merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `29c195e` สะอาด · `brain/auto` @ `29c195e`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -192,7 +192,12 @@ require `Tests + Coverage Gate` + `Config Lint (skills / agents / permissions)`
 · full suite **1700 passed** · evidence `bus/evidence/2026-11-30/d3-cmo/` (report 1–3)
 · CI: เพิ่มติดตั้ง `fonts-noto-core` (runner drift ทำ content tests แดงชั่วคราว)
 
-**ถัดไป:** **CMO D4** — runbook `docs/runbooks/CMO-MCP.md` + Reality Checker เดินตามโดยไม่ใบ้
+**CMO D4 + wiring ปิดแล้ว (PR #96, `29c195e`):** runbook `docs/runbooks/CMO-MCP.md` + `Reality Checker` blind run
+· 11 คำสั่ง → 10 × exit 0 + 1 × exit 1 (refusal ตามดีไซน์) · ทุกแถวตรง · restore clean
+· operational **8** · planned **2** · 11 modules · 10 servers · live `cmo` tool: ok/8 specialists/restart_required false
+· full suite **1700 passed** · F1 (วันที่ UTC) แก้ด้วย post-sign note
+
+**ถัดไป:** เลือก **Support** หรือ **Web3** เริ่ม D1 → D4 → wiring (หรือ SOL experiment เมื่อ trigger ครบ)
 
 **SOL experiment trigger:** ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน
 

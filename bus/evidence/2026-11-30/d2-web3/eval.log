@@ -1,0 +1,14 @@
+[ok  ] tools_advertised: ['web3_address_check', 'web3_approval_review', 'web3_contract_checklist', 'web3_department_info', 'web3_protocol_risk', 'web3_review_log', 'web3_transaction_preflight']
+[ok  ] four_specialists: 4
+[ok  ] evm_valid: unchecksummed (EIP-55 not applied)
+[ok  ] solana_valid_and_invalid: {'valid': True, 'invalid': False}
+[ok  ] secret_refused_without_echo: secret_refused
+[ok  ] approval_flags: {'approvals': 1, 'stale': 0, 'unknown_spender': 0, 'unlimited': 1, 'zero': 0}
+[ok  ] preflight_decisions: {'allow': 'allow', 'cap': 'block', 'selector': 'block'}
+[ok  ] checklist_sections: ['access', 'audit', 'immutability', 'upgrade']
+[ok  ] protocol_risk_levels: {'Risky': 'high', 'Clean': 'low'}
+[ok  ] review_appended: 1
+[ok  ] invalid_decision_refused: invalid_decision
+[ok  ] missing_config_reported: missing_data
+
+result: PASS

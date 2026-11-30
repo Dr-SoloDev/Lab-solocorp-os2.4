@@ -223,3 +223,6 @@ sales/activities.jsonl
 # CMO runtime data (tracked contract: brand.json/metrics.json)
 marketing/briefs/
 marketing/experiments.jsonl
+
+# Web3 runtime data (tracked contract: config/accounts/approvals/protocols)
+web3/reviews.jsonl
