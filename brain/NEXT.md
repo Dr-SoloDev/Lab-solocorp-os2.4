@@ -17,8 +17,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`130a469`** (org + COO + auth + **org view** merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `130a469` สะอาด · `brain/auto` @ `130a469`
+- `origin/main` = **`1cd72cd`** (org + COO + auth + org view + **CFO D1** merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `1cd72cd` สะอาด · `brain/auto` @ `1cd72cd`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -116,7 +116,12 @@ live test: dept ส่งเอง 200 · ปลอมเป็น cto 403 · �
 **Org view ปิดแล้ว (PR #80):** `departments.department_list` = 5 operational + 5 planned + functions
 (ไม่นับ 21 profile เป็นแผนก) · ลบ handoff envelope ที่หลุดเข้า git 36 ไฟล์ + gitignore
 
-**ถัดไป:** แผนกถัดไป — แนะนำ **CFO** (ดู §เหตุผลในแชท) → D1→D4
+**CFO D1 ปิดแล้ว (PR #81):** `docs/certification/D1-cfo-mcp.md` — 6 tools, data contract ก่อน tool,
+hard stops (ไม่โอนเงิน/ไม่ถือ credential/append-only), และ 4 คำถาม Owner:
+C1 currency=USD · C2 seed budget=0 · C3 request ≠ actual · C4 cash balance ใส่เอง
+
+**ถัดไป (CFO D2):** สร้าง `finance/` contract + 3 tools ที่ข้อมูลจริงรองรับ
+(`cfo_llm_cost` จาก ledger 168 entries · `cfo_subscriptions` · `cfo_budget_status`) + `scripts/verify-cfo.py`
 
 ### Org model ล็อกแล้ว — 1 MCP = 1 แผนก (2026-11-30)
 
@@ -183,7 +188,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 130a469 หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 1cd72cd หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
