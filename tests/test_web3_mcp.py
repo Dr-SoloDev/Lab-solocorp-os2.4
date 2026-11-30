@@ -405,3 +405,35 @@ def test_subject_length_cap(web3) -> None:
     assert too_long["error"] == "subject_too_long"
     accepted = _payload(web3_mcp.web3_review_log("allow", " ".join(["word"] * 40)))
     assert accepted["logged"] is True
+
+
+def test_mixed_separators_cannot_hide_a_key(web3) -> None:
+    b58 = (
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3"
+        "R4kUhXRVdtSXFXMheka4Rc4P2"
+    )
+    key = "ab" * 32
+    a, b, c = b58[:30], b58[30:60], b58[60:]
+    variants = [
+        f"{a} - {b} - {c}",
+        f"{a} : {b} : {c}",
+        f"{a} | {b} | {c}",
+        f"{a} / {b} / {c}",
+        f"{b58[:40]} 0x {b58[40:]}",
+        f"{key[:32]} : {key[32:]}",
+        f"{key[:32]} | {key[32:]}",
+        f"{key[:32]} / {key[32:]}",
+        f"{key[:32]} . {key[32:]}",
+        f"{key[:32]} 0x {key[32:]}",
+        f"{key[:32]} g {key[32:]}",
+        f"key = {key[:32]} {key[32:]}",
+        f"key = {b58[:40]} {b58[40:]}",
+        ",".join(key[i : i + 4] for i in range(0, 64, 4)),
+        "_".join(key[i : i + 4] for i in range(0, 64, 4)),
+        "-".join(key[i : i + 4] for i in range(0, 64, 4)),
+    ]
+    for value in variants:
+        data = _payload(web3_mcp.web3_review_log("allow", value))
+        assert data["error"] == "secret_refused", value
+        assert value not in json.dumps(data), value
+    assert (web3 / "reviews.jsonl").read_bytes() == b""

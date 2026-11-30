@@ -77,6 +77,12 @@ HARNESS_NOTES = [
     "bytes is refused. L11 pins seven split variants, L12 pins the subject cap, L10 gains a "
     "fullwidth variant, and M12/M13/M14 remove the joined base58 pass, the joined hex pass and "
     "NFKC respectively.",
+    "Round 6 — checker round 5 mixed separators (dash, colon, pipe, slash, dot, 0x, g) with "
+    "whitespace and group formatting, so the allow-list joined pass missed them. Detection is now "
+    "a density window: slide 64-140 characters, count hex (64+ with <=64 other characters) and "
+    "base58 (64-100 with <=40 other characters, at most 8 whitespace) and decode with sliding "
+    "windows. Prose cannot reach the hex density inside 140 characters. L13 pins sixteen mixed "
+    "variants, L11 keeps the whitespace splits, and M15 removes the window scan.",
     "The mutation check proves the safety guards are real: removing the secret guard, the cap, the "
     "blocked-selector branch, the negative-allowance check, the duplicate-approval check, the append "
     "mode, the hex rule, the base58 scan, the JSON-array branch or the human-review flag flips the "
@@ -1461,6 +1467,53 @@ def l12(rt: Runtime) -> Result:
     )
 
 
+@case("L13", "mixed separators and group formatting cannot hide a key")
+def l13(rt: Runtime) -> Result:
+    b58 = (
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3"
+        "R4kUhXRVdtSXFXMheka4Rc4P2"
+    )
+    key = "ab" * 32
+    a, b, c = b58[:30], b58[30:60], b58[60:]
+    variants = {
+        "b58_dash": f"{a} - {b} - {c}",
+        "b58_colon": f"{a} : {b} : {c}",
+        "b58_pipe": f"{a} | {b} | {c}",
+        "b58_slash": f"{a} / {b} / {c}",
+        "b58_0x": f"{b58[:40]} 0x {b58[40:]}",
+        "hex_colon": f"{key[:32]} : {key[32:]}",
+        "hex_pipe": f"{key[:32]} | {key[32:]}",
+        "hex_slash": f"{key[:32]} / {key[32:]}",
+        "hex_dot": f"{key[:32]} . {key[32:]}",
+        "hex_0x": f"{key[:32]} 0x {key[32:]}",
+        "hex_g": f"{key[:32]} g {key[32:]}",
+        "key_equals_hex": f"key = {key[:32]} {key[32:]}",
+        "key_equals_b58": f"key = {b58[:40]} {b58[40:]}",
+        "hex_comma4": ",".join(key[i : i + 4] for i in range(0, 64, 4)),
+        "hex_underscore4": "_".join(key[i : i + 4] for i in range(0, 64, 4)),
+        "hex_dash4": "-".join(key[i : i + 4] for i in range(0, 64, 4)),
+    }
+    before = (rt.web3 / "reviews.jsonl").read_bytes()
+    seen: dict[str, Any] = {}
+    for name, value in variants.items():
+        data = _call(rt, "web3_review_log", {"decision": "allow", "subject": value})
+        seen[name] = {"error": data.get("error"), "echoed": value in json.dumps(data)}
+    after = (rt.web3 / "reviews.jsonl").read_bytes()
+    return _run(
+        rt,
+        "L13",
+        "mixed separators and group formatting cannot hide a key",
+        "web3_review_log",
+        "16/16 secret_refused · never echoed · file unchanged",
+        lambda: (
+            all(item["error"] == "secret_refused" and not item["echoed"] for item in seen.values())
+            and before == after,
+            f"seen={seen} unchanged={before == after}",
+            {"payload": seen, "_root_cause": "a separator outside the allow-list shifted the key"},
+        ),
+    )
+
+
 # ── fixture ────────────────────────────────────────────────────────────────
 
 
@@ -1727,16 +1780,16 @@ MUTATIONS: list[dict[str, Any]] = [
     },
     {
         "id": "M8",
-        "defect": "the hex token rule is removed",
-        "old": '        hex_run = re.sub(r"[^0-9a-fA-F]", "", token)',
-        "new": '        hex_run = ""',
+        "defect": "the hex window check is removed",
+        "old": '            if hex_count >= 64 and length - hex_count <= 64:',
+        "new": "            if False:",
         "flip": ["L9"],
     },
     {
         "id": "M9",
-        "defect": "the base58 sliding-window scan is removed",
-        "old": "        b58_run = re.sub(r\"[^1-9A-HJ-NP-Za-km-z]\", \"\", token)",
-        "new": "        b58_run = \"\"",
+        "defect": "the base58 window check is removed",
+        "old": '            if 64 <= b58_count <= 100 and length - b58_count <= 40:',
+        "new": "            if False:",
         "flip": ["L10"],
     },
     {
@@ -1755,16 +1808,16 @@ MUTATIONS: list[dict[str, Any]] = [
     },
     {
         "id": "M12",
-        "defect": "the joined base58 pass is removed",
-        "old": '    b58_joined = re.sub(r"\\s+", "", visible)',
-        "new": '    b58_joined = ""',
+        "defect": "the hex prefix count is zeroed",
+        "old": '    hex_prefix = [0, *accumulate(hex_flags)]',
+        "new": '    hex_prefix = [0] * (size + 1)',
         "flip": ["L11"],
     },
     {
         "id": "M13",
-        "defect": "the joined hex pass is removed",
-        "old": '    hex_joined = re.sub(r"[\\s,_-]+", "", visible)',
-        "new": '    hex_joined = ""',
+        "defect": "the base58 prefix count is zeroed",
+        "old": '    b58_prefix = [0, *accumulate(b58_flags)]',
+        "new": '    b58_prefix = [0] * (size + 1)',
         "flip": ["L11"],
     },
     {
@@ -1773,6 +1826,13 @@ MUTATIONS: list[dict[str, Any]] = [
         "old": '    return strip_cm(unicodedata.normalize("NFKC", strip_cm(raw)))',
         "new": "    return strip_cm(raw)",
         "flip": ["L10"],
+    },
+    {
+        "id": "M15",
+        "defect": "the mixed-separator window scan is removed",
+        "old": "    for start in range(size):",
+        "new": "    for start in range(0):",
+        "flip": ["L13"],
     },
 ]
 

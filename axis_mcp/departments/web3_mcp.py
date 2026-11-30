@@ -184,47 +184,41 @@ def _secret_like(text: str) -> bool:
     ):
         return True
 
-    # A key keeps working when a wrapper, a separator or an invisible mark is
-    # inserted, so each whitespace token is reduced to its hex and base58
-    # characters. A run of 64+ hex fails closed; a base58 run is scanned with
-    # sliding windows because a wrapper can shift the key inside the token.
-    # This catches key=, 0x, underscores, dashes, emoji, Thai/Cyrillic
-    # insertions and combining marks without requiring the whole token to be a
-    # clean key.
-    for token in re.split(r"\s+", visible):
-        if not token:
-            continue
-        hex_run = re.sub(r"[^0-9a-fA-F]", "", token)
-        if len(hex_run) >= 64:
-            return True
-        b58_run = re.sub(r"[^1-9A-HJ-NP-Za-km-z]", "", token)
-        if len(b58_run) < 64:
-            continue
-        if len(b58_run) > 300:
-            return True
-        for length in range(64, min(100, len(b58_run)) + 1):
-            for start in range(len(b58_run) - length + 1):
-                decoded = _b58decode(b58_run[start : start + length])
-                if decoded is not None and len(decoded) == 64:
-                    return True
+    # A key stays a key when wrappers, separators or invisible marks are
+    # inserted. Slide a window over the text and reduce it to its hex and
+    # base58 characters: a window that is mostly one alphabet with a 64+
+    # hex run (or a 64-byte base58 decode) fails closed. Prose cannot reach
+    # 64 hex characters inside 140 characters, so ordinary notes still pass.
+    from itertools import accumulate
 
-    # A key split by whitespace is still a key: every whitespace character
-    # (space, NBSP, thin space, U+2028/2029) is removed and the whole text is
-    # checked once. A sentence only matches if every remaining character is a
-    # hex digit or base58 symbol, which is not how prose looks.
-    hex_joined = re.sub(r"[\s,_-]+", "", visible)
-    if hex_joined[:2].lower() == "0x":
-        hex_joined = hex_joined[2:]
-    if (
-        len(hex_joined) >= 64
-        and re.fullmatch(r"[0-9a-fA-F]+", hex_joined) is not None
-    ):
-        return True
-    b58_joined = re.sub(r"\s+", "", visible)
-    if 64 <= len(b58_joined) <= 100 and set(b58_joined) <= set(_B58_ALPHABET):
-        decoded = _b58decode(b58_joined)
-        if decoded is not None and len(decoded) == 64:
-            return True
+    chars = visible
+    size = len(chars)
+    hex_flags = [1 if ch in "0123456789abcdefABCDEF" else 0 for ch in chars]
+    b58_flags = [1 if ch in _B58_ALPHABET else 0 for ch in chars]
+    ws_flags = [1 if ch.isspace() else 0 for ch in chars]
+    hex_prefix = [0, *accumulate(hex_flags)]
+    b58_prefix = [0, *accumulate(b58_flags)]
+    ws_prefix = [0, *accumulate(ws_flags)]
+    b58_set = set(_B58_ALPHABET)
+
+    for start in range(size):
+        for end in range(start + 64, min(start + 140, size) + 1):
+            length = end - start
+            hex_count = hex_prefix[end] - hex_prefix[start]
+            if hex_count >= 64 and length - hex_count <= 64:
+                return True
+            if ws_prefix[end] - ws_prefix[start] > 8:
+                continue
+            b58_count = b58_prefix[end] - b58_prefix[start]
+            if 64 <= b58_count <= 100 and length - b58_count <= 40:
+                candidate = "".join(ch for ch in chars[start:end] if ch in b58_set)
+                for sub_len in range(64, min(100, len(candidate)) + 1):
+                    for sub_start in range(len(candidate) - sub_len + 1):
+                        decoded = _b58decode(
+                            candidate[sub_start : sub_start + sub_len]
+                        )
+                        if decoded is not None and len(decoded) == 64:
+                            return True
     return False
 
 
