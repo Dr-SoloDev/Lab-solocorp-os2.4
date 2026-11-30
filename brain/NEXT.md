@@ -7,7 +7,7 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`c2ce7c1`**
+- `origin/main` = **`4ab718c`** (P0 config/skill fix merged)
 - worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `c2ce7c1` สะอาด · `brain/auto` @ `c2ce7c1`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
@@ -29,6 +29,16 @@
 - `agent_worker` cron ปิด (เปิดคืน = uncomment บรรทัดใน crontab)
 - backups: `~/.opencode/crontab-backup-20261130.txt` (ก่อน pin) · `~/.opencode/crontab-before-levelbc-20261130.txt` (ก่อน B/C)
 
+### P0 house-audit ปิดแล้ว (2026-11-30)
+
+| งาน | หลักฐาน |
+|:--|:--|
+| permission action `bash` → `shell` (36 กฎ) + ตัด `list`/`todowrite` | PR #67 · validator `permission-actions` 136 กฎ |
+| skill ที่โฆษณาได้: 15 ตัวเดิมไม่มี description | เพิ่มครบ · validator `skill-description` 22 skills · server log `skills rescanned` 20 ตัว |
+| CI config-lint warn-only → strict | `.github/workflows/ci.yml` |
+| พิสูจน์กฎจริง (session ใหม่ 2.4.3) | `echo` ผ่าน · `git branch -D` + `rm -rf` ถูก **permission rejected** |
+| ⚠️ session ที่เปิดอยู่ก่อนแก้ ยังใช้สิทธิ์ชุดเก่า | ต้องเปิดแชทใหม่/รีสตาร์ท service ถึงจะบังคับใช้ |
+
 ### ค้างต่อ (product — ไม่ใช่งานดีไซน์เดิม)
 
 1. Real Content module E2E + independent app-shell D3/D4 (`docs/STATUS.md §4`)
@@ -36,6 +46,9 @@
 3. Concat render proof + degraded publication (NO-GO จนมี waiver)
 4. เฝ้าผลรอบแรกของ cron ใหม่: `brain_merge` (ทุก 2 ชม.) และ monthly verify (1 ธ.ค. 09:00)
 5. (optional) Model health chain ผ่านจริง 5/5; candidate 37 ตัวยังไม่เพิ่ม — เพิ่มเมื่อต้องการ
+6. **P1 house-audit** — skill ใหม่: permissions/policies · snapshots · worktrees · references · plugins · compaction/warming · attachments · CLI headless
+7. **Version alignment** — PATH `opencode` = 2.2.2 แต่ Desktop/CLI bundle = 2.4.3 (สคริปต์ควรชี้ตัวเดียวกัน)
+8. **Còn config drift** — `skills` ยังเป็น V1 `{paths: []}`; ID ชน `deploy`/`smoke-test`
 
 ### เริ่มงานครั้งหน้า
 
