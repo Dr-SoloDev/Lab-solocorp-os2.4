@@ -78,7 +78,7 @@ def build_valid_repo(root: Path) -> Path:
     config = {
         "$schema": "https://opencode.ai/config.json",
         "agents": agents,
-        "skills": {"paths": ["skills/@axis"]},
+        "skills": ["skills/@axis"],
     }
     _write(root / "opencode.jsonc", json.dumps(config, indent=2))
     _write(root / "profiles" / "INDEX.md", _index_md())
@@ -140,7 +140,7 @@ class TestStripJsonc:
     def test_real_config_parses(self) -> None:
         cfg = voc.load_config(REPO_ROOT / "opencode.jsonc")
         assert cfg["agents"], "agents{} must survive JSONC stripping"
-        assert cfg["skills"]["paths"]
+        assert cfg["skills"]
 
 
 class TestSkillDiscovery:
@@ -189,7 +189,7 @@ class TestSkillsPaths:
 
     def test_missing_path_fails(self, repo: Path) -> None:
         cfg = json.loads(voc.strip_jsonc((repo / "opencode.jsonc").read_text()))
-        cfg["skills"]["paths"].append("skills/@axis/does-not-exist")
+        cfg["skills"].append("skills/@axis/does-not-exist")
         _write(repo / "opencode.jsonc", json.dumps(cfg))
         check = _check(voc.run_checks(repo), "skills-paths")
         assert check["status"] == "fail"
@@ -222,7 +222,7 @@ class TestSkillIdCollisions:
 
     def test_same_dir_seen_twice_is_not_a_collision(self, repo: Path) -> None:
         cfg = json.loads(voc.strip_jsonc((repo / "opencode.jsonc").read_text()))
-        cfg["skills"]["paths"] = ["skills/@axis", "skills/@axis/demo"]
+        cfg["skills"] = ["skills/@axis", "skills/@axis/demo"]
         _write(repo / "opencode.jsonc", json.dumps(cfg))
         check = _check(voc.run_checks(repo), "skill-id-collisions")
         assert check["status"] == "pass"
@@ -247,7 +247,7 @@ class TestSkillIdCollisions:
             '[skill]\nname = "shim"\nversion = "0.1.0"\ndescription = "x"\n',
         )
         cfg = json.loads(voc.strip_jsonc((repo / "opencode.jsonc").read_text()))
-        cfg["skills"]["paths"] = ["skills/@axis", "skills/@axis/shim"]
+        cfg["skills"] = ["skills/@axis", "skills/@axis/shim"]
         _write(repo / "opencode.jsonc", json.dumps(cfg))
         check = _check(voc.run_checks(repo), "skill-id-collisions")
         assert check["status"] == "fail"
@@ -261,7 +261,7 @@ class TestSkillIdCollisions:
             '[skill]\nname = "canon"\nversion = "0.1.0"\ndescription = "x"\n',
         )
         cfg = json.loads(voc.strip_jsonc((repo / "opencode.jsonc").read_text()))
-        cfg["skills"]["paths"] = ["skills/@axis", "skills/@axis/canon"]
+        cfg["skills"] = ["skills/@axis", "skills/@axis/canon"]
         _write(repo / "opencode.jsonc", json.dumps(cfg))
         monkeypatch.setitem(
             voc.SKILL_ID_OVERRIDE_ALLOWLIST,
@@ -281,7 +281,7 @@ class TestSkillIdCollisions:
             '[skill]\nname = "shadow"\nversion = "0.1.0"\ndescription = "x"\n',
         )
         cfg = json.loads(voc.strip_jsonc((repo / "opencode.jsonc").read_text()))
-        cfg["skills"]["paths"] = ["shadow", "skills/@axis"]
+        cfg["skills"] = ["shadow", "skills/@axis"]
         _write(repo / "opencode.jsonc", json.dumps(cfg))
         monkeypatch.setitem(
             voc.SKILL_ID_OVERRIDE_ALLOWLIST,
@@ -461,14 +461,14 @@ class TestCli:
 
     def test_strict_one_on_broken_repo(self, repo: Path, capsys) -> None:
         cfg = json.loads(voc.strip_jsonc((repo / "opencode.jsonc").read_text()))
-        cfg["skills"]["paths"].append("skills/missing")
+        cfg["skills"].append("skills/missing")
         _write(repo / "opencode.jsonc", json.dumps(cfg))
         assert voc.main(["--root", str(repo)]) == 1
         assert "[FAIL] skills-paths" in capsys.readouterr().out
 
     def test_warn_only_exits_zero_and_marks_warn(self, repo: Path, capsys) -> None:
         cfg = json.loads(voc.strip_jsonc((repo / "opencode.jsonc").read_text()))
-        cfg["skills"]["paths"].append("skills/missing")
+        cfg["skills"].append("skills/missing")
         _write(repo / "opencode.jsonc", json.dumps(cfg))
         assert voc.main(["--root", str(repo), "--warn-only"]) == 0
         out = capsys.readouterr().out
@@ -551,20 +551,22 @@ class TestRealRepository:
 
     def test_skills_paths_do_not_reference_missing_dirs(self) -> None:
         cfg = voc.load_config(REPO_ROOT / "opencode.jsonc")
-        for rel in cfg["skills"]["paths"]:
-            assert (REPO_ROOT / rel).is_dir(), f"dead skills path: {rel}"
+        for rel in cfg["skills"]:
+            assert (REPO_ROOT / rel).is_dir(), f"dead skills source: {rel}"
 
-    def test_cto_skills_root_precedes_canonical_roots(self) -> None:
-        """Last source wins by skill ID — canonical deploy/smoke-test must win."""
+    def test_skills_use_the_v2_array_shape(self) -> None:
+        """V2 takes an array of source roots; the V1 {paths: []} object is legacy."""
         cfg = voc.load_config(REPO_ROOT / "opencode.jsonc")
-        paths = cfg["skills"]["paths"]
-        assert paths.index("skills/@axis/cto") < paths.index("skills/@axis/engineering")
-        assert paths.index("skills/@axis/cto") < paths.index("skills/@axis/qa")
+        assert isinstance(cfg["skills"], list)
+        assert "skills/@axis" in cfg["skills"]
+        assert ".opencode/skills" in cfg["skills"]
+
+    def test_no_duplicate_skill_ids_survive(self) -> None:
+        """2026-11-30: CTO shims renamed to cto-deploy/cto-smoke-test, so no ID
+        is defined twice and the allowlist is empty."""
+        assert voc.SKILL_ID_OVERRIDE_ALLOWLIST == {}
 
     def test_design_and_marketing_paths_are_gone(self) -> None:
         cfg = voc.load_config(REPO_ROOT / "opencode.jsonc")
-        paths = cfg["skills"]["paths"]
-        assert "skills/@axis/design" not in paths
-        assert "skills/@axis/marketing" not in paths
-        assert "skills/@axis/cto" in paths
-        assert "skills/@axis" in paths
+        assert "skills/@axis/design" not in cfg["skills"]
+        assert "skills/@axis/marketing" not in cfg["skills"]
