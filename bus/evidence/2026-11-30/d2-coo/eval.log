@@ -1,15 +1,15 @@
 [ok  ] tools_advertised: ['coo_ack', 'coo_bus_policy', 'coo_daily_digest', 'coo_dispatch_handoff', 'coo_escalate', 'coo_inbox', 'coo_sla_report']
 [ok  ] policy_operational_set: {'actual': ['content-creator', 'coo', 'cto', 'legal', 'product'], 'expected': ['content-creator', 'coo', 'cto', 'legal', 'product']}
-[ok  ] dispatch_delivers: {'id': 'ho-bf269bbb362a4535', 'envelope': '/tmp/opencode/coo-d2-tm5z3gmh/central_bus/product/handoff-ho-bf269bbb362a4535.json'}
-[ok  ] planned_department_refused: {'error': {'code': 'NOT_OPERATIONAL', 'detail': {'field': 'not_operational'}, 'message': "to_dept 'cfo' is not an operational department (ADR-041; operational: content-creator, coo, cto, legal, product)", 'request_id': '2728ba8b-2ee1-4195-bedf-1d04bbcd25ac'}, 'http_status': 422, 'status': 'error'}
-[ok  ] self_handoff_refused: {'error': {'code': 'SELF_HANDOFF', 'detail': {'field': 'self_handoff'}, 'message': 'from_dept and to_dept must differ', 'request_id': 'e212bebb-de8d-48d9-97ec-e39baf83db0e'}, 'http_status': 422, 'status': 'error'}
-[ok  ] missing_work_item_refused: {'error': {'code': 'MISSING_WORK_ITEM', 'detail': {'field': 'missing_work_item'}, 'message': 'work_item is required', 'request_id': '85709713-e859-4ee8-aba0-9decb4bd6337'}, 'http_status': 422, 'status': 'error'}
+[ok  ] dispatch_delivers: {'id': 'ho-cf2f332a237540b0', 'envelope': '/tmp/opencode/coo-d2-84o670bh/central_bus/product/handoff-ho-cf2f332a237540b0.json'}
+[ok  ] planned_department_refused: {'error': {'code': 'NOT_OPERATIONAL', 'detail': {'field': 'not_operational'}, 'message': "to_dept 'cfo' is not an operational department (ADR-041; operational: content-creator, coo, cto, legal, product)", 'request_id': '4a29261e-8ae8-4db5-9ec8-5f84aba50bed'}, 'http_status': 422, 'status': 'error'}
+[ok  ] self_handoff_refused: {'error': {'code': 'SELF_HANDOFF', 'detail': {'field': 'self_handoff'}, 'message': 'from_dept and to_dept must differ', 'request_id': '6198ea9e-3f3c-4b0f-9844-07b6c19e8024'}, 'http_status': 422, 'status': 'error'}
+[ok  ] missing_work_item_refused: {'error': {'code': 'MISSING_WORK_ITEM', 'detail': {'field': 'missing_work_item'}, 'message': 'work_item is required', 'request_id': '18494ed4-0d9b-4c57-8a1d-83ecf9ab0df0'}, 'http_status': 422, 'status': 'error'}
 [ok  ] inbox_sees_the_handoff: 1
 [ok  ] ack_accepts_once: accepted
 [ok  ] double_ack_conflicts: 409
 [ok  ] sla_marks_overdue: {'pending': 1, 'overdue': 1}
-[ok  ] escalation_recorded: esc-7fdf713724a6
+[ok  ] escalation_recorded: esc-09dca69e5bfd
 [ok  ] digest_reflects_reality: {'oldest_age_hours': 0.0, 'overdue': 1, 'pending': 1, 'sla_hours': 24}
-[ok  ] busd_still_healthy: http://127.0.0.1:42209
+[ok  ] busd_still_healthy: http://127.0.0.1:46191
 
 result: PASS
