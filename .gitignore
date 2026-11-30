@@ -219,3 +219,7 @@ finance/reports/
 
 # Sales runtime data (tracked contract: pipeline.json/targets.json)
 sales/activities.jsonl
+
+# CMO runtime data (tracked contract: brand.json/metrics.json)
+marketing/briefs/
+marketing/experiments.jsonl
