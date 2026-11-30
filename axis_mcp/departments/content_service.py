@@ -421,54 +421,155 @@ def _campaign_lock(campaign_key: str) -> Iterator[None]:
 
 
 LOCAL_RENDER_LOCK_NAME = ".local_render.lock"
+LOCAL_RENDER_QUEUE_DIRNAME = ".local_render_queue"
+LOCAL_RENDER_QUEUE_TIMEOUT_SECONDS = 3600.0
+
+
+def _mutex_acquire_nb(handle) -> bool:
+    if fcntl is not None:
+        try:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            if exc.errno in {errno.EACCES, errno.EAGAIN, errno.EDEADLK}:
+                return False
+            raise
+        return True
+    if msvcrt is not None:  # pragma: no cover - exercised on Windows
+        handle.seek(0)
+        try:
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError as exc:
+            if exc.errno in {errno.EACCES, errno.EAGAIN, errno.EDEADLK}:
+                return False
+            raise
+        return True
+    raise ContentServiceError("local render locking is unsupported on this platform")
+
+
+def _mutex_release(handle) -> None:
+    if fcntl is not None:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+    elif msvcrt is not None:  # pragma: no cover - exercised on Windows
+        handle.seek(0)
+        msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def _ticket_owner_alive(ticket: Path) -> bool:
+    try:
+        info = json.loads(ticket.read_text(encoding="utf-8"))
+        pid = int(info.get("pid", -1))
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        return True  # unreadable ticket: never reap, wait it out (timeout bounds it)
+    if pid <= 0:
+        return True
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return True
+    return True
 
 
 @contextmanager
-def _local_render_lock() -> Iterator[None]:
-    """Non-blocking exclusive lock: at most one local render at a time.
+def _local_render_queue_lock(
+    timeout_seconds: float = LOCAL_RENDER_QUEUE_TIMEOUT_SECONDS,
+) -> Iterator[None]:
+    """FIFO queue: concurrent local renders serialize in ticket order (P1).
 
-    Acquired before any job asset or output directory is created, held for
-    the whole render (including the subprocess), released after. A second
-    caller fails immediately with a clear error — no queue, no partial output.
+    P0 failed fast with "another local render in progress" — a second caller
+    lost its work. P1 hands each caller a sequenced ticket and runs them one
+    at a time in ticket order, so N concurrent jobs all complete and none
+    sees the fail-fast error. Only the ticket holder at the head of the
+    queue attempts the mutex; everyone else sleeps. A caller that cannot
+    start within ``timeout_seconds`` raises instead of waiting forever, and
+    tickets from dead processes are reaped so a crash cannot wedge the queue.
     """
 
+    try:
+        timeout = float(timeout_seconds)
+    except (TypeError, ValueError):
+        raise ContentServiceError(
+            "queue_timeout_seconds must be a number of seconds"
+        ) from None
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ContentServiceError("queue_timeout_seconds must be positive")
     directory = bus_store.BUS_ROOT / DEPARTMENT
     directory.mkdir(parents=True, exist_ok=True)
+    queue_dir = directory / LOCAL_RENDER_QUEUE_DIRNAME
+    queue_dir.mkdir(parents=True, exist_ok=True)
     lock_path = directory / LOCAL_RENDER_LOCK_NAME
-    with lock_path.open("a+b") as handle:
-        lock_backend = "fcntl"
-        if fcntl is not None:
-            try:
-                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except OSError as exc:
-                if exc.errno in {errno.EACCES, errno.EAGAIN, errno.EDEADLK}:
-                    raise ContentServiceError(
-                        "another local render in progress; wait for it to finish and retry"
-                    ) from exc
-                raise
-        elif msvcrt is not None:
-            lock_backend = "msvcrt"
-            handle.seek(0)
-            try:
-                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-            except OSError as exc:
-                if exc.errno in {errno.EACCES, errno.EAGAIN, errno.EDEADLK}:
-                    raise ContentServiceError(
-                        "another local render in progress; wait for it to finish and retry"
-                    ) from exc
-                raise
-        else:
-            raise ContentServiceError(
-                "local render locking is unsupported on this platform"
-            )
-        try:
-            yield
-        finally:
-            if lock_backend == "fcntl":
-                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+    deadline = time.monotonic() + timeout
+    # Take a sequenced ticket under the mutex (short critical section).
+    # Non-blocking retries so even this step respects the timeout when an
+    # external holder (or a stale lock) pins the mutex.
+    seq: int | None = None
+    while seq is None:
+        with lock_path.open("a+b") as mutex:
+            if _mutex_acquire_nb(mutex):
+                try:
+                    counter_path = queue_dir / "counter"
+                    try:
+                        seq = int(
+                            counter_path.read_text(encoding="utf-8").strip() or "0"
+                        )
+                    except (OSError, ValueError):
+                        seq = 0
+                    seq += 1
+                    counter_path.write_text(str(seq), encoding="utf-8")
+                finally:
+                    _mutex_release(mutex)
+            elif time.monotonic() >= deadline:
+                raise ContentServiceError(
+                    f"local render queue wait timed out after {timeout:g}s; "
+                    "another render is still holding the worker"
+                )
             else:
-                handle.seek(0)
-                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+                time.sleep(0.05)
+    ticket = queue_dir / f"{seq:010d}-{uuid4().hex[:8]}-{os.getpid()}.ticket"
+    ticket.write_text(
+        json.dumps({"pid": os.getpid(), "seq": seq, "created_at": _now()}),
+        encoding="utf-8",
+    )
+    try:
+        while True:
+            # Queue order is the zero-padded sequence prefix in the ticket
+            # name (assigned under the mutex), so plain name sort is FIFO.
+            tickets = sorted(queue_dir.glob("*.ticket"), key=lambda item: item.name)
+            for other in tickets:
+                if other == ticket:
+                    continue
+                try:
+                    age = time.time() - other.stat().st_mtime
+                except OSError:
+                    continue
+                if age > 5.0 and not _ticket_owner_alive(other):
+                    try:
+                        other.unlink()
+                    except OSError:
+                        pass
+            tickets = sorted(queue_dir.glob("*.ticket"), key=lambda item: item.name)
+            if tickets and tickets[0] == ticket:
+                with lock_path.open("a+b") as mutex:
+                    if _mutex_acquire_nb(mutex):
+                        try:
+                            yield
+                        finally:
+                            _mutex_release(mutex)
+                        return
+            if time.monotonic() >= deadline:
+                raise ContentServiceError(
+                    f"local render queue wait timed out after {timeout:g}s; "
+                    "another render is still holding the worker"
+                )
+            time.sleep(0.1)
+    finally:
+        try:
+            ticket.unlink()
+        except OSError:
+            pass
 
 
 def _validated_fallback(value: str | None, *, allowed: set[str], label: str) -> str:
@@ -1979,6 +2080,9 @@ def render_campaign_media_local(
     script_filename: str | None = None,
     tts_fallback: str | None = None,
     visual_fallback: str | None = None,
+    golden_video: str | None = None,
+    psnr_threshold_db: float = 40.0,
+    queue_timeout_seconds: float = LOCAL_RENDER_QUEUE_TIMEOUT_SECONDS,
 ) -> dict[str, Any]:
     """Render script-derived synthetic media locally and leave the campaign gated.
 
@@ -1988,7 +2092,14 @@ def render_campaign_media_local(
     scene; ``visual_fallback="static_card"`` substitutes a solid 1080x1920
     card per failed Three.js scene. Any fallback use marks the render
     degraded and visible in the gate; it is never presented as a clean pass.
-    Renders are serialized with a non-blocking exclusive file lock.
+
+    ``golden_video`` (P1) points at a reference MP4: after the audit the
+    renderer compares every scene's mid-frame against it and fails the job
+    when any scene scores below ``psnr_threshold_db`` (default 40.0 dB).
+
+    Renders are serialized through a FIFO queue — concurrent callers wait
+    their turn in ticket order instead of failing with "another render in
+    progress". ``queue_timeout_seconds`` bounds the wait.
     """
 
     tts_mode = _validated_fallback(
@@ -1997,9 +2108,26 @@ def render_campaign_media_local(
     visual_mode = _validated_fallback(
         visual_fallback, allowed={"static_card"}, label="visual_fallback"
     )
-    with _local_render_lock():
+    try:
+        threshold = float(psnr_threshold_db)
+    except (TypeError, ValueError):
+        raise ContentServiceError("psnr_threshold_db must be a number") from None
+    if not math.isfinite(threshold) or not 0 < threshold <= 100:
+        raise ContentServiceError("psnr_threshold_db must be within (0, 100]")
+    golden_abs: str | None = None
+    if golden_video not in (None, ""):
+        candidate = Path(str(golden_video)).expanduser()
+        if not candidate.is_file():
+            raise ContentServiceError(f"golden_video not found: {golden_video}")
+        golden_abs = str(candidate.resolve())
+    with _local_render_queue_lock(timeout_seconds=queue_timeout_seconds):
         return _render_campaign_media_local_locked(
-            campaign_id, script_filename, tts_mode, visual_mode
+            campaign_id,
+            script_filename,
+            tts_mode,
+            visual_mode,
+            golden_abs,
+            threshold,
         )
 
 
@@ -2008,6 +2136,8 @@ def _render_campaign_media_local_locked(
     script_filename: str | None,
     tts_mode: str,
     visual_mode: str,
+    golden_abs: str | None = None,
+    psnr_threshold: float = 40.0,
 ) -> dict[str, Any]:
     """Render script-derived synthetic media locally and leave the campaign gated.
 
@@ -2138,6 +2268,8 @@ def _render_campaign_media_local_locked(
         "tts_fallback": tts_mode,
         "visual_fallback": visual_mode,
         "fallback_requested": bool(tts_mode != "abort" or visual_mode != "abort"),
+        "golden_video": golden_abs,
+        "psnr_threshold_db": psnr_threshold if golden_abs is not None else None,
         "publication_status": "blocked_pending_human_approval_and_rights_review",
         "output_directory": output_dir.relative_to(
             bus_store.BUS_ROOT.resolve()
@@ -2176,6 +2308,8 @@ def _render_campaign_media_local_locked(
         "scenes": scenes,
         "tts_fallback": tts_mode,
         "visual_fallback": visual_mode,
+        "golden_video": golden_abs,
+        "psnr_threshold_db": psnr_threshold,
     }
     try:
         render = _execute_local_media_pipeline(payload)
@@ -2206,6 +2340,13 @@ def _render_campaign_media_local_locked(
             "degraded": degraded,
             "fallbacks": render.get("fallbacks"),
             "sync_report": render.get("sync_report"),
+            "psnr_report": render.get("psnr_report", []),
+            "psnr_threshold_db": (
+                render.get("psnr_threshold_db") if golden_abs is not None else None
+            ),
+            "golden_video": golden_abs,
+            "manifest": render.get("manifest"),
+            "manifest_check": render.get("manifest_check"),
             "tts_fallback": tts_mode,
             "visual_fallback": visual_mode,
             "lifecycle_state": "scaffold",
@@ -2260,6 +2401,14 @@ def _render_campaign_media_local_locked(
                     "degraded": degraded,
                     "tts_fallback": tts_mode,
                     "visual_fallback": visual_mode,
+                    "manifest_sha256": (result_record.get("manifest") or {}).get(
+                        "manifest_sha256"
+                    ),
+                    "manifest_files": len(
+                        (result_record.get("manifest") or {}).get("files", [])
+                    ),
+                    "psnr_threshold_db": result_record.get("psnr_threshold_db"),
+                    "golden_video": golden_abs,
                 },
             }
         ],
@@ -2283,6 +2432,9 @@ def _render_campaign_media_local_locked(
         "degraded": degraded,
         "fallbacks": result_record.get("fallbacks"),
         "sync_report": result_record.get("sync_report"),
+        "psnr_report": result_record.get("psnr_report", []),
+        "psnr_threshold_db": result_record.get("psnr_threshold_db"),
+        "manifest": result_record.get("manifest"),
         "tts_fallback": tts_mode,
         "visual_fallback": visual_mode,
         "error": result_record.get("message") if failed else None,

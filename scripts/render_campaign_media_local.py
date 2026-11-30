@@ -236,6 +236,191 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _write_job_manifest(final_dir: Path) -> dict[str, Any]:
+    """Write manifest.json listing sha256+bytes for every file in the job dir.
+
+    P1 determinism: the manifest covers every file present (relative POSIX
+    paths, sorted) so a verifier can recompute each entry. The manifest file
+    itself is listed last with its own sha computed over the manifest content
+    *without* the self entry (circular embed is impossible); the self sha is
+    then appended as a top-level field and the file rewritten once. A
+    verifier recomputes the self sha the same way (parse JSON, drop the
+    ``manifest_sha256`` field, re-serialize with sort_keys+indent=2, hash).
+    No timestamps or job-specific values live inside ``files`` — only
+    path/bytes/sha256 — so per-file entries are comparable across repro runs.
+    """
+
+    entries: list[dict[str, Any]] = []
+    for item in sorted(final_dir.rglob("*")):
+        if not item.is_file() or item.name == "manifest.json":
+            continue
+        entries.append(
+            {
+                "path": item.relative_to(final_dir).as_posix(),
+                "bytes": item.stat().st_size,
+                "sha256": _sha256(item),
+            }
+        )
+    manifest_path = final_dir / "manifest.json"
+    manifest: dict[str, Any] = {
+        "schema_version": 1,
+        "files": entries,
+        "manifest_sha256": "",
+    }
+    text_without_self = json.dumps(
+        manifest, ensure_ascii=False, sort_keys=True, indent=2
+    )
+    manifest["manifest_sha256"] = hashlib.sha256(
+        text_without_self.encode("utf-8")
+    ).hexdigest()
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return manifest
+
+
+def _verify_job_manifest(final_dir: Path) -> dict[str, Any]:
+    """Recompute every manifest entry; raise on any mismatch or gap (P1)."""
+
+    manifest_path = final_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    entries = manifest.get("files")
+    if not isinstance(entries, list):
+        raise RuntimeError("job manifest is missing its file list")
+    actual = {
+        item.relative_to(final_dir).as_posix()
+        for item in final_dir.rglob("*")
+        if item.is_file() and item.name != "manifest.json"
+    }
+    listed = {entry["path"] for entry in entries}
+    if listed != actual:
+        raise RuntimeError(
+            f"job manifest coverage gap: listed={len(listed)} actual={len(actual)} "
+            f"missing={sorted(actual - listed)[:5]} extra={sorted(listed - actual)[:5]}"
+        )
+    for entry in entries:
+        item = final_dir / entry["path"]
+        digest = _sha256(item)
+        if digest != entry["sha256"] or item.stat().st_size != entry["bytes"]:
+            raise RuntimeError(f"job manifest mismatch for {entry['path']}")
+    recomputed_self = hashlib.sha256(
+        json.dumps(
+            {**manifest, "manifest_sha256": ""},
+            ensure_ascii=False,
+            sort_keys=True,
+            indent=2,
+        ).encode("utf-8")
+    ).hexdigest()
+    if recomputed_self != manifest.get("manifest_sha256"):
+        raise RuntimeError("job manifest self-checksum mismatch")
+    return {"files": len(entries), "manifest_sha256": manifest["manifest_sha256"]}
+
+
+def _extract_scene_frame(video: Path, at_seconds: float, out_png: Path) -> None:
+    if out_png.exists() or out_png.is_symlink():
+        out_png.unlink()
+    result = _run(
+        [
+            FFMPEG,
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-ss",
+            f"{at_seconds:.3f}",
+            "-i",
+            str(video),
+            "-frames:v",
+            "1",
+            str(out_png),
+        ],
+        timeout=120,
+    )
+    _must_succeed(result, f"scene frame extraction at {at_seconds:.3f}s")
+    if not out_png.is_file() or out_png.stat().st_size <= 0:
+        raise RuntimeError(
+            f"scene frame extraction produced no PNG at {at_seconds:.3f}s"
+        )
+
+
+def _psnr_between_images(first: Path, second: Path) -> float:
+    """PSNR (dB) between two PNGs via the ffmpeg psnr filter; inf when identical."""
+
+    result = _run(
+        [
+            FFMPEG,
+            "-hide_banner",
+            "-i",
+            str(first),
+            "-i",
+            str(second),
+            "-lavfi",
+            "psnr",
+            "-f",
+            "null",
+            "-",
+        ],
+        timeout=120,
+    )
+    _must_succeed(result, "PSNR comparison")
+    match = re.search(r"average:([0-9.]+|inf)", result.stderr)
+    if not match:
+        raise RuntimeError("FFmpeg psnr filter returned no average value")
+    raw = match.group(1)
+    return float("inf") if raw == "inf" else float(raw)
+
+
+def _verify_psnr_vs_golden(
+    *,
+    candidate_video: Path,
+    golden_video: Path,
+    scenes: list[dict[str, Any]],
+    scene_seconds: int,
+    threshold_db: float,
+    work_dir: Path,
+) -> list[dict[str, Any]]:
+    """Per-scene PSNR of the candidate video against a golden reference (P1).
+
+    Extracts the mid-scene frame from each video and compares with the psnr
+    filter. Raises on any scene below ``threshold_db``. Identical renders
+    report ``inf`` and always pass.
+    """
+
+    if not golden_video.is_file():
+        raise RuntimeError(f"golden video not found: {golden_video}")
+    if not math.isfinite(threshold_db) or not 0 < threshold_db <= 100:
+        raise ValueError("psnr_threshold_db must be within (0, 100]")
+    psnr_dir = work_dir / "psnr"
+    psnr_dir.mkdir(exist_ok=True)
+    report: list[dict[str, Any]] = []
+    failures: list[str] = []
+    for index, scene in enumerate(scenes):
+        at_seconds = scene["start_seconds"] + scene_seconds / 2.0
+        candidate_png = psnr_dir / f"candidate-scene-{index + 1:02d}.png"
+        golden_png = psnr_dir / f"golden-scene-{index + 1:02d}.png"
+        _extract_scene_frame(candidate_video, at_seconds, candidate_png)
+        _extract_scene_frame(golden_video, at_seconds, golden_png)
+        value = _psnr_between_images(candidate_png, golden_png)
+        passed = math.isinf(value) or value >= threshold_db
+        report.append(
+            {
+                "scene_id": f"scene-{index + 1:02d}",
+                "at_seconds": round(at_seconds, 3),
+                "psnr_db": ("inf" if math.isinf(value) else round(value, 2)),
+                "threshold_db": threshold_db,
+                "pass": passed,
+            }
+        )
+        if not passed:
+            failures.append(f"scene-{index + 1:02d}={value:.2f}dB")
+    if failures:
+        raise RuntimeError(
+            f"PSNR vs golden below {threshold_db}dB for: {', '.join(failures)}"
+        )
+    return report
+
+
 def _measure_ebur128(path: Path) -> dict[str, float]:
     result = _run(
         [
@@ -398,6 +583,22 @@ def render(payload: dict[str, Any]) -> dict[str, Any]:
         model_license = str(payload.get("model_license", "unknown"))
         tts_mode = _fallback_mode(payload, "tts_fallback", {"silence"})
         visual_mode = _fallback_mode(payload, "visual_fallback", {"static_card"})
+        # P1 determinism: optional golden reference for per-scene PSNR.
+        golden_video: Path | None = None
+        raw_golden = payload.get("golden_video")
+        if raw_golden not in (None, ""):
+            golden_video = Path(str(raw_golden)).expanduser().resolve()
+            if not golden_video.is_file():
+                raise ValueError(f"golden_video not found: {golden_video}")
+        raw_threshold = payload.get("psnr_threshold_db", 40.0)
+        if isinstance(raw_threshold, bool):
+            raise ValueError("psnr_threshold_db must be a number")
+        try:
+            psnr_threshold = float(raw_threshold)
+        except (TypeError, ValueError):
+            raise ValueError("psnr_threshold_db must be a number") from None
+        if not math.isfinite(psnr_threshold) or not 0 < psnr_threshold <= 100:
+            raise ValueError("psnr_threshold_db must be within (0, 100]")
         scene_seconds = payload.get("scene_seconds", 15)
         if isinstance(scene_seconds, bool) or not isinstance(scene_seconds, int):
             raise ValueError("scene_seconds must be an integer")
@@ -837,6 +1038,7 @@ def render(payload: dict[str, Any]) -> dict[str, Any]:
         raise
 
     _step_begin(steps, "output_audit")
+    psnr_report: list[dict[str, Any]] = []
     try:
         probe = _run(
             [
@@ -906,6 +1108,17 @@ def render(payload: dict[str, Any]) -> dict[str, Any]:
             raise RuntimeError(
                 "render verification failed: true peak exceeds -1.5 dBTP"
             )
+        # P1: per-scene PSNR against the golden reference (inside staging so
+        # the psnr PNGs are covered by the job manifest below).
+        if golden_video is not None:
+            psnr_report = _verify_psnr_vs_golden(
+                candidate_video=video,
+                golden_video=golden_video,
+                scenes=scenes,
+                scene_seconds=scene_seconds,
+                threshold_db=psnr_threshold,
+                work_dir=work_dir,
+            )
         _step_ok(
             steps,
             "output_audit",
@@ -946,6 +1159,9 @@ def render(payload: dict[str, Any]) -> dict[str, Any]:
     frames = [output_dir / "frames" / Path(frame).name for frame in frames]
     voices = [output_dir / "voice" / Path(voice).name for voice in voices]
     degraded = bool(tts_fallback_scenes or visual_fallback_scenes)
+    # P1: manifest.json with sha256+bytes for every file, verified on write.
+    manifest = _write_job_manifest(output_dir)
+    manifest_check = _verify_job_manifest(output_dir)
 
     return {
         "status": "completed",
@@ -1003,6 +1219,10 @@ def render(payload: dict[str, Any]) -> dict[str, Any]:
         "voice_segments": voice_reports,
         "steps": steps,
         "degraded": degraded,
+        "psnr_report": psnr_report,
+        "psnr_threshold_db": psnr_threshold if golden_video is not None else None,
+        "manifest": manifest,
+        "manifest_check": manifest_check,
         "font_check": font_report,
         "staging": {
             "strategy": "staging-then-atomic-promote",

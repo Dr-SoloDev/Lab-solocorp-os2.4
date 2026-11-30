@@ -165,6 +165,18 @@ captions. The synth bed is a local placeholder, not licensed music.
   `another local render in progress; wait for it to finish and retry` —
   no queue, no partial output. Concat renders are not covered (separate
   subsystem).
+  > **P1 change (branch `feat/p1-determinism`, unmerged):** the fail-fast
+  > lock becomes a **FIFO queue** (`content_service._local_render_queue_lock`).
+  > Each caller takes a sequenced ticket under the mutex
+  > (`central_bus/content/.local_render_queue/`) and waits its turn, so N
+  > concurrent jobs all complete in request order instead of the second one
+  > erroring out. A caller that cannot start within
+  > `queue_timeout_seconds` (default 3600 s) raises
+  > `local render queue wait timed out…` instead of waiting forever, and
+  > tickets from dead processes are reaped so a crash cannot wedge the
+  > queue. Update the call chain only through
+  > `render_campaign_media_local(..., queue_timeout_seconds=…)` — the queue
+  > lives entirely in `content_service`, the renderer subprocess is unchanged.
 - **Sync report (`sync_report`, per scene):** `voice_duration_sec`,
   `padded_duration_sec`, `drift_ms`, `start_sec`/`end_sec` — proves each
   scene's voice fits its 10/15-second slot (Phase 3 evidence: drift
@@ -173,6 +185,49 @@ captions. The synth bed is a local placeholder, not licensed music.
   duration, width/height, `bitrate_bps`, integrated LUFS and true peak are
   measured from the encoded MP4 (Phase 3 evidence: `bitrate_bps: 252607`,
   `size_bytes: 2841836`, `-16.0 LUFS`, `-3.0 dBTP`).
+
+## P1 Determinism (branch `feat/p1-determinism`, unmerged)
+
+- **Job manifest (`manifest.json`, sha ทุกไฟล์):** after the atomic
+  promote, the renderer writes `manifest.json` into the job directory
+  listing **every file** (relative POSIX path, bytes, sha256, sorted) plus
+  a `manifest_sha256` self-checksum, then re-verifies it before returning.
+  Any missing/extra/tampered file fails the job. The full manifest rides
+  in the result record (`render.manifest`); the campaign asset metadata
+  carries the summary (`manifest_sha256`, `manifest_files`) so it is
+  queryable without fetching the file.
+- **PSNR vs golden (per scene, ≥ 40 dB):** pass
+  `golden_video=<reference MP4>` (+ optional `psnr_threshold_db`, default
+  `40.0`) to `render_campaign_media_local` / the MCP tool. After the audit,
+  the renderer extracts each scene's mid-frame from candidate and golden
+  and compares with the ffmpeg `psnr` filter; any scene below threshold
+  fails the job (identical renders score `inf` and always pass). The
+  per-scene table is returned as `psnr_report` (service + MCP + result
+  record) — the same gate that proves `repro 3/3 sha256` also proves
+  perceptual equality.
+- **Deterministic voice (`scripts/local_tts_piper.py`, P1 root cause):**
+  Piper's VITS backend samples duration/pitch noise by default
+  (`noise-scale 0.667` / `noise-w-scale 0.8`), so every run drifted — the
+  first 3× repro proved it (identical frames with PSNR `inf`, but different
+  voice WAVs and video SHAs). The wrapper now pins both scales to `0`
+  (bit-identical output verified 2/2, slightly flatter prosody) and records
+  `determinism: {noise_scale: 0.0, noise_w_scale: 0.0}` in the voice
+  report. Without this pin, repro 3/3 can never pass.
+- **Repro harness (`scripts/verify_render_repro.py`):** renders one 6×15
+  campaign **3× on an isolated bus** (never production), asserts video
+  sha256 identical 3/3, enforces PSNR ≥ 40 dB every scene for runs 2–3
+  against run 1 as golden, verifies all 3 manifests, and writes
+  `repro-evidence.json` + `repro-evidence.md` into the isolated root.
+  Exit 0 only when sha 3/3 + PSNR + manifest 3/3 all pass.
+  ```bash
+  P1_REPRO_ROOT=/tmp/opencode/axis-p1-repro-001 \
+    /data/projects/Lab-solocorp-os2.4/.venv/bin/python scripts/verify_render_repro.py
+  ```
+- **Unit tests (`tests/test_p1_determinism.py`, 8 tests, no engines):**
+  manifest round-trip/tamper/gap, PSNR inf-vs-finite (tiny lavfi PNGs),
+  FIFO 3-job order with no fail-fast error, queue timeout when the mutex
+  is pinned, golden/threshold validation, manifest+PSNR passthrough, MCP
+  golden rejection.
 
 ## Latest Render Evidence
 

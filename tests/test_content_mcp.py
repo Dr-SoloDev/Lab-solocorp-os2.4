@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -1644,8 +1646,11 @@ def test_local_render_bad_fallback_values_rejected(isolated_bus, monkeypatch):
     assert all(asset["type"] != "local_media_render_job" for asset in campaign["assets"])
 
 
-def test_local_render_concurrent_lock_rejects_second(isolated_bus, monkeypatch):
-    from solocorp_lock import LOCK_EX, LOCK_NB, flock
+def test_local_render_concurrent_lock_queues_instead_of_failing(isolated_bus, monkeypatch):
+    # P1 FIFO: a second caller waits for the mutex instead of failing fast.
+    # The mutex is pinned by another holder, then released; the queued
+    # render must still complete (no "another local render" error).
+    from solocorp_lock import LOCK_EX, LOCK_NB, LOCK_UN, flock
 
     campaign_id = "phase3-lock-test"
     _ingest_local_script(campaign_id)
@@ -1653,16 +1658,29 @@ def test_local_render_concurrent_lock_rejects_second(isolated_bus, monkeypatch):
     monkeypatch.setattr(content_service, "_execute_local_media_pipeline", _fake_local_success_pipeline(calls))
 
     lock_path = isolated_bus / "content" / ".local_render.lock"
-    with lock_path.open("a+b") as held:
-        flock(held, LOCK_EX | LOCK_NB)
-        with pytest.raises(content_service.ContentServiceError, match="another local render in progress"):
-            content_service.render_campaign_media_local(campaign_id)
+    release = threading.Event()
 
-    assert calls == []
+    def pin():
+        with lock_path.open("a+b") as held:
+            flock(held, LOCK_EX | LOCK_NB)
+            release.wait(timeout=30)
+            flock(held, LOCK_UN)
+
+    pinned = threading.Thread(target=pin)
+    pinned.start()
+    time.sleep(0.5)  # let the background thread take the mutex first
+    try:
+        result = content_service.render_campaign_media_local(
+            campaign_id, queue_timeout_seconds=30
+        )
+    finally:
+        release.set()
+        pinned.join(timeout=30)
+
+    assert result["execution_status"] == "completed"
+    assert calls != []
     campaign = content_service._load_campaign("phase3-lock-test")
-    assert all(asset["type"] != "local_media_render_job" for asset in campaign["assets"])
-    local_media = isolated_bus / "content" / "local_media"
-    assert not local_media.exists() or sorted(local_media.rglob("*.mp4")) == []
+    assert any(asset["type"] == "local_media_render_job" for asset in campaign["assets"])
 
 
 def test_local_render_tts_fallback_degraded_gate_and_approval(isolated_bus, monkeypatch):
