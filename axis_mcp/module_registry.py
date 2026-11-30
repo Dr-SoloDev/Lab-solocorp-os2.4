@@ -158,30 +158,6 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
         "entry_repo": "internal",
         "description": "Content Creator Department",
     },
-    "engineering": {
-        "status": "enabled",
-        "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.engineering_mcp"],
-        "name": "Engineering",
-        "version": "0.1.0",
-        "capabilities": ["tools"],
-        "dependencies": [],
-        "permissions": ["public"],
-        "entry_repo": "internal",
-        "description": "Engineering Department",
-    },
-    "qa": {
-        "status": "enabled",
-        "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.qa_mcp"],
-        "name": "QA",
-        "version": "0.1.0",
-        "capabilities": ["tools"],
-        "dependencies": [],
-        "permissions": ["public"],
-        "entry_repo": "internal",
-        "description": "QA Department",
-    },
     "product": {
         "status": "enabled",
         "transport": "stdio",
@@ -236,8 +212,9 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
         "permissions": ["public"],
         "entry_repo": "internal",
         "description": (
-            "Runtime surface for departments without a dedicated MCP: identity, "
-            "roster, module/bus status, and read/write on their own bus channel"
+            "Org directory (read-only bridge, expires 2027-01-31) — identity and "
+            "status for planned departments. This is NOT a department and not a "
+            "department runtime: 1 MCP = 1 department (ADR-041)."
         ),
     },
 }

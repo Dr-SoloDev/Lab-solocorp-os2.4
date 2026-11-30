@@ -103,28 +103,28 @@ def test_status_merges_config_and_state(registry: ModuleRegistry) -> None:
 
 def test_update_enabled_disable_goes_to_config(registry: ModuleRegistry) -> None:
     before = json.loads(Path(registry.path).read_text(encoding="utf-8"))
-    assert before["qa"]["status"] == "enabled"
+    assert before["product"]["status"] == "enabled"
 
-    registry.update("qa", "disabled", description="paused for maintenance")
+    registry.update("product", "disabled", description="paused for maintenance")
 
     after = json.loads(Path(registry.path).read_text(encoding="utf-8"))
-    assert after["qa"]["status"] == "disabled"
-    assert after["qa"]["description"] == "paused for maintenance"
+    assert after["product"]["status"] == "disabled"
+    assert after["product"]["description"] == "paused for maintenance"
     assert not Path(registry.state_path).exists()
 
 
 def test_update_with_runtime_status_goes_to_state(registry: ModuleRegistry) -> None:
     config_before = _config_bytes(registry)
-    registry.update("qa", "connected")
+    registry.update("product", "connected")
 
     assert _config_bytes(registry) == config_before
     state = json.loads(Path(registry.state_path).read_text(encoding="utf-8"))
-    assert state["qa"]["status"] == "connected"
+    assert state["product"]["status"] == "connected"
 
 
 def test_update_rejects_unknown_status(registry: ModuleRegistry) -> None:
     with pytest.raises(ValueError, match="status must be one of"):
-        registry.update("qa", "banana")
+        registry.update("product", "banana")
 
 
 def test_update_unknown_module_runtime_status_raises(registry: ModuleRegistry) -> None:
