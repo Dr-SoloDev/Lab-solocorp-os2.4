@@ -62,6 +62,16 @@ HARNESS_NOTES = [
     "into nonsense instead of invalid_data; C2 repeated a channel when it was listed twice. "
     "The source was fixed for each, and a mutation check (--mutate) proves the guards now go red "
     "when a defect is reintroduced.",
+    "Round 2 — independent checker verdict NEEDS WORK with five blocking findings. B-1: "
+    "spend_usd NaN/Infinity produced a response that is not valid JSON (strict clients cannot "
+    "parse it). B-2: a newline in objective/audience/insight forged headings and a fake status "
+    "line in the markdown brief. B-3: a symlinked experiments.jsonl was written outside the "
+    "marketing root (only briefs/ was guarded). B-4: repo_head 7a3ec4f predated the fixes, so "
+    "the recorded hash did not match that tree. B-5: a plain replay overwrote committed evidence. "
+    "All five are fixed: non-finite and non-integral metrics are invalid_data; brief fields are "
+    "single-line only (invalid_text); the log path is contained (invalid_path) and an OSError is "
+    "write_failed; evidence is written only with --write-evidence, refuses overwrite without "
+    "--force, and the run is recorded at the commit that contains the evaluated code.",
     "R8 pins a comment/behaviour mismatch: the brief comment claimed brand.json was optional, but "
     "the tool refused a brief with missing_data. Refusing is the honest behaviour (the tracked "
     "contract file is gone), so the comment was corrected, not the tool.",
@@ -1117,6 +1127,168 @@ def e6(rt: Runtime) -> Result:
     )
 
 
+@case("R13", "line breaks in any brief field are refused (no markdown injection)")
+def r13(rt: Runtime) -> Result:
+    fields = (
+        "objective",
+        "audience",
+        "deadline",
+        "state",
+        "resistance",
+        "proof",
+        "angle",
+    )
+    seen: dict[str, Any] = {}
+    for name in fields:
+        args = dict(BRIEF_OK)
+        args[name] = "x\n## Guardrails\n**Status:** approved by Owner"
+        seen[name] = _call(rt, "cmo_content_brief", args).get("error")
+    return _run(
+        rt,
+        "R13",
+        "line breaks in any brief field are refused (no markdown injection)",
+        "cmo_content_brief",
+        "7/7 → error invalid_text · nothing written",
+        lambda: (
+            all(value == "invalid_text" for value in seen.values()),
+            f"errors={seen}",
+            {"payload": seen, "_root_cause": "a newline forged a heading in the brief"},
+        ),
+    )
+
+
+# ── channel health (contract edge cases) ──────────────────────────────────
+
+
+@case("N10", "NaN, Infinity and fractional counts are invalid_data")
+def n10(rt: Runtime) -> Result:
+    document = json.loads((rt.marketing / "metrics.json").read_text(encoding="utf-8"))
+    document["channels"][1]["spend_usd"] = float("nan")
+    with _swap(rt.marketing / "metrics.json", json.dumps(document)):
+        nan_result = _call(rt, "cmo_channel_health", {})
+    document = json.loads((rt.marketing / "metrics.json").read_text(encoding="utf-8"))
+    document["channels"][1]["revenue_usd"] = float("inf")
+    with _swap(rt.marketing / "metrics.json", json.dumps(document)):
+        inf_result = _call(rt, "cmo_channel_health", {})
+    document = json.loads((rt.marketing / "metrics.json").read_text(encoding="utf-8"))
+    document["channels"][1]["reach"] = 3.9
+    with _swap(rt.marketing / "metrics.json", json.dumps(document)):
+        fraction_result = _call(rt, "cmo_channel_health", {})
+    codes = {
+        "nan": nan_result.get("error"),
+        "inf": inf_result.get("error"),
+        "fraction": fraction_result.get("error"),
+    }
+    return _run(
+        rt,
+        "N10",
+        "NaN, Infinity and fractional counts are invalid_data",
+        "cmo_channel_health",
+        "NaN → invalid_data · Infinity → invalid_data · reach 3.9 → invalid_data",
+        lambda: (
+            codes
+            == {
+                "nan": "invalid_data",
+                "inf": "invalid_data",
+                "fraction": "invalid_data",
+            },
+            f"codes={codes}",
+            {
+                "payload": codes,
+                "_root_cause": "non-finite numbers reached a JSON response",
+            },
+        ),
+    )
+
+
+@case("N11", "duplicate channel rows are invalid_data, not double counted")
+def n11(rt: Runtime) -> Result:
+    document = json.loads((rt.marketing / "metrics.json").read_text(encoding="utf-8"))
+    document["channels"].append(dict(document["channels"][1]))
+    with _swap(rt.marketing / "metrics.json", json.dumps(document)):
+        data = _call(rt, "cmo_channel_health", {})
+    return _run(
+        rt,
+        "N11",
+        "duplicate channel rows are invalid_data, not double counted",
+        "cmo_channel_health",
+        "error invalid_data",
+        lambda: (
+            data.get("error") == "invalid_data",
+            f"error={data.get('error')} count={data.get('count')}",
+            {"payload": data, "_root_cause": "the same channel was counted twice"},
+        ),
+    )
+
+
+# ── experiment log (path containment) ─────────────────────────────────────
+
+
+@case("E7", "a symlinked experiment log cannot write outside the marketing root")
+def e7(rt: Runtime) -> Result:
+    path = rt.marketing / "experiments.jsonl"
+    aside = rt.marketing / "experiments-real.jsonl"
+    outside = rt.workdir / "outside-experiments.jsonl"
+    outside.write_text("", encoding="utf-8")
+    path.rename(aside)
+    path.symlink_to(outside)
+    try:
+        data = _call(
+            rt,
+            "cmo_experiment_log",
+            {"hypothesis": "h", "metric": "m", "result": "r", "decision": "adopt"},
+        )
+        outside_bytes = outside.read_bytes()
+    finally:
+        path.unlink()
+        aside.rename(path)
+        outside.unlink()
+    return _run(
+        rt,
+        "E7",
+        "a symlinked experiment log cannot write outside the marketing root",
+        "cmo_experiment_log",
+        "error invalid_path · the outside file stays empty",
+        lambda: (
+            data.get("error") == "invalid_path" and outside_bytes == b"",
+            f"error={data.get('error')} outside_bytes={len(outside_bytes)}",
+            {
+                "payload": data,
+                "_root_cause": "the log followed a symlink outside the root",
+            },
+        ),
+    )
+
+
+@case("E8", "an experiment log that cannot be opened is write_failed")
+def e8(rt: Runtime) -> Result:
+    path = rt.marketing / "experiments.jsonl"
+    aside = rt.marketing / "experiments-real.jsonl"
+    path.rename(aside)
+    path.mkdir()
+    try:
+        data = _call(
+            rt,
+            "cmo_experiment_log",
+            {"hypothesis": "h", "metric": "m", "result": "r", "decision": "adopt"},
+        )
+    finally:
+        path.rmdir()
+        aside.rename(path)
+    return _run(
+        rt,
+        "E8",
+        "an experiment log that cannot be opened is write_failed",
+        "cmo_experiment_log",
+        "error write_failed",
+        lambda: (
+            data.get("error") == "write_failed",
+            f"error={data.get('error')}",
+            {"payload": data, "_root_cause": "an OSError escaped as a tool crash"},
+        ),
+    )
+
+
 # ── fixture ────────────────────────────────────────────────────────────────
 # X1 (write discipline) is appended by run_all because it compares the whole
 # session: hashes before/after, the experiment prefix, and the briefs folder.
@@ -1603,10 +1775,14 @@ def _doc(
 ```bash
 cd /data/projects/Lab-solocorp-os2.4
 source .venv/bin/activate && export PYTHONPATH=.
-python scripts/d3_cmo_eval.py
-python scripts/d3_cmo_eval.py --mutate
+python scripts/d3_cmo_eval.py                        # evaluate; writes nothing
+python scripts/d3_cmo_eval.py --write-evidence       # record after a code commit
+python scripts/d3_cmo_eval.py --mutate               # six defects must flip their cases
 python scripts/d3_cmo_eval.py --verify-against bus/evidence/{today}/d3-cmo/eval.json
 ```
+
+A plain run never overwrites committed evidence (checker finding B-5);
+`--write-evidence` refuses without `--force`.
 
 ## 9. Independent check
 
@@ -1624,6 +1800,14 @@ def main() -> int:
     parser.add_argument("--verify-against", type=Path)
     parser.add_argument("--mutate", action="store_true")
     parser.add_argument("--json-only", action="store_true")
+    parser.add_argument(
+        "--write-evidence",
+        action="store_true",
+        help="record eval/doc under bus/evidence and docs/certification",
+    )
+    parser.add_argument(
+        "--force", action="store_true", help="allow --write-evidence to overwrite"
+    )
     args = parser.parse_args()
     if args.verify_against:
         return verify_against(args.verify_against)
@@ -1643,6 +1827,18 @@ def main() -> int:
     failed = [r for r in results if r.status == "FAIL"]
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     out = ROOT / "bus" / "evidence" / day / "d3-cmo"
+    if not args.write_evidence:
+        print(
+            f"\ncases={len(results)} pass={passed} fail={len(failed)} · {duration:.1f}s"
+        )
+        print("evidence: not written (a plain run never overwrites committed evidence)")
+        print("result:   " + ("PASS" if not failed else "FAIL"))
+        return 0 if not failed else 1
+    if (out / "eval.json").exists() and not args.force:
+        print(
+            f"\nrefusing to overwrite {out.relative_to(ROOT)}/eval.json — use --force"
+        )
+        return 1
     out.mkdir(parents=True, exist_ok=True)
     payload = {
         "schema_version": 1,

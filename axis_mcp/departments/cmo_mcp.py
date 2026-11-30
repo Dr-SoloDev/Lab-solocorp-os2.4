@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import uuid
@@ -90,12 +91,35 @@ def _read_json(path: Path) -> dict[str, Any]:
     return document
 
 
+def _string_list(document: dict[str, Any], field: str) -> list[str]:
+    values = document.get(field)
+    if values is None:
+        return []
+    if not isinstance(values, list):
+        raise CmoError("invalid_data", f"brand.json: {field} must be a list")
+    items: list[str] = []
+    for index, item in enumerate(values):
+        if not isinstance(item, str):
+            raise CmoError(
+                "invalid_data", f"brand.json: {field}[{index}] must be a string"
+            )
+        items.append(item)
+    return items
+
+
 def _validated_brand(document: dict[str, Any]) -> dict[str, Any]:
     """Normalize brand.json, refusing shapes that would silently mislead.
 
     A string where a list belongs is the dangerous case: iterating it produces
-    one value per character, which looks like data instead of an error.
+    one value per character, which looks like data instead of an error. The
+    same rule applies per element: str(dict) is not a value the Owner wrote.
     """
+
+    name = document.get("name")
+    if name is None:
+        name = ""
+    if not isinstance(name, str):
+        raise CmoError("invalid_data", "brand.json: name must be a string")
 
     positioning = document.get("positioning")
     if positioning is None:
@@ -103,54 +127,51 @@ def _validated_brand(document: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(positioning, str):
         raise CmoError("invalid_data", "brand.json: positioning must be a string")
 
-    value_props = document.get("value_props")
-    if value_props is None:
-        value_props = []
-    if not isinstance(value_props, list):
-        raise CmoError("invalid_data", "brand.json: value_props must be a list")
-
-    links = document.get("links")
-    if links is None:
-        links = []
-    if not isinstance(links, list):
-        raise CmoError("invalid_data", "brand.json: links must be a list")
-
     voice = document.get("voice")
     if voice is None:
         voice = {}
     if not isinstance(voice, dict):
         raise CmoError("invalid_data", "brand.json: voice must be an object")
-    for key in ("attributes", "avoid"):
-        values = voice.get(key)
-        if values is None:
-            continue
-        if not isinstance(values, list):
-            raise CmoError("invalid_data", f"brand.json: voice.{key} must be a list")
 
     return {
-        "name": str(document.get("name") or ""),
+        "name": name,
         "positioning": positioning.strip(),
-        "value_props": [str(item) for item in value_props],
+        "value_props": _string_list(document, "value_props"),
         "voice": {
-            "attributes": [str(item) for item in voice.get("attributes") or []],
-            "avoid": [str(item) for item in voice.get("avoid") or []],
+            "attributes": _string_list(voice, "attributes"),
+            "avoid": _string_list(voice, "avoid"),
         },
-        "links": [str(item) for item in links],
+        "links": _string_list(document, "links"),
     }
 
 
-def _channel_metric(row: dict[str, Any], name: str, key: str, kind: type) -> Any:
+def _single_line(value: Any, field: str) -> str:
+    """Reject text that could forge structure in the markdown brief.
+
+    A newline inside objective/audience/insight can inject a heading or a fake
+    "Status: approved" line into the handoff artifact, so it is refused rather
+    than silently collapsed: the caller must send one line per field.
+    """
+
+    text = str(value or "").strip()
+    if any(character in text for character in ("\r", "\n", "\t", "\x00")):
+        raise CmoError("invalid_text", f"{field} must be a single line")
+    return text
+
+
+def _channel_metric(row: dict[str, Any], name: str, key: str, *, integral: bool) -> Any:
     value = row.get(key)
     if value is None:
         value = 0
-    if isinstance(value, bool):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise CmoError("invalid_data", f"channel {name}: {key} must be a number")
-    try:
-        return kind(value)
-    except (TypeError, ValueError) as exc:
-        raise CmoError(
-            "invalid_data", f"channel {name}: {key} must be a number"
-        ) from exc
+    if not math.isfinite(value):
+        raise CmoError("invalid_data", f"channel {name}: {key} must be finite")
+    if integral:
+        if isinstance(value, float) and not value.is_integer():
+            raise CmoError("invalid_data", f"channel {name}: {key} must be an integer")
+        return int(value)
+    return float(value)
 
 
 def _read_jsonl(path: Path) -> tuple[list[dict[str, Any]], int]:
@@ -275,8 +296,9 @@ def cmo_content_brief(
     """Issue a brief for Content — the four audience insight fields are required."""
 
     try:
-        objective = (objective or "").strip()
-        audience = (audience or "").strip()
+        objective = _single_line(objective, "objective")
+        audience = _single_line(audience, "audience")
+        deadline = _single_line(deadline, "deadline")
         format = (format or "").strip().lower()
         if not objective:
             raise CmoError("missing_objective", "objective is required")
@@ -288,10 +310,10 @@ def cmo_content_brief(
             )
 
         insight = {
-            "state": (state or "").strip(),
-            "resistance": (resistance or "").strip(),
-            "proof": (proof or "").strip(),
-            "angle": (angle or "").strip(),
+            "state": _single_line(state, "state"),
+            "resistance": _single_line(resistance, "resistance"),
+            "proof": _single_line(proof, "proof"),
+            "angle": _single_line(angle, "angle"),
         }
         missing = [name for name, value in insight.items() if not value]
         if missing:
@@ -443,15 +465,19 @@ def cmo_channel_health() -> str:
             "spend_usd": 0.0,
             "revenue_usd": 0.0,
         }
+        seen: set[str] = set()
         for index, row in enumerate(rows):
             if not isinstance(row, dict):
                 raise CmoError("invalid_data", f"channels[{index}] must be an object")
             name = str(row.get("name") or "unknown")
-            reach = _channel_metric(row, name, "reach", int)
-            engagement = _channel_metric(row, name, "engagement", int)
-            leads = _channel_metric(row, name, "leads", int)
-            spend = _channel_metric(row, name, "spend_usd", float)
-            revenue = _channel_metric(row, name, "revenue_usd", float)
+            if name in seen:
+                raise CmoError("invalid_data", f"duplicate channel {name}")
+            seen.add(name)
+            reach = _channel_metric(row, name, "reach", integral=True)
+            engagement = _channel_metric(row, name, "engagement", integral=True)
+            leads = _channel_metric(row, name, "leads", integral=True)
+            spend = _channel_metric(row, name, "spend_usd", integral=False)
+            revenue = _channel_metric(row, name, "revenue_usd", integral=False)
             if min(reach, engagement, leads, spend, revenue) < 0:
                 raise CmoError("invalid_metric", f"negative metric on channel {name}")
             totals["reach"] += reach
@@ -571,10 +597,22 @@ def cmo_experiment_log(
             "decision": decision,
             "note": note,
         }
+        root = _marketing_dir().resolve()
         path = _marketing_dir() / "experiments.jsonl"
+        if not path.resolve().is_relative_to(root):
+            raise CmoError(
+                "invalid_path", "experiments.jsonl escapes the marketing root"
+            )
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+        try:
+            with path.open("a", encoding="utf-8") as handle:
+                handle.write(
+                    json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                )
+        except OSError as exc:
+            raise CmoError(
+                "write_failed", f"experiments.jsonl: {type(exc).__name__}"
+            ) from exc
         rows, bad = _read_jsonl(path)
         return as_json(
             {

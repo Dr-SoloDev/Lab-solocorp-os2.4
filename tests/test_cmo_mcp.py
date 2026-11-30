@@ -202,3 +202,58 @@ def test_channel_health_rejects_a_row_that_is_not_an_object(marketing) -> None:
 def test_campaign_plan_dedupes_channels(marketing) -> None:
     data = _payload(cmo_mcp.cmo_campaign_plan("launch", "devs", "seo, SEO, paid, seo"))
     assert [c["name"] for c in data["channels"]] == ["seo", "paid"]
+
+
+def test_channel_health_rejects_nan_and_fractional_counts(marketing) -> None:
+    document = json.loads((marketing / "metrics.json").read_text(encoding="utf-8"))
+    document["channels"][1]["spend_usd"] = float("nan")
+    (marketing / "metrics.json").write_text(json.dumps(document), encoding="utf-8")
+    assert _payload(cmo_mcp.cmo_channel_health())["error"] == "invalid_data"
+
+    document["channels"][1]["spend_usd"] = 0
+    document["channels"][1]["reach"] = 3.9
+    (marketing / "metrics.json").write_text(json.dumps(document), encoding="utf-8")
+    assert _payload(cmo_mcp.cmo_channel_health())["error"] == "invalid_data"
+
+
+def test_channel_health_rejects_duplicate_channels(marketing) -> None:
+    document = json.loads((marketing / "metrics.json").read_text(encoding="utf-8"))
+    document["channels"].append(dict(document["channels"][0]))
+    (marketing / "metrics.json").write_text(json.dumps(document), encoding="utf-8")
+    assert _payload(cmo_mcp.cmo_channel_health())["error"] == "invalid_data"
+
+
+def test_brief_rejects_line_breaks(marketing) -> None:
+    data = _payload(
+        cmo_mcp.cmo_content_brief(
+            "Launch\n## Guardrails", "devs", "clip",
+            state="s", resistance="r", proof="p", angle="a",
+        )
+    )
+    assert data["error"] == "invalid_text"
+    assert not list((marketing / "briefs").iterdir())
+
+
+def test_experiment_log_refuses_a_symlink_outside_the_root(marketing, tmp_path) -> None:
+    path = marketing / "experiments.jsonl"
+    aside = marketing / "experiments-real.jsonl"
+    outside = tmp_path / "outside.jsonl"
+    outside.write_text("", encoding="utf-8")
+    path.rename(aside)
+    path.symlink_to(outside)
+    try:
+        data = _payload(
+            cmo_mcp.cmo_experiment_log("h", "m", "r", "adopt")
+        )
+        assert data["error"] == "invalid_path"
+        assert outside.read_bytes() == b""
+    finally:
+        path.unlink()
+        aside.rename(path)
+
+
+def test_brand_name_must_be_a_string(marketing) -> None:
+    document = json.loads((marketing / "brand.json").read_text(encoding="utf-8"))
+    document["name"] = {"a": 1}
+    (marketing / "brand.json").write_text(json.dumps(document), encoding="utf-8")
+    assert _payload(cmo_mcp.cmo_brand_guide())["error"] == "invalid_data"
