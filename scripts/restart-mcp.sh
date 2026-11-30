@@ -16,6 +16,14 @@
 #   scripts/restart-mcp.sh --yes        # kill every axis_mcp process
 #   scripts/restart-mcp.sh --yes --stale-only
 #
+# After --yes the host marks every killed server as failed and does NOT
+# reconnect on its own. Reconnect each one (else the session has no MCP tools):
+#   D=$PWD
+#   for s in cto departments axis-status central-bus content-creator; do
+#     opencode api post "/api/experimental/mcp/$s/connect?location[directory]=$D"
+#   done
+#   opencode api get "/api/mcp?location[directory]=$D"
+#
 # Never touches: busd (uvicorn central_bus.main:app), the shell, or this file.
 
 set -euo pipefail
