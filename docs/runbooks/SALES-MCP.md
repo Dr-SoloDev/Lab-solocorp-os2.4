@@ -63,7 +63,7 @@ python scripts/d3_sales_eval.py
 
 ## 4. MCP client (stdio)
 
-ยังไม่ wiring ใน `opencode.jsonc` (หลัง D4) — fragment สำหรับ client:
+wiring แล้วใน `opencode.jsonc` (PR #93) — fragment อ้างอิงสำหรับ client อื่น:
 
 ```jsonc
 "sales": {
@@ -152,7 +152,7 @@ git checkout -- bus/evidence/2026-11-30/d2-sales bus/evidence/2026-11-30/d3-sale
 - ไม่แตะ CRM ภายนอก ไม่เก็บ credential
 - ไม่อนุมัติราคา/ส่วนลด/สัญญา (CFO/Legal)
 - concurrency ไม่ได้ทดสอบ
-- Sales **ยังไม่ wiring** registry/opencode (D4 รับรองการรัน/ตรวจ)
+- Sales **wiring แล้ว** (registry + opencode, PR #93) — D4 รับรองการรัน/ตรวจ
 
 ## 9. Replay evidence
 

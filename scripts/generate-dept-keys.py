@@ -32,6 +32,7 @@ ALL_AGENTS = [
     ("product-produck", "product", "Product", "dept"),
     ("legal-tulya", "legal", "Legal", "dept"),
     ("cfo-meetoo", "cfo", "CFO — finance", "dept"),
+    ("sales", "sales", "Sales", "dept"),
 ]
 
 

@@ -23,6 +23,9 @@
     },
     "cfo": {
       "monthly_usd": 0
+    },
+    "sales": {
+      "monthly_usd": 0
     }
   },
   "llm": {
