@@ -135,8 +135,11 @@ PY
 
 ```bash
 git status --short
-git checkout -- bus/evidence/2026-11-30/d3-coo docs/certification/D3-coo-2026-11-30.md
+git checkout -- bus/evidence/2026-11-30/d2-coo bus/evidence/2026-11-30/d3-coo docs/certification/D3-coo-2026-11-30.md
 ```
+
+> §6 ต้องคืน **ทั้ง D2 และ D3** evidence — เจอตอน pre-check ว่า D2 harness เขียนทับ
+> `bus/evidence/2026-11-30/d2-coo/` ด้วย ถ้าคืนแค่ D3 จะเหลือไฟล์สกปรก 2 ไฟล์
 
 (ห้าม commit ไฟล์ replay ทับหลักฐานที่ผู้ตรวจเซ็นแล้ว เว้นแต่ตั้งใจออก evidence ใหม่)
 
