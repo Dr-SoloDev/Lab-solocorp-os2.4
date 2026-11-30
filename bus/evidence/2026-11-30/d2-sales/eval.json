@@ -1,5 +1,5 @@
 {
-  "check_count": 13,
+  "check_count": 16,
   "checks": [
     {
       "check": "tools_advertised",
@@ -9,6 +9,8 @@
         "sales_forecast",
         "sales_log_activity",
         "sales_pipeline_summary",
+        "sales_pre_send_check",
+        "sales_signals",
         "sales_stale_deals"
       ],
       "ok": true
@@ -56,7 +58,7 @@
     },
     {
       "check": "activity_logged",
-      "detail": "act-337c8ee258",
+      "detail": "act-49832dcaa7",
       "ok": true
     },
     {
@@ -80,6 +82,32 @@
       "ok": true
     },
     {
+      "check": "pre_send_passes_clean",
+      "detail": {
+        "issues": [],
+        "send": false
+      },
+      "ok": true
+    },
+    {
+      "check": "pre_send_blocks_unverified_and_bad_copy",
+      "detail": [
+        "email_verified",
+        "merge_tags_filled",
+        "no_banned_phrases",
+        "opt_out_present"
+      ],
+      "ok": true
+    },
+    {
+      "check": "signals_catalog",
+      "detail": {
+        "confirmed": 1,
+        "count": 2
+      },
+      "ok": true
+    },
+    {
       "check": "missing_pipeline_reported",
       "detail": "missing_data",
       "ok": true
@@ -91,10 +119,10 @@
     }
   ],
   "failed": [],
-  "generated_at": "2026-11-30T15:34:29.538601+00:00",
+  "generated_at": "2026-11-30T15:48:30.559620+00:00",
   "passed": true,
-  "repo_head": "484acab",
+  "repo_head": "7ef5c86",
   "schema_version": 1,
-  "stamp": "20261130T153428Z",
-  "workdir": "/tmp/opencode/sales-d2-2eo16nen"
+  "stamp": "20261130T154829Z",
+  "workdir": "/tmp/opencode/sales-d2-1a67bgg6"
 }
