@@ -7,8 +7,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`34599ee`** (P1 + CTO real + department runtime merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `34599ee` สะอาด · `brain/auto` @ `34599ee`
+- `origin/main` = **`5b3785d`** (P1 + CTO real + department runtime + CTO D3 merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `5b3785d` สะอาด · `brain/auto` @ `5b3785d`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -48,6 +48,20 @@
 
 > ยังไม่ผ่าน: CTO = D2 (ไม่ใช่ D3) · `engineering_build_*` ไม่ implement จริง · Desktop session ต้อง reconnect หลัง restart MCP
 
+
+### CTO MCP — D3 ปิดแล้ว (2026-11-30)
+
+| งาน | หลักฐาน |
+|:--|:--|
+| D1 (เดิมไม่มี — มีแต่ D1 ของ cto-triage) | `docs/certification/D1-cto-mcp.md` (PR #71) |
+| D2 | `verify-runtime-proof.py --cto` **15/15** · `tests/test_cto_real.py` **15 passed** |
+| **D3** — 33 เคส ผ่าน MCP stdio จริง ประกาศ expected ก่อนเรียก | `scripts/d3_cto_eval.py` · **33 PASS / 0 FAIL / 0 SKIP** · `docs/certification/D3-cto-2026-11-30.md` · `bus/evidence/2026-11-30/d3-cto/` |
+| ผู้ตรวจอิสระ `pipeline-auditor` 3 รอบ → **PASS + เซ็น D3** | `checker-report-final.md` · replay exit 0 · 11/12 product hashes |
+| ปิด finding F1 (A7 ยิงก่อนประกาศ) · F2 (R3 หลวม) · masking (R3 อ่าน DB ทั้งก้อน) | R3 scope `created_at >= run start` · mutate `engineering_module.py:48` → E4/Q3/R3 แดง |
+| registry | `profiles/CERTIFICATION-REGISTRY.md` → cto MCP D1✅ D2✅ D3✅ **D4 ☐** |
+
+> ยังไม่รับรอง: `engineering_build_*` / `code_review` คืน `not_implemented` โดยเจตนา (E4–E6 ยืนยัน) · concurrency ไม่ได้ทดสอบ · D4 ยังไม่ทำ
+
 ### P0 house-audit ปิดแล้ว (2026-11-30)
 
 | งาน | หลักฐาน |
@@ -78,7 +92,7 @@
 4. เฝ้าผลรอบแรกของ cron ใหม่: `brain_merge` (ทุก 2 ชม.) และ monthly verify (1 ธ.ค. 09:00)
 5. (optional) Model health chain ผ่านจริง 5/5; candidate 37 ตัวยังไม่เพิ่ม — เพิ่มเมื่อต้องการ
 6. (optional) model chain refresh — 37 candidates ยังไม่เพิ่ม; 5/5 ที่มีอยู่ผ่านจริง
-7. **CTO D3** — ยังไม่มีตารางประเมิน ≥20 งานสำหรับ `cto` MCP (D2 = runtime proof แล้ว)
+7. **CTO D4** — runbook + คนอื่นรันตามได้ผลเดิม (D3 ปิดแล้ว 30 พ.ย. 2569)
 8. **engineering_build_*** — ยังไม่ implement จริง (คืน `not_implemented` + route)
 
 ### 🔁 หลัง restart MCP (2026-11-30)
@@ -96,7 +110,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 34599ee หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 5b3785d หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
