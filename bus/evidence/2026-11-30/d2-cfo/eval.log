@@ -1,0 +1,14 @@
+[ok  ] tools_advertised: ['cfo_budget_status', 'cfo_llm_cost', 'cfo_monthly_report', 'cfo_runway', 'cfo_spend_request', 'cfo_subscriptions']
+[ok  ] budget_status_numbers: {'budget_usd': 100.0, 'burn_pct': 30.0, 'dept': 'cto', 'remaining_usd': 70.0, 'spent_usd': 30.0, 'state': 'ok'}
+[ok  ] unknown_department_refused: unknown_department
+[ok  ] spend_request_approves: approve
+[ok  ] spend_request_vetoes: budget_exceeded
+[ok  ] zero_budget_vetoes: no_budget_allocated
+[ok  ] invalid_amount_refused: invalid_amount
+[ok  ] llm_cost_window: {'cost': 0.5, 'entries': 2}
+[ok  ] subscriptions_normalised: {'monthly': 40.0, 'dupes': ['A']}
+[ok  ] runway_computes: 10.3
+[ok  ] monthly_report_totals: {'budget_usd': 200.0, 'spent_usd': 50.0, 'variance_usd': 150.0}
+[ok  ] missing_budget_reported: missing_data
+
+result: PASS
