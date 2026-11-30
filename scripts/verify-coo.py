@@ -5,7 +5,7 @@ What D2 asks: a tool that "really calls tools" and finishes with an exit code a
 checker can trust. This harness starts a **throwaway busd** (temp database, temp
 bus root), drives ``axis_mcp.coo`` over MCP stdio, and asserts the contract:
 
-* policy exposes the four operational departments,
+* policy exposes exactly the operational set in config/departments.json,
 * a valid handoff is delivered to the recipient's channel and the ledger,
 * planned departments, self-handoffs and empty work items are refused,
 * ack works once (a second ack is a conflict),
