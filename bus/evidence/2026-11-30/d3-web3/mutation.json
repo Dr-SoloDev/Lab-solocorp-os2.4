@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T19:40:24.507582+00:00",
+  "generated_at": "2026-11-30T19:57:19.367456+00:00",
   "mutations": [
     {
       "defect": "the address check accepts secret-like input",
@@ -25,7 +25,7 @@
         "T2": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.98
+      "other_pass_ratio": 0.981
     },
     {
       "defect": "blocked selectors pass",
@@ -75,7 +75,7 @@
         "X1": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.96
+      "other_pass_ratio": 0.962
     },
     {
       "defect": "the review log stores secrets again",
@@ -89,7 +89,7 @@
         "L8": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.94
+      "other_pass_ratio": 0.923
     },
     {
       "defect": "the hex token rule is removed",
@@ -101,7 +101,7 @@
         "L9": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.882
+      "other_pass_ratio": 0.962
     },
     {
       "defect": "the base58 sliding-window scan is removed",
@@ -113,7 +113,7 @@
         "L10": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.941
+      "other_pass_ratio": 0.981
     },
     {
       "defect": "the spaced JSON array branch is removed",
@@ -125,7 +125,7 @@
         "L10": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.98
+      "other_pass_ratio": 0.981
     },
     {
       "defect": "department info stops requiring human review",
@@ -138,12 +138,48 @@
       },
       "ok": true,
       "other_pass_ratio": 1.0
+    },
+    {
+      "defect": "the joined base58 pass is removed",
+      "flip": [
+        "L11"
+      ],
+      "id": "M12",
+      "observed": {
+        "L11": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 0.981
+    },
+    {
+      "defect": "the joined hex pass is removed",
+      "flip": [
+        "L11"
+      ],
+      "id": "M13",
+      "observed": {
+        "L11": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 0.981
+    },
+    {
+      "defect": "NFKC normalization is removed",
+      "flip": [
+        "L10"
+      ],
+      "id": "M14",
+      "observed": {
+        "L10": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 0.981
     }
   ],
   "passed": true,
-  "repo_head": "256995d",
+  "repo_head": "c941cc7",
   "restored": true,
   "schema_version": 1,
   "source": "axis_mcp/departments/web3_mcp.py",
-  "source_sha256": "7e6631b70ae8836b75802c01c2b4f32cdd83b27fc877b9e821432cbf63b86825"
+  "source_sha256": "058ac226cee89076c683cc265208ddec1a170fbbd7b4b2d375f71d92421dc23f"
 }
