@@ -1,5 +1,5 @@
 {
-  "bus_url": "http://127.0.0.1:48021",
+  "bus_url": "http://127.0.0.1:46191",
   "check_count": 13,
   "checks": [
     {
@@ -38,8 +38,8 @@
     {
       "check": "dispatch_delivers",
       "detail": {
-        "envelope": "/tmp/opencode/coo-d2-vt_272f2/central_bus/product/handoff-ho-3ebcabe8a4c5408d.json",
-        "id": "ho-3ebcabe8a4c5408d"
+        "envelope": "/tmp/opencode/coo-d2-84o670bh/central_bus/product/handoff-ho-cf2f332a237540b0.json",
+        "id": "ho-cf2f332a237540b0"
       },
       "ok": true
     },
@@ -52,7 +52,7 @@
             "field": "not_operational"
           },
           "message": "to_dept 'cfo' is not an operational department (ADR-041; operational: content-creator, coo, cto, legal, product)",
-          "request_id": "09578a33-c56f-4d85-b7ac-7c1d1cd22297"
+          "request_id": "4a29261e-8ae8-4db5-9ec8-5f84aba50bed"
         },
         "http_status": 422,
         "status": "error"
@@ -68,7 +68,7 @@
             "field": "self_handoff"
           },
           "message": "from_dept and to_dept must differ",
-          "request_id": "e410369a-e95a-4d64-ae79-7577460f143f"
+          "request_id": "6198ea9e-3f3c-4b0f-9844-07b6c19e8024"
         },
         "http_status": 422,
         "status": "error"
@@ -84,7 +84,7 @@
             "field": "missing_work_item"
           },
           "message": "work_item is required",
-          "request_id": "4cb726d7-31a2-4503-9de0-962acacf951b"
+          "request_id": "18494ed4-0d9b-4c57-8a1d-83ecf9ab0df0"
         },
         "http_status": 422,
         "status": "error"
@@ -116,7 +116,7 @@
     },
     {
       "check": "escalation_recorded",
-      "detail": "esc-f49696a34b23",
+      "detail": "esc-09dca69e5bfd",
       "ok": true
     },
     {
@@ -131,16 +131,16 @@
     },
     {
       "check": "busd_still_healthy",
-      "detail": "http://127.0.0.1:48021",
+      "detail": "http://127.0.0.1:46191",
       "ok": true
     }
   ],
   "duration_seconds": null,
   "failed": [],
-  "generated_at": "2026-11-30T10:18:08.922151+00:00",
+  "generated_at": "2026-11-30T10:19:39.721866+00:00",
   "passed": true,
-  "repo_head": "d5ec2aa",
+  "repo_head": "ac81d21",
   "schema_version": 1,
-  "stamp": "20261130T101806Z",
-  "workdir": "/tmp/opencode/coo-d2-vt_272f2"
+  "stamp": "20261130T101937Z",
+  "workdir": "/tmp/opencode/coo-d2-84o670bh"
 }

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T10:17:40.623501+00:00",
+  "generated_at": "2026-11-30T10:19:44.103776+00:00",
   "product_sha256": {
     "axis_mcp/coo.py": "0728fddb18fcc44a55bbeb5728947e494cec7826657cd9c839a05cf32ce599a8",
     "central_bus/db.py": "38eeaf1fd84fe65159b99eeb5d8792fc9d1b7579523a07510925bec3a9dd43ce",
@@ -10,7 +10,7 @@
     "scripts/d3_coo_eval.py": "3694104aab1c6563dfc748f7d1f3c7d8828919ba6ce7597b783665fb17bfcd40",
     "tests/test_coo_mcp.py": "6efe526645980ac19e5ac18ebd1386d6fa75ccb772664e9f83bff58039a0e38a"
   },
-  "repo_head": "d5ec2aa",
+  "repo_head": "ac81d21",
   "results": [
     {
       "actual": "contract=handoff/1 depts=['content-creator', 'coo', 'cto', 'legal', 'product']",
@@ -48,8 +48,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T10:14:42.177795+00:00",
-            "process_started_at": "2026-11-30T10:17:38.578285+00:00",
+            "newest_source_at": "2026-11-30T10:18:49.021193+00:00",
+            "process_started_at": "2026-11-30T10:19:41.827826+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -59,7 +59,7 @@
           "status": "ok"
         }
       },
-      "duration_ms": 54.7,
+      "duration_ms": 53.8,
       "expectation": "contract=handoff/1 · operational == config/departments.json (source of truth)",
       "root_cause": "",
       "status": "PASS",
@@ -95,8 +95,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T10:14:42.177795+00:00",
-            "process_started_at": "2026-11-30T10:17:38.578285+00:00",
+            "newest_source_at": "2026-11-30T10:18:49.021193+00:00",
+            "process_started_at": "2026-11-30T10:19:41.827826+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -106,7 +106,7 @@
           "status": "ok"
         }
       },
-      "duration_ms": 8.9,
+      "duration_ms": 11.7,
       "expectation": "sla_hours=24 · max_envelope_bytes=8192 · rate_limit_per_hour=30",
       "root_cause": "",
       "status": "PASS",
@@ -114,7 +114,7 @@
       "tool": "coo_bus_policy"
     },
     {
-      "actual": "id=ho-ad027f3e88ae4264 envelope=on-disk",
+      "actual": "id=ho-e8316833900c49e9 envelope=on-disk",
       "case_id": "H1",
       "detail": {
         "envelope": {
@@ -123,10 +123,10 @@
             "docs/plans/COO-CHARTER-v1.0.md"
           ],
           "contract": "handoff/1",
-          "created_at": "2026-11-30T10:17:38.600623+00:00",
+          "created_at": "2026-11-30T10:19:41.851559+00:00",
           "deadline": null,
           "from": "cto",
-          "handoff_id": "ho-ad027f3e88ae4264",
+          "handoff_id": "ho-e8316833900c49e9",
           "note": "",
           "priority": "P1",
           "sla_hours": 24,
@@ -141,7 +141,7 @@
           "artifacts": [
             "docs/plans/COO-CHARTER-v1.0.md"
           ],
-          "created_at": "2026-11-30T10:17:38.600623+00:00",
+          "created_at": "2026-11-30T10:19:41.851559+00:00",
           "deadline": null,
           "envelope": {
             "acked_at": null,
@@ -149,10 +149,10 @@
               "docs/plans/COO-CHARTER-v1.0.md"
             ],
             "contract": "handoff/1",
-            "created_at": "2026-11-30T10:17:38.600623+00:00",
+            "created_at": "2026-11-30T10:19:41.851559+00:00",
             "deadline": null,
             "from": "cto",
-            "handoff_id": "ho-ad027f3e88ae4264",
+            "handoff_id": "ho-e8316833900c49e9",
             "note": "",
             "priority": "P1",
             "sla_hours": 24,
@@ -161,20 +161,20 @@
             "trace_id": "d3-h1",
             "work_item": "D3-H1"
           },
-          "envelope_path": "/tmp/opencode/coo-d3-xsoe4fgw/central_bus/product/handoff-ho-ad027f3e88ae4264.json",
+          "envelope_path": "/tmp/opencode/coo-d3-bpwcqvh5/central_bus/product/handoff-ho-e8316833900c49e9.json",
           "from_dept": "cto",
-          "id": "ho-ad027f3e88ae4264",
+          "id": "ho-e8316833900c49e9",
           "note": "",
           "overdue": false,
           "priority": "P1",
           "status": "pending",
           "to_dept": "product",
           "trace_id": "d3-h1",
-          "updated_at": "2026-11-30T10:17:38.600623+00:00",
+          "updated_at": "2026-11-30T10:19:41.851559+00:00",
           "work_item": "D3-H1"
         }
       },
-      "duration_ms": 15.0,
+      "duration_ms": 15.6,
       "expectation": "status=ok · handoff.pending · envelope file exists with contract/from/to/sla",
       "root_cause": "",
       "status": "PASS",
@@ -182,7 +182,7 @@
       "tool": "coo_dispatch_handoff"
     },
     {
-      "actual": "count=1 first=ho-ad027f3e88ae4264",
+      "actual": "count=1 first=ho-e8316833900c49e9",
       "case_id": "H2",
       "detail": {
         "inbox": {
@@ -194,24 +194,24 @@
               "artifacts": [
                 "docs/plans/COO-CHARTER-v1.0.md"
               ],
-              "created_at": "2026-11-30T10:17:38.600623+00:00",
+              "created_at": "2026-11-30T10:19:41.851559+00:00",
               "deadline": null,
               "from_dept": "cto",
-              "id": "ho-ad027f3e88ae4264",
+              "id": "ho-e8316833900c49e9",
               "note": "",
               "overdue": false,
               "priority": "P1",
               "status": "pending",
               "to_dept": "product",
               "trace_id": "d3-h1",
-              "updated_at": "2026-11-30T10:17:38.600623+00:00",
+              "updated_at": "2026-11-30T10:19:41.851559+00:00",
               "work_item": "D3-H1"
             }
           ],
           "status": "ok"
         }
       },
-      "duration_ms": 10.4,
+      "duration_ms": 8.8,
       "expectation": "product inbox has 1 pending handoff with the dispatched id",
       "root_cause": "",
       "status": "PASS",
@@ -219,7 +219,7 @@
       "tool": "coo_inbox"
     },
     {
-      "actual": "id=ho-ad027f3e88ae4264 item=D3-H1 status=pending",
+      "actual": "id=ho-e8316833900c49e9 item=D3-H1 status=pending",
       "case_id": "H3",
       "detail": {
         "handoff": {
@@ -228,21 +228,21 @@
           "artifacts": [
             "docs/plans/COO-CHARTER-v1.0.md"
           ],
-          "created_at": "2026-11-30T10:17:38.600623+00:00",
+          "created_at": "2026-11-30T10:19:41.851559+00:00",
           "deadline": null,
           "from_dept": "cto",
-          "id": "ho-ad027f3e88ae4264",
+          "id": "ho-e8316833900c49e9",
           "note": "",
           "overdue": false,
           "priority": "P1",
           "status": "pending",
           "to_dept": "product",
           "trace_id": "d3-h1",
-          "updated_at": "2026-11-30T10:17:38.600623+00:00",
+          "updated_at": "2026-11-30T10:19:41.851559+00:00",
           "work_item": "D3-H1"
         }
       },
-      "duration_ms": 7.6,
+      "duration_ms": 7.8,
       "expectation": "the recipient record carries the same id, work_item, priority and artifacts",
       "root_cause": "",
       "status": "PASS",
@@ -259,10 +259,10 @@
             "docs/plans/COO-CHARTER-v1.0.md"
           ],
           "contract": "handoff/1",
-          "created_at": "2026-11-30T10:17:38.600623+00:00",
+          "created_at": "2026-11-30T10:19:41.851559+00:00",
           "deadline": null,
           "from": "cto",
-          "handoff_id": "ho-ad027f3e88ae4264",
+          "handoff_id": "ho-e8316833900c49e9",
           "note": "",
           "priority": "P1",
           "sla_hours": 24,
@@ -284,12 +284,12 @@
       "case_id": "A1",
       "detail": {
         "handoff": {
-          "acked_at": "2026-11-30T10:17:38.634211+00:00",
+          "acked_at": "2026-11-30T10:19:41.884649+00:00",
           "age_hours": 0.0,
           "artifacts": [
             "docs/plans/COO-CHARTER-v1.0.md"
           ],
-          "created_at": "2026-11-30T10:17:38.600623+00:00",
+          "created_at": "2026-11-30T10:19:41.851559+00:00",
           "deadline": null,
           "envelope": {
             "acked_at": null,
@@ -297,10 +297,10 @@
               "docs/plans/COO-CHARTER-v1.0.md"
             ],
             "contract": "handoff/1",
-            "created_at": "2026-11-30T10:17:38.600623+00:00",
+            "created_at": "2026-11-30T10:19:41.851559+00:00",
             "deadline": null,
             "from": "cto",
-            "handoff_id": "ho-ad027f3e88ae4264",
+            "handoff_id": "ho-e8316833900c49e9",
             "note": "",
             "priority": "P1",
             "sla_hours": 24,
@@ -310,18 +310,18 @@
             "work_item": "D3-H1"
           },
           "from_dept": "cto",
-          "id": "ho-ad027f3e88ae4264",
+          "id": "ho-e8316833900c49e9",
           "note": "ack by product:",
           "overdue": false,
           "priority": "P1",
           "status": "accepted",
           "to_dept": "product",
           "trace_id": "d3-h1",
-          "updated_at": "2026-11-30T10:17:38.634211+00:00",
+          "updated_at": "2026-11-30T10:19:41.884649+00:00",
           "work_item": "D3-H1"
         }
       },
-      "duration_ms": 11.2,
+      "duration_ms": 11.7,
       "expectation": "status=ok · handoff.accepted · acked_at set",
       "root_cause": "",
       "status": "PASS",
@@ -336,16 +336,16 @@
           "error": {
             "code": "ALREADY_ACKNOWLEDGED",
             "detail": {
-              "id": "ho-ad027f3e88ae4264"
+              "id": "ho-e8316833900c49e9"
             },
-            "message": "handoff ho-ad027f3e88ae4264 is already 'accepted'",
-            "request_id": "7bd318a6-07e4-4b7f-862a-ca1f728c413c"
+            "message": "handoff ho-e8316833900c49e9 is already 'accepted'",
+            "request_id": "8a0ce214-1ce3-460d-9e18-d36711deb796"
           },
           "http_status": 409,
           "status": "error"
         }
       },
-      "duration_ms": 9.0,
+      "duration_ms": 9.8,
       "expectation": "http 409 · error ALREADY_ACKNOWLEDGED",
       "root_cause": "",
       "status": "PASS",
@@ -357,19 +357,19 @@
       "case_id": "A3",
       "detail": {
         "handoff": {
-          "acked_at": "2026-11-30T10:17:38.667465+00:00",
+          "acked_at": "2026-11-30T10:19:41.920544+00:00",
           "age_hours": 0.0,
           "artifacts": [],
-          "created_at": "2026-11-30T10:17:38.653367+00:00",
+          "created_at": "2026-11-30T10:19:41.904599+00:00",
           "deadline": "2030-01-01T00:00:00+00:00",
           "envelope": {
             "acked_at": null,
             "artifacts": [],
             "contract": "handoff/1",
-            "created_at": "2026-11-30T10:17:38.653367+00:00",
+            "created_at": "2026-11-30T10:19:41.904599+00:00",
             "deadline": "2030-01-01T00:00:00+00:00",
             "from": "cto",
-            "handoff_id": "ho-8feff9c5bfbb4f0c",
+            "handoff_id": "ho-bb9b06ef4aa54478",
             "note": "",
             "priority": "P2",
             "sla_hours": 24,
@@ -379,18 +379,18 @@
             "work_item": "D3-A3"
           },
           "from_dept": "cto",
-          "id": "ho-8feff9c5bfbb4f0c",
+          "id": "ho-bb9b06ef4aa54478",
           "note": "ack by : not ours",
           "overdue": false,
           "priority": "P2",
           "status": "rejected",
           "to_dept": "legal",
           "trace_id": null,
-          "updated_at": "2026-11-30T10:17:38.667465+00:00",
+          "updated_at": "2026-11-30T10:19:41.920544+00:00",
           "work_item": "D3-A3"
         }
       },
-      "duration_ms": 24.1,
+      "duration_ms": 28.1,
       "expectation": "rejected is a valid ack and is reflected in the ledger",
       "root_cause": "",
       "status": "PASS",
@@ -408,13 +408,13 @@
               "field": "not_operational"
             },
             "message": "to_dept 'cfo' is not an operational department (ADR-041; operational: content-creator, coo, cto, legal, product)",
-            "request_id": "6891cd5a-87f5-4432-8c9a-ccb224d2f336"
+            "request_id": "c0a66889-7491-4ca8-82a1-8876bc781d1d"
           },
           "http_status": 422,
           "status": "error"
         }
       },
-      "duration_ms": 7.6,
+      "duration_ms": 8.0,
       "expectation": "http 422 · error NOT_OPERATIONAL (cfo is planned, not operational)",
       "root_cause": "",
       "status": "PASS",
@@ -432,13 +432,13 @@
               "field": "not_operational"
             },
             "message": "to_dept 'nope' is not an operational department (ADR-041; operational: content-creator, coo, cto, legal, product)",
-            "request_id": "d550efc1-4f8b-4bbb-99a1-d5c95fa3c33a"
+            "request_id": "41555308-e73d-4164-8701-5435366ef4a8"
           },
           "http_status": 422,
           "status": "error"
         }
       },
-      "duration_ms": 7.9,
+      "duration_ms": 8.3,
       "expectation": "http 422 · error NOT_OPERATIONAL (nope is not in the org map)",
       "root_cause": "",
       "status": "PASS",
@@ -456,13 +456,13 @@
               "field": "self_handoff"
             },
             "message": "from_dept and to_dept must differ",
-            "request_id": "35fd9f16-c971-427c-93b9-b467a3047a7b"
+            "request_id": "a4ec82fa-84ac-45f8-8cdf-47280da41c2c"
           },
           "http_status": 422,
           "status": "error"
         }
       },
-      "duration_ms": 7.2,
+      "duration_ms": 7.8,
       "expectation": "http 422 · error SELF_HANDOFF (from == to)",
       "root_cause": "",
       "status": "PASS",
@@ -480,13 +480,13 @@
               "field": "missing_work_item"
             },
             "message": "work_item is required",
-            "request_id": "6881802c-5595-45b2-9634-b575b671c4a5"
+            "request_id": "c394d372-589c-473c-9af5-5e36ae823774"
           },
           "http_status": 422,
           "status": "error"
         }
       },
-      "duration_ms": 8.1,
+      "duration_ms": 7.5,
       "expectation": "http 422 · error MISSING_WORK_ITEM (work_item is whitespace)",
       "root_cause": "",
       "status": "PASS",
@@ -504,13 +504,13 @@
               "field": "missing_payload"
             },
             "message": "a handoff needs at least one artifact path or a deadline",
-            "request_id": "fe278b97-0d4b-425e-a0ba-449090c60e37"
+            "request_id": "4451c70e-f569-4bb1-a2a3-4f7d581929eb"
           },
           "http_status": 422,
           "status": "error"
         }
       },
-      "duration_ms": 6.5,
+      "duration_ms": 8.0,
       "expectation": "http 422 · error MISSING_PAYLOAD (nothing to point at)",
       "root_cause": "",
       "status": "PASS",
@@ -528,13 +528,13 @@
               "field": "invalid_artifacts"
             },
             "message": "artifact '../../etc/passwd' must be repo-relative with no '..'",
-            "request_id": "cdedb850-0f66-4d6e-86c0-b89db3444583"
+            "request_id": "8c983fbb-0210-49f1-ba25-4c327e680ca0"
           },
           "http_status": 422,
           "status": "error"
         }
       },
-      "duration_ms": 9.7,
+      "duration_ms": 7.8,
       "expectation": "http 422 · error INVALID_ARTIFACTS ('..' in path)",
       "root_cause": "",
       "status": "PASS",
@@ -552,13 +552,13 @@
               "field": "invalid_artifacts"
             },
             "message": "artifact '/etc/passwd' must be repo-relative with no '..'",
-            "request_id": "4f37e349-cdfe-4886-af4e-9accb9049db9"
+            "request_id": "29432942-45fb-48f3-a4ff-bab251cf9f71"
           },
           "http_status": 422,
           "status": "error"
         }
       },
-      "duration_ms": 6.6,
+      "duration_ms": 8.1,
       "expectation": "http 422 · error INVALID_ARTIFACTS (starts with /)",
       "root_cause": "",
       "status": "PASS",
@@ -576,13 +576,13 @@
               "field": "invalid_priority"
             },
             "message": "priority must be one of ['P0', 'P1', 'P2', 'P3']",
-            "request_id": "88e9f8a6-a33f-408d-9fd4-6a3679b7aecd"
+            "request_id": "fe17a9d9-6cc5-42a0-b62f-13624b63ceaf"
           },
           "http_status": 422,
           "status": "error"
         }
       },
-      "duration_ms": 9.0,
+      "duration_ms": 7.9,
       "expectation": "http 422 · error INVALID_PRIORITY (P9 is not allowed)",
       "root_cause": "",
       "status": "PASS",
@@ -600,13 +600,13 @@
               "field": "invalid_deadline"
             },
             "message": "deadline must be ISO-8601",
-            "request_id": "08258483-2363-4c9b-a5ea-d57fa046d6bd"
+            "request_id": "ad5f797f-e0f8-4db8-bb8b-b60f68deb531"
           },
           "http_status": 422,
           "status": "error"
         }
       },
-      "duration_ms": 6.9,
+      "duration_ms": 8.0,
       "expectation": "http 422 · error INVALID_DEADLINE (not ISO-8601)",
       "root_cause": "",
       "status": "PASS",
@@ -624,13 +624,13 @@
               "field": "envelope_too_large"
             },
             "message": "envelope is 18379 bytes (limit 8192); send paths, not payloads",
-            "request_id": "8252ddf5-7202-47b6-9aa7-47f7bd600e81"
+            "request_id": "ad4dee3b-98c6-495c-a6c9-4db718a9f85a"
           },
           "http_status": 422,
           "status": "error"
         }
       },
-      "duration_ms": 10.3,
+      "duration_ms": 8.9,
       "expectation": "http 422 · error ENVELOPE_TOO_LARGE (multibyte paths exceed 8 KB)",
       "root_cause": "",
       "status": "PASS",
@@ -645,16 +645,16 @@
           "error": {
             "code": "INVALID_STATUS",
             "detail": {
-              "id": "ho-ad027f3e88ae4264"
+              "id": "ho-e8316833900c49e9"
             },
             "message": "status must be one of: accepted, done, rejected",
-            "request_id": "c368fa04-6462-41b3-8391-ea8723ec082f"
+            "request_id": "30073800-90ae-41cd-ba78-b9f7dd1152bb"
           },
           "http_status": 422,
           "status": "error"
         }
       },
-      "duration_ms": 6.6,
+      "duration_ms": 8.0,
       "expectation": "http 422 · error INVALID_STATUS",
       "root_cause": "",
       "status": "PASS",
@@ -671,17 +671,17 @@
               "acked_at": null,
               "age_hours": 0.0,
               "artifacts": [],
-              "created_at": "2026-11-30T10:17:38.764435+00:00",
+              "created_at": "2026-11-30T10:19:42.022376+00:00",
               "deadline": "2020-01-01T00:00:00+00:00",
               "from_dept": "cto",
-              "id": "ho-7557d91e214b4c10",
+              "id": "ho-459fbfe7934d4bd4",
               "note": "",
               "overdue": true,
               "priority": "P2",
               "status": "pending",
               "to_dept": "legal",
               "trace_id": null,
-              "updated_at": "2026-11-30T10:17:38.764435+00:00",
+              "updated_at": "2026-11-30T10:19:42.022376+00:00",
               "work_item": "D3-S1"
             }
           ],
@@ -692,7 +692,7 @@
           "status": "ok"
         }
       },
-      "duration_ms": 20.7,
+      "duration_ms": 21.1,
       "expectation": "overdue >= 1 and the new handoff is in the overdue set",
       "root_cause": "",
       "status": "PASS",
@@ -700,23 +700,23 @@
       "tool": "coo_sla_report"
     },
     {
-      "actual": "status=ok escalation=esc-ba38cc9d1524",
+      "actual": "status=ok escalation=esc-e7c92f74da92",
       "case_id": "S2",
       "detail": {
         "payload": {
           "escalation": {
-            "created_at": "2026-11-30T10:17:38.788318+00:00",
-            "escalation_id": "esc-ba38cc9d1524",
+            "created_at": "2026-11-30T10:19:42.047060+00:00",
+            "escalation_id": "esc-e7c92f74da92",
             "severity": "critical",
             "source": "coo",
             "status": "open",
-            "title": "Handoff overdue: cto → legal (ho-7557d91e214b4c10)"
+            "title": "Handoff overdue: cto → legal (ho-459fbfe7934d4bd4)"
           },
-          "handoff_id": "ho-7557d91e214b4c10",
+          "handoff_id": "ho-459fbfe7934d4bd4",
           "status": "ok"
         }
       },
-      "duration_ms": 12.4,
+      "duration_ms": 13.0,
       "expectation": "status=ok · escalation open · title names from→to",
       "root_cause": "",
       "status": "PASS",
@@ -734,13 +734,13 @@
               "id": "ho-does-not-exist"
             },
             "message": "no handoff ho-does-not-exist",
-            "request_id": "9bc12fb8-490f-43bc-aed0-20a35d23c3f1"
+            "request_id": "97c91f62-e57d-4869-b7a2-2162b2c19ca4"
           },
           "http_status": 404,
           "status": "error"
         }
       },
-      "duration_ms": 7.8,
+      "duration_ms": 7.2,
       "expectation": "http 404 · error HANDOFF_NOT_FOUND",
       "root_cause": "",
       "status": "PASS",
@@ -768,8 +768,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T10:14:42.177795+00:00",
-            "process_started_at": "2026-11-30T10:17:38.578285+00:00",
+            "newest_source_at": "2026-11-30T10:18:49.021193+00:00",
+            "process_started_at": "2026-11-30T10:19:41.827826+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -777,7 +777,7 @@
           "status": "ok"
         }
       },
-      "duration_ms": 15.8,
+      "duration_ms": 14.7,
       "expectation": "status=ok · handoffs.pending >= 1 · overdue >= 1 · needs_attention=true",
       "root_cause": "",
       "status": "PASS",
@@ -795,13 +795,13 @@
               "field": "rate_limited"
             },
             "message": "content-creator sent 30 handoffs in the last hour (limit 30)",
-            "request_id": "8d7cfc5b-24af-4bd5-8c27-b96265be6bfd"
+            "request_id": "0f52d895-fb16-41e3-a723-69ffa1b1e42b"
           },
           "http_status": 429,
           "status": "error"
         }
       },
-      "duration_ms": 402.8,
+      "duration_ms": 433.8,
       "expectation": "31st handoff in an hour → 429 RATE_LIMITED",
       "root_cause": "",
       "status": "PASS",
@@ -809,7 +809,7 @@
       "tool": "coo_dispatch_handoff"
     },
     {
-      "actual": "http=200 id=ho-52756e1c8bef4dd0",
+      "actual": "http=200 id=ho-41602b3654f947f9",
       "case_id": "X1",
       "detail": {
         "body": {
@@ -818,7 +818,7 @@
           "artifacts": [
             "a.md"
           ],
-          "created_at": "2026-11-30T10:17:39.385834+00:00",
+          "created_at": "2026-11-30T10:19:42.725718+00:00",
           "deadline": null,
           "envelope": {
             "acked_at": null,
@@ -826,10 +826,10 @@
               "a.md"
             ],
             "contract": "handoff/1",
-            "created_at": "2026-11-30T10:17:39.385834+00:00",
+            "created_at": "2026-11-30T10:19:42.725718+00:00",
             "deadline": null,
             "from": "legal",
-            "handoff_id": "ho-52756e1c8bef4dd0",
+            "handoff_id": "ho-41602b3654f947f9",
             "note": "",
             "priority": "P2",
             "sla_hours": 24,
@@ -838,16 +838,16 @@
             "trace_id": null,
             "work_item": "D3-NO-COO"
           },
-          "envelope_path": "/tmp/opencode/coo-d3-xsoe4fgw/central_bus/product/handoff-ho-52756e1c8bef4dd0.json",
+          "envelope_path": "/tmp/opencode/coo-d3-bpwcqvh5/central_bus/product/handoff-ho-41602b3654f947f9.json",
           "from_dept": "legal",
-          "id": "ho-52756e1c8bef4dd0",
+          "id": "ho-41602b3654f947f9",
           "note": "",
           "overdue": false,
           "priority": "P2",
           "status": "pending",
           "to_dept": "product",
           "trace_id": null,
-          "updated_at": "2026-11-30T10:17:39.385834+00:00",
+          "updated_at": "2026-11-30T10:19:42.725718+00:00",
           "work_item": "D3-NO-COO"
         }
       },
@@ -863,7 +863,7 @@
       "case_id": "X2",
       "detail": {
         "payload": {
-          "bus_url": "http://127.0.0.1:40805",
+          "bus_url": "http://127.0.0.1:50803",
           "error": "bus_unavailable",
           "message": "URLError: <urlopen error [Errno 111] Connection refused>",
           "status": "error"
@@ -878,7 +878,7 @@
     }
   ],
   "schema_version": 1,
-  "stamp": "20261130T101736Z",
+  "stamp": "20261130T101939Z",
   "summary": {
     "cases": 27,
     "fail": 0,
