@@ -61,7 +61,8 @@ HARNESS_NOTES = [
     "exist on an inbox row; the row uses `id`) and was renamed to what it actually checks "
     "(the inbox record). Root cause: a wrong expectation, not a product defect.",
     "H4 was added after the first run so the 'paths, not payloads' claim is checked against "
-    "the envelope keys rather than assumed.",
+    "the envelope keys rather than assumed. Its first version read the envelope path from the inbox "
+    "row (which only carries it on create) and was fixed to use the create response.",
 ]
 
 
@@ -87,6 +88,7 @@ class Runtime:
 
 
 CASES: list[tuple[str, str, Callable[[Runtime], Result]]] = []
+RESILIENCE_CASE_IDS = ("X1", "X2")
 
 
 def case(case_id: str, title: str) -> Callable[[Callable[[Runtime], Result]], Any]:
@@ -289,7 +291,9 @@ def h3(rt: Runtime) -> Result:
         lambda: (
             lambda p: (
                 p.get("id") == rt.prompt.get("handoff_id")
-                and p.get("work_item") == "D3-H1",
+                and p.get("work_item") == "D3-H1"
+                and p.get("priority") == "P1"
+                and p.get("artifacts") == ["docs/plans/COO-CHARTER-v1.0.md"],
                 f"id={p.get('id')} item={p.get('work_item')} status={p.get('status')}",
                 {"handoff": p},
             )
@@ -678,7 +682,9 @@ def s2(rt: Runtime) -> Result:
             lambda p: (
                 p.get("status") == "ok"
                 and (p.get("escalation") or {}).get("status") == "open"
-                and "cto" in str((p.get("escalation") or {}).get("title", "")),
+                and bool((p.get("escalation") or {}).get("escalation_id"))
+                and "cto" in str((p.get("escalation") or {}).get("title", ""))
+                and "legal" in str((p.get("escalation") or {}).get("title", "")),
                 f"status={p.get('status')} escalation={(p.get('escalation') or {}).get('escalation_id')}",
                 {"payload": p},
             )
@@ -995,7 +1001,7 @@ def _doc(
 
 ## 1. Summary
 
-- **Cases:** {len(results)} · **PASS:** {passed} · **FAIL:** {failed}
+- **Cases:** {len(results)} ({len(CASES)} decorator cases + {len(RESILIENCE_CASE_IDS)} resilience cases run after the MCP is closed) · **PASS:** {passed} · **FAIL:** {failed}
 - **Exit code:** `{0 if failed == 0 else 1}`
 - **Method:** real MCP stdio to `axis_mcp.coo` against a throwaway `busd`
   (temp database + temp bus root). Expectations are declared before each call.
@@ -1078,6 +1084,9 @@ def verify_against(path: Path) -> int:
     results, manifest, _, _ = run_all()
 
     mismatches: list[str] = []
+    live_ids = {row.case_id for row in results}
+    for missing in sorted(set(expected) - live_ids):
+        mismatches.append(f"{missing}: in the committed run but not produced now")
     for row in results:
         prior = expected.get(row.case_id)
         if prior is None:
