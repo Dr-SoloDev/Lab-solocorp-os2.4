@@ -1,0 +1,1 @@
+healthy {'db': True, 'cache': True, 'modules': True} {'tool_calls': 65, 'build_artifacts': 3, 'qa_evidence': 12}

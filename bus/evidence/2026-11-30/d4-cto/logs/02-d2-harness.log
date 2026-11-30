@@ -1,0 +1,20 @@
+cto: 15/15 checks passed in 8620ms
+  [ok  ] tools_advertised
+  [ok  ] db_connected
+  [ok  ] cache_active
+  [ok  ] pipeline_define
+  [ok  ] pipeline_readback
+  [ok  ] artifact_hashed
+  [ok  ] qa_ran_pytest
+  [ok  ] qa_exit_code_0
+  [ok  ] qa_result_passed
+  [ok  ] qa_evidence_on_disk
+  [ok  ] qa_evidence_hash
+  [ok  ] qa_record_evidence
+  [ok  ] pipeline_status_artifacts
+  [ok  ] tool_calls_recorded
+  [ok  ] qa_rows_recorded
+
+evidence: bus/evidence/runtime-proof-20261130T073124Z.json
+sha256:   adf3c9d5b77d689af0445ff12cc462cfc6233f5437714c3524cf51f3331230c1
+result:   PASS
