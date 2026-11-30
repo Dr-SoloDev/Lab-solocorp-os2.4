@@ -475,7 +475,7 @@
           "catalog": 120000,
           "execution": 120000
         },
-        "description": "AXIS Departments (generic runtime) — identity/roster/module+bus status and own-channel bus I/O for the 16 departments without a dedicated MCP. Verified by scripts/verify-runtime-proof.py --departments"
+        "description": "AXIS Departments (generic runtime) — identity/roster/module+bus status and own-channel bus I/O for the 13 departments without a dedicated MCP. Verified by scripts/verify-runtime-proof.py --departments"
       },
       "sales": {
         "type": "local",
@@ -488,6 +488,18 @@
           "execution": 120000
         },
         "description": "AXIS Sales (เซลส์) — read-only pipeline, deal health, stale, forecast, advisory pre-send gate (never sends) and signal catalog. D1-D4; runbook docs/runbooks/SALES-MCP.md"
+      },
+      "cmo": {
+        "type": "local",
+        "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.cmo_mcp"],
+        "cwd": ".",
+        "disabled": false,
+        "timeout": {
+          "startup": 120000,
+          "catalog": 120000,
+          "execution": 120000
+        },
+        "description": "AXIS CMO (มาร์ค) — brand guide, content brief (four audience-insight fields required), campaign plan, channel health, SEO checklist and append-only experiment log. Never produces media, sends, or approves budget. D1-D4; runbook docs/runbooks/CMO-MCP.md"
       },
       "cfo": {
         "type": "local",

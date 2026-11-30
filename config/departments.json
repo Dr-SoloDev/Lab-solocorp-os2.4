@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": 1,
-    "updated_at": "2026-11-30T16:00:00+00:00",
+    "updated_at": "2026-12-01T18:30:00+00:00",
     "principle": "1 MCP = 1 department. A unit is an operational department only if it owns an MCP module; profiles without an MCP are functions, planned work, or support layers.",
     "decided_by": "Owner (L5) + CEO — session 2026-11-30",
     "adr": "decisions/ADR-041-one-mcp-one-department.md",
@@ -90,18 +90,19 @@
       "function_profiles": [],
       "certification": "D1–D4 (2026-11-30)",
       "scope": "pipeline · deal health · stale · forecast · advisory pre-send gate · signals · activity log"
-    }
-  ],
-  "planned": [
+    },
     {
       "id": "cmo",
       "name": "CMO",
       "head": "มาร์ค",
-      "mcp": null,
+      "mcp": "cmo",
       "head_profile": "03-cmo",
-      "priority": 3,
-      "why": "marketing/brand (คนละงานกับ Content)"
-    },
+      "function_profiles": [],
+      "certification": "D1–D4 (2026-12-01)",
+      "scope": "direction, brand, demand and briefs — 8 specialists incl. Audience Insight; never produces media, sends, or approves budget/contracts"
+    }
+  ],
+  "planned": [
     {
       "id": "support",
       "name": "Support",

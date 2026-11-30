@@ -7,12 +7,12 @@
 
 | | |
 |:--|:--|
-| `origin/main` | **`2e04c97`** (CMO D1+D2 merged) |
+| `origin/main` | **`5edb692`** (CMO D3 signed PASS + merged) |
 | Operational (7) | CTO · COO · CFO · Sales · Content · Product · Legal |
-| Planned (3) | **CMO** (D1 ✅ D2 ✅ → **D3 ถัดไป**) · Support · Web3 |
+| Planned (3) | **CMO** (D1 ✅ D2 ✅ D3 ✅ → **D4 ถัดไป**) · Support · Web3 |
 | Registry / servers | 10 modules · 9 opencode servers · heartbeats 10/10 |
 | กติกาเหล็ก | **1 MCP = 1 แผนก** (ADR-041) · branch protection require Tests+Config Lint · Sellbird = AGPL (ideas only) · test knob (`*_NOW`) ห้ามใช้ prod · Sales/pre-send = advisory ไม่ส่ง |
-| ถัดไป | **CMO D3** (≥20 เคส) → D4 → wiring/operational → แล้วค่อย Support/Web3 หรือ SOL experiment |
+| ถัดไป | **CMO D4** (runbook + Reality Checker) → wiring/operational → แล้วค่อย Support/Web3 หรือ SOL experiment |
 | SOL trigger | ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน |
 
 **คำสั่งเริ่มงาน:**
@@ -39,8 +39,8 @@ python scripts/verify-<dept>.py              # ตามแผนกที่ท
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`2e04c97`** (Sales operational + **CMO D1/D2** merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `2e04c97` สะอาด · `brain/auto` @ `2e04c97`
+- `origin/main` = **`5edb692`** (CMO D3 signed PASS + merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `5edb692` สะอาด · `brain/auto` @ `5edb692`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -185,11 +185,14 @@ require `Tests + Coverage Gate` + `Config Lint (skills / agents / permissions)`
 · heartbeat 10/10 · full suite 1674 · live sales pipeline 0 / signals 4 (honest)
 · MCP generations เหลือ 8 process (1/server) · branch protection บล็อก merge ก่อน CI ผ่าน (ทำงานจริง)
 
-**CMO D1+D2 ปิดแล้ว (PR #94):** ทีม 8 (รวม **Audience Insight** — ไม่ใช้คำว่า psychologist)
-· `marketing/` contract + `cmo_mcp` 7 tools + harness **12/12** + 13 tests · full suite **1687**
-· brief บังคับ insight 4 ข้อ (state/resistance/proof/angle) + เส้นแดง no dark patterns
+**CMO D3 ปิดแล้ว — เซ็น PASS (PR #95, `5edb692`):** 52 เคส · mutation 8/8 · checker 3 รอบ
+· รอบ 1 เจอ 5 blocking (NaN JSON, markdown injection, symlink, provenance, overwrite) → แก้
+· รอบ 2 เจอ B-2 ยังรั่วผ่าน U+2028/2029/VT/FF + brand voice newline → แก้ด้วย splitlines + Cc/Zl/Zp
+· รอบ 3 PASS: replay 52/52 · hashes ตรง · checker mutation MH/MI/MK แดงจริง
+· full suite **1700 passed** · evidence `bus/evidence/2026-11-30/d3-cmo/` (report 1–3)
+· CI: เพิ่มติดตั้ง `fonts-noto-core` (runner drift ทำ content tests แดงชั่วคราว)
 
-**ถัดไป:** **CMO D3** (≥20 เคส) → D4 → wiring/operational
+**ถัดไป:** **CMO D4** — runbook `docs/runbooks/CMO-MCP.md` + Reality Checker เดินตามโดยไม่ใบ้
 
 **SOL experiment trigger:** ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน
 
@@ -258,7 +261,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 2e04c97 หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 5edb692 หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 

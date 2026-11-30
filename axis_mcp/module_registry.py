@@ -242,6 +242,22 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
             "pre-send gate (never sends), signal catalog, append-only activity."
         ),
     },
+    "cmo": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.cmo_mcp"],
+        "name": "CMO",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "CMO direction and briefs: brand guide, content brief (four audience-insight "
+            "fields required), campaign plan, channel health, SEO checklist, append-only "
+            "experiment log. Never produces media, sends, or approves budget."
+        ),
+    },
     "departments": {
         "status": "enabled",
         "transport": "stdio",
