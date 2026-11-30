@@ -1,0 +1,12 @@
+isError: False
+text: {
+  "status": "not_implemented",
+  "module": "engineering",
+  "submodule": "backend",
+  "project_id": "d4-verify-probe",
+  "trace_id": null,
+  "implemented": false,
+  "artifacts": [],
+  "reason": "CTO MCP has no code generator. Route the work to a coding agent (@build / engineering specialist), then call engineering_register_artifact with the produced file so the build is traceable.",
+  "spec_chars": 41
+}

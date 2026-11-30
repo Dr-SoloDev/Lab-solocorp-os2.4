@@ -1,0 +1,35 @@
+[PASS   ] A1  architect_route returns the pipeline it routes to                   20ms
+[PASS   ] A2  architect_pipeline_define persists                                  13ms
+[PASS   ] A3  architect_pipeline_get reads the definition back                     9ms
+[PASS   ] A4  architect_pipeline_get refuses an unknown id                         9ms
+[PASS   ] A5  architect_pipeline_define rejects an empty phase list               11ms
+[PASS   ] A6  architect_pipeline_define rejects >32 phases                        10ms
+[PASS   ] A7  re-defining a pipeline replaces it (last write wins, readably)      25ms
+[PASS   ] Q1  qa_run_test(smoke) runs pytest and stores matching evidence       6715ms
+[PASS   ] Q2  qa_run_test(config-lint) passes the CI config gate                3811ms
+[PASS   ] Q3  qa_run_test(cto-mcp) runs this server's own test suite            4063ms
+[PASS   ] Q4  qa_run_test(department-mcp) passes                                4773ms
+[PASS   ] Q5  qa_run_test refuses an unknown suite and lists valid ones           22ms
+[PASS   ] Q6  qa_run_test rejects a traversal-shaped suite id                     16ms
+[PASS   ] Q7  qa_record_evidence writes a file and a hashed row                   21ms
+[PASS   ] Q8  qa_record_evidence rejects an invented status                       18ms
+[PASS   ] Q9  qa_record_evidence rejects an unsafe task id                        21ms
+[PASS   ] Q10 every configured suite still points at real files inside the r       4ms
+[PASS   ] E1  engineering_register_artifact indexes a real file with its has      22ms
+[PASS   ] E2  engineering_register_artifact refuses a missing file                18ms
+[PASS   ] E3  engineering_register_artifact refuses a path outside the repo       19ms
+[PASS   ] E4  engineering_build_backend admits it cannot build                    19ms
+[PASS   ] E5  engineering_build_frontend admits it cannot build                   20ms
+[PASS   ] E6  engineering_code_review records a request, does not review          21ms
+[PASS   ] U1  health is measured and all three checks pass                        21ms
+[PASS   ] U2  unified_list_tools scopes a namespace                               15ms
+[PASS   ] U3  unified_list_tools reports all four namespaces                      17ms
+[PASS   ] U4  pipeline status shows the artifact registered earlier               20ms
+[PASS   ] U5  health usage counters agree with the database                       21ms
+[PASS   ] R1  every traced call produced exactly one tool_calls row                2ms
+[PASS   ] R2  no recorded row is left in 'running' or 'pending'                    1ms
+[PASS   ] R3  the recorder stores each honest refusal as not_implemented           1ms
+[PASS   ] R4  evidence rows carry a sha256 that matches a file on disk             2ms
+[PASS   ] R5  the server advertises every tool the namespace list claims           7ms
+
+VERIFY PASSED — 33 cases reproduced with the same verdicts and identical product hashes (11 of 12 files compared; the harness itself is excluded).
