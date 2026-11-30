@@ -25,7 +25,8 @@ CFO MCP (มีตู๋) ตอบคำถามเงินจาก **ไฟ
 - Python 3.12 + repo `.venv` · รันจาก **repo root** · `PYTHONPATH=.` ทุกคำสั่ง
 - **ถ้ารันจาก worktree** ที่ไม่มี `.venv`: `ln -s /data/projects/Lab-solocorp-os2.4/.venv .venv`
 - **ไม่ต้องมี service ใด ๆ** — CFO อ่านไฟล์เท่านั้น (ไม่ต้องเปิด busd)
-- ข้อมูลต้องมี: `finance/budget.json` · `finance/subscriptions.json` (tracked) · `finance/expenses.jsonl` (ไม่บังคับ) · token ledger
+- ข้อมูล: `finance/budget.json` · `finance/subscriptions.json` (tracked) · `finance/expenses.jsonl` (ไม่บังคับ) · token ledger
+  — ledger อยู่ใน `bus/system/` ซึ่ง gitignored: worktree สดจะไม่มี และ tool จะคืน `missing_data` ตามสัญญา (ไม่ใช่ crash)
 - `SOLOCORP_FINANCE_NOW` เป็น **test knob** ของ harness — **ห้ามตั้งใน production**
 
 ## 3. Install / verify (4 commands)
@@ -139,6 +140,7 @@ git checkout -- bus/evidence/2026-11-30/d2-cfo bus/evidence/2026-11-30/d3-cfo do
 ## 8. Non-goals — สิ่งที่ runbook นี้ **ไม่** รับรอง
 
 - **ไม่มีการโอนเงิน/เชื่อม payment** — ทั้งหมดเป็นคำแนะนำ; Owner จ่ายเอง
+  ตัวอย่าง: `cfo_spend_request(dept="legal", amount_usd=10, category="api")` → `veto` / `no_budget_allocated`, `recorded=false`
 - **USD เท่านั้น** — ยังไม่แปลง THB
 - **spend request ไม่บันทึกจ่าย** (Owner decision C3)
 - concurrency ไม่ได้ทดสอบ
@@ -152,7 +154,7 @@ git checkout -- bus/evidence/2026-11-30/d2-cfo bus/evidence/2026-11-30/d3-cfo do
 | D2 (12/12) | `bus/evidence/2026-11-30/d2-cfo/` |
 | D3 (25 cases) | `bus/evidence/2026-11-30/d3-cfo/{eval.json,eval.log,sha256.txt,table.md}` |
 | D3 ผู้ตรวจ 3 รอบ | `bus/evidence/2026-11-30/d3-cfo/checker-report.md` |
-| D4 ผลรันของผู้ตรวจ | `bus/evidence/2026-11-30/d4-cfo/` (ใน commit เดียวกับ runbook นี้) |
+| D4 ผลรันของผู้ตรวจ | `bus/evidence/2026-11-30/d4-cfo/` (เพิ่มพร้อม commit ที่เซ็นกำกับ ไม่ใช่ commit ของ runbook) |
 
 ## 10. Sign-off (ผู้ตรวจ ≠ ผู้ทำ)
 
