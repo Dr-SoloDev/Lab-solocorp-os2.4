@@ -17,8 +17,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`c2706a5`** (org + COO + auth + org view + CFO D2 + SOL variant + **CFO D3** merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `c2706a5` สะอาด · `brain/auto` @ `c2706a5`
+- `origin/main` = **`90e3996`** (org + COO + auth + org view + CFO D2/D3/**D4** merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `90e3996` สะอาด · `brain/auto` @ `90e3996`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -127,7 +127,11 @@ live test: dept ส่งเอง 200 · ปลอมเป็น cto 403 · �
 · ผู้ตรวจ 3 รอบ (รอบ 1–2 = NEEDS WORK จริง: evidence ข้าม tree · interlock ปลอม · env pin ไม่ได้ต่อสาย)
 · หลักฐาน `bus/evidence/2026-11-30/d3-cfo/` · registry: **CFO D1–D3 ✅**
 
-**ถัดไป:** **CFO D4** — runbook + ผู้ตรวจอิสระเดินตาม → ค่อยเลื่อน CFO เป็น operational
+**CFO D4 ปิดแล้ว (PR #85):** runbook `docs/runbooks/CFO-MCP.md` + `Reality Checker` 2 รอบ
+· 4/4 คำสั่ง exit 0 · §8 no-write proof · F1/F2 (evidence อ้างก่อนมี · `.venv` symlink ไม่ถูก ignore) แก้แล้ว
+· registry: **CFO D1–D4 ✅**
+
+**ถัดไป:** **wiring CFO** — registry/opencode + ย้ายเป็น operational (6 แผนก) + heartbeat + D2/D3 หนึ่งรอบ
 
 ### Org model ล็อกแล้ว — 1 MCP = 1 แผนก (2026-11-30)
 
@@ -194,7 +198,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น c2706a5 หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 90e3996 หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
