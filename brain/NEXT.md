@@ -7,12 +7,12 @@
 
 **สถานะ: ไม่มีงานค้างกลางอากาศ** — ทุกอย่าง merge/commit/push แล้ว หรืออยู่ใน PR ที่รอ Owner
 
-- `origin/main` = **`82b0dcd`** (PR #61 model-health fail-loud merged)
+- `origin/main` = **`10dfbd4`** (PR #62 automations skill merged)
 - worktree หลัก `/data/projects/Lab-solocorp-os2.4` = branch `chore/main-baseline` (merged `origin/main` แล้ว — ฐานเดียวกับ main)
-- `curious-nebula` = branch `main` @ **`82b0dcd`** สะอาด (ff แล้ว)
+- `curious-nebula` = branch `main` @ **`10dfbd4`** สะอาด (ff แล้ว)
 - **PR #60 ยัง OPEN ยังไม่ merge** — `fix/loop: brain auto-commit fails loud on wrong branch or rejected push`
   https://github.com/Dr-SoloDev/Lab-solocorp-os2.4/pull/60
-- merge แล้ววันนี้: PR #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · **#61 `82b0dcd`**
+- merge แล้ววันนี้: PR #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #61 `82b0dcd` · **#62 `10dfbd4`**
 
 ### รอ Owner ตัดสิน (ลำดับ)
 
@@ -26,6 +26,7 @@
 
 ### ทำเสร็จแล้ววันนี้ (2026-11-30)
 
+- **PR #62 `10dfbd4`** — skill `@axis/platform/automations` (ทดสอบจริง 3 ตัว: fired · pause/resume · state · at→done · delete) + counts skills 16→17
 - **PR #61 `82b0dcd`** — model health เลิก fail-open: ตรวจไม่ได้ → `ok=False` + `[FAIL]` + `ceo_alerts` (เดิม `[OK] 5/5` ทั้งที่ไม่ได้ตรวจ) · `TimestampedWriter` → watchdog log มีวันที่ทุกบรรทัด
 - `tests/test_guard.py` date-flake (review_date ครบ 90 วันพอดี) แก้ใน PR #61
 - creator drafts 21 ไฟล์ (`bus/media/creator/dr-solodev/2026-11-30/`) committed เป็น content — gate **ไม่ผ่าน** ห้ามโพสต์
@@ -40,7 +41,7 @@
 ### เริ่มงานครั้งหน้า (2 คำสั่ง)
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 82b0dcd หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 10dfbd4 หรือใหม่กว่า
 gh pr view 60 && gh pr checks 60                               # PR #60 ยังเปิดอยู่ไหม
 ```
 
