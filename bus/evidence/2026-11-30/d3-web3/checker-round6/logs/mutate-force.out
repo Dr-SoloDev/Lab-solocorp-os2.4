@@ -1,0 +1,19 @@
+[ok  ] M1 the address check accepts secret-like input: {'A7': 'FAIL', 'A8': 'FAIL'} others_pass=100%
+[ok  ] M2 the per-transaction cap is ignored: {'T2': 'FAIL'} others_pass=98%
+[ok  ] M3 blocked selectors pass: {'T3': 'FAIL'} others_pass=100%
+[ok  ] M4 a negative allowance is accepted: {'P4': 'FAIL'} others_pass=100%
+[ok  ] M5 duplicate approvals are counted twice: {'P3': 'FAIL'} others_pass=100%
+[ok  ] M6 the review log truncates instead of appending: {'L2': 'FAIL', 'X1': 'FAIL'} others_pass=96%
+[ok  ] M7 the review log stores secrets again: {'L7': 'FAIL', 'L8': 'FAIL'} others_pass=91%
+[ok  ] M8 the hex window check is removed: {'L9': 'FAIL'} others_pass=85%
+[ok  ] M9 the base58 window check is removed: {'L10': 'FAIL'} others_pass=91%
+[ok  ] M10 the spaced JSON array branch is removed: {'L10': 'FAIL'} others_pass=98%
+[ok  ] M11 department info stops requiring human review: {'I4': 'FAIL'} others_pass=100%
+[ok  ] M12 the hex prefix count is zeroed: {'L11': 'FAIL'} others_pass=85%
+[ok  ] M13 the base58 prefix count is zeroed: {'L11': 'FAIL'} others_pass=91%
+[ok  ] M14 NFKC normalization is removed: {'L10': 'FAIL'} others_pass=98%
+[ok  ] M15 the mixed-separator window scan is removed: {'L13': 'FAIL'} others_pass=85%
+
+mutations=15 ok=15 restored=True
+evidence: bus/evidence/2026-11-30/d3-web3/mutation.json
+result: PASS
