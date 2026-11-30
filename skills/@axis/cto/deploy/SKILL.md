@@ -1,5 +1,6 @@
 ---
 name: "@axis/cto/deploy"
+description: CTO shadow shim: forwards to engineering/deploy and implements nothing itself.
 version: 1.0.0-dualrun
 category: cto
 platforms: [opencode, grok]

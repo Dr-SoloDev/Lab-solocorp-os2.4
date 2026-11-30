@@ -1,5 +1,6 @@
 ---
 name: "@axis/ceo/sprint-plan"
+description: Sprint planning, progress tracking, and status reports for any AXIS department.
 version: 0.1.0
 category: ceo
 platforms: [opencode, grok, claude]

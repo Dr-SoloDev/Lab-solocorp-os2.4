@@ -89,7 +89,7 @@ def build_valid_repo(root: Path) -> Path:
         )
     _write(
         root / "skills" / "@axis" / "demo" / "SKILL.md",
-        "---\nname: demo\n---\n\n# demo\n",
+        "---\nname: demo\ndescription: demo skill\n---\n\n# demo\n",
     )
     _write(
         root / "skills" / "@axis" / "demo" / "skill.toml",
@@ -456,7 +456,7 @@ class TestCli:
     def test_strict_zero_on_valid_repo(self, repo: Path, capsys) -> None:
         assert voc.main(["--root", str(repo)]) == 0
         out = capsys.readouterr().out
-        assert out.count("[PASS]") == 5
+        assert out.count("[PASS]") == 7
         assert "result: OK" in out
 
     def test_strict_one_on_broken_repo(self, repo: Path, capsys) -> None:
@@ -484,8 +484,10 @@ class TestCli:
             "skills-paths",
             "skill-id-collisions",
             "skill-manifest",
+            "skill-description",
             "agents-coverage",
             "permission-lint",
+            "permission-actions",
         ]
 
     def test_missing_config_exits_two(self, tmp_path: Path) -> None:
@@ -509,7 +511,7 @@ class TestRealRepository:
             timeout=120,
         )
         assert result.returncode == 0, result.stdout + result.stderr
-        assert result.stdout.count("[PASS]") == 5
+        assert result.stdout.count("[PASS]") == 7
 
     def test_validator_is_green_warn_only(self) -> None:
         result = subprocess.run(
@@ -538,11 +540,11 @@ class TestRealRepository:
         for agent_id in ("explore", "plan"):
             rules = cfg["agents"][agent_id]["permissions"]
             assert {"action": "edit", "resource": "*", "effect": "deny"} in rules
-            assert {"action": "bash", "resource": "*", "effect": "deny"} in rules
+            assert {"action": "shell", "resource": "*", "effect": "deny"} in rules
             assert {"action": "subagent", "resource": "*", "effect": "deny"} in rules
         build_rules = cfg["agents"]["build"]["permissions"]
         assert {
-            "action": "bash",
+            "action": "shell",
             "resource": "rm -rf *",
             "effect": "deny",
         } in build_rules

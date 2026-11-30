@@ -1,5 +1,6 @@
 ---
 name: "@axis/cross-dept/creator-kit"
+description: Creator content kit: idea to script to TikTok prep, per ADR-022.
 version: 0.1.0
 category: cross-dept
 platforms: [opencode, grok]

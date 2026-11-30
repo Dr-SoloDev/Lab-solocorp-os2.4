@@ -1,5 +1,6 @@
 ---
 name: "@axis/cross-dept/dept-workspace"
+description: Open a department workspace with identity and a context bundle (manual /workspace or CLI).
 version: 0.1.0
 category: cross-dept
 platforms: [opencode]

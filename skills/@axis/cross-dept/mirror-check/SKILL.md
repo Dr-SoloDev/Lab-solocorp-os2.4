@@ -1,5 +1,6 @@
 ---
 name: "@axis/cross-dept/mirror-check"
+description: Check whether a decision reflects the Owner before escalating (3-question mirror check).
 version: 0.1.0
 category: cross-dept
 platforms: [opencode, grok, claude-code]

@@ -37,9 +37,11 @@ jobs:
           python-version: "3.12"
 
       # Stdlib only — no pip install needed.
-      - name: Validate opencode config (warn-only until 2026-11-30)
-        continue-on-error: true
-        run: python3 scripts/validate-opencode-config.py --warn-only
+      # 2026-11-30: flipped from warn-only to strict after fixing the V1
+      # `bash`/`task` action names (rules were inert) and adding the
+      # skill-description + permission-actions checks.
+      - name: Validate opencode config (strict)
+        run: python3 scripts/validate-opencode-config.py
 
   test-and-coverage:
     name: "Tests + Coverage Gate"
