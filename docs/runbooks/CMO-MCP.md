@@ -181,10 +181,15 @@ git checkout -- bus/evidence/2026-11-30/d2-cmo bus/evidence/2026-11-30/d3-cmo do
 
 | Field | Value |
 |:--|:--|
-| Verifier | `Reality Checker` subagent — independent session |
-| Commit ที่ตรวจ | _(pending)_ |
-| คำสั่งที่รัน + exit code | _(pending)_ |
-| §4 snippet | _(pending)_ |
-| Restore | _(pending)_ |
-| Findings | _(pending)_ |
-| Verdict | _(pending)_ |
+| Verifier | `Reality Checker` subagent — independent session (อ่านเฉพาะ runbook นี้ก่อนรัน) · รัน 2026-12-01 01:06 +07 = 2026-11-30 18:06 UTC |
+| Commit ที่ตรวจ | `27725aa` — `docs(cmo): D4 runbook — reproduce 26 tests, 12/12 D2, 52/52 D3, 8/8 mutation` |
+| คำสั่งที่รัน + exit code | 11 คำสั่ง → **10 × exit 0**, 1 × exit 1 (ตามดีไซน์) · `pytest` 0 → `26 passed` · `verify-cmo.py` 0 → `12/12` + `result: PASS` · `git show HEAD:…eval.json` 0 · `--verify-against` 0 → `VERIFY PASSED — 52 cases` (6 files) · fresh D3 0 → `cases=52 pass=52 fail=0` + `evidence: not written` · `--mutate` **1** → `refusing to overwrite … use --force` · `--mutate --force` 0 → `mutations=8 ok=8 restored=True` · `git checkout -- …mutation.json` 0 |
+| §4 snippet | รัน verbatim → `ok 8 None`, exit 0 |
+| Restore | §6 `git checkout -- bus/evidence/2026-11-30/{d2,d3}-cmo docs/certification/D3-cmo-2026-11-30.md` exit 0 → `git status --short` เหลือ `?? out/` เท่านั้น (มีอยู่ก่อนรัน) · `sha256sum -c …/sha256.txt` 7/7 OK |
+| Findings | ไม่มี deviation ต่อตาราง Expected (§3 ทุกแถว + §4 ตรงเป๊ะทั้งข้อความ/ตัวเลข/exit code) · **F1 (เอกสาร, ไม่บล็อก):** harness ใช้ **วันที่ UTC** (`datetime.now(timezone.utc)`) เป็นชื่อโฟลเดอร์ evidence แต่ §6 restore hard-code `2026-11-30` → ผู้ตรวจที่รันหลัง 00:00 UTC (≥07:00 local) จะได้ `bus/evidence/<วันใหม่>/{d2,d3}-cmo/` ที่ §6 ไม่ได้ checkout คืน ทำให้ end-state "เหลือ `?? out/`" ไม่จริง · **F2:** `sha256.txt` มี 7 ไฟล์ แต่ replay เทียบ 6 (ตัด harness ตัวเอง) — ตรวจ 7/7 ด้วย `sha256sum -c` แล้ว OK · **F3:** `eval.json` ที่ commit ผลิตที่ `1415771` (ancestor ของ `27725aa`) — replay ที่ `27725aa` ให้ verdict/hash เดิม |
+| Verdict | **PASSED** ที่ `27725aa` — หลักฐานเต็ม: `bus/evidence/2026-11-30/d4-cmo/report.md` |
+
+### Post-sign note (maker — ไม่กระทบผลตรวจ)
+
+- **F1 (ที่อยู่หลักฐานตามวันที่ UTC):** §6 hard-code `2026-11-30` แต่ harness ตั้งชื่อโฟลเดอร์ด้วย **วันที่ UTC ของตอนรัน** — ถ้ารันหลัง 00:00 UTC ให้ดูชื่อวันจากผลลัพธ์ (`evidence: bus/evidence/<วัน>/d2-cmo`) แล้ว `git checkout -- bus/evidence/<วัน>/d2-cmo bus/evidence/<วัน>/d3-cmo docs/certification/D3-cmo-2026-11-30.md` (doc D3 ไม่ขึ้นกับวัน) หรือ `git checkout -- bus/evidence` เฉพาะไฟล์ที่ tracked
+- **F2/F3** เป็นคำอธิบายของหลักฐานเดิม ไม่ต้องแก้: `sha256.txt` ครอบ 7 ไฟล์ (harness ตัดตัวเองตอน replay) และ `eval.json` ผลิตที่ `1415771` ซึ่งเป็น ancestor ของ `27725aa` — replay ให้ verdict/hash เดิม
