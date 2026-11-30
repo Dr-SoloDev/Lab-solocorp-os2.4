@@ -58,6 +58,10 @@ HARNESS_NOTES = [
     "F2 the unit test asserted the pre-fix value on a fixture with no unknown cycle, and F3 the "
     "harness was date-fragile. Fixed: evidence re-run on the branch, the unit test uses a weekly "
     "row (45 vs 40.42), and the harness pins SOLOCORP_FINANCE_NOW to 2026-11-30T12:00Z.",
+    "Checker round 2 found F3 was still not wired: the harness mentioned the env but never passed "
+    "it to the child, so the run was date-bound. It is now in the child env, and the fix was "
+    "proved by simulating a 2026-12-01 server clock: with the env the run passes (25/25), without "
+    "it five cases fail (B1, B2, S1, R1, M1).",
 ]
 
 
@@ -700,7 +704,9 @@ def _seed(root: Path) -> tuple[Path, Path]:
     finance = root / "finance"
     finance.mkdir()
     now = REFERENCE
-    previous = (now.replace(day=1) - timedelta(days=1)).replace(day=15, hour=12).isoformat()
+    previous = (
+        (now.replace(day=1) - timedelta(days=1)).replace(day=15, hour=12).isoformat()
+    )
     (finance / "budget.json").write_text(
         json.dumps(
             {
@@ -825,6 +831,9 @@ def run_all() -> tuple[list[Result], dict[str, str], float, str]:
             env={
                 "SOLOCORP_FINANCE_DIR": str(finance),
                 "SOLOCORP_TOKEN_LEDGER": str(ledger),
+                # Pin the server clock to the same instant the fixture used;
+                # without this the expectations drift on month boundaries.
+                "SOLOCORP_FINANCE_NOW": REFERENCE.isoformat(),
             },
             startup_timeout=60,
         )
