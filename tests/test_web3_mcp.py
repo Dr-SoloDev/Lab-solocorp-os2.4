@@ -329,3 +329,45 @@ def test_formatting_cannot_hide_a_secret_from_the_review_log(web3) -> None:
         assert data["error"] == "secret_refused", value
         assert value not in json.dumps(data), value
     assert (web3 / "reviews.jsonl").read_bytes() == b""
+
+
+def test_wrappers_cannot_hide_a_base58_or_hex_key(web3) -> None:
+    key = "ab" * 32
+    b58 = (
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3"
+        "R4kUhXRVdtSXFXMheka4Rc4P2"
+    )
+    variants = [
+        "key=" + b58,
+        "solana-key: " + b58,
+        "(" + b58 + ")",
+        b58 + ".",
+        b58 + ":",
+        "0x" + b58,
+        b58[:40] + "_" + b58[40:],
+        b58[:40] + "-" + b58[40:],
+        b58[:40] + "\ufe0f" + b58[40:],
+        b58[:40] + "\u0301" + b58[40:],
+        key[:32] + "g" + key[32:],
+        key[:32] + "ก" + key[32:],
+        key[:32] + "д" + key[32:],
+    ]
+    for value in variants:
+        data = _payload(web3_mcp.web3_review_log("allow", value))
+        assert data["error"] == "secret_refused", value
+        assert value not in json.dumps(data), value
+    spaced = "[\n  " + ",\n  ".join(str(i) for i in range(64)) + "\n]"
+    data = _payload(web3_mcp.web3_review_log("allow", "tx", spaced))
+    assert data["error"] == "secret_refused"
+    assert (web3 / "reviews.jsonl").read_bytes() == b""
+
+
+def test_every_read_tool_requires_human_review(web3) -> None:
+    calls = [
+        ("web3_department_info", {}),
+        ("web3_approval_review", {}),
+        ("web3_contract_checklist", {}),
+        ("web3_protocol_risk", {}),
+    ]
+    for tool, args in calls:
+        assert _payload(getattr(web3_mcp, tool)(**args))["requires_human_review"] is True

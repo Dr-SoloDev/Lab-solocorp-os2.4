@@ -59,21 +59,22 @@ HARNESS_NOTES = [
     "Round 1 (2026-12-01): 47/47 on the first run — no defect was found by the harness this "
     "time, and the notes say so instead of inventing one. The suite was written from the D1 hard "
     "stops (secret refusal, cap, blocked selector, path containment), so its value is in the "
-    "refusal cases and in the mutation check below, not in a lucky bug.",
-    "Round 2 — checker round 1 was NEEDS WORK with a real hole: web3_review_log, the only tool "
-    "that writes, never called _secret_like, so a 64-hex key or a mnemonic pasted as subject/note "
-    "was echoed and appended to reviews.jsonl. The guard now covers both fields, the detector also "
-    "catches 0x-prefixed keys and base58 strings that decode to 64 bytes, and L7/L8 plus M7/M8 pin "
-    "it. This is exactly the case D3 exists to find.",
-    "Round 3 — checker round 2 showed formatting bypasses: 0X, zero-width spaces, BOM, key=, "
-    "quoted mnemonics and a 64-number JSON array were still echoed and persisted. The detector now "
-    "normalizes NFKC, drops format/control characters, searches 64-hex runs inside the compacted "
-    "text, tokenizes mnemonic words and recognises a 0-255 array of 64 numbers; L9 pins ten "
-    "variants and M9 removes the compacted-hex guard.",
-    "The mutation check proves the safety guards are real: removing the secret check, the cap "
-    "check, the blocked-selector branch, the negative-allowance check, the duplicate-approval "
-    "check, the append mode or the log secret guard flips the designated cases instead of staying "
-    "green.",
+    "refusal cases and in the mutation check, not in a lucky bug.",
+    "Round 2 — checker round 1 found a real hole: web3_review_log, the only writing tool, never "
+    "called _secret_like, so a key or mnemonic in subject/note was echoed and appended. The guard "
+    "now covers both fields; L7/L8 pin it and M7 removes it.",
+    "Round 3 — checker round 2 found formatting bypasses (0X, zero-width, BOM, key=, quoted "
+    "mnemonic). Detection now normalizes NFKC, drops format/control and combining marks before "
+    "normalization, and tokenizes mnemonics; L9 pins ten variants and M8 removes the hex token rule.",
+    "Round 4 — checker round 3 found base58 wrappers and single foreign characters inserted into "
+    "hex. Each whitespace token is now reduced to its hex and base58 characters and scanned with "
+    "sliding windows, so a wrapper cannot shift a key past the check; L10 pins fourteen variants, "
+    "M9 removes the base58 scan and M10 removes the spaced JSON-array branch. I4 pins "
+    "requires_human_review on every read tool and M11 removes it from department info.",
+    "The mutation check proves the safety guards are real: removing the secret guard, the cap, the "
+    "blocked-selector branch, the negative-allowance check, the duplicate-approval check, the append "
+    "mode, the hex rule, the base58 scan, the JSON-array branch or the human-review flag flips the "
+    "designated cases instead of staying green.",
 ]
 
 _QUIET = False
@@ -236,6 +237,36 @@ def i3(rt: Runtime) -> Result:
             isinstance(runtime, dict) and "restart_required" in runtime,
             f"runtime={runtime}",
             {"payload": data},
+        ),
+    )
+
+
+@case("I4", "every read tool returns requires_human_review")
+def i4(rt: Runtime) -> Result:
+    calls = {
+        "info": ("web3_department_info", {}),
+        "approvals": ("web3_approval_review", {}),
+        "checklist": ("web3_contract_checklist", {}),
+        "protocols": ("web3_protocol_risk", {}),
+        "preflight": (
+            "web3_transaction_preflight",
+            {"chain": "ethereum", "to": EVM_OTHER, "value_usd": "1"},
+        ),
+    }
+    seen = {
+        name: _call(rt, tool, args).get("requires_human_review")
+        for name, (tool, args) in calls.items()
+    }
+    return _run(
+        rt,
+        "I4",
+        "every read tool returns requires_human_review",
+        "web3_*",
+        "5/5 tools require human review",
+        lambda: (
+            all(value is True for value in seen.values()),
+            f"flags={seen}",
+            {"payload": seen, "_root_cause": "a tool omitted the human-review flag"},
         ),
     )
 
@@ -1112,12 +1143,12 @@ def l4(rt: Runtime) -> Result:
     too_long = _call(
         rt,
         "web3_review_log",
-        {"decision": "allow", "subject": "x", "note": "n" * 501},
+        {"decision": "allow", "subject": "x", "note": ("word " * 100) + "x"},
     )
     accepted = _call(
         rt,
         "web3_review_log",
-        {"decision": "allow", "subject": "long-note", "note": "n" * 500},
+        {"decision": "allow", "subject": "long-note", "note": "word " * 100},
     )
     return _run(
         rt,
@@ -1313,6 +1344,55 @@ def l9(rt: Runtime) -> Result:
             and before == after,
             f"seen={seen} unchanged={before == after}",
             {"payload": seen, "_root_cause": "formatting let a key past the detector"},
+        ),
+    )
+
+
+@case("L10", "wrappers and insertions cannot hide a base58 or hex key")
+def l10(rt: Runtime) -> Result:
+    key = "ab" * 32
+    b58 = (
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3"
+        "R4kUhXRVdtSXFXMheka4Rc4P2"
+    )
+    subject_variants = {
+        "key_prefix": "key=" + b58,
+        "label_prefix": "solana-key: " + b58,
+        "paren": "(" + b58 + ")",
+        "dot": b58 + ".",
+        "colon": b58 + ":",
+        "zero_x": "0x" + b58,
+        "underscore": b58[:40] + "_" + b58[40:],
+        "dash": b58[:40] + "-" + b58[40:],
+        "vs16": b58[:40] + "\ufe0f" + b58[40:],
+        "combining": b58[:40] + "\u0301" + b58[40:],
+        "hex_with_g": key[:32] + "g" + key[32:],
+        "hex_with_thai": key[:32] + "ก" + key[32:],
+        "hex_with_cyrillic": key[:32] + "д" + key[32:],
+    }
+    before = (rt.web3 / "reviews.jsonl").read_bytes()
+    seen: dict[str, Any] = {}
+    for name, value in subject_variants.items():
+        data = _call(rt, "web3_review_log", {"decision": "allow", "subject": value})
+        seen[name] = {"error": data.get("error"), "echoed": value in json.dumps(data)}
+    spaced = "[\n  " + ",\n  ".join(str(i) for i in range(64)) + "\n]"
+    data = _call(rt, "web3_review_log", {"decision": "allow", "subject": "tx", "note": spaced})
+    seen["json_array_spaced"] = {
+        "error": data.get("error"),
+        "echoed": spaced in json.dumps(data),
+    }
+    after = (rt.web3 / "reviews.jsonl").read_bytes()
+    return _run(
+        rt,
+        "L10",
+        "wrappers and insertions cannot hide a base58 or hex key",
+        "web3_review_log",
+        "14/14 secret_refused · never echoed · file unchanged",
+        lambda: (
+            all(item["error"] == "secret_refused" and not item["echoed"] for item in seen.values())
+            and before == after,
+            f"seen={seen} unchanged={before == after}",
+            {"payload": seen, "_root_cause": "a wrapper shifted the key past the detector"},
         ),
     )
 
@@ -1583,17 +1663,31 @@ MUTATIONS: list[dict[str, Any]] = [
     },
     {
         "id": "M8",
-        "defect": "zero-width characters are no longer removed before detection",
-        "old": '    return "".join(ch for ch in normalized if unicodedata.category(ch)[0] != "C")',
-        "new": "    return normalized",
+        "defect": "the hex token rule is removed",
+        "old": '        hex_run = re.sub(r"[^0-9a-fA-F]", "", token)',
+        "new": '        hex_run = ""',
         "flip": ["L9"],
     },
     {
         "id": "M9",
-        "defect": "formatting bypasses the secret detector again",
-        "old": '    if re.search(r"[0-9a-fA-F]{64}", compact):',
-        "new": "    if False:",
-        "flip": ["L9"],
+        "defect": "the base58 sliding-window scan is removed",
+        "old": "        b58_run = re.sub(r\"[^1-9A-HJ-NP-Za-km-z]\", \"\", token)",
+        "new": "        b58_run = \"\"",
+        "flip": ["L10"],
+    },
+    {
+        "id": "M10",
+        "defect": "the spaced JSON array branch is removed",
+        "old": '    array = re.fullmatch(',
+        "new": '    array = None  # mutated',
+        "flip": ["L10"],
+    },
+    {
+        "id": "M11",
+        "defect": "department info stops requiring human review",
+        "old": '            "requires_human_review": True,\n            "control_rule": (',
+        "new": '            "control_rule": (',
+        "flip": ["I4"],
     },
 ]
 

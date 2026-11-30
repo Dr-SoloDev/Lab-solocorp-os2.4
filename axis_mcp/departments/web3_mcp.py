@@ -48,6 +48,7 @@ UNLIMITED = {"unlimited", "max", "uint256_max", "infinite"}
 STALE_DAYS = 90
 LOW_LIQUIDITY_USD = 100_000
 MAX_NOTE = 500
+MAX_SUBJECT = 200
 _EVM_RE = re.compile(r"^0x[0-9a-fA-F]{40}$")
 _SELECTOR_RE = re.compile(r"^0x[0-9a-fA-F]{8}$")
 _B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
@@ -152,15 +153,21 @@ def _chains(config: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 def _visible_text(text: str) -> str:
-    """NFKC plus removal of format/control characters (ZWSP, BOM, bidi marks).
+    """Drop format/control and combining marks, then apply NFKC.
 
-    A key pasted with a zero-width space is still a key. Formatting must not be
-    a way past the secret check, so invisible characters are dropped before any
-    pattern is applied.
+    A key pasted with a zero-width space, a BOM or a combining accent is still
+    a key. Marks are removed before NFKC so an accent cannot compose with the
+    preceding character and hide one base58/hex symbol.
     """
 
-    normalized = unicodedata.normalize("NFKC", str(text or ""))
-    return "".join(ch for ch in normalized if unicodedata.category(ch)[0] != "C")
+    raw = str(text or "")
+
+    def strip_cm(value: str) -> str:
+        return "".join(
+            ch for ch in value if unicodedata.category(ch)[0] not in {"C", "M"}
+        )
+
+    return strip_cm(unicodedata.normalize("NFKC", strip_cm(raw)))
 
 
 def _secret_like(text: str) -> bool:
@@ -168,22 +175,38 @@ def _secret_like(text: str) -> bool:
     lowered = visible.strip().strip("\"'`").lower()
     if lowered.startswith(("private", "privkey", "seed", "mnemonic", "secret")):
         return True
-    compact = "".join(ch for ch in visible if ch.isalnum())
-    if re.search(r"[0-9a-fA-F]{64}", compact):
-        return True
     words = re.findall(r"[A-Za-z]+", visible)
     if len(words) in {12, 15, 18, 21, 24}:
         return True
     array = re.fullmatch(r"\[\s*\d{1,3}(?:\s*,\s*\d{1,3}){63}\s*\]", visible.strip())
-    if array:
-        numbers = [int(value) for value in re.findall(r"\d{1,3}", visible)]
-        if all(0 <= value <= 255 for value in numbers):
+    if array and all(
+        0 <= int(value) <= 255 for value in re.findall(r"\d{1,3}", visible)
+    ):
+        return True
+
+    # A key keeps working when a wrapper, a separator or an invisible mark is
+    # inserted, so each whitespace token is reduced to its hex and base58
+    # characters. A run of 64+ hex fails closed; a base58 run is scanned with
+    # sliding windows because a wrapper can shift the key inside the token.
+    # This catches key=, 0x, underscores, dashes, emoji, Thai/Cyrillic
+    # insertions and combining marks without requiring the whole token to be a
+    # clean key.
+    for token in re.split(r"\s+", visible):
+        if not token:
+            continue
+        hex_run = re.sub(r"[^0-9a-fA-F]", "", token)
+        if len(hex_run) >= 64:
             return True
-    compact_b58 = "".join(ch for ch in visible if not ch.isspace())
-    if 80 <= len(compact_b58) <= 100 and set(compact_b58) <= set(_B58_ALPHABET):
-        decoded = _b58decode(compact_b58)
-        if decoded is not None and len(decoded) == 64:
+        b58_run = re.sub(r"[^1-9A-HJ-NP-Za-km-z]", "", token)
+        if len(b58_run) < 64:
+            continue
+        if len(b58_run) > 300:
             return True
+        for length in range(64, min(100, len(b58_run)) + 1):
+            for start in range(len(b58_run) - length + 1):
+                decoded = _b58decode(b58_run[start : start + length])
+                if decoded is not None and len(decoded) == 64:
+                    return True
     return False
 
 
@@ -258,6 +281,7 @@ def web3_department_info() -> str:
                 "no deployment",
                 "no investment advice — flags are information",
             ],
+            "requires_human_review": True,
             "control_rule": (
                 "ทบทวนจากไฟล์ที่มนุษย์ยืนยัน · ไม่เซ็น · ไม่ส่ง · ไม่ต่อ RPC · "
                 "ไม่ถือกุญแจ · ทุกคำตอบต้องมีคนตรวจ"
@@ -707,6 +731,12 @@ def web3_review_log(decision: str, subject: str, note: str = "") -> str:
         note = str(note or "").strip()
         if not subject:
             raise Web3Error("missing_subject", "subject is required")
+        if len(subject) > MAX_SUBJECT:
+            raise Web3Error(
+                "subject_too_long", f"subject exceeds {MAX_SUBJECT} characters"
+            )
+        if len(note) > MAX_NOTE:
+            raise Web3Error("note_too_long", f"note exceeds {MAX_NOTE} characters")
         if _secret_like(subject) or _secret_like(note):
             # A secret pasted into a review field must not be echoed or stored.
             raise Web3Error(
@@ -718,8 +748,6 @@ def web3_review_log(decision: str, subject: str, note: str = "") -> str:
                 "invalid_decision",
                 f"decision must be one of: {', '.join(sorted(DECISIONS))}",
             )
-        if len(note) > MAX_NOTE:
-            raise Web3Error("note_too_long", f"note exceeds {MAX_NOTE} characters")
         record = {
             "ts": _now().isoformat(),
             "decision": decision,
@@ -750,6 +778,7 @@ def web3_review_log(decision: str, subject: str, note: str = "") -> str:
                 "record": record,
                 "total_reviews": len(rows) - 1,
                 "bad_lines": bad,
+                "requires_human_review": True,
             }
         )
     except Web3Error as exc:
