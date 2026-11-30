@@ -74,9 +74,25 @@ class UnifiedDbManager:
         """
 
     async def execute(self, sql: str, params: tuple = ()) -> aiosqlite.Cursor:
+        # Direct module use (tests, CLI) may reach here before the server
+        # lifespan ran; connect on demand instead of raising AttributeError.
+        if self._conn is None:
+            await self.init()
         async with self._conn.execute(sql, params) as cur:
             await self._conn.commit()
             return cur
+
+    async def fetch_all(self, sql: str, params: tuple = ()) -> list[aiosqlite.Row]:
+        """Read path for evidence/usage queries (no commit needed)."""
+
+        await self.init()
+        async with self._conn.execute(sql, params) as cur:
+            return list(await cur.fetchall())
+
+    async def fetch_one(self, sql: str, params: tuple = ()) -> aiosqlite.Row | None:
+        await self.init()
+        async with self._conn.execute(sql, params) as cur:
+            return await cur.fetchone()
 
     async def close(self) -> None:
         if self._conn is not None:
