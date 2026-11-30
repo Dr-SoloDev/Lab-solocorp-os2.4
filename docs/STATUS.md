@@ -1,7 +1,8 @@
-# SoloCorp OS — Current State (2026-11-29)
+# SoloCorp OS — Current State (2026-11-30)
 
 **Scope:** single source of truth for the facts that README, ARCHITECTURE, AGENTS and the PRD link to.
-**Snapshot:** docs branch based on `origin/main` at `c3a8988` (PR #55 merged).
+**Snapshot:** docs branch based on `origin/main` at `b6c896e` (PR #65 merged).
+**Runtime ops:** see §5 (brain loop pin, model-health cadence, retired worker cron).
 **Regenerate inventory:** `python3 scripts/report-doc-counts.py`
 
 ---
@@ -52,15 +53,27 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 - Degraded publication (NO-GO pending a D1 waiver + real degraded render).
 - Full MVP delivery; hosted multi-user service, billing, all departments, full autonomous worker pool.
 
-## 5. Verify
+## 5. Runtime ops (2026-11-30)
+
+| Ops | State | Where |
+|:--|:--|:--|
+| Brain loop target | dedicated worktree `~/.opencode/worktrees/brain-auto`, branch `brain/auto` | crontab `SOLOCORP_REPO` + `SOLOCORP_BRAIN_BRANCH=brain/auto` |
+| Brain → main | automated by `brain_merge` (2h, L4); conflict / rejected push / drift = FAIL | `loop_runner/loops/brain_merge.py` |
+| Model health (names) | every 5 min via watchdog; "cannot check" = FAIL (not OK) | `scripts/_watchdog_run.py` → `audit_models` |
+| Model health (real) | monthly real verification (5 LLM calls) | cron `0 9 1 * *` → `logs/model-health-verify.log` |
+| Agent worker cron | **disabled** (4,429 runs with 0 tasks vs 1 run with work); queue is served by `pipeline_executor` | re-enable by uncommenting the crontab line (backup: `~/.opencode/crontab-before-levelbc-20261130.txt`) |
+
+## 6. Verify
 
 ```bash
 python3 scripts/report-doc-counts.py
 python -m pytest tests/test_solocorp_app_runtime.py tests/test_solocorp_app_boundary.py tests/test_solocorp_app_ceo_loop.py -q
+python3 scripts/check-model-health.py              # name check (fast)
+python3 scripts/check-model-health.py --verify-all # real inference (5 calls)
 python -m solocorp_app --port 8766   # open http://127.0.0.1:8766/
 ```
 
-## 6. Related
+## 7. Related
 
 - Product direction / MVP scope: [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md)
 - Home design: [`docs/design/AXIS-HOME-DESIGN-v0.md`](design/AXIS-HOME-DESIGN-v0.md)
