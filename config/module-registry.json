@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": 2,
-    "total_modules": 8
+    "total_modules": 9
   },
   "solocorp": {
     "status": "enabled",
@@ -166,5 +166,25 @@
     ],
     "entry_repo": "internal",
     "description": "COO control layer: handoff policy/digest/inbox/ack/SLA/escalate. Rules are enforced by busd; this server carries no artifact bytes."
+  },
+  "cfo": {
+    "status": "enabled",
+    "transport": "stdio",
+    "command": [
+      ".venv/bin/python3",
+      "-m",
+      "axis_mcp.departments.cfo_mcp"
+    ],
+    "name": "CFO — finance",
+    "version": "0.1.0",
+    "capabilities": [
+      "tools"
+    ],
+    "dependencies": [],
+    "permissions": [
+      "public"
+    ],
+    "entry_repo": "internal",
+    "description": "CFO read-only finance: budget/spend advice/runway/subscriptions/LLM cost/monthly report from finance/, never moves money or stores credentials."
   }
 }

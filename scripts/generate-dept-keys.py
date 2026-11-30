@@ -31,6 +31,7 @@ ALL_AGENTS = [
     ("content-creator-sek", "content-creator", "Content Creator", "dept"),
     ("product-produck", "product", "Product", "dept"),
     ("legal-tulya", "legal", "Legal", "dept"),
+    ("cfo-meetoo", "cfo", "CFO — finance", "dept"),
 ]
 
 

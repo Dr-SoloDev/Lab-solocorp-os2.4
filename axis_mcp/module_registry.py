@@ -212,6 +212,21 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
             "Rules are enforced by busd; this server carries no artifact bytes."
         ),
     },
+    "cfo": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.cfo_mcp"],
+        "name": "CFO — finance",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "CFO read-only finance: budget/spend advice/runway/subscriptions/LLM "
+            "cost/monthly report from finance/, never moves money or stores credentials."
+        ),
+    },
     "departments": {
         "status": "enabled",
         "transport": "stdio",

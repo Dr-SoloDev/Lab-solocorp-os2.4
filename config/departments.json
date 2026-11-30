@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": 1,
-    "updated_at": "2026-11-30T10:00:00+00:00",
+    "updated_at": "2026-11-30T15:00:00+00:00",
     "principle": "1 MCP = 1 department. A unit is an operational department only if it owns an MCP module; profiles without an MCP are functions, planned work, or support layers.",
     "decided_by": "Owner (L5) + CEO — session 2026-11-30",
     "adr": "decisions/ADR-041-one-mcp-one-department.md",
@@ -70,18 +70,19 @@
         "04-orchestrator"
       ],
       "certification": "D1–D4 (2026-11-30)"
-    }
-  ],
-  "planned": [
+    },
     {
       "id": "cfo",
       "name": "CFO",
       "head": "meetoo",
-      "mcp": null,
+      "mcp": "cfo",
       "head_profile": "02-cfo",
-      "priority": 2,
-      "why": "เงิน/ต้นทุน/งบ"
-    },
+      "function_profiles": [],
+      "certification": "D1–D4 (2026-11-30)",
+      "scope": "งบ/รายจ่าย/subs/runway/LLM cost จาก finance contract — read-only, spend เป็นคำแนะนำ"
+    }
+  ],
+  "planned": [
     {
       "id": "cmo",
       "name": "CMO",

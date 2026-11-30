@@ -6,11 +6,26 @@
   },
   "cash_balance_usd": 0,
   "departments": {
-    "cto": { "monthly_usd": 0 },
-    "content-creator": { "monthly_usd": 0 },
-    "product": { "monthly_usd": 0 },
-    "legal": { "monthly_usd": 0 },
-    "coo": { "monthly_usd": 0 }
+    "cto": {
+      "monthly_usd": 0
+    },
+    "content-creator": {
+      "monthly_usd": 0
+    },
+    "product": {
+      "monthly_usd": 0
+    },
+    "legal": {
+      "monthly_usd": 0
+    },
+    "coo": {
+      "monthly_usd": 0
+    },
+    "cfo": {
+      "monthly_usd": 0
+    }
   },
-  "llm": { "daily_usd": 1.0 }
+  "llm": {
+    "daily_usd": 1.0
+  }
 }
