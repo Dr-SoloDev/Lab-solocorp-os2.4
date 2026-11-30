@@ -384,7 +384,11 @@ class TestGuard005:
         fail = [i for i in check_guard_005(data) if i["status"] == "FAIL"]
         warns = [i for i in check_guard_005(data) if i["status"] == "WARN"]
         assert fail == []
-        assert not any("90 days" in i["detail"] for i in warns)
+        # "90 days" also appears in the *overdue* warning ("90 days overdue (HIGH)"),
+        # so this asserted False on exactly 2026-11-30 (90 days after 2026-09-01)
+        # and passed on every neighbouring day. Match the created→review warning
+        # text instead of a substring that collides with the overdue one.
+        assert not any("max 90 days" in i["detail"] for i in warns)
 
     def test_fails_value_error_on_semantically_invalid_date(self):
         """A date string matching YYYY-MM-DD format but semantically invalid
