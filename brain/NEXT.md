@@ -7,8 +7,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`c5e570f`** (P1 + CTO real + department runtime + CTO D3/D4 merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `c5e570f` สะอาด · `brain/auto` @ `c5e570f`
+- `origin/main` = **`711bd7c`** (P1 + CTO D3/D4 + **org model 1 MCP = 1 แผนก** merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `711bd7c` สะอาด · `brain/auto` @ `711bd7c`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -74,6 +74,23 @@
 | หลักฐาน | `bus/evidence/2026-11-30/d4-cto/` (report 2 รอบ + logs 14 ไฟล์) |
 | PR | #72 (merged `c5e570f`) |
 
+
+### Org model ล็อกแล้ว — 1 MCP = 1 แผนก (2026-11-30)
+
+| งาน | หลักฐาน |
+|:--|:--|
+| Owner decision (L5) + ADR-041 | `decisions/ADR-041-one-mcp-one-department.md` |
+| **Single source of truth** | `config/departments.json` — 4 operational · 6 planned · 7 function ใต้ CTO · support layers · bridge มีวันหมดอายุ |
+| Guard กันตัวเลขเพี้ยน | `tests/test_departments_map.py` 8 tests (operational ต้องมี MCP · planned ห้ามมี · ห้าม module ที่ถูกยุบกลับมา · profile ครบ 21 · CTO ต้องถือ tech ครบ 7) |
+| ถอดของซ้ำ | `engineering` + `qa` ออกจาก registry (**9 → 7**) |
+| `departments` MCP | เปลี่ยนบทบาทเป็น org directory (read-only bridge, expires 2027-01-31) + รายงาน `classification` |
+| INDEX/STATUS | ชี้ที่แผนที่ ไม่นับ 21 เอง |
+| CI | PR #73 merged `711bd7c` · full suite **1599 passed, 1 skipped** |
+
+**Operational (4):** CTO (ครอบ architect/engineering/design/ui/qa/neteng/cybersec) · Content · Product · Legal
+**Planned (6):** COO · CFO · CMO · Sales · Support · Web3
+**คิวถัดไป:** COO MCP D1→D4 (ยังไม่เริ่ม — รอเริ่มงานรอบใหม่) · คลังกำลังพลสำหรับ planned dept: `/home/drsolodev/projects/agency-agents`
+
 ### P0 house-audit ปิดแล้ว (2026-11-30)
 
 | งาน | หลักฐาน |
@@ -104,8 +121,9 @@
 4. เฝ้าผลรอบแรกของ cron ใหม่: `brain_merge` (ทุก 2 ชม.) และ monthly verify (1 ธ.ค. 09:00)
 5. (optional) Model health chain ผ่านจริง 5/5; candidate 37 ตัวยังไม่เพิ่ม — เพิ่มเมื่อต้องการ
 6. (optional) model chain refresh — 37 candidates ยังไม่เพิ่ม; 5/5 ที่มีอยู่ผ่านจริง
-7. **`departments` MCP ยังไม่ผ่านด่านใด** — D2/D3 ของ server ที่ให้ 13 แผนก (ถัดไป: D1 → D2 → D3)
+7. **COO MCP** — คิวถัดไปตาม ADR-041 §D5 (D1 → D2 → D3 → D4) · ยังไม่เริ่ม
 8. **engineering_build_*** — ยังไม่ implement จริง (คืน `not_implemented` + route) — ต้องมีการตัดสินใจว่าจะสร้าง codegen หรือไม่
+9. **เก็บกวาด runtime labels** — `department_mcp` ยัง list 21 profile dirs (มี `classification` แล้ว) ให้เปลี่ยนเป็น org view เต็มรูปแบบในรอบถัดไป
 
 ### 🔁 หลัง restart MCP (2026-11-30)
 
@@ -122,7 +140,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น c5e570f หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 711bd7c หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
