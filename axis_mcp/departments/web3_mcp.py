@@ -152,11 +152,15 @@ def _chains(config: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 def _secret_like(text: str) -> bool:
     stripped = text.strip()
-    if re.fullmatch(r"[0-9a-fA-F]{64}", stripped):
+    if re.fullmatch(r"(?:0x)?[0-9a-fA-F]{64}", stripped):
         return True
     words = stripped.split()
     if len(words) in {12, 15, 18, 21, 24} and all(word.isalpha() for word in words):
         return True
+    if 80 <= len(stripped) <= 100 and set(stripped) <= set(_B58_ALPHABET):
+        decoded = _b58decode(stripped)
+        if decoded is not None and len(decoded) == 64:
+            return True
     lowered = stripped.lower()
     return any(
         lowered.startswith(prefix)
@@ -684,6 +688,12 @@ def web3_review_log(decision: str, subject: str, note: str = "") -> str:
         note = str(note or "").strip()
         if not subject:
             raise Web3Error("missing_subject", "subject is required")
+        if _secret_like(subject) or _secret_like(note):
+            # A secret pasted into a review field must not be echoed or stored.
+            raise Web3Error(
+                "secret_refused",
+                "subject or note looks like a private key or seed phrase — never paste it here",
+            )
         if decision not in DECISIONS:
             raise Web3Error(
                 "invalid_decision",

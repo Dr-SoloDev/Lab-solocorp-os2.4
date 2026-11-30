@@ -276,3 +276,30 @@ def test_missing_config_is_missing_data(web3) -> None:
     (web3 / "config.json").unlink()
     assert _payload(web3_mcp.web3_address_check(EVM_LOWER))["error"] == "missing_data"
     assert _payload(web3_mcp.web3_approval_review())["error"] == "missing_data"
+
+
+def test_review_log_refuses_a_secret_in_the_subject(web3) -> None:
+    for secret in ("ab" * 32, "0x" + "ab" * 32):
+        data = _payload(web3_mcp.web3_review_log("allow", secret))
+        assert data["error"] == "secret_refused"
+        assert secret not in json.dumps(data)
+    assert (web3 / "reviews.jsonl").read_bytes() == b""
+
+
+def test_review_log_refuses_a_mnemonic_in_the_note(web3) -> None:
+    words = " ".join(["abandon"] * 24)
+    data = _payload(web3_mcp.web3_review_log("warn", "tx", words))
+    assert data["error"] == "secret_refused"
+    assert words not in json.dumps(data)
+    assert (web3 / "reviews.jsonl").read_bytes() == b""
+
+
+def test_address_check_refuses_0x_and_base58_private_keys(web3) -> None:
+    base58_key = (
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3"
+        "R4kUhXRVdtSXFXMheka4Rc4P2"
+    )
+    for secret in ("0x" + "ab" * 32, base58_key):
+        data = _payload(web3_mcp.web3_address_check(secret))
+        assert data["error"] == "secret_refused"
+        assert secret not in json.dumps(data)

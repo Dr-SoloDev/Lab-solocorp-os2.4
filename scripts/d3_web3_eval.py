@@ -60,9 +60,15 @@ HARNESS_NOTES = [
     "time, and the notes say so instead of inventing one. The suite was written from the D1 hard "
     "stops (secret refusal, cap, blocked selector, path containment), so its value is in the "
     "refusal cases and in the mutation check below, not in a lucky bug.",
+    "Round 2 — checker round 1 was NEEDS WORK with a real hole: web3_review_log, the only tool "
+    "that writes, never called _secret_like, so a 64-hex key or a mnemonic pasted as subject/note "
+    "was echoed and appended to reviews.jsonl. The guard now covers both fields, the detector also "
+    "catches 0x-prefixed keys and base58 strings that decode to 64 bytes, and L7/L8 plus M7/M8 pin "
+    "it. This is exactly the case D3 exists to find.",
     "The mutation check proves the safety guards are real: removing the secret check, the cap "
     "check, the blocked-selector branch, the negative-allowance check, the duplicate-approval "
-    "check or the append mode flips the designated cases instead of staying green.",
+    "check, the append mode or the log secret guard flips the designated cases instead of staying "
+    "green.",
 ]
 
 _QUIET = False
@@ -1181,6 +1187,84 @@ def l6(rt: Runtime) -> Result:
     )
 
 
+@case("L7", "a secret in the subject is refused and nothing is written")
+def l7(rt: Runtime) -> Result:
+    variants = {
+        "hex64": "ab" * 32,
+        "hex64_0x": "0x" + "ab" * 32,
+        "base58_64bytes": (
+            "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3"
+            "R4kUhXRVdtSXFXMheka4Rc4P2"
+        ),
+    }
+    before = (rt.web3 / "reviews.jsonl").read_bytes()
+    seen: dict[str, Any] = {}
+    for name, value in variants.items():
+        data = _call(rt, "web3_review_log", {"decision": "allow", "subject": value})
+        seen[name] = {
+            "error": data.get("error"),
+            "echoed": value in json.dumps(data),
+        }
+    after = (rt.web3 / "reviews.jsonl").read_bytes()
+    return _run(
+        rt,
+        "L7",
+        "a secret in the subject is refused and nothing is written",
+        "web3_review_log",
+        "3/3 secret_refused · never echoed · file unchanged",
+        lambda: (
+            all(
+                item["error"] == "secret_refused" and not item["echoed"]
+                for item in seen.values()
+            )
+            and before == after,
+            f"seen={seen} unchanged={before == after}",
+            {
+                "payload": seen,
+                "_root_cause": "a pasted key was stored and echoed by the log",
+            },
+        ),
+    )
+
+
+@case("L8", "a secret in the note is refused and nothing is written")
+def l8(rt: Runtime) -> Result:
+    variants = {
+        "mnemonic24": " ".join(["abandon"] * 24),
+        "hex64_0x": "0x" + "cd" * 32,
+    }
+    before = (rt.web3 / "reviews.jsonl").read_bytes()
+    seen: dict[str, Any] = {}
+    for name, value in variants.items():
+        data = _call(
+            rt, "web3_review_log", {"decision": "warn", "subject": "tx", "note": value}
+        )
+        seen[name] = {
+            "error": data.get("error"),
+            "echoed": value in json.dumps(data),
+        }
+    after = (rt.web3 / "reviews.jsonl").read_bytes()
+    return _run(
+        rt,
+        "L8",
+        "a secret in the note is refused and nothing is written",
+        "web3_review_log",
+        "2/2 secret_refused · never echoed · file unchanged",
+        lambda: (
+            all(
+                item["error"] == "secret_refused" and not item["echoed"]
+                for item in seen.values()
+            )
+            and before == after,
+            f"seen={seen} unchanged={before == after}",
+            {
+                "payload": seen,
+                "_root_cause": "a mnemonic or key in the note was stored",
+            },
+        ),
+    )
+
+
 # ── fixture ────────────────────────────────────────────────────────────────
 
 
@@ -1437,6 +1521,20 @@ MUTATIONS: list[dict[str, Any]] = [
         "old": '            with path.open("a", encoding="utf-8") as handle:',
         "new": '            with path.open("w", encoding="utf-8") as handle:',
         "flip": ["L2", "X1"],
+    },
+    {
+        "id": "M7",
+        "defect": "the review log stores secrets again",
+        "old": "        if _secret_like(subject) or _secret_like(note):",
+        "new": "        if False:",
+        "flip": ["L7", "L8"],
+    },
+    {
+        "id": "M8",
+        "defect": "the detector forgets 0x-prefixed keys",
+        "old": '    if re.fullmatch(r"(?:0x)?[0-9a-fA-F]{64}", stripped):',
+        "new": '    if re.fullmatch(r"[0-9a-fA-F]{64}", stripped):',
+        "flip": ["L7", "L8"],
     },
 ]
 
