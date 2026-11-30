@@ -3,7 +3,111 @@
 > อัปเดตทุกครั้งก่อนเลิกงาน อ่านทุกครั้งตอนเริ่มงาน (`/bootstrap` แล้วเปิดไฟล์นี้)
 > กฎ: สั้น ตรงจุด มี commit hash + คำสั่งรันต่อเสมอ
 
-## สถานะล่าสุด (2026-11-19 ก่อน restart เครื่อง)
+## ✅ CURRENT STATE — 2026-11-30 (Phase 3/4 + rules/06 + Model health B/C ปิดครบ)
+
+**สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
+
+- `origin/main` = **`34599ee`** (P1 + CTO real + department runtime merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `34599ee` สะอาด · `brain/auto` @ `34599ee`
+- merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
+
+### ปิดแล้ว (2026-11-30)
+
+| งาน | หลักฐาน |
+|:--|:--|
+| **Phase 3** — `_BRAIN_DIRS` = `brain/`, `memory/`, `.claude/` | PR #64 · filter tests (bus/decisions ไม่ถูกเลือก) |
+| **Phase 4** — `brain_merge` (2h) + drift detector | PR #64 · 6 tests (ff/diverged/conflict/drift/wrong branch) · prod smoke `nothing to merge` |
+| **rules/06 §7** — automation success = exit code | PR #65 |
+| **Model health B** — verify จริง 5/5 + monthly cron | `--verify-all` 5/5 · cron `0 9 1 * *` → `logs/model-health-verify.log` |
+| **Model health C** — agent_worker cron ปิด | 4,429 รัน `processed 0` vs 1 รันมีงาน · queue served by pipeline_executor · backup `~/.opencode/crontab-before-levelbc-20261130.txt` |
+
+### ops ปัจจุบัน (2026-11-30)
+
+- brain loop → `~/.opencode/worktrees/brain-auto` (branch `brain/auto`) ผ่าน `SOLOCORP_REPO` + `SOLOCORP_BRAIN_BRANCH`
+- `brain_merge` (2h) merge `brain/auto` → `main` · conflict/rejected push/drift = **FAIL**
+- watchdog ตรวจชื่อโมเดลทุก 5 นาที · ตรวจจริงเดือนละครั้ง (วันที่ 1, 09:00)
+- `agent_worker` cron ปิด (เปิดคืน = uncomment บรรทัดใน crontab)
+- backups: `~/.opencode/crontab-backup-20261130.txt` (ก่อน pin) · `~/.opencode/crontab-before-levelbc-20261130.txt` (ก่อน B/C)
+
+
+### CTO MCP + Department runtime ปิดแล้ว (2026-11-30)
+
+| งาน | หลักฐาน |
+|:--|:--|
+| **CTO MCP เคยเป็น shell** — ไม่มีโค้ดไหนเขียน `tool_calls`/`build_artifacts`/`qa_evidence`; `qa_run_test` คืน "passed" โดยไม่รันอะไร; health hardcode | PR #69 |
+| recorder ครอบทุก tool → 1 แถว/ครั้ง (input/output/status/error) · `not_implemented` ไม่ถูกกลบ | `axis_mcp/cto/shared/recorder.py` · 3 tests |
+| `qa_run_test` รัน pytest จริงจาก allowlist `config/cto-qa-suites.json` + evidence sha256 + แถว `qa_evidence` | exit 0 · ไฟล์ตรง hash |
+| `architect_pipeline_define` persist + `architect_pipeline_get` | `central_bus/cto-pipelines.json` |
+| `engineering_build_*`/`code_review` = `not_implemented` (ไม่แกล้ง ok) · เพิ่ม `engineering_register_artifact` | 4 tests |
+| `unified_technical_health` probe DB + cache + usage — **fail ได้** | `checks: db/cache/modules` |
+| generic `departments` MCP — identity/roster/module/bus I/O ครบ 21 แผนก | `axis_mcp/departments/department_mcp.py` · `profile_data.py` |
+| registry 5 → 9 modules (+`departments`, `product`, `legal`, `cto`) · heartbeat 9/9 connected | `config/module-registry.json` |
+| `heartbeat()` ใช้ `portable_command()` → worktree ไม่มี `.venv` ไม่พังทั้งกระดาน | 9/9 connected |
+| หลักฐานรวม | `scripts/verify-runtime-proof.py` → departments 21/21 · cto 15/15 · PASS · evidence `bus/evidence/runtime-proof-20261130T063545Z.json` |
+| **ops gotcha:** `restart-mcp.sh --yes` แล้ว host ไม่ reconnect เอง | PR #70 · reconnect ด้วย `/api/experimental/mcp/<s>/connect?location[directory]=$PWD` |
+
+> ยังไม่ผ่าน: CTO = D2 (ไม่ใช่ D3) · `engineering_build_*` ไม่ implement จริง · Desktop session ต้อง reconnect หลัง restart MCP
+
+### P0 house-audit ปิดแล้ว (2026-11-30)
+
+| งาน | หลักฐาน |
+|:--|:--|
+| permission action `bash` → `shell` (36 กฎ) + ตัด `list`/`todowrite` | PR #67 · validator `permission-actions` 136 กฎ |
+| skill ที่โฆษณาได้: 15 ตัวเดิมไม่มี description | เพิ่มครบ · validator `skill-description` 22 skills · server log `skills rescanned` 20 ตัว |
+| CI config-lint warn-only → strict | `.github/workflows/ci.yml` |
+| พิสูจน์กฎจริง (session ใหม่ 2.4.3) | `echo` ผ่าน · `git branch -D` + `rm -rf` ถูก **permission rejected** |
+| ⚠️ session ที่เปิดอยู่ก่อนแก้ ยังใช้สิทธิ์ชุดเก่า | ต้องเปิดแชทใหม่/รีสตาร์ท service ถึงจะบังคับใช้ |
+
+
+### P1 house-audit ปิดแล้ว (2026-11-30)
+
+| งาน | หลักฐาน |
+|:--|:--|
+| `skills` config → V2 array (`.opencode/skills`, `skills/@axis`) | PR #68 |
+| ลบ ID ชน: `cto-deploy` / `cto-smoke-test` (validator allowlist ว่าง + fail ถ้ามี entry ค้าง) | PR #68 |
+| Skill ใหม่ 8 ตัว: permissions · snapshots · worktrees · references · plugins · context · attachments · cli | PR #68 · 25 manifests · 30 advertised |
+| Canonical skills 17 → 25 | README + `docs/STATUS.md` |
+| **Version alignment:** `~/.opencode/bin/opencode` → symlink `2.4.3` (Desktop bundle) | backup: `~/.opencode/bin/opencode-2.2.2.bak` · `opencode --version` = 2.4.3 |
+| Model health ยัง 5/5 บน 2.4.3 (395 models, candidates 37) | `scripts/check-model-health.py` |
+
+### ค้างต่อ (product — ไม่ใช่งานดีไซน์เดิม)
+
+1. Real Content module E2E + independent app-shell D3/D4 (`docs/STATUS.md §4`)
+2. CCP-01: รอ parent/student written approval + signed CLA
+3. Concat render proof + degraded publication (NO-GO จนมี waiver)
+4. เฝ้าผลรอบแรกของ cron ใหม่: `brain_merge` (ทุก 2 ชม.) และ monthly verify (1 ธ.ค. 09:00)
+5. (optional) Model health chain ผ่านจริง 5/5; candidate 37 ตัวยังไม่เพิ่ม — เพิ่มเมื่อต้องการ
+6. (optional) model chain refresh — 37 candidates ยังไม่เพิ่ม; 5/5 ที่มีอยู่ผ่านจริง
+7. **CTO D3** — ยังไม่มีตารางประเมิน ≥20 งานสำหรับ `cto` MCP (D2 = runtime proof แล้ว)
+8. **engineering_build_*** — ยังไม่ implement จริง (คืน `not_implemented` + route)
+
+### 🔁 หลัง restart MCP (2026-11-30)
+
+`bash scripts/restart-mcp.sh --yes` จะ kill generation แต่ **host ไม่ reconnect เอง** — ต้องสั่งต่อ:
+
+```bash
+D=$PWD
+for s in cto departments axis-status central-bus content-creator; do
+  opencode api post "/api/experimental/mcp/$s/connect?location[directory]=$D"
+done
+opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected ครบ
+```
+
+### เริ่มงานครั้งหน้า
+
+```bash
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 34599ee หรือใหม่กว่า
+crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
+```
+
+**ห้าม:** apply patch jsonc parity ตรง ๆ (`bus/evidence/misty-cabin-wip/`) · re-enable `agent_worker` โดยไม่เช็ก queue ก่อน
+
+---
+
+## 📚 ประวัติ (2026-11-19) — ห้ามใช้เป็นคำสั่ง
+
+> ⚠️ เนื้อหาด้านล่างคือสถานะ ณ 2026-11-19 · เลข commit เก่าหมดแล้ว · คำสั่งในส่วนนี้ใช้ไม่ได้กับปัจจุบัน — ใช้ส่วน PARKED ด้านบนเท่านั้น
+
 
 - `main` = `origin` = `canonical` = **`075f5b9`**
 - CI เขียวทั้งคู่ · validator **20/20** · full suite **1354 passed**
@@ -11,7 +115,7 @@
 - Stash ว่าง · worktree เหลือแค่ main/canonical/session ที่ใช้จริง
 - `brain/NEXT.md` ไฟล์นี้ + `pending_next` คือตัวจริง — session-log เก่าอย่าไปขุด
 
-## ⚠️ หลัง restart เครื่อง (ทำตามนี้ก่อนเริ่มงาน)
+### ⚠️ หลัง restart เครื่อง (2026-11-19)
 
 MCP processes ตายหมดตอนปิดเครื่อง — host จะ spawn ใหม่เอง แต่ต้องตรวจ:
 
@@ -25,7 +129,7 @@ python3 scripts/generate-specialist-manifest.py --check  # ต้อง up-to-da
 
 ถ้า `cto` ไม่ขึ้น: `bash scripts/restart-mcp.sh` (dry-run ก่อน) → `--yes` → `opencode mcp list` อีกรอบ
 
-## ทำเสร็จแล้ว (วันนี้)
+### ทำเสร็จแล้ว (2026-11-19)
 
 1. Preflight fix + test harness (`56555ac`, `4c137ed`)
 2. Specialist roster 20 heads + 67 roles + manifest generator (`f7dd40c`→`25bd8c1`, `f7c59fb`)
@@ -33,14 +137,14 @@ python3 scripts/generate-specialist-manifest.py --check  # ต้อง up-to-da
 4. CTO rollback สะอาด (`d12a050` + ADR-038) → re-apply กลับ (`4f0b557` + ADR-039)
 5. เคลียร์ค้างหมด: stash, patch, worktree เก่า, validator, naming (`01a40c3`, `a949834`)
 
-## ค้างอยู่ (ทำต่อรอบหน้า)
+### ค้างอยู่ ณ 2026-11-19 (ส่วนใหญ่ปิดแล้ว — ดู PARKED ด้านบน)
 
 - [ ] `misty-cabin` ถูกลบแล้ว แต่ jsonc parity (env + 5 servers) ยังเป็นแค่ patch ใน `bus/evidence/misty-cabin-wip/` — ถ้าจะทำ ค่อยเปิด issue ใหม่ อย่า apply ตรง
 - [ ] `brain/learnt.md` ใน canonical — auto-commit รายชั่วโมงเก็บเอง ไม่ต้องมือ
 - [ ] `/tmp/opencode/*.txt` — ของ session อื่น ไม่ใช่ของเรา
 - [ ] `02-coo` ผ่านแล้ว แต่ถ้า validator เพิ่มเกณฑ์ใหม่แล้วแดง ให้แก้ตาม pattern เดิม (ดู commit `a949834`)
 
-## เริ่มงานครั้งหน้า (3 ขั้น)
+### เริ่มงานครั้งหน้า ณ 2026-11-19 (ล้าสมัย)
 
 ```bash
 cd /data/projects/Lab-solocorp-os2.4
