@@ -48,7 +48,9 @@ gh pr view 60 && gh pr checks 60                               # PR #60 ยั�
 
 ---
 
-## สถานะล่าสุด (2026-11-19 ก่อน restart เครื่อง) — historical
+## 📚 ประวัติ (2026-11-19) — ห้ามใช้เป็นคำสั่ง
+
+> ⚠️ เนื้อหาด้านล่างคือสถานะ ณ 2026-11-19 · เลข commit เก่าหมดแล้ว · คำสั่งในส่วนนี้ใช้ไม่ได้กับปัจจุบัน — ใช้ส่วน PARKED ด้านบนเท่านั้น
 
 
 - `main` = `origin` = `canonical` = **`075f5b9`**
@@ -57,7 +59,7 @@ gh pr view 60 && gh pr checks 60                               # PR #60 ยั�
 - Stash ว่าง · worktree เหลือแค่ main/canonical/session ที่ใช้จริง
 - `brain/NEXT.md` ไฟล์นี้ + `pending_next` คือตัวจริง — session-log เก่าอย่าไปขุด
 
-## ⚠️ หลัง restart เครื่อง (ทำตามนี้ก่อนเริ่มงาน)
+### ⚠️ หลัง restart เครื่อง (2026-11-19)
 
 MCP processes ตายหมดตอนปิดเครื่อง — host จะ spawn ใหม่เอง แต่ต้องตรวจ:
 
@@ -71,7 +73,7 @@ python3 scripts/generate-specialist-manifest.py --check  # ต้อง up-to-da
 
 ถ้า `cto` ไม่ขึ้น: `bash scripts/restart-mcp.sh` (dry-run ก่อน) → `--yes` → `opencode mcp list` อีกรอบ
 
-## ทำเสร็จแล้ว (วันนี้)
+### ทำเสร็จแล้ว (2026-11-19)
 
 1. Preflight fix + test harness (`56555ac`, `4c137ed`)
 2. Specialist roster 20 heads + 67 roles + manifest generator (`f7dd40c`→`25bd8c1`, `f7c59fb`)
@@ -79,14 +81,14 @@ python3 scripts/generate-specialist-manifest.py --check  # ต้อง up-to-da
 4. CTO rollback สะอาด (`d12a050` + ADR-038) → re-apply กลับ (`4f0b557` + ADR-039)
 5. เคลียร์ค้างหมด: stash, patch, worktree เก่า, validator, naming (`01a40c3`, `a949834`)
 
-## ค้างอยู่ (ทำต่อรอบหน้า)
+### ค้างอยู่ ณ 2026-11-19 (ส่วนใหญ่ปิดแล้ว — ดู PARKED ด้านบน)
 
 - [ ] `misty-cabin` ถูกลบแล้ว แต่ jsonc parity (env + 5 servers) ยังเป็นแค่ patch ใน `bus/evidence/misty-cabin-wip/` — ถ้าจะทำ ค่อยเปิด issue ใหม่ อย่า apply ตรง
 - [ ] `brain/learnt.md` ใน canonical — auto-commit รายชั่วโมงเก็บเอง ไม่ต้องมือ
 - [ ] `/tmp/opencode/*.txt` — ของ session อื่น ไม่ใช่ของเรา
 - [ ] `02-coo` ผ่านแล้ว แต่ถ้า validator เพิ่มเกณฑ์ใหม่แล้วแดง ให้แก้ตาม pattern เดิม (ดู commit `a949834`)
 
-## เริ่มงานครั้งหน้า (3 ขั้น)
+### เริ่มงานครั้งหน้า ณ 2026-11-19 (ล้าสมัย)
 
 ```bash
 cd /data/projects/Lab-solocorp-os2.4
