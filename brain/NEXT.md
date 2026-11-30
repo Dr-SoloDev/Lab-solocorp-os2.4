@@ -3,49 +3,48 @@
 > อัปเดตทุกครั้งก่อนเลิกงาน อ่านทุกครั้งตอนเริ่มงาน (`/bootstrap` แล้วเปิดไฟล์นี้)
 > กฎ: สั้น ตรงจุด มี commit hash + คำสั่งรันต่อเสมอ
 
-## 🅿️ PARKED — 2026-11-30 (อัปเดตหลัง merge PR #60)
+## ✅ CURRENT STATE — 2026-11-30 (Phase 3/4 + rules/06 + Model health B/C ปิดครบ)
 
-**สถานะ: ไม่มีงานค้างกลางอากาศ** — ทุกอย่าง merge/commit/push แล้ว หรืออยู่ใน PR ที่รอ Owner
+**สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`69c1fef`** (PR #63 brain/auto → main merged · sync แล้ว)
-- worktree หลัก `/data/projects/Lab-solocorp-os2.4` = branch `chore/main-baseline` (merged `origin/main` แล้ว — ฐานเดียวกับ main)
-- `curious-nebula` = branch `main` @ **`69c1fef`** สะอาด (ff แล้ว) · `brain/auto` @ `69c1fef`
-- **brain loop ops pin แล้ว (2026-11-30):** worktree `~/.opencode/worktrees/brain-auto` (branch `brain/auto`) · cron env `SOLOCORP_REPO` + `SOLOCORP_BRAIN_BRANCH=brain/auto` · backup crontab: `~/.opencode/crontab-backup-20261130.txt`
-- merge แล้ววันนี้: PR #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #61 `82b0dcd` · #62 `10dfbd4` · **#60 `b954009`**
+- `origin/main` = **`c2ce7c1`**
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `c2ce7c1` สะอาด · `brain/auto` @ `c2ce7c1`
+- merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
-### รอ Owner ตัดสิน (ลำดับ)
+### ปิดแล้ว (2026-11-30)
 
-1. **merge `brain/auto` → `main` เป็นรอบ** — ✅ sync แล้วครั้งแรก (PR #63) · ครั้งต่อไปเมื่อ `brain/auto` นำ main (ตรวจ: `git -C ~/.opencode/worktrees/brain-auto log --oneline origin/main..HEAD`)
-2. **Phase 4** — merge loop (brain/auto → main อัตโนมัติ) + drift detector + alert
-3. **Phase 3** — ตัด `bus/` (747 tracked) + `decisions/` (36 tracked) ออกจาก `_BRAIN_DIRS`
-4. **กฎใหม่ `rules/06`** — "งานอัตโนมัติรายงานสำเร็จได้ต่อเมื่อมาจาก exit code + หลักฐาน"
-5. **Model health Level B** — chain 5 ตัวอัปเดตล่าสุด 2026-11-13 · candidate 37 ตัว (รวม `opencode-go/deepseek-v4.1-flash` ที่ session นี้ใช้) → refresh + `--verify-all` รายเดือน
-6. **Model health Level C** — `workers/` path idle (`processed 0 task(s)`) → จะเลิกใช้ไหม; ถ้าเลิก ปิด `agent_worker` cron + model check พร้อมกัน
+| งาน | หลักฐาน |
+|:--|:--|
+| **Phase 3** — `_BRAIN_DIRS` = `brain/`, `memory/`, `.claude/` | PR #64 · filter tests (bus/decisions ไม่ถูกเลือก) |
+| **Phase 4** — `brain_merge` (2h) + drift detector | PR #64 · 6 tests (ff/diverged/conflict/drift/wrong branch) · prod smoke `nothing to merge` |
+| **rules/06 §7** — automation success = exit code | PR #65 |
+| **Model health B** — verify จริง 5/5 + monthly cron | `--verify-all` 5/5 · cron `0 9 1 * *` → `logs/model-health-verify.log` |
+| **Model health C** — agent_worker cron ปิด | 4,429 รัน `processed 0` vs 1 รันมีงาน · queue served by pipeline_executor · backup `~/.opencode/crontab-before-levelbc-20261130.txt` |
 
-### ทำเสร็จแล้ววันนี้ (2026-11-30)
+### ops ปัจจุบัน (2026-11-30)
 
-- **PR #63 `69c1fef`** — sync `brain/auto` → main ครั้งแรก (operational note) · ทุก worktree ตรงกัน
-- **PR #60 `b954009` + ops** — brain loop ปฏิเสธ branch ผิด / push ล้มดัง · cron ผูก worktree `brain/auto` · E2E: commit `d837348` ขึ้น `origin/brain/auto` สำเร็จ
-- **PR #62 `10dfbd4`** — skill `@axis/platform/automations` (ทดสอบจริง 3 ตัว: fired · pause/resume · state · at→done · delete) + counts skills 16→17
-- **PR #61 `82b0dcd`** — model health เลิก fail-open: ตรวจไม่ได้ → `ok=False` + `[FAIL]` + `ceo_alerts` (เดิม `[OK] 5/5` ทั้งที่ไม่ได้ตรวจ) · `TimestampedWriter` → watchdog log มีวันที่ทุกบรรทัด
-- `tests/test_guard.py` date-flake (review_date ครบ 90 วันพอดี) แก้ใน PR #61
-- creator drafts 21 ไฟล์ (`bus/media/creator/dr-solodev/2026-11-30/`) committed เป็น content — gate **ไม่ผ่าน** ห้ามโพสต์
+- brain loop → `~/.opencode/worktrees/brain-auto` (branch `brain/auto`) ผ่าน `SOLOCORP_REPO` + `SOLOCORP_BRAIN_BRANCH`
+- `brain_merge` (2h) merge `brain/auto` → `main` · conflict/rejected push/drift = **FAIL**
+- watchdog ตรวจชื่อโมเดลทุก 5 นาที · ตรวจจริงเดือนละครั้ง (วันที่ 1, 09:00)
+- `agent_worker` cron ปิด (เปิดคืน = uncomment บรรทัดใน crontab)
+- backups: `~/.opencode/crontab-backup-20261130.txt` (ก่อน pin) · `~/.opencode/crontab-before-levelbc-20261130.txt` (ก่อน B/C)
 
-### หลักฐานที่เก็บไว้
+### ค้างต่อ (product — ไม่ใช่งานดีไซน์เดิม)
 
-- rescue patch `curious-nebula`: `~/.opencode/rescue/curious-nebula-staged-20261129.patch` (sha256 `64567d13…`) ✅
-- lock drift: PR #57 `84d510b` · PR #58 `c42675c`
-- model health before/after: PR #61 `82b0dcd` (อยู่ใน PR body)
-- scratch repo 4 เคสของ PR #60: ถูกลบแล้ว (tmp) — สร้างใหม่ได้จาก PR #60 body
+1. Real Content module E2E + independent app-shell D3/D4 (`docs/STATUS.md §4`)
+2. CCP-01: รอ parent/student written approval + signed CLA
+3. Concat render proof + degraded publication (NO-GO จนมี waiver)
+4. เฝ้าผลรอบแรกของ cron ใหม่: `brain_merge` (ทุก 2 ชม.) และ monthly verify (1 ธ.ค. 09:00)
+5. (optional) Model health chain ผ่านจริง 5/5; candidate 37 ตัวยังไม่เพิ่ม — เพิ่มเมื่อต้องการ
 
-### เริ่มงานครั้งหน้า (2 คำสั่ง)
+### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 69c1fef หรือใหม่กว่า
-gh pr view 60 && gh pr checks 60                               # PR #60 ยังเปิดอยู่ไหม
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น c2ce7c1 หรือใหม่กว่า
+crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
-**ห้าม:** merge PR #60 ก่อนตัดสินข้อ 2 · apply patch jsonc parity ตรง ๆ (`bus/evidence/misty-cabin-wip/`)
+**ห้าม:** apply patch jsonc parity ตรง ๆ (`bus/evidence/misty-cabin-wip/`) · re-enable `agent_worker` โดยไม่เช็ก queue ก่อน
 
 ---
 
