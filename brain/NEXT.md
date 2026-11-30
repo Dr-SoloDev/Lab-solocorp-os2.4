@@ -17,8 +17,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`9b11f35`** (Sales D1/D2 + **Sellbird analysis** merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `9b11f35` สะอาด · `brain/auto` @ `9b11f35`
+- `origin/main` = **`8441340`** (Sales D1/D2 + Sellbird analysis + **clean-room patterns** merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `8441340` สะอาด · `brain/auto` @ `8441340`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -146,8 +146,13 @@ live test: dept ส่งเอง 200 · ปลอมเป็น cto 403 · �
 · **license = AGPL-3.0-only** (MIT เฉพาะ Harvey ≤0.3.x) → ห้าม copy โค้ด
 · เก็บเป็น benchmark; borrow 3 patterns ใน Sales D3: `email_status` · `sales_pre_send_check` (advisory) · `sales_signals`
 
-**ถัดไป:** **Sales D3** (≥20 เคส + 3 patterns) → D4 → wiring/operational
-· CMO ยังเป็นคิวถัดไปหลัง Sales ปิด (หรือสลับได้ตาม Owner)
+**Sales patterns ปิดแล้ว (PR #90):** `email_status` · `sales_pre_send_check` (advisory, send:false) · `sales_signals`
+· harness **16/16** · tests **19** · full suite **1674** · ไม่มีโค้ด upstream (clean-room)
+
+**⚠️ Process:** PR หลายตัว merge ก่อน CI รายงานผล (ไม่มี required check)
+→ ควรเปิด branch protection ที่ require `Tests + Coverage Gate` + `Config Lint` (ต้อง Owner สั่ง)
+
+**ถัดไป:** **Sales D3** (≥20 เคส) → D4 → wiring/operational
 
 **SOL experiment trigger:** ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน
 
@@ -216,7 +221,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 9b11f35 หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 8441340 หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
