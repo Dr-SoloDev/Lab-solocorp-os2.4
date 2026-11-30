@@ -465,3 +465,9 @@
 
 ### 📌 Pending
 - worktree หลัก (`feat/axis-status-c1`) และ `curious-nebula` (`main`) ยังอยู่หลัง `origin/main = c42675c` — sync เมื่อ tree สะอาด
+
+## Session 2026-11-30 — brain loop pin (ops)
+
+- PR #60 merged (`b954009`): `brain_auto_commit` ปฏิเสธ branch ที่ไม่ตรง `SOLOCORP_BRAIN_BRANCH`, push ระบุ `HEAD:refs/heads/<declared>`, และล้มดังเมื่อ push ไม่ผ่าน
+- ops: cron รันด้วย `SOLOCORP_REPO=~/.opencode/worktrees/brain-auto` + `SOLOCORP_BRAIN_BRANCH=brain/auto` → ไม่ผูกกับ branch ที่คนอื่น checkout อยู่
+- brain commits ลง `brain/auto` แล้ว merge → `main` เป็นรอบ (Phase 4 จะ automate ตัว merge)
