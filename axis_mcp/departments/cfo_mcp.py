@@ -66,6 +66,17 @@ def _ledger_path() -> Path:
 
 
 def _now() -> datetime:
+    """Current time, with a test-only override so a D3 run is date-stable.
+
+    ``SOLOCORP_FINANCE_NOW`` is never set in production; the harness pins it to
+    a fixed instant so month boundaries cannot change the expected numbers.
+    """
+
+    override = os.environ.get("SOLOCORP_FINANCE_NOW")
+    if override:
+        parsed = _parse_ts(override)
+        if parsed is not None:
+            return parsed
     return datetime.now(timezone.utc)
 
 
@@ -457,11 +468,11 @@ def cfo_runway(months: int = 3) -> str:
             if not isinstance(row, dict):
                 continue
             amount = _usd(row.get("amount_usd"))
-            subs_monthly += (
-                amount
-                if str(row.get("cycle", "monthly")).lower() == "monthly"
-                else amount / 12
-            )
+            cycle = str(row.get("cycle") or "monthly").lower()
+            # Monthly and unknown cycles count at face value; only a declared
+            # yearly cycle is normalised. cfo_subscriptions flags the unknown
+            # ones; runway must not quietly divide them by 12 (D3 finding).
+            subs_monthly += amount / 12 if cycle == "yearly" else amount
         subs_monthly = round(subs_monthly, 2)
 
         llm_rows, _ = _llm_entries()

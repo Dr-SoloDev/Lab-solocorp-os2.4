@@ -1,0 +1,27 @@
+[PASS] B1 budget status reports the seeded numbers: budget=100.0 spent=30.0 left=70.0 state=ok
+[PASS] B2 all departments plus the month's LLM cost and bad lines: depts=3 llm=1.5 bad=1
+[PASS] B3 a zero budget is reported as no_budget, not ok: state=no_budget burn=None
+[PASS] B4 an unknown department is refused: error=unknown_department
+[PASS] B5 a missing budget file is missing_data: error=missing_data
+[PASS] B6 a corrupt budget file is invalid_data: error=invalid_data
+[PASS] S1 a spend within budget is approved with the numbers: decision=approve after=20.0
+[PASS] S2 a spend over budget is vetoed: veto/budget_exceeded
+[PASS] S3 a zero budget vetoes with no_budget_allocated: reason=no_budget_allocated
+[PASS] S4 zero and negative amounts are refused: zero=invalid_amount neg=invalid_amount
+[PASS] S5 a missing category is refused: error=missing_category
+[PASS] S6 a spend from an unknown department is refused: error=unknown_department
+[PASS] L1 the LLM window excludes old entries: cost=0.5 failures=0 bad=1
+[PASS] L2 thirty days includes the recent failure: cost=1.5 top=[{'agent': 'cto', 'calls': 1, 'cost_usd': 1.0}, {'agent': 'coo-kit', 'calls': 1, 'cost_usd': 0.5}]
+[PASS] L3 ninety days includes the old failed entry: cost=6.5 failures=1
+[PASS] U1 subscriptions normalise cycles and flag duplicates: count=4 monthly=45.0 dupes=['A']
+[PASS] U2 an unknown billing cycle is flagged and treated monthly: unknown=['weekly'] monthly=45.0
+[PASS] U3 a missing subscriptions file is missing_data: error=missing_data
+[PASS] R1 runway combines expenses, subscriptions and LLM: burn=67.17 runway=8.9
+[PASS] R2 zero cash is insufficient_data, not a fake runway: status=insufficient_data
+[PASS] R3 the months argument is clamped to 1..24: low=1 high=24
+[PASS] M1 the monthly report totals match the ledger: totals={'budget_usd': 200.0, 'spent_usd': 50.0, 'variance_usd': 150.0}
+[PASS] M2 a past month reports only its own expenses: spent=10.0 variance=190.0
+[PASS] M3 zero budgets produce a note, not invented numbers: budget=0.0 notes=['budgets are zero until the Owner sets them']
+[PASS] X1 the finance files are not modified by any call (read-only): files=4 unchanged=True
+
+result: PASS

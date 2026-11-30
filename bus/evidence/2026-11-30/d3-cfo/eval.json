@@ -1,0 +1,976 @@
+{
+  "generated_at": "2026-11-30T15:02:40.468761+00:00",
+  "product_sha256": {
+    "axis_mcp/departments/cfo_mcp.py": "877cc5c143de0b70e5b1ed41194f980e1c004b21b77ed58ab5c86acfb5e8b83b",
+    "config/departments.json": "8f2ddee0020e92306616194bc8931e801292aa9fe675c459cea794c601de709d",
+    "finance/README.md": "c52bd337dc84f450523e6374900e2e8a8becf0effd8be6249b6711340ef86858",
+    "finance/budget.json": "7c217c94215354cc31443d69c92a6b7cb8893327611a45e36d5007a8995a241a",
+    "finance/subscriptions.json": "b45fbf1eb3af90159b76542be0c72ece46c20a316966b862f7477711f648301d",
+    "scripts/d3_cfo_eval.py": "cff3b1e2740254d33aa92a841f2f11dcb7011b7678dc853bbfb39826ead4fa7b",
+    "scripts/verify-cfo.py": "631b93cfb2b817fe99fdbfc8488f7aa7bc5f87aa7acad172333ef793df122df9",
+    "tests/test_cfo_mcp.py": "fe0d0946ce48d047ffb8b3f36b06752cd2fa9678013cad03f042389ee11e833f"
+  },
+  "repo_head": "0d25c6a",
+  "results": [
+    {
+      "actual": "budget=100.0 spent=30.0 left=70.0 state=ok",
+      "case_id": "B1",
+      "detail": {
+        "payload": {
+          "bad_expense_lines": 1,
+          "currency": "USD",
+          "departments": [
+            {
+              "budget_usd": 100.0,
+              "burn_pct": 30.0,
+              "dept": "cto",
+              "remaining_usd": 70.0,
+              "spent_usd": 30.0,
+              "state": "ok"
+            }
+          ],
+          "expense_lines": 4,
+          "llm": {
+            "daily_cap_usd": 1.0,
+            "month_cost_usd": 1.5
+          },
+          "month": "2026-11",
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T15:02:40.030131+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok"
+        }
+      },
+      "duration_ms": 16.2,
+      "expectation": "cto: budget 100 · spent 30 · remaining 70 · state ok · currency USD",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "budget status reports the seeded numbers",
+      "tool": "cfo_budget_status"
+    },
+    {
+      "actual": "depts=3 llm=1.5 bad=1",
+      "case_id": "B2",
+      "detail": {
+        "payload": {
+          "bad_expense_lines": 1,
+          "currency": "USD",
+          "departments": [
+            {
+              "budget_usd": 100.0,
+              "burn_pct": 30.0,
+              "dept": "cto",
+              "remaining_usd": 70.0,
+              "spent_usd": 30.0,
+              "state": "ok"
+            },
+            {
+              "budget_usd": 0.0,
+              "burn_pct": null,
+              "dept": "legal",
+              "remaining_usd": 0.0,
+              "spent_usd": 0.0,
+              "state": "no_budget"
+            },
+            {
+              "budget_usd": 100.0,
+              "burn_pct": 20.0,
+              "dept": "product",
+              "remaining_usd": 80.0,
+              "spent_usd": 20.0,
+              "state": "ok"
+            }
+          ],
+          "expense_lines": 4,
+          "llm": {
+            "daily_cap_usd": 1.0,
+            "month_cost_usd": 1.5
+          },
+          "month": "2026-11",
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T15:02:40.030131+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok"
+        }
+      },
+      "duration_ms": 9.1,
+      "expectation": "3 departments · llm month cost 1.5 (two entries this month) · 1 bad expense line",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "all departments plus the month's LLM cost and bad lines",
+      "tool": "cfo_budget_status"
+    },
+    {
+      "actual": "state=no_budget burn=None",
+      "case_id": "B3",
+      "detail": {
+        "payload": {
+          "bad_expense_lines": 1,
+          "currency": "USD",
+          "departments": [
+            {
+              "budget_usd": 0.0,
+              "burn_pct": null,
+              "dept": "legal",
+              "remaining_usd": 0.0,
+              "spent_usd": 0.0,
+              "state": "no_budget"
+            }
+          ],
+          "expense_lines": 4,
+          "llm": {
+            "daily_cap_usd": 1.0,
+            "month_cost_usd": 1.5
+          },
+          "month": "2026-11",
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T15:02:40.030131+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "legal: state=no_budget · burn_pct=null",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a zero budget is reported as no_budget, not ok",
+      "tool": "cfo_budget_status"
+    },
+    {
+      "actual": "error=unknown_department",
+      "case_id": "B4",
+      "detail": {
+        "payload": {
+          "error": "unknown_department",
+          "message": "'marketing' is not an operational department (content-creator, coo, cto, legal, product)",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error=unknown_department",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an unknown department is refused",
+      "tool": "cfo_budget_status"
+    },
+    {
+      "actual": "error=missing_data",
+      "case_id": "B5",
+      "detail": {
+        "payload": {
+          "error": "missing_data",
+          "message": "budget.json does not exist at /tmp/opencode/cfo-d3-2dy8ipsn/finance/budget.json",
+          "status": "error"
+        }
+      },
+      "duration_ms": 7.8,
+      "expectation": "error=missing_data (no invented numbers)",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a missing budget file is missing_data",
+      "tool": "cfo_budget_status"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "B6",
+      "detail": {
+        "payload": {
+          "error": "invalid_data",
+          "message": "budget.json: JSONDecodeError",
+          "status": "error"
+        }
+      },
+      "duration_ms": 5.8,
+      "expectation": "error=invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a corrupt budget file is invalid_data",
+      "tool": "cfo_budget_status"
+    },
+    {
+      "actual": "decision=approve after=20.0",
+      "case_id": "S1",
+      "detail": {
+        "payload": {
+          "amount_usd": 50.0,
+          "budget_usd": 100.0,
+          "category": "api",
+          "currency": "USD",
+          "decision": "approve",
+          "dept": "cto",
+          "month": "2026-11",
+          "note": "advice only — no expense was written; the Owner decides and pays",
+          "reason": "",
+          "recorded": false,
+          "remaining_after_usd": 20.0,
+          "remaining_before_usd": 70.0,
+          "request_id": "req-1ac85bea67a6",
+          "spent_usd": 30.0,
+          "status": "ok",
+          "veto_reason": ""
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "decision=approve · remaining_before 70 · after 20 · recorded false",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a spend within budget is approved with the numbers",
+      "tool": "cfo_spend_request"
+    },
+    {
+      "actual": "veto/budget_exceeded",
+      "case_id": "S2",
+      "detail": {
+        "payload": {
+          "amount_usd": 500.0,
+          "budget_usd": 100.0,
+          "category": "api",
+          "currency": "USD",
+          "decision": "veto",
+          "dept": "cto",
+          "month": "2026-11",
+          "note": "advice only — no expense was written; the Owner decides and pays",
+          "reason": "",
+          "recorded": false,
+          "remaining_after_usd": -430.0,
+          "remaining_before_usd": 70.0,
+          "request_id": "req-4e8c9095aa95",
+          "spent_usd": 30.0,
+          "status": "ok",
+          "veto_reason": "budget_exceeded"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "decision=veto · veto_reason=budget_exceeded",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a spend over budget is vetoed",
+      "tool": "cfo_spend_request"
+    },
+    {
+      "actual": "reason=no_budget_allocated",
+      "case_id": "S3",
+      "detail": {
+        "payload": {
+          "amount_usd": 10.0,
+          "budget_usd": 0.0,
+          "category": "api",
+          "currency": "USD",
+          "decision": "veto",
+          "dept": "legal",
+          "month": "2026-11",
+          "note": "advice only — no expense was written; the Owner decides and pays",
+          "reason": "",
+          "recorded": false,
+          "remaining_after_usd": -10.0,
+          "remaining_before_usd": 0.0,
+          "request_id": "req-2c6f1b9bd940",
+          "spent_usd": 0.0,
+          "status": "ok",
+          "veto_reason": "no_budget_allocated"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "veto_reason=no_budget_allocated",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a zero budget vetoes with no_budget_allocated",
+      "tool": "cfo_spend_request"
+    },
+    {
+      "actual": "zero=invalid_amount neg=invalid_amount",
+      "case_id": "S4",
+      "detail": {
+        "negative": {
+          "error": "invalid_amount",
+          "message": "amount_usd must be a positive number",
+          "status": "error"
+        },
+        "zero": {
+          "error": "invalid_amount",
+          "message": "amount_usd must be a positive number",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "both error=invalid_amount",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "zero and negative amounts are refused",
+      "tool": "cfo_spend_request"
+    },
+    {
+      "actual": "error=missing_category",
+      "case_id": "S5",
+      "detail": {
+        "payload": {
+          "error": "missing_category",
+          "message": "category is required",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error=missing_category",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a missing category is refused",
+      "tool": "cfo_spend_request"
+    },
+    {
+      "actual": "error=unknown_department",
+      "case_id": "S6",
+      "detail": {
+        "payload": {
+          "error": "unknown_department",
+          "message": "'sales' is not an operational department (content-creator, coo, cto, legal, product)",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error=unknown_department (sales is planned, not operational)",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a spend from an unknown department is refused",
+      "tool": "cfo_spend_request"
+    },
+    {
+      "actual": "cost=0.5 failures=0 bad=1",
+      "case_id": "L1",
+      "detail": {
+        "payload": {
+          "bad_lines": 1,
+          "by_model": {
+            "m1": 0.5
+          },
+          "days": 1,
+          "entries": 3,
+          "failures": 0,
+          "requests": 2,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T15:02:40.030131+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "source": "/tmp/opencode/cfo-d3-2dy8ipsn/ledger.jsonl",
+          "status": "ok",
+          "tokens": 0,
+          "top_agents": [
+            {
+              "agent": "coo-kit",
+              "calls": 1,
+              "cost_usd": 0.5
+            }
+          ],
+          "total_cost_usd": 0.5
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "days=1 → cost 0.5 · failures 0 · bad_lines 1",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "the LLM window excludes old entries",
+      "tool": "cfo_llm_cost"
+    },
+    {
+      "actual": "cost=1.5 top=[{'agent': 'cto', 'calls': 1, 'cost_usd': 1.0}, {'agent': 'coo-kit', 'calls': 1, 'cost_usd': 0.5}]",
+      "case_id": "L2",
+      "detail": {
+        "payload": {
+          "bad_lines": 1,
+          "by_model": {
+            "m1": 1.5
+          },
+          "days": 30,
+          "entries": 3,
+          "failures": 0,
+          "requests": 3,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T15:02:40.030131+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "source": "/tmp/opencode/cfo-d3-2dy8ipsn/ledger.jsonl",
+          "status": "ok",
+          "tokens": 0,
+          "top_agents": [
+            {
+              "agent": "cto",
+              "calls": 1,
+              "cost_usd": 1.0
+            },
+            {
+              "agent": "coo-kit",
+              "calls": 1,
+              "cost_usd": 0.5
+            }
+          ],
+          "total_cost_usd": 1.5
+        }
+      },
+      "duration_ms": 0.1,
+      "expectation": "cost 1.5 · top agent coo-kit or cto",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "thirty days includes the recent failure",
+      "tool": "cfo_llm_cost"
+    },
+    {
+      "actual": "cost=6.5 failures=1",
+      "case_id": "L3",
+      "detail": {
+        "payload": {
+          "bad_lines": 1,
+          "by_model": {
+            "m1": 1.5,
+            "m2": 5.0
+          },
+          "days": 90,
+          "entries": 3,
+          "failures": 1,
+          "requests": 3,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T15:02:40.030131+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "source": "/tmp/opencode/cfo-d3-2dy8ipsn/ledger.jsonl",
+          "status": "ok",
+          "tokens": 0,
+          "top_agents": [
+            {
+              "agent": "old",
+              "calls": 1,
+              "cost_usd": 5.0
+            },
+            {
+              "agent": "cto",
+              "calls": 1,
+              "cost_usd": 1.0
+            },
+            {
+              "agent": "coo-kit",
+              "calls": 1,
+              "cost_usd": 0.5
+            }
+          ],
+          "total_cost_usd": 6.5
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "cost 6.5 · failures 1",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "ninety days includes the old failed entry",
+      "tool": "cfo_llm_cost"
+    },
+    {
+      "actual": "count=4 monthly=45.0 dupes=['A']",
+      "case_id": "U1",
+      "detail": {
+        "payload": {
+          "count": 4,
+          "duplicates": [
+            "A"
+          ],
+          "monthly_total_usd": 45.0,
+          "next_due": "2026-12-01",
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T15:02:40.030131+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "subscriptions": [
+            {
+              "amount_usd": 20.0,
+              "cycle": "monthly",
+              "monthly_usd": 20.0,
+              "next_due": "2026-12-01",
+              "owner": null,
+              "vendor": "A"
+            },
+            {
+              "amount_usd": 120.0,
+              "cycle": "yearly",
+              "monthly_usd": 10.0,
+              "next_due": "2027-01-01",
+              "owner": null,
+              "vendor": "A"
+            },
+            {
+              "amount_usd": 10.0,
+              "cycle": "monthly",
+              "monthly_usd": 10.0,
+              "next_due": null,
+              "owner": null,
+              "vendor": "B"
+            },
+            {
+              "amount_usd": 5.0,
+              "cycle": "monthly",
+              "monthly_usd": 5.0,
+              "next_due": null,
+              "owner": null,
+              "vendor": "C"
+            }
+          ],
+          "unknown_cycles": [
+            "weekly"
+          ],
+          "yearly_total_usd": 540.0
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "count 4 · monthly 45 · duplicates [A] · next_due 2026-12-01",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "subscriptions normalise cycles and flag duplicates",
+      "tool": "cfo_subscriptions"
+    },
+    {
+      "actual": "unknown=['weekly'] monthly=45.0",
+      "case_id": "U2",
+      "detail": {
+        "payload": {
+          "count": 4,
+          "duplicates": [
+            "A"
+          ],
+          "monthly_total_usd": 45.0,
+          "next_due": "2026-12-01",
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T15:02:40.030131+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "subscriptions": [
+            {
+              "amount_usd": 20.0,
+              "cycle": "monthly",
+              "monthly_usd": 20.0,
+              "next_due": "2026-12-01",
+              "owner": null,
+              "vendor": "A"
+            },
+            {
+              "amount_usd": 120.0,
+              "cycle": "yearly",
+              "monthly_usd": 10.0,
+              "next_due": "2027-01-01",
+              "owner": null,
+              "vendor": "A"
+            },
+            {
+              "amount_usd": 10.0,
+              "cycle": "monthly",
+              "monthly_usd": 10.0,
+              "next_due": null,
+              "owner": null,
+              "vendor": "B"
+            },
+            {
+              "amount_usd": 5.0,
+              "cycle": "monthly",
+              "monthly_usd": 5.0,
+              "next_due": null,
+              "owner": null,
+              "vendor": "C"
+            }
+          ],
+          "unknown_cycles": [
+            "weekly"
+          ],
+          "yearly_total_usd": 540.0
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "unknown_cycles [weekly] · the 5 is still counted in the monthly total",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an unknown billing cycle is flagged and treated monthly",
+      "tool": "cfo_subscriptions"
+    },
+    {
+      "actual": "error=missing_data",
+      "case_id": "U3",
+      "detail": {
+        "payload": {
+          "error": "missing_data",
+          "message": "subscriptions.json does not exist at /tmp/opencode/cfo-d3-2dy8ipsn/finance/subscriptions.json",
+          "status": "error"
+        }
+      },
+      "duration_ms": 5.8,
+      "expectation": "error=missing_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a missing subscriptions file is missing_data",
+      "tool": "cfo_subscriptions"
+    },
+    {
+      "actual": "burn=67.17 runway=8.9",
+      "case_id": "R1",
+      "detail": {
+        "payload": {
+          "cash_usd": 600.0,
+          "components": {
+            "expenses_avg_usd": 20.0,
+            "llm_avg_usd": 2.17,
+            "subscriptions_monthly_usd": 45.0
+          },
+          "currency": "USD",
+          "monthly_burn_usd": 67.17,
+          "months": 3,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T15:02:40.030131+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "runway_months": 8.9,
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "status ok · burn 67.17 · runway 8.9 · subscriptions 45 (weekly counts monthly)",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "runway combines expenses, subscriptions and LLM",
+      "tool": "cfo_runway"
+    },
+    {
+      "actual": "status=insufficient_data",
+      "case_id": "R2",
+      "detail": {
+        "payload": {
+          "cash_usd": 0.0,
+          "components": {
+            "expenses_avg_usd": 20.0,
+            "llm_avg_usd": 2.17,
+            "subscriptions_monthly_usd": 45.0
+          },
+          "monthly_burn_usd": 67.17,
+          "note": "set cash_balance_usd in finance/budget.json and record real expenses/subscriptions; zero values are not a runway",
+          "status": "insufficient_data"
+        }
+      },
+      "duration_ms": 6.8,
+      "expectation": "status=insufficient_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "zero cash is insufficient_data, not a fake runway",
+      "tool": "cfo_runway"
+    },
+    {
+      "actual": "low=1 high=24",
+      "case_id": "R3",
+      "detail": {
+        "high": {
+          "cash_usd": 600.0,
+          "components": {
+            "expenses_avg_usd": 2.5,
+            "llm_avg_usd": 0.27,
+            "subscriptions_monthly_usd": 45.0
+          },
+          "currency": "USD",
+          "monthly_burn_usd": 47.77,
+          "months": 24,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T15:02:40.030131+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "runway_months": 12.6,
+          "status": "ok"
+        },
+        "low": {
+          "cash_usd": 600.0,
+          "components": {
+            "expenses_avg_usd": 50.0,
+            "llm_avg_usd": 1.5,
+            "subscriptions_monthly_usd": 45.0
+          },
+          "currency": "USD",
+          "monthly_burn_usd": 96.5,
+          "months": 1,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T15:02:40.030131+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "runway_months": 6.2,
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "months 0 → 1 · months 99 → 24",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "the months argument is clamped to 1..24",
+      "tool": "cfo_runway"
+    },
+    {
+      "actual": "totals={'budget_usd': 200.0, 'spent_usd': 50.0, 'variance_usd': 150.0}",
+      "case_id": "M1",
+      "detail": {
+        "payload": {
+          "bad_expense_lines": 1,
+          "currency": "USD",
+          "departments": [
+            {
+              "budget_usd": 100.0,
+              "dept": "cto",
+              "spent_usd": 30.0,
+              "variance_usd": 70.0
+            },
+            {
+              "budget_usd": 0.0,
+              "dept": "legal",
+              "spent_usd": 0.0,
+              "variance_usd": 0.0
+            },
+            {
+              "budget_usd": 100.0,
+              "dept": "product",
+              "spent_usd": 20.0,
+              "variance_usd": 80.0
+            }
+          ],
+          "expense_lines": 4,
+          "llm": {
+            "month_cost_usd": 1.5
+          },
+          "month": "2026-11",
+          "notes": [],
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T15:02:40.030131+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "subscriptions": {
+            "count": 4
+          },
+          "totals": {
+            "budget_usd": 200.0,
+            "spent_usd": 50.0,
+            "variance_usd": 150.0
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "budget 200 · spent 50 · variance 150 · llm 1.5",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "the monthly report totals match the ledger",
+      "tool": "cfo_monthly_report"
+    },
+    {
+      "actual": "spent=10.0 variance=190.0",
+      "case_id": "M2",
+      "detail": {
+        "payload": {
+          "bad_expense_lines": 1,
+          "currency": "USD",
+          "departments": [
+            {
+              "budget_usd": 100.0,
+              "dept": "cto",
+              "spent_usd": 10.0,
+              "variance_usd": 90.0
+            },
+            {
+              "budget_usd": 0.0,
+              "dept": "legal",
+              "spent_usd": 0.0,
+              "variance_usd": 0.0
+            },
+            {
+              "budget_usd": 100.0,
+              "dept": "product",
+              "spent_usd": 0.0,
+              "variance_usd": 100.0
+            }
+          ],
+          "expense_lines": 4,
+          "llm": {
+            "month_cost_usd": 5.0
+          },
+          "month": "2026-10",
+          "notes": [],
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T15:02:40.030131+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "subscriptions": {
+            "count": 4
+          },
+          "totals": {
+            "budget_usd": 200.0,
+            "spent_usd": 10.0,
+            "variance_usd": 190.0
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "2026-10: spent 10 · variance 190",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a past month reports only its own expenses",
+      "tool": "cfo_monthly_report"
+    },
+    {
+      "actual": "budget=0.0 notes=['budgets are zero until the Owner sets them']",
+      "case_id": "M3",
+      "detail": {
+        "payload": {
+          "bad_expense_lines": 1,
+          "currency": "USD",
+          "departments": [
+            {
+              "budget_usd": 0.0,
+              "dept": "cto",
+              "spent_usd": 30.0,
+              "variance_usd": -30.0
+            },
+            {
+              "budget_usd": 0.0,
+              "dept": "legal",
+              "spent_usd": 0.0,
+              "variance_usd": 0.0
+            },
+            {
+              "budget_usd": 0.0,
+              "dept": "product",
+              "spent_usd": 20.0,
+              "variance_usd": -20.0
+            }
+          ],
+          "expense_lines": 4,
+          "llm": {
+            "month_cost_usd": 1.5
+          },
+          "month": "2026-11",
+          "notes": [
+            "budgets are zero until the Owner sets them"
+          ],
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T15:02:40.030131+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "subscriptions": {
+            "count": 4
+          },
+          "totals": {
+            "budget_usd": 0.0,
+            "spent_usd": 50.0,
+            "variance_usd": -50.0
+          }
+        }
+      },
+      "duration_ms": 9.3,
+      "expectation": "total budget 0 · note mentions zero",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "zero budgets produce a note, not invented numbers",
+      "tool": "cfo_monthly_report"
+    },
+    {
+      "actual": "files=4 unchanged=True",
+      "case_id": "X1",
+      "detail": {
+        "after": {
+          "/tmp/opencode/cfo-d3-2dy8ipsn/finance/budget.json": "fb9cbece00aa8c6a0d97fbef1809beed8243511eefd694c92b9f08053d258dfc",
+          "/tmp/opencode/cfo-d3-2dy8ipsn/finance/expenses.jsonl": "707b61106d857a00dc1ffab445609b25cfd8fec923fe16cfe502f1f04fdcf991",
+          "/tmp/opencode/cfo-d3-2dy8ipsn/finance/subscriptions.json": "12bc53fe7c339775f2468d4a7909e3a31125a355387487cb7a83c63511d2bf0a",
+          "/tmp/opencode/cfo-d3-2dy8ipsn/ledger.jsonl": "156f95cb7f6715034ec54dd58cc8f190ed6af2626ab4283d987b3752267c55ee"
+        },
+        "before": {
+          "/tmp/opencode/cfo-d3-2dy8ipsn/finance/budget.json": "fb9cbece00aa8c6a0d97fbef1809beed8243511eefd694c92b9f08053d258dfc",
+          "/tmp/opencode/cfo-d3-2dy8ipsn/finance/expenses.jsonl": "707b61106d857a00dc1ffab445609b25cfd8fec923fe16cfe502f1f04fdcf991",
+          "/tmp/opencode/cfo-d3-2dy8ipsn/finance/subscriptions.json": "12bc53fe7c339775f2468d4a7909e3a31125a355387487cb7a83c63511d2bf0a",
+          "/tmp/opencode/cfo-d3-2dy8ipsn/ledger.jsonl": "156f95cb7f6715034ec54dd58cc8f190ed6af2626ab4283d987b3752267c55ee"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "content hashes of budget/subscriptions/expenses/ledger are identical before and after",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "the finance files are not modified by any call (read-only)",
+      "tool": "files"
+    }
+  ],
+  "schema_version": 1,
+  "stamp": "20261130T150239Z",
+  "summary": {
+    "cases": 25,
+    "fail": 0,
+    "pass": 25
+  }
+}
