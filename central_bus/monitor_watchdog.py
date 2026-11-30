@@ -33,6 +33,41 @@ from .queue import dequeue, drain, requeue, list_dead_letters
 NOTIFY_VIA = ["hermes_cron", "stdout"]
 
 
+class TimestampedWriter:
+    """Prefix every output line with a timestamp.
+
+    Why (2026-11-30): ``logs/watchdog_cron.log`` held 17,561 lines and not one
+    date, so "is this failing *now*?" could not be answered from the log. Each
+    line gets exactly one prefix, even when a single ``print`` emits several
+    lines or a line is written in pieces.
+    """
+
+    def __init__(self, stream, fmt: str = "%Y-%m-%d %H:%M:%S") -> None:
+        self._stream = stream
+        self._fmt = fmt
+        self._at_line_start = True
+
+    def write(self, text: str) -> int:
+        if not text:
+            return 0
+        out: list[str] = []
+        for ch in text:
+            if self._at_line_start and ch != "\n":
+                out.append(f"[{datetime.now().strftime(self._fmt)}] ")
+                self._at_line_start = False
+            out.append(ch)
+            if ch == "\n":
+                self._at_line_start = True
+        self._stream.write("".join(out))
+        return len(text)
+
+    def flush(self) -> None:
+        self._stream.flush()
+
+    def __getattr__(self, name):
+        return getattr(self._stream, name)
+
+
 def load_routing_yaml() -> dict:
     """Load routing.yaml for department notification rules."""
     paths = [
@@ -150,12 +185,23 @@ def check_model_health(use_cache: bool = True) -> dict:
     try:
         from workers.llm_provider import audit_models
     except Exception as e:  # pragma: no cover
-        return {"ok": True, "skipped": True, "error": f"import ไม่ได้: {e}"}
+        # ok=False: "ตรวจไม่ได้" ต้องไม่ถูกอ่านเป็น "ผ่าน" (Level A, 2026-11-30)
+        return {
+            "ok": False,
+            "checked": False,
+            "skipped": True,
+            "error": f"import ไม่ได้: {e}",
+        }
 
     try:
         report = audit_models(use_cache=use_cache)
     except Exception as e:  # pragma: no cover
-        return {"ok": True, "skipped": True, "error": f"ตรวจไม่ได้: {e}"}
+        return {
+            "ok": False,
+            "checked": False,
+            "skipped": True,
+            "error": f"ตรวจไม่ได้: {e}",
+        }
 
     return report
 

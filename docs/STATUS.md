@@ -26,7 +26,7 @@
 | Item | Count |
 |:--|:--:|
 | Profile directories | **21** (incl. `02-coo`, `cto`) |
-| Canonical skills (`skills/@axis/**/SKILL.md`) | **16** |
+| Canonical skills (`skills/@axis/**/SKILL.md`) | **17** |
 | OpenCode agent files (`.opencode/agents/*.md`) | **87** |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
 | MCP servers (`opencode.jsonc` → `mcp.servers`) | **5** (4 enabled, `stealth-browser` disabled) |

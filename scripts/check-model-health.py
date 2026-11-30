@@ -124,6 +124,10 @@ def main() -> int:
     for m in report.get("chain", []):
         mark = "✅" if m in report.get("usable", []) else "❌ ไม่มีจริง"
         print(f"   {mark}  {m}")
+    if report.get("error"):
+        print(f"\n🚨 ตรวจไม่ได้: {report['error']}")
+        print("   ตรวจไม่ได้ ≠ ผ่าน — อย่าถือว่า chain ปกติ")
+        return 1
     if report.get("missing"):
         print(f"\n🚨 หายไป {len(report['missing'])} ตัว: {report['missing']}")
         print("   แก้ workers/llm_provider.py MODEL_FALLBACKS")
