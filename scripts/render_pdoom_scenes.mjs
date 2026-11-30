@@ -2,8 +2,57 @@
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+// P0 hardening: no --no-sandbox. Chrome runs with its normal user-namespace
+// sandbox. Binary is resolved via CHROME_BIN, pinned by version + sha256.
+const CHROME_BIN = process.env.CHROME_BIN || '/usr/bin/google-chrome';
+const CHROME_VERSION_PIN = process.env.CHROME_VERSION_PIN || '158.0.8127.88';
+const CHROME_SHA256_PIN =
+  process.env.CHROME_SHA256_PIN ||
+  'aea09d69ce7f24d5901f6bfb15dd44d0c856e793e0a498f8d8393ec7d2c308ec';
+
+function verifyChromeBin() {
+  let versionOut;
+  try {
+    versionOut = execFileSync(CHROME_BIN, ['--version'], { encoding: 'utf8', timeout: 15000 }).trim();
+  } catch (err) {
+    throw new Error(`Chrome binary not executable at ${CHROME_BIN}: ${err.message}`);
+  }
+  if (!versionOut.includes(CHROME_VERSION_PIN)) {
+    throw new Error(
+      `Chrome version pin mismatch: got ${JSON.stringify(versionOut)}, expected to contain ${CHROME_VERSION_PIN} ` +
+        `(override with CHROME_VERSION_PIN env)`
+    );
+  }
+  let digest;
+  try {
+    const data = execFileSync('sha256sum', [CHROME_BIN], { encoding: 'utf8', timeout: 15000 });
+    digest = data.split(/\s+/)[0].trim();
+  } catch {
+    // Fallback: hash via node when sha256sum is unavailable.
+    // (Synchronous read is fine — the wrapper script is <100KB.)
+    const { readFileSync } = createRequire(import.meta.url)('node:fs');
+    digest = createHash('sha256').update(readFileSync(CHROME_BIN)).digest('hex');
+  }
+  if (digest.toLowerCase() !== CHROME_SHA256_PIN.toLowerCase()) {
+    throw new Error(
+      `Chrome sha256 mismatch for ${CHROME_BIN}: got ${digest}, expected ${CHROME_SHA256_PIN} ` +
+        `(override with CHROME_SHA256_PIN env after verifying the update)`
+    );
+  }
+  if (typeof process.getuid === 'function' && process.getuid() === 0) {
+    throw new Error(
+      'refusing to run Chrome as root without a user namespace; run as a non-root user ' +
+        '(userns is the sandbox — --no-sandbox was removed in P0 hardening)'
+    );
+  }
+  process.stderr.write(`chrome check: ${versionOut} sha256=${digest.slice(0, 12)}… bin=${CHROME_BIN}\n`);
+  return CHROME_BIN;
+}
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const appPackage = path.join(repo, 'tools/pdoom-video/app/package.json');
@@ -69,7 +118,10 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const address = server.address();
 let browser;
 try {
-  browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist'] });
+  const chromeBin = verifyChromeBin();
+  // NOTE: no --no-sandbox / --disable-setuid-sandbox by design (P0).
+  // User-namespace sandbox stays enabled; GPU uses SwiftShader software GL.
+  browser = await chromium.launch({ headless: true, executablePath: chromeBin, args: ['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   page.on('console', message => { if (message.type() === 'error') process.stderr.write(`browser console: ${message.text()}\n`); });
   page.on('pageerror', error => process.stderr.write(`browser page error: ${error.message}\n`));
