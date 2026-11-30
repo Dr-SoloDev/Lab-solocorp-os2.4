@@ -477,6 +477,18 @@
         },
         "description": "AXIS Departments (generic runtime) — identity/roster/module+bus status and own-channel bus I/O for the 16 departments without a dedicated MCP. Verified by scripts/verify-runtime-proof.py --departments"
       },
+      "cfo": {
+        "type": "local",
+        "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.cfo_mcp"],
+        "cwd": ".",
+        "disabled": false,
+        "timeout": {
+          "startup": 120000,
+          "catalog": 120000,
+          "execution": 120000
+        },
+        "description": "AXIS CFO (มีตู๋) — read-only finance from finance/budget.json, expenses.jsonl, subscriptions.json and the token ledger. Never moves money or stores credentials; spend requests are advice. D1-D4; runbook docs/runbooks/CFO-MCP.md"
+      },
       "coo": {
         "type": "local",
         "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.coo"],

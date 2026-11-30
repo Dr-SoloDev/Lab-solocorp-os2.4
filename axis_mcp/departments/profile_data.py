@@ -54,6 +54,7 @@ DEDICATED_MODULES: dict[str, str] = {
     "cto": "cto",
     "01-ceo": "solocorp",
     "02-coo": "coo",
+    "02-cfo": "cfo",
 }
 
 # Profile -> classification in config/departments.json (single source of truth).
