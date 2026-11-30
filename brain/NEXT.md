@@ -7,15 +7,15 @@
 
 **สถานะ: ไม่มีงานค้างกลางอากาศ** — ทุกอย่าง merge/commit/push แล้ว หรืออยู่ใน PR ที่รอ Owner
 
-- `origin/main` = **`b954009`** (PR #60 brain-loop fail-loud merged)
+- `origin/main` = **`69c1fef`** (PR #63 brain/auto → main merged · sync แล้ว)
 - worktree หลัก `/data/projects/Lab-solocorp-os2.4` = branch `chore/main-baseline` (merged `origin/main` แล้ว — ฐานเดียวกับ main)
-- `curious-nebula` = branch `main` @ **`b954009`** สะอาด (ff แล้ว)
+- `curious-nebula` = branch `main` @ **`69c1fef`** สะอาด (ff แล้ว) · `brain/auto` @ `69c1fef`
 - **brain loop ops pin แล้ว (2026-11-30):** worktree `~/.opencode/worktrees/brain-auto` (branch `brain/auto`) · cron env `SOLOCORP_REPO` + `SOLOCORP_BRAIN_BRANCH=brain/auto` · backup crontab: `~/.opencode/crontab-backup-20261130.txt`
 - merge แล้ววันนี้: PR #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #61 `82b0dcd` · #62 `10dfbd4` · **#60 `b954009`**
 
 ### รอ Owner ตัดสิน (ลำดับ)
 
-1. **merge `brain/auto` → `main` เป็นรอบ** — ตอนนี้ brain commits ไปที่ `brain/auto` (auto-push) ต้อง merge เข้า main เป็นช่วง ๆ (รายสัปดาห์/เมื่อว่าง)
+1. **merge `brain/auto` → `main` เป็นรอบ** — ✅ sync แล้วครั้งแรก (PR #63) · ครั้งต่อไปเมื่อ `brain/auto` นำ main (ตรวจ: `git -C ~/.opencode/worktrees/brain-auto log --oneline origin/main..HEAD`)
 2. **Phase 4** — merge loop (brain/auto → main อัตโนมัติ) + drift detector + alert
 3. **Phase 3** — ตัด `bus/` (747 tracked) + `decisions/` (36 tracked) ออกจาก `_BRAIN_DIRS`
 4. **กฎใหม่ `rules/06`** — "งานอัตโนมัติรายงานสำเร็จได้ต่อเมื่อมาจาก exit code + หลักฐาน"
@@ -24,6 +24,7 @@
 
 ### ทำเสร็จแล้ววันนี้ (2026-11-30)
 
+- **PR #63 `69c1fef`** — sync `brain/auto` → main ครั้งแรก (operational note) · ทุก worktree ตรงกัน
 - **PR #60 `b954009` + ops** — brain loop ปฏิเสธ branch ผิด / push ล้มดัง · cron ผูก worktree `brain/auto` · E2E: commit `d837348` ขึ้น `origin/brain/auto` สำเร็จ
 - **PR #62 `10dfbd4`** — skill `@axis/platform/automations` (ทดสอบจริง 3 ตัว: fired · pause/resume · state · at→done · delete) + counts skills 16→17
 - **PR #61 `82b0dcd`** — model health เลิก fail-open: ตรวจไม่ได้ → `ok=False` + `[FAIL]` + `ceo_alerts` (เดิม `[OK] 5/5` ทั้งที่ไม่ได้ตรวจ) · `TimestampedWriter` → watchdog log มีวันที่ทุกบรรทัด
@@ -40,7 +41,7 @@
 ### เริ่มงานครั้งหน้า (2 คำสั่ง)
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น b954009 หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 69c1fef หรือใหม่กว่า
 gh pr view 60 && gh pr checks 60                               # PR #60 ยังเปิดอยู่ไหม
 ```
 
