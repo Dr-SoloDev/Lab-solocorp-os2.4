@@ -7,8 +7,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`4ab718c`** (P0 config/skill fix merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `c2ce7c1` สะอาด · `brain/auto` @ `c2ce7c1`
+- `origin/main` = **`abfa058`** (P1 skills/config merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `abfa058` สะอาด · `brain/auto` @ `abfa058`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -39,6 +39,18 @@
 | พิสูจน์กฎจริง (session ใหม่ 2.4.3) | `echo` ผ่าน · `git branch -D` + `rm -rf` ถูก **permission rejected** |
 | ⚠️ session ที่เปิดอยู่ก่อนแก้ ยังใช้สิทธิ์ชุดเก่า | ต้องเปิดแชทใหม่/รีสตาร์ท service ถึงจะบังคับใช้ |
 
+
+### P1 house-audit ปิดแล้ว (2026-11-30)
+
+| งาน | หลักฐาน |
+|:--|:--|
+| `skills` config → V2 array (`.opencode/skills`, `skills/@axis`) | PR #68 |
+| ลบ ID ชน: `cto-deploy` / `cto-smoke-test` (validator allowlist ว่าง + fail ถ้ามี entry ค้าง) | PR #68 |
+| Skill ใหม่ 8 ตัว: permissions · snapshots · worktrees · references · plugins · context · attachments · cli | PR #68 · 25 manifests · 30 advertised |
+| Canonical skills 17 → 25 | README + `docs/STATUS.md` |
+| **Version alignment:** `~/.opencode/bin/opencode` → symlink `2.4.3` (Desktop bundle) | backup: `~/.opencode/bin/opencode-2.2.2.bak` · `opencode --version` = 2.4.3 |
+| Model health ยัง 5/5 บน 2.4.3 (395 models, candidates 37) | `scripts/check-model-health.py` |
+
 ### ค้างต่อ (product — ไม่ใช่งานดีไซน์เดิม)
 
 1. Real Content module E2E + independent app-shell D3/D4 (`docs/STATUS.md §4`)
@@ -46,14 +58,12 @@
 3. Concat render proof + degraded publication (NO-GO จนมี waiver)
 4. เฝ้าผลรอบแรกของ cron ใหม่: `brain_merge` (ทุก 2 ชม.) และ monthly verify (1 ธ.ค. 09:00)
 5. (optional) Model health chain ผ่านจริง 5/5; candidate 37 ตัวยังไม่เพิ่ม — เพิ่มเมื่อต้องการ
-6. **P1 house-audit** — skill ใหม่: permissions/policies · snapshots · worktrees · references · plugins · compaction/warming · attachments · CLI headless
-7. **Version alignment** — PATH `opencode` = 2.2.2 แต่ Desktop/CLI bundle = 2.4.3 (สคริปต์ควรชี้ตัวเดียวกัน)
-8. **Còn config drift** — `skills` ยังเป็น V1 `{paths: []}`; ID ชน `deploy`/`smoke-test`
+6. (optional) model chain refresh — 37 candidates ยังไม่เพิ่ม; 5/5 ที่มีอยู่ผ่านจริง
 
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น c2ce7c1 หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น abfa058 หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
