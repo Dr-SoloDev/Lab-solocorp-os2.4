@@ -17,8 +17,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`2b5dce1`** (org + COO D1–D4 + wiring + docs + **handoff auth** merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `2b5dce1` สะอาด · `brain/auto` @ `2b5dce1`
+- `origin/main` = **`130a469`** (org + COO + auth + **org view** merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `130a469` สะอาด · `brain/auto` @ `130a469`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -109,12 +109,14 @@
 **Security debt ปิดแล้ว (2026-11-30):** busd บังคับ scope `admin/control/dept/readonly` —
 dept ส่งได้เฉพาะจากตัวเอง · ack เฉพาะผู้รับ · SLA เฉพาะ control/admin · readonly เขียนไม่ได้
 (`central_bus/tests/test_handoff_auth.py` 9 tests) · busd รีสตาร์ทแล้ว · unauth = 401
-**ยังต้องทำ (ops):** ออกคีย์จริง `python scripts/generate-dept-keys.py` แล้วเก็บใน secret store
+**Dept keys ออกแล้ว (2026-11-30 21:04 +07):** 5 คีย์ (coo=control, อื่น ๆ=dept)
+เก็บที่ `~/.hermes/solocorp/dept-keys-20261130T140408Z.json` (0600) — **ห้าม commit/พิมพ์เต็ม**
+live test: dept ส่งเอง 200 · ปลอมเป็น cto 403 · อ่าน SLA 403 · control 200 · cleanup แล้ว
 
-**ถัดไป:**
-1. ออก dept keys ให้ 5 แผนก (Owner/ops — คีย์พิมพ์ครั้งเดียว)
-2. Cleanup: `department_mcp` ยัง list 21 profile dirs → org view เต็มรูปแบบ
-3. แผนกถัดไป: **CFO** หรือ **Sales**
+**Org view ปิดแล้ว (PR #80):** `departments.department_list` = 5 operational + 5 planned + functions
+(ไม่นับ 21 profile เป็นแผนก) · ลบ handoff envelope ที่หลุดเข้า git 36 ไฟล์ + gitignore
+
+**ถัดไป:** แผนกถัดไป — แนะนำ **CFO** (ดู §เหตุผลในแชท) → D1→D4
 
 ### Org model ล็อกแล้ว — 1 MCP = 1 แผนก (2026-11-30)
 
@@ -181,7 +183,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 2b5dce1 หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 130a469 หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
