@@ -1,0 +1,30 @@
+[PASS] B1  budget status reports the seeded numbers                      14ms
+[PASS] B2  all departments plus the month's LLM cost and bad lines        9ms
+[PASS] B3  a zero budget is reported as no_budget, not ok                 0ms
+[PASS] B4  an unknown department is refused                               0ms
+[PASS] B5  a missing budget file is missing_data                          6ms
+[PASS] B6  a corrupt budget file is invalid_data                          8ms
+[PASS] S1  a spend within budget is approved with the numbers             0ms
+[PASS] S2  a spend over budget is vetoed                                  0ms
+[PASS] S3  a zero budget vetoes with no_budget_allocated                  0ms
+[PASS] S4  zero and negative amounts are refused                          0ms
+[PASS] S5  a missing category is refused                                  0ms
+[PASS] S6  a spend from an unknown department is refused                  0ms
+[PASS] L1  the LLM window excludes old entries                            0ms
+[PASS] L2  thirty days includes the recent failure                        0ms
+[PASS] L3  ninety days includes the old failed entry                      0ms
+[PASS] U1  subscriptions normalise cycles and flag duplicates             0ms
+[PASS] U2  an unknown billing cycle is flagged and treated monthly        0ms
+[PASS] U3  a missing subscriptions file is missing_data                   6ms
+[PASS] R1  runway combines expenses, subscriptions and LLM                0ms
+[PASS] R2  zero cash is insufficient_data, not a fake runway              7ms
+[PASS] R3  the months argument is clamped to 1..24                        0ms
+[PASS] M1  the monthly report totals match the ledger                     0ms
+[PASS] M2  a past month reports only its own expenses                     0ms
+[PASS] M3  zero budgets produce a note, not invented numbers             11ms
+[PASS] X1  the finance files are not modified by any call (read-only)
+
+cases=25 pass=25 fail=0 · 1.4s
+evidence: bus/evidence/2026-11-30/d3-cfo
+doc:      docs/certification/D3-cfo-2026-11-30.md
+result:   PASS

@@ -1,0 +1,19 @@
+{
+  "amount_usd": 10.0,
+  "budget_usd": 0.0,
+  "category": "d4-verifier-check",
+  "currency": "USD",
+  "decision": "veto",
+  "dept": "legal",
+  "month": "2026-11",
+  "note": "advice only \u2014 no expense was written; the Owner decides and pays",
+  "reason": "",
+  "recorded": false,
+  "remaining_after_usd": -10.0,
+  "remaining_before_usd": 0.0,
+  "request_id": "req-054be97c4358",
+  "spent_usd": 0.0,
+  "status": "ok",
+  "veto_reason": "no_budget_allocated"
+}
+CHECK decision='veto' veto_reason='no_budget_allocated' recorded=False

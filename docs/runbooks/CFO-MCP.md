@@ -160,8 +160,11 @@ git checkout -- bus/evidence/2026-11-30/d2-cfo bus/evidence/2026-11-30/d3-cfo do
 
 | Field | Value |
 |:--|:--|
-| Verifier | _(เติมโดยผู้ตรวจ)_ |
-| Commit ที่ตรวจ | _(เติมโดยผู้ตรวจ)_ |
-| คำสั่งที่รัน + exit code | _(เติมโดยผู้ตรวจ)_ |
-| Environment | _(เติมโดยผู้ตรวจ)_ |
-| Verdict | _(เติมโดยผู้ตรวจ)_ |
+| Verifier | `Reality Checker` subagent — independent session, 2 rounds |
+| Commit ที่ตรวจ | `40dc492` (runbook rev2) |
+| คำสั่งที่รัน + exit code | pytest `15 passed` (0) · D2 `12/12` (0) · replay vs `git show HEAD` baseline `VERIFY PASSED 25` (0) · fresh D3 `25/25` (0) |
+| §4 snippet | `error None missing_data` (worktree สดไม่มี ledger) — ไม่มี traceback · handshake `cfo 1.28.1` |
+| §8 check | `legal` → veto / `no_budget_allocated` / `recorded=false` · finance hashes 3/3 ไม่เปลี่ยน |
+| Restore | §6 → `git status` ว่าง |
+| Findings | รอบ 1 PASS + F1 (อ้าง evidence ที่ยังไม่มี) + F2 (`.venv` symlink ไม่ถูก ignore) · รอบ 2 ปิดทั้งคู่ + ยืนยัน 4/4 exit 0 |
+| Verdict | `Reality Checker subagent · 40dc492 · 4/4 commands exit 0 · PASS` |
