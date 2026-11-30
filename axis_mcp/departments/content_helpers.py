@@ -94,7 +94,7 @@ def _partition(items: list[str], count: int = EPISODE_COUNT) -> list[list[str]]:
     offset = 0
     for index in range(count):
         size = quotient + (1 if index < remainder else 0)
-        groups.append(items[offset:offset + size])
+        groups.append(items[offset : offset + size])
         offset += size
     return groups
 
@@ -107,6 +107,62 @@ def _thai_graphemes(text: str) -> list[str]:
         else:
             clusters.append(character)
     return clusters
+
+
+def wrap_thai_graphemes(text: str, width: int = 34) -> list[str]:
+    """Wrap Thai-safe text by grapheme clusters (P0 hardening).
+
+    Replaces ``textwrap.wrap(..., width=34)`` which counts code points and
+    splits base+combining-mark pairs (e.g. เ + ่). This packs
+    space-separated words greedily by grapheme count and breaks long
+    words strictly on cluster boundaries, so ASS subtitles never show
+    a detached vowel/tone mark on its own line.
+    """
+
+    if not isinstance(width, int) or isinstance(width, bool) or width <= 0:
+        raise ValueError("width must be a positive integer")
+    raw = str(text or "").replace("\n", " ").strip()
+    if not raw:
+        return [""]
+    # Preserve explicit words; Thai without spaces becomes one long word.
+    words = raw.split(" ")
+    lines: list[str] = []
+    current = ""
+    current_len = 0  # grapheme count in current line
+
+    def _flush() -> None:
+        nonlocal current, current_len
+        if current:
+            lines.append(current)
+            current = ""
+            current_len = 0
+
+    for word in words:
+        if word == "":
+            continue
+        clusters = _thai_graphemes(word)
+        # Break overly long words on cluster boundaries.
+        chunks: list[str] = []
+        if len(clusters) > width:
+            for index in range(0, len(clusters), width):
+                chunks.append("".join(clusters[index : index + width]))
+        else:
+            chunks = ["".join(clusters)]
+        for chunk_index, chunk in enumerate(chunks):
+            chunk_len = len(_thai_graphemes(chunk))
+            if current_len == 0:
+                current, current_len = chunk, chunk_len
+            elif current_len + 1 + chunk_len <= width:
+                current += " " + chunk
+                current_len += 1 + chunk_len
+            else:
+                _flush()
+                current, current_len = chunk, chunk_len
+            # A broken long word always continues on a new line.
+            if len(chunks) > 1 and chunk_index < len(chunks) - 1:
+                _flush()
+    _flush()
+    return lines or [""]
 
 
 def _split_long_text_to_10(text: str) -> list[str]:
@@ -127,7 +183,9 @@ def _split_long_text_to_10(text: str) -> list[str]:
     try:
         from pythainlp.tokenize import word_tokenize
 
-        words = [word for word in word_tokenize(raw, keep_whitespace=False) if word.strip()]
+        words = [
+            word for word in word_tokenize(raw, keep_whitespace=False) if word.strip()
+        ]
     except ImportError:
         words = re.findall(r"\S+", raw)
     if len(words) < EPISODE_COUNT:
@@ -146,9 +204,36 @@ def _ff_tracking_scenes(episode_number: int) -> list[dict[str, Any]]:
     """Build a 10-second, ASCII-only workflow visualization from the known beat."""
 
     anchors = {
-        1: ["ORIGIN STORY", "USER SUPPLIED", "SOURCE UNVERIFIED", "02:52", "15 JUN 2026", "LENOVO Z580", "ONE CREATOR", "START HERE"],
-        2: ["LENOVO Z580", "USER SUPPLIED", "SOURCE UNVERIFIED", "STARTING DEVICE", "ORIGIN CONTEXT", "ONE MACHINE", "START HERE", "BUILD IN STEPS"],
-        3: ["WHY AI CEO", "USER SUPPLIED", "SOURCE UNVERIFIED", "DEFINE OWNERS", "SPECIALIST ROLES", "CLEAR HANDOFFS", "CENTRAL BUS", "HUMAN DECIDES"],
+        1: [
+            "ORIGIN STORY",
+            "USER SUPPLIED",
+            "SOURCE UNVERIFIED",
+            "02:52",
+            "15 JUN 2026",
+            "LENOVO Z580",
+            "ONE CREATOR",
+            "START HERE",
+        ],
+        2: [
+            "LENOVO Z580",
+            "USER SUPPLIED",
+            "SOURCE UNVERIFIED",
+            "STARTING DEVICE",
+            "ORIGIN CONTEXT",
+            "ONE MACHINE",
+            "START HERE",
+            "BUILD IN STEPS",
+        ],
+        3: [
+            "WHY AI CEO",
+            "USER SUPPLIED",
+            "SOURCE UNVERIFIED",
+            "DEFINE OWNERS",
+            "SPECIALIST ROLES",
+            "CLEAR HANDOFFS",
+            "CENTRAL BUS",
+            "HUMAN DECIDES",
+        ],
     }[episode_number]
     workflow = [
         "READ THE BRIEF",
@@ -166,7 +251,9 @@ def _ff_tracking_scenes(episode_number: int) -> list[dict[str, Any]]:
     ]
     labels = (anchors + workflow)[:FF_TRACKING_EPISODE_SHOTS]
     if len(labels) != FF_TRACKING_EPISODE_SHOTS:
-        raise RuntimeError(f"EP{episode_number:02d} does not provide a full ff-tracking shot plan")
+        raise RuntimeError(
+            f"EP{episode_number:02d} does not provide a full ff-tracking shot plan"
+        )
 
     scenes: list[dict[str, Any]] = []
     for shot_index, label in enumerate(labels, start=1):
@@ -176,7 +263,9 @@ def _ff_tracking_scenes(episode_number: int) -> list[dict[str, Any]]:
                 "episode_id": f"EP{episode_number:02d}",
                 "kind": "Typing",
                 "text": label,
-                "palette": FF_TRACKING_PALETTES[(shot_index - 1) % len(FF_TRACKING_PALETTES)],
+                "palette": FF_TRACKING_PALETTES[
+                    (shot_index - 1) % len(FF_TRACKING_PALETTES)
+                ],
                 "camera": {
                     "tilt_x": 0.16 + (shot_index % 3) * 0.04,
                     "tilt_y": -0.24 + (shot_index % 4) * 0.08,
@@ -223,7 +312,9 @@ def create_10s_series(
         or not isinstance(ff_tracking_episode_count, int)
         or not 1 <= ff_tracking_episode_count <= 3
     ):
-        raise content_service.ContentServiceError("ff_tracking_episode_count must be an integer from 1 to 3")
+        raise content_service.ContentServiceError(
+            "ff_tracking_episode_count must be an integer from 1 to 3"
+        )
     chunks = _split_long_text_to_10(long_history_text)
     campaign_key, canonical_id = content_service._campaign_identity(campaign_id)
     if not allow_existing and content_service._load_campaign(campaign_key) is not None:
@@ -231,14 +322,18 @@ def create_10s_series(
             f"campaign already exists: {canonical_id}; choose a new campaign_id or set allow_existing=True"
         )
     if len(chunks) != EPISODE_COUNT or any(not chunk.strip() for chunk in chunks):
-        raise content_service.ContentServiceError("series input did not split into ten non-empty excerpts")
+        raise content_service.ContentServiceError(
+            "series input did not split into ten non-empty excerpts"
+        )
     if any(len(chunk) > MAX_EPISODE_SOURCE_CHARS for chunk in chunks):
         raise content_service.ContentServiceError(
             f"each history excerpt must be at most {MAX_EPISODE_SOURCE_CHARS} characters; shorten or curate the source"
         )
 
     results: list[dict[str, Any]] = []
-    for episode_number, (beat, excerpt) in enumerate(zip(DEFAULT_BEATS, chunks), start=1):
+    for episode_number, (beat, excerpt) in enumerate(
+        zip(DEFAULT_BEATS, chunks), start=1
+    ):
         episode_id = f"EP{episode_number:02d}"
         source_references = [
             "User-supplied Origin brief and history excerpt; independently unverified.",
@@ -256,7 +351,9 @@ def create_10s_series(
                 campaign_id=canonical_id,
                 source_references=source_references,
             )
-            results.append({**draft, "episode_id": episode_id, "artifact_role": "draft"})
+            results.append(
+                {**draft, "episode_id": episode_id, "artifact_role": "draft"}
+            )
 
             script = content_service.create_video_script(
                 title=title,
@@ -265,7 +362,9 @@ def create_10s_series(
                 campaign_id=canonical_id,
                 source_references=source_references,
             )
-            results.append({**script, "episode_id": episode_id, "artifact_role": "video_script"})
+            results.append(
+                {**script, "episode_id": episode_id, "artifact_role": "video_script"}
+            )
 
             visual = content_service.design_visual_prompt(
                 theme=" ".join(f"{beat['visual']} Episode context: {context}".split()),
@@ -274,14 +373,22 @@ def create_10s_series(
                 campaign_id=canonical_id,
                 source_references=source_references,
             )
-            results.append({**visual, "episode_id": episode_id, "artifact_role": "visual_prompt"})
+            results.append(
+                {**visual, "episode_id": episode_id, "artifact_role": "visual_prompt"}
+            )
 
             if with_audio:
                 audio = content_service.design_audio_experience(
                     campaign_id=canonical_id,
                     script_filename=script["filename"],
                 )
-                results.append({**audio, "episode_id": episode_id, "artifact_role": "audio_cue_sheet"})
+                results.append(
+                    {
+                        **audio,
+                        "episode_id": episode_id,
+                        "artifact_role": "audio_cue_sheet",
+                    }
+                )
 
             if with_ff_tracking and episode_number <= ff_tracking_episode_count:
                 tracking = content_service.build_ff_tracking_manifest(
@@ -300,17 +407,25 @@ def create_10s_series(
                     },
                 )
                 results.append(
-                    {**tracking, "episode_id": episode_id, "artifact_role": "ff_tracking_manifest"}
+                    {
+                        **tracking,
+                        "episode_id": episode_id,
+                        "artifact_role": "ff_tracking_manifest",
+                    }
                 )
-        except (content_service.ContentServiceError, OSError, UnicodeError, TypeError) as exc:
+        except (
+            content_service.ContentServiceError,
+            OSError,
+            UnicodeError,
+            TypeError,
+        ) as exc:
             raise content_service.ContentServiceError(
                 f"series stopped at {episode_id} after {len(results)} saved artifacts; "
                 f"the append-only campaign may be partial: {exc}"
             ) from exc
 
-    expected_count = (
-        EPISODE_COUNT * (4 if with_audio else 3)
-        + (ff_tracking_episode_count if with_ff_tracking else 0)
+    expected_count = EPISODE_COUNT * (4 if with_audio else 3) + (
+        ff_tracking_episode_count if with_ff_tracking else 0
     )
     if len(results) != expected_count:
         raise content_service.ContentServiceError(

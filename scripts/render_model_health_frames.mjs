@@ -2,10 +2,29 @@
 // Deterministic, local-only motion graphics for the Model Health v2 campaign.
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
-import {spawn} from 'node:child_process';
+import {spawn,execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {once} from 'node:events';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+// P0 hardening: no --no-sandbox. Chrome runs with its normal user-namespace
+// sandbox. Binary is resolved via CHROME_BIN, pinned by version + sha256.
+const CHROME_BIN=process.env.CHROME_BIN||'/usr/bin/google-chrome';
+const CHROME_VERSION_PIN=process.env.CHROME_VERSION_PIN||'158.0.8127.88';
+const CHROME_SHA256_PIN=process.env.CHROME_SHA256_PIN||'aea09d69ce7f24d5901f6bfb15dd44d0c856e793e0a498f8d8393ec7d2c308ec';
+function verifyChromeBin(){
+ let versionOut;
+ try{versionOut=execFileSync(CHROME_BIN,['--version'],{encoding:'utf8',timeout:15000}).trim();}
+ catch(err){throw new Error(`Chrome binary not executable at ${CHROME_BIN}: ${err.message}`);}
+ if(!versionOut.includes(CHROME_VERSION_PIN))throw new Error(`Chrome version pin mismatch: got ${JSON.stringify(versionOut)}, expected to contain ${CHROME_VERSION_PIN} (override with CHROME_VERSION_PIN env)`);
+ let digest;
+ try{digest=execFileSync('sha256sum',[CHROME_BIN],{encoding:'utf8',timeout:15000}).split(/\s+/)[0].trim();}
+ catch{const {readFileSync}=createRequire(import.meta.url)('node:fs');digest=createHash('sha256').update(readFileSync(CHROME_BIN)).digest('hex');}
+ if(digest.toLowerCase()!==CHROME_SHA256_PIN.toLowerCase())throw new Error(`Chrome sha256 mismatch for ${CHROME_BIN}: got ${digest}, expected ${CHROME_SHA256_PIN} (override with CHROME_SHA256_PIN env after verifying the update)`);
+ if(typeof process.getuid==='function'&&process.getuid()===0)throw new Error('refusing to run Chrome as root without a user namespace; run as a non-root user (--no-sandbox was removed in P0 hardening)');
+ process.stderr.write(`chrome check: ${versionOut} sha256=${digest.slice(0,12)}… bin=${CHROME_BIN}\n`);
+ return CHROME_BIN;
+}
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const require=createRequire(path.join(root,'tools/pdoom-video/app/package.json'));
 const {chromium}=require('playwright-core');
@@ -21,7 +40,8 @@ const html=await readFile(path.join(root,'scripts/media',template),'utf8');
 await mkdir(path.join(out,'previews'),{recursive:true});
 let browser,encoder;
 try{
- browser=await chromium.launch({headless:true,executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+ // NOTE: no --no-sandbox / --disable-setuid-sandbox by design (P0). User-namespace sandbox stays enabled.
+ browser=await chromium.launch({headless:true,executablePath:verifyChromeBin(),args:[]});
  const context=await browser.newContext({viewport:{width:1080,height:1920},deviceScaleFactor:1});
  await context.route('**/*',route=>route.abort());
  const page=await context.newPage();
