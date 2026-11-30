@@ -1,0 +1,6 @@
+=== git status --short BEFORE restore ===
+ M bus/evidence/2026-11-30/d2-cfo/eval.json
+ M bus/evidence/2026-11-30/d3-cfo/eval.json
+ M docs/certification/D3-cfo-2026-11-30.md
+checkout_exit=0
+=== git status --short AFTER restore ===

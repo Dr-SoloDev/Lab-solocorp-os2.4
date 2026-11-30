@@ -1,0 +1,16 @@
+[ok  ] tools_advertised
+[ok  ] budget_status_numbers
+[ok  ] unknown_department_refused
+[ok  ] spend_request_approves
+[ok  ] spend_request_vetoes
+[ok  ] zero_budget_vetoes
+[ok  ] invalid_amount_refused
+[ok  ] llm_cost_window
+[ok  ] subscriptions_normalised
+[ok  ] runway_computes
+[ok  ] monthly_report_totals
+[ok  ] missing_budget_reported
+
+12/12 checks passed · workdir=/tmp/opencode/cfo-d2-t4mpcr0l
+evidence: bus/evidence/2026-11-30/d2-cfo
+result: PASS
