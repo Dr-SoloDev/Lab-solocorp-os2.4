@@ -17,8 +17,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`5e126f3`** (org + COO + auth + org view + **CFO D2** + SOL variant merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `5e126f3` สะอาด · `brain/auto` @ `5e126f3`
+- `origin/main` = **`c2706a5`** (org + COO + auth + org view + CFO D2 + SOL variant + **CFO D3** merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `c2706a5` สะอาด · `brain/auto` @ `c2706a5`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -123,7 +123,11 @@ live test: dept ส่งเอง 200 · ปลอมเป็น cto 403 · �
 **SOL treasury:** บันทึกเป็น PARKED variant B (investor/dividend · ไม่รู้ private key · แตะเงินไม่ได้)
 พร้อมบันได devnet → mainnet ≤3,000 THB → revenue-linked · เริ่มเมื่อบ้านนิ่ง (CFO D4 + 7 วันไม่มี P0 + ledger ตรง 1 เดือน)
 
-**ถัดไป:** **CFO D3** — ≥20 เคส (เงินติดลบ/ศูนย์ · dept ไม่รู้จัก · JSONL เสีย · เดือนเปลี่ยนปี) → D4 → operational
+**CFO D3 ปิดแล้ว (PR #84):** 25 เคส · **เจอบั๊กจริง** (runway หาร cycle ที่ไม่รู้จักด้วย 12) + interlock test
+· ผู้ตรวจ 3 รอบ (รอบ 1–2 = NEEDS WORK จริง: evidence ข้าม tree · interlock ปลอม · env pin ไม่ได้ต่อสาย)
+· หลักฐาน `bus/evidence/2026-11-30/d3-cfo/` · registry: **CFO D1–D3 ✅**
+
+**ถัดไป:** **CFO D4** — runbook + ผู้ตรวจอิสระเดินตาม → ค่อยเลื่อน CFO เป็น operational
 
 ### Org model ล็อกแล้ว — 1 MCP = 1 แผนก (2026-11-30)
 
@@ -190,7 +194,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 5e126f3 หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น c2706a5 หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
