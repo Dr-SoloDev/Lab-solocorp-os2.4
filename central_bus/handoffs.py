@@ -53,6 +53,19 @@ class HandoffError(ValueError):
         self.status_code = status_code
 
 
+def _scope(actor: dict[str, Any] | None) -> str:
+    return str((actor or {}).get("scope") or "admin")
+
+
+def _dept(actor: dict[str, Any] | None) -> str | None:
+    value = (actor or {}).get("department_id")
+    return str(value) if value else None
+
+
+def _forbidden(code: str, message: str) -> HandoffError:
+    return HandoffError(code, message, status_code=403)
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -237,10 +250,20 @@ def _coerce(payload: dict[str, Any], operational: list[str]) -> dict[str, Any]:
     }
 
 
-async def create_handoff(db: Any, payload: dict[str, Any]) -> dict[str, Any]:
+async def create_handoff(
+    db: Any, payload: dict[str, Any], actor: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """Validate and deliver one handoff. Raises :class:`HandoffError`."""
 
     fields = _coerce(payload, operational_departments())
+    if _scope(actor) == "readonly":
+        raise _forbidden("forbidden_write", "read-only keys cannot dispatch handoffs")
+    if _scope(actor) == "dept" and fields["from_dept"] != _dept(actor):
+        raise _forbidden(
+            "forbidden_from",
+            f"this key belongs to '{_dept(actor)}' and may not send as "
+            f"'{fields['from_dept']}'",
+        )
 
     created_at = _now()
     handoff_id = f"ho-{uuid.uuid4().hex[:16]}"
@@ -312,8 +335,20 @@ async def create_handoff(db: Any, payload: dict[str, Any]) -> dict[str, Any]:
 
 
 async def list_handoffs(
-    db: Any, *, dept: str | None = None, status: str | None = None, limit: int = 50
+    db: Any,
+    *,
+    dept: str | None = None,
+    status: str | None = None,
+    limit: int = 50,
+    actor: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
+    if _scope(actor) in {"dept", "readonly"}:
+        own = _dept(actor)
+        if dept and dept != own:
+            raise _forbidden(
+                "forbidden_dept", f"this key may only read its own mailbox ({own})"
+            )
+        dept = own
     sql = "SELECT * FROM handoffs"
     clauses: list[str] = []
     params: list[Any] = []
@@ -331,16 +366,29 @@ async def list_handoffs(
     return [_row_to_dict(row) for row in rows]
 
 
-async def get_handoff(db: Any, handoff_id: str) -> dict[str, Any]:
+async def get_handoff(
+    db: Any, handoff_id: str, actor: dict[str, Any] | None = None
+) -> dict[str, Any]:
     row = await db.fetch_one("SELECT * FROM handoffs WHERE id = ?", (handoff_id,))
     if row is None:
         raise HandoffError("handoff_not_found", f"no handoff {handoff_id}", status_code=404)
+    if _scope(actor) in {"dept", "readonly"}:
+        own = _dept(actor)
+        if own not in {row["from_dept"], row["to_dept"]}:
+            raise _forbidden("forbidden_dept", "this key is not a party to that handoff")
     return _row_to_dict(row, include_envelope=True)
 
 
 async def ack_handoff(
-    db: Any, handoff_id: str, status: str, note: str = "", agent_id: str = ""
+    db: Any,
+    handoff_id: str,
+    status: str,
+    note: str = "",
+    agent_id: str = "",
+    actor: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    if _scope(actor) == "readonly":
+        raise _forbidden("forbidden_ack", "read-only keys cannot acknowledge")
     if status not in ACK_STATUSES:
         raise HandoffError(
             "invalid_status",
@@ -349,6 +397,12 @@ async def ack_handoff(
     current = await db.fetch_one("SELECT * FROM handoffs WHERE id = ?", (handoff_id,))
     if current is None:
         raise HandoffError("handoff_not_found", f"no handoff {handoff_id}", status_code=404)
+    if _scope(actor) == "dept" and current["to_dept"] != _dept(actor):
+        raise _forbidden(
+            "not_recipient",
+            f"handoff {handoff_id} is addressed to '{current['to_dept']}', "
+            f"not '{_dept(actor)}'",
+        )
     if current["status"] != "pending":
         raise HandoffError(
             "already_acknowledged",
@@ -368,9 +422,13 @@ async def ack_handoff(
     return _row_to_dict(row, include_envelope=True)
 
 
-async def sla_report(db: Any) -> dict[str, Any]:
+async def sla_report(
+    db: Any, actor: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """Pending handoffs with age and overdue flag, riskiest first."""
 
+    if _scope(actor) not in {"admin", "control"}:
+        raise _forbidden("forbidden_sla", "the SLA report is control/admin only")
     rows = await db.fetch_all(
         "SELECT * FROM handoffs WHERE status = 'pending' ORDER BY created_at ASC"
     )

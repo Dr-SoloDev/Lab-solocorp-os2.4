@@ -147,6 +147,28 @@ bash scripts/secret-history-scan.sh --all       # + ไฟล์ที่ gitign
 
 ---
 
+## 🤝 Handoff scopes (2026-11-30)
+
+`busd` ใช้ key เป็น identity ของผู้เรียก แล้วบังคับกฎ handoff ตาม `scope` + `department_id`:
+
+| Scope | ทำอะไรได้ | ทำอะไรไม่ได้ |
+|:--|:--|:--|
+| `admin` | ทุกอย่าง (superuser สำหรับ dev/ops) | — |
+| `control` | dispatch แทนแผนกใดก็ได้ · อ่าน SLA · escalate | ไม่ใช่ transport — ยังต้องผ่านกฎ envelope |
+| `dept` | dispatch **จากแผนกตัวเอง** · อ่าน mailbox ตัวเอง · ack เฉพาะที่ส่งถึงตัวเอง | ส่งแทนแผนกอื่น · อ่านของแผนกอื่น · อ่าน SLA |
+| `readonly` | อ่าน mailbox ตัวเอง | dispatch · ack |
+
+- `department_id` ของ key **ต้องเป็น id ใน `config/departments.json`** (`cto`, `content-creator`, `product`, `legal`, `coo`)
+  ไม่ใช่ชื่อโฟลเดอร์ profile (`02-coo`) — ตัวหลังใช้ไม่ได้กับ handoff
+- ออกคีย์: `python scripts/generate-dept-keys.py` (แสดงคีย์ครั้งเดียว — เก็บใน secret store ห้าม commit)
+- ข้อผิดพลาดที่ต้องเห็น: `FORBIDDEN_FROM` (ส่งแทนคนอื่น) · `FORBIDDEN_DEPT` (อ่านของคนอื่น)
+  · `NOT_RECIPIENT` (ack แทนผู้รับ) · `FORBIDDEN_SLA` (dept อ่าน SLA) · `FORBIDDEN_WRITE` (readonly เขียน)
+
+> **Admin ยังเป็น superuser โดยเจตนา** — ใช้เฉพาะ ops/dev; workflow ปกติควรใช้ key ของแผนก
+> เพื่อให้ ledger ระบุ actor ได้จริง
+
+---
+
 ## 🔧 How to Use API Keys Safely
 
 ### ✅ Correct Way
