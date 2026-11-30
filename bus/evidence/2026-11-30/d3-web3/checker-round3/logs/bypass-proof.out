@@ -1,0 +1,118 @@
+{
+  "cases": [
+    {
+      "case": "base58_clean",
+      "echoed": false,
+      "error": "secret_refused",
+      "expected_leak": false,
+      "log_delta": 0,
+      "persisted": false
+    },
+    {
+      "case": "base58_key_equals",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_delta": 206,
+      "persisted": true
+    },
+    {
+      "case": "base58_solana_label",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_delta": 214,
+      "persisted": true
+    },
+    {
+      "case": "base58_parens",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_delta": 204,
+      "persisted": true
+    },
+    {
+      "case": "base58_period",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_delta": 203,
+      "persisted": true
+    },
+    {
+      "case": "base58_colon",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_delta": 203,
+      "persisted": true
+    },
+    {
+      "case": "base58_0x_prefix",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_delta": 204,
+      "persisted": true
+    },
+    {
+      "case": "base58_underscore",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_delta": 203,
+      "persisted": true
+    },
+    {
+      "case": "base58_vs16",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_delta": 205,
+      "persisted": true
+    },
+    {
+      "case": "base58_zwsp_control",
+      "echoed": false,
+      "error": "secret_refused",
+      "expected_leak": false,
+      "log_delta": 0,
+      "persisted": false
+    },
+    {
+      "case": "hex_g_mid",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_delta": 180,
+      "persisted": true
+    },
+    {
+      "case": "hex_zwsp_control",
+      "echoed": false,
+      "error": "secret_refused",
+      "expected_leak": false,
+      "log_delta": 0,
+      "persisted": false
+    }
+  ],
+  "leaks": [
+    "base58_key_equals",
+    "base58_solana_label",
+    "base58_parens",
+    "base58_period",
+    "base58_colon",
+    "base58_0x_prefix",
+    "base58_underscore",
+    "base58_vs16",
+    "hex_g_mid"
+  ],
+  "log_bytes": 1822,
+  "log_sha256": "613e5130dd1a288990de79a1945c5c53fcc1dc5002d653468bf878ad6ad3e8f0",
+  "refused": [
+    "base58_clean",
+    "base58_zwsp_control",
+    "hex_zwsp_control"
+  ]
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "case": "base58_clean",
+    "echoed": false,
+    "error": "secret_refused",
+    "persisted": false
+  },
+  {
+    "case": "base58_key_equals",
+    "echoed": true,
+    "error": null,
+    "persisted": true
+  },
+  {
+    "case": "base58_parens",
+    "echoed": true,
+    "error": null,
+    "persisted": true
+  },
+  {
+    "case": "base58_period",
+    "echoed": true,
+    "error": null,
+    "persisted": true
+  },
+  {
+    "case": "base58_colon",
+    "echoed": true,
+    "error": null,
+    "persisted": true
+  },
+  {
+    "case": "base58_solana_label",
+    "echoed": true,
+    "error": null,
+    "persisted": true
+  },
+  {
+    "case": "base58_0x_prefix",
+    "echoed": true,
+    "error": null,
+    "persisted": true
+  },
+  {
+    "case": "base58_space",
+    "echoed": false,
+    "error": "secret_refused",
+    "persisted": false
+  },
+  {
+    "case": "base58_newline",
+    "echoed": false,
+    "error": "secret_refused",
+    "persisted": false
+  },
+  {
+    "case": "hex_clean",
+    "echoed": false,
+    "error": "secret_refused",
+    "persisted": false
+  },
+  {
+    "case": "hex_g_mid",
+    "echoed": true,
+    "error": null,
+    "persisted": true
+  },
+  {
+    "case": "hex_parens",
+    "echoed": false,
+    "error": "secret_refused",
+    "persisted": false
+  }
+]

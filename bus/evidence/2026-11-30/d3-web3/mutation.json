@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T19:24:25.149424+00:00",
+  "generated_at": "2026-11-30T19:40:24.507582+00:00",
   "mutations": [
     {
       "defect": "the address check accepts secret-like input",
@@ -75,7 +75,7 @@
         "X1": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.958
+      "other_pass_ratio": 0.96
     },
     {
       "defect": "the review log stores secrets again",
@@ -89,10 +89,10 @@
         "L8": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.958
+      "other_pass_ratio": 0.94
     },
     {
-      "defect": "zero-width characters are no longer removed before detection",
+      "defect": "the hex token rule is removed",
       "flip": [
         "L9"
       ],
@@ -101,25 +101,49 @@
         "L9": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.98
+      "other_pass_ratio": 0.882
     },
     {
-      "defect": "formatting bypasses the secret detector again",
+      "defect": "the base58 sliding-window scan is removed",
       "flip": [
-        "L9"
+        "L10"
       ],
       "id": "M9",
       "observed": {
-        "L9": "FAIL"
+        "L10": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.898
+      "other_pass_ratio": 0.941
+    },
+    {
+      "defect": "the spaced JSON array branch is removed",
+      "flip": [
+        "L10"
+      ],
+      "id": "M10",
+      "observed": {
+        "L10": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 0.98
+    },
+    {
+      "defect": "department info stops requiring human review",
+      "flip": [
+        "I4"
+      ],
+      "id": "M11",
+      "observed": {
+        "I4": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 1.0
     }
   ],
   "passed": true,
-  "repo_head": "90dabed",
+  "repo_head": "256995d",
   "restored": true,
   "schema_version": 1,
   "source": "axis_mcp/departments/web3_mcp.py",
-  "source_sha256": "a1b24d3aa9519efd9a848335aaddbe5a673bcf9c017e5583b56b7850d282cb98"
+  "source_sha256": "7e6631b70ae8836b75802c01c2b4f32cdd83b27fc877b9e821432cbf63b86825"
 }
