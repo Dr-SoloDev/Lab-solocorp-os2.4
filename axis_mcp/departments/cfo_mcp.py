@@ -66,6 +66,17 @@ def _ledger_path() -> Path:
 
 
 def _now() -> datetime:
+    """Current time, with a test-only override so a D3 run is date-stable.
+
+    ``SOLOCORP_FINANCE_NOW`` is never set in production; the harness pins it to
+    a fixed instant so month boundaries cannot change the expected numbers.
+    """
+
+    override = os.environ.get("SOLOCORP_FINANCE_NOW")
+    if override:
+        parsed = _parse_ts(override)
+        if parsed is not None:
+            return parsed
     return datetime.now(timezone.utc)
 
 

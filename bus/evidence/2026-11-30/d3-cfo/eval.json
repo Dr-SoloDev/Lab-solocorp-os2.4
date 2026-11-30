@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-11-30T14:45:07.094362+00:00",
+  "generated_at": "2026-11-30T14:57:19.140625+00:00",
   "product_sha256": {
-    "axis_mcp/departments/cfo_mcp.py": "314204fa334f5a6f3edf95ac6d3976c83b93d7168ca448b7f9fa233773cc8949",
+    "axis_mcp/departments/cfo_mcp.py": "877cc5c143de0b70e5b1ed41194f980e1c004b21b77ed58ab5c86acfb5e8b83b",
     "config/departments.json": "8f2ddee0020e92306616194bc8931e801292aa9fe675c459cea794c601de709d",
     "finance/README.md": "c52bd337dc84f450523e6374900e2e8a8becf0effd8be6249b6711340ef86858",
     "finance/budget.json": "7c217c94215354cc31443d69c92a6b7cb8893327611a45e36d5007a8995a241a",
     "finance/subscriptions.json": "b45fbf1eb3af90159b76542be0c72ece46c20a316966b862f7477711f648301d",
-    "scripts/d3_cfo_eval.py": "8e01ca9c9a94f52f691b2b2a33ac63711c51627f223325ff0e8dc8fbcfa88ffd",
+    "scripts/d3_cfo_eval.py": "10dd31c9479467ae159d3c7df36dd022e5c1dc26dbdd6bf66f76693e24de4ccf",
     "scripts/verify-cfo.py": "631b93cfb2b817fe99fdbfc8488f7aa7bc5f87aa7acad172333ef793df122df9",
-    "tests/test_cfo_mcp.py": "99c614b30687d10b02e6c970adf757c6e9075b247e8d2d1b74df3fe08c4b48a3"
+    "tests/test_cfo_mcp.py": "fe0d0946ce48d047ffb8b3f36b06752cd2fa9678013cad03f042389ee11e833f"
   },
-  "repo_head": "73db353",
+  "repo_head": "c3132e3",
   "results": [
     {
       "actual": "budget=100.0 spent=30.0 left=70.0 state=ok",
@@ -38,8 +38,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T14:44:11.408010+00:00",
-            "process_started_at": "2026-11-30T14:45:06.680731+00:00",
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T14:57:18.718882+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -47,7 +47,7 @@
           "status": "ok"
         }
       },
-      "duration_ms": 15.4,
+      "duration_ms": 13.7,
       "expectation": "cto: budget 100 · spent 30 · remaining 70 · state ok · currency USD",
       "root_cause": "",
       "status": "PASS",
@@ -96,8 +96,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T14:44:11.408010+00:00",
-            "process_started_at": "2026-11-30T14:45:06.680731+00:00",
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T14:57:18.718882+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -105,7 +105,7 @@
           "status": "ok"
         }
       },
-      "duration_ms": 8.5,
+      "duration_ms": 9.1,
       "expectation": "3 departments · llm month cost 1.5 (two entries this month) · 1 bad expense line",
       "root_cause": "",
       "status": "PASS",
@@ -138,8 +138,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T14:44:11.408010+00:00",
-            "process_started_at": "2026-11-30T14:45:06.680731+00:00",
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T14:57:18.718882+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -177,11 +177,11 @@
       "detail": {
         "payload": {
           "error": "missing_data",
-          "message": "budget.json does not exist at /tmp/opencode/cfo-d3-bay0k0vx/finance/budget.json",
+          "message": "budget.json does not exist at /tmp/opencode/cfo-d3-zz92d3r3/finance/budget.json",
           "status": "error"
         }
       },
-      "duration_ms": 7.2,
+      "duration_ms": 6.4,
       "expectation": "error=missing_data (no invented numbers)",
       "root_cause": "",
       "status": "PASS",
@@ -198,7 +198,7 @@
           "status": "error"
         }
       },
-      "duration_ms": 5.1,
+      "duration_ms": 5.7,
       "expectation": "error=invalid_data",
       "root_cause": "",
       "status": "PASS",
@@ -222,7 +222,7 @@
           "recorded": false,
           "remaining_after_usd": 20.0,
           "remaining_before_usd": 70.0,
-          "request_id": "req-da27d4839eaa",
+          "request_id": "req-f38a8844d70d",
           "spent_usd": 30.0,
           "status": "ok",
           "veto_reason": ""
@@ -252,7 +252,7 @@
           "recorded": false,
           "remaining_after_usd": -430.0,
           "remaining_before_usd": 70.0,
-          "request_id": "req-94b5494d8c50",
+          "request_id": "req-272c52699e46",
           "spent_usd": 30.0,
           "status": "ok",
           "veto_reason": "budget_exceeded"
@@ -282,7 +282,7 @@
           "recorded": false,
           "remaining_after_usd": -10.0,
           "remaining_before_usd": 0.0,
-          "request_id": "req-fd8b851df5d2",
+          "request_id": "req-1f96566f9c32",
           "spent_usd": 0.0,
           "status": "ok",
           "veto_reason": "no_budget_allocated"
@@ -367,13 +367,13 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T14:44:11.408010+00:00",
-            "process_started_at": "2026-11-30T14:45:06.680731+00:00",
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T14:57:18.718882+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
           },
-          "source": "/tmp/opencode/cfo-d3-bay0k0vx/ledger.jsonl",
+          "source": "/tmp/opencode/cfo-d3-zz92d3r3/ledger.jsonl",
           "status": "ok",
           "tokens": 0,
           "top_agents": [
@@ -409,13 +409,13 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T14:44:11.408010+00:00",
-            "process_started_at": "2026-11-30T14:45:06.680731+00:00",
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T14:57:18.718882+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
           },
-          "source": "/tmp/opencode/cfo-d3-bay0k0vx/ledger.jsonl",
+          "source": "/tmp/opencode/cfo-d3-zz92d3r3/ledger.jsonl",
           "status": "ok",
           "tokens": 0,
           "top_agents": [
@@ -457,13 +457,13 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T14:44:11.408010+00:00",
-            "process_started_at": "2026-11-30T14:45:06.680731+00:00",
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T14:57:18.718882+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
           },
-          "source": "/tmp/opencode/cfo-d3-bay0k0vx/ledger.jsonl",
+          "source": "/tmp/opencode/cfo-d3-zz92d3r3/ledger.jsonl",
           "status": "ok",
           "tokens": 0,
           "top_agents": [
@@ -507,8 +507,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T14:44:11.408010+00:00",
-            "process_started_at": "2026-11-30T14:45:06.680731+00:00",
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T14:57:18.718882+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -575,8 +575,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T14:44:11.408010+00:00",
-            "process_started_at": "2026-11-30T14:45:06.680731+00:00",
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T14:57:18.718882+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -635,7 +635,7 @@
       "detail": {
         "payload": {
           "error": "missing_data",
-          "message": "subscriptions.json does not exist at /tmp/opencode/cfo-d3-bay0k0vx/finance/subscriptions.json",
+          "message": "subscriptions.json does not exist at /tmp/opencode/cfo-d3-zz92d3r3/finance/subscriptions.json",
           "status": "error"
         }
       },
@@ -663,8 +663,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T14:44:11.408010+00:00",
-            "process_started_at": "2026-11-30T14:45:06.680731+00:00",
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T14:57:18.718882+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -696,7 +696,7 @@
           "status": "insufficient_data"
         }
       },
-      "duration_ms": 6.6,
+      "duration_ms": 5.6,
       "expectation": "status=insufficient_data",
       "root_cause": "",
       "status": "PASS",
@@ -720,8 +720,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T14:44:11.408010+00:00",
-            "process_started_at": "2026-11-30T14:45:06.680731+00:00",
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T14:57:18.718882+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -742,8 +742,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T14:44:11.408010+00:00",
-            "process_started_at": "2026-11-30T14:45:06.680731+00:00",
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T14:57:18.718882+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -795,8 +795,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T14:44:11.408010+00:00",
-            "process_started_at": "2026-11-30T14:45:06.680731+00:00",
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T14:57:18.718882+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -855,8 +855,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T14:44:11.408010+00:00",
-            "process_started_at": "2026-11-30T14:45:06.680731+00:00",
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T14:57:18.718882+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -917,8 +917,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T14:44:11.408010+00:00",
-            "process_started_at": "2026-11-30T14:45:06.680731+00:00",
+            "newest_source_at": "2026-11-30T14:54:48.711582+00:00",
+            "process_started_at": "2026-11-30T14:57:18.718882+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -934,7 +934,7 @@
           }
         }
       },
-      "duration_ms": 9.5,
+      "duration_ms": 10.8,
       "expectation": "total budget 0 · note mentions zero",
       "root_cause": "",
       "status": "PASS",
@@ -946,16 +946,16 @@
       "case_id": "X1",
       "detail": {
         "after": {
-          "/tmp/opencode/cfo-d3-bay0k0vx/finance/budget.json": "fb9cbece00aa8c6a0d97fbef1809beed8243511eefd694c92b9f08053d258dfc",
-          "/tmp/opencode/cfo-d3-bay0k0vx/finance/expenses.jsonl": "1ad1149fe6eb4fdd1f31fc4441cbd8c39c2607eaf8b738b9813222abd2ad632f",
-          "/tmp/opencode/cfo-d3-bay0k0vx/finance/subscriptions.json": "12bc53fe7c339775f2468d4a7909e3a31125a355387487cb7a83c63511d2bf0a",
-          "/tmp/opencode/cfo-d3-bay0k0vx/ledger.jsonl": "3bc9fe90fcac14b8258987afa6784bc59fefdb3adc1bd19b4b8776645f05c711"
+          "/tmp/opencode/cfo-d3-zz92d3r3/finance/budget.json": "fb9cbece00aa8c6a0d97fbef1809beed8243511eefd694c92b9f08053d258dfc",
+          "/tmp/opencode/cfo-d3-zz92d3r3/finance/expenses.jsonl": "707b61106d857a00dc1ffab445609b25cfd8fec923fe16cfe502f1f04fdcf991",
+          "/tmp/opencode/cfo-d3-zz92d3r3/finance/subscriptions.json": "12bc53fe7c339775f2468d4a7909e3a31125a355387487cb7a83c63511d2bf0a",
+          "/tmp/opencode/cfo-d3-zz92d3r3/ledger.jsonl": "156f95cb7f6715034ec54dd58cc8f190ed6af2626ab4283d987b3752267c55ee"
         },
         "before": {
-          "/tmp/opencode/cfo-d3-bay0k0vx/finance/budget.json": "fb9cbece00aa8c6a0d97fbef1809beed8243511eefd694c92b9f08053d258dfc",
-          "/tmp/opencode/cfo-d3-bay0k0vx/finance/expenses.jsonl": "1ad1149fe6eb4fdd1f31fc4441cbd8c39c2607eaf8b738b9813222abd2ad632f",
-          "/tmp/opencode/cfo-d3-bay0k0vx/finance/subscriptions.json": "12bc53fe7c339775f2468d4a7909e3a31125a355387487cb7a83c63511d2bf0a",
-          "/tmp/opencode/cfo-d3-bay0k0vx/ledger.jsonl": "3bc9fe90fcac14b8258987afa6784bc59fefdb3adc1bd19b4b8776645f05c711"
+          "/tmp/opencode/cfo-d3-zz92d3r3/finance/budget.json": "fb9cbece00aa8c6a0d97fbef1809beed8243511eefd694c92b9f08053d258dfc",
+          "/tmp/opencode/cfo-d3-zz92d3r3/finance/expenses.jsonl": "707b61106d857a00dc1ffab445609b25cfd8fec923fe16cfe502f1f04fdcf991",
+          "/tmp/opencode/cfo-d3-zz92d3r3/finance/subscriptions.json": "12bc53fe7c339775f2468d4a7909e3a31125a355387487cb7a83c63511d2bf0a",
+          "/tmp/opencode/cfo-d3-zz92d3r3/ledger.jsonl": "156f95cb7f6715034ec54dd58cc8f190ed6af2626ab4283d987b3752267c55ee"
         }
       },
       "duration_ms": 0.0,
@@ -967,7 +967,7 @@
     }
   ],
   "schema_version": 1,
-  "stamp": "20261130T144505Z",
+  "stamp": "20261130T145717Z",
   "summary": {
     "cases": 25,
     "fail": 0,

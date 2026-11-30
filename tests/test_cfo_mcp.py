@@ -38,8 +38,18 @@ def finance(tmp_path, monkeypatch):
         json.dumps(
             {
                 "subscriptions": [
-                    {"vendor": "A", "amount_usd": 20, "cycle": "monthly", "next_due": "2026-12-01"},
-                    {"vendor": "A", "amount_usd": 120, "cycle": "yearly", "next_due": "2027-01-01"},
+                    {
+                        "vendor": "A",
+                        "amount_usd": 20,
+                        "cycle": "monthly",
+                        "next_due": "2026-12-01",
+                    },
+                    {
+                        "vendor": "A",
+                        "amount_usd": 120,
+                        "cycle": "yearly",
+                        "next_due": "2027-01-01",
+                    },
                     {"vendor": "B", "amount_usd": 10, "cycle": "monthly"},
                 ]
             }
@@ -49,8 +59,17 @@ def finance(tmp_path, monkeypatch):
     (directory / "expenses.jsonl").write_text(
         "\n".join(
             [
-                json.dumps({"dept": "cto", "amount_usd": 30, "ts": _now(), "category": "api"}),
-                json.dumps({"dept": "product", "amount_usd": 20, "ts": _now(), "category": "tools"}),
+                json.dumps(
+                    {"dept": "cto", "amount_usd": 30, "ts": _now(), "category": "api"}
+                ),
+                json.dumps(
+                    {
+                        "dept": "product",
+                        "amount_usd": 20,
+                        "ts": _now(),
+                        "category": "tools",
+                    }
+                ),
                 "{not json",
             ]
         )
@@ -61,7 +80,17 @@ def finance(tmp_path, monkeypatch):
     ledger.write_text(
         "\n".join(
             [
-                json.dumps({"agent": "coo-kit", "model": "m1", "cost": 0.5, "ok": True, "requests": 2, "input": 100, "ts": _now()}),
+                json.dumps(
+                    {
+                        "agent": "coo-kit",
+                        "model": "m1",
+                        "cost": 0.5,
+                        "ok": True,
+                        "requests": 2,
+                        "input": 100,
+                        "ts": _now(),
+                    }
+                ),
                 json.dumps(
                     {
                         "agent": "old",
@@ -69,7 +98,9 @@ def finance(tmp_path, monkeypatch):
                         "cost": 5.0,
                         "ok": False,
                         "requests": 0,
-                        "ts": (datetime.now(timezone.utc) - timedelta(days=60)).isoformat(),
+                        "ts": (
+                            datetime.now(timezone.utc) - timedelta(days=60)
+                        ).isoformat(),
                     }
                 ),
             ]
@@ -96,7 +127,9 @@ def test_budget_status_reports_remaining(finance) -> None:
 
 def test_budget_status_flags_over_spend(finance) -> None:
     with (finance / "expenses.jsonl").open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps({"dept": "cto", "amount_usd": 100, "ts": _now()}) + "\n")
+        handle.write(
+            json.dumps({"dept": "cto", "amount_usd": 100, "ts": _now()}) + "\n"
+        )
     cto = _payload(cfo_mcp.cfo_budget_status("cto"))["departments"][0]
     assert cto["remaining_usd"] < 0 and cto["state"] == "over"
 
@@ -136,9 +169,18 @@ def test_spend_request_vetoes_without_budget(finance) -> None:
 
 
 def test_spend_request_validates_amount(finance) -> None:
-    assert _payload(cfo_mcp.cfo_spend_request("cto", 0, "api"))["error"] == "invalid_amount"
-    assert _payload(cfo_mcp.cfo_spend_request("cto", -5, "api"))["error"] == "invalid_amount"
-    assert _payload(cfo_mcp.cfo_spend_request("cto", 5, " "))["error"] == "missing_category"
+    assert (
+        _payload(cfo_mcp.cfo_spend_request("cto", 0, "api"))["error"]
+        == "invalid_amount"
+    )
+    assert (
+        _payload(cfo_mcp.cfo_spend_request("cto", -5, "api"))["error"]
+        == "invalid_amount"
+    )
+    assert (
+        _payload(cfo_mcp.cfo_spend_request("cto", 5, " "))["error"]
+        == "missing_category"
+    )
 
 
 def test_llm_cost_uses_the_window(finance) -> None:
@@ -165,11 +207,21 @@ def test_runway_uses_all_components(finance) -> None:
     assert data["runway_months"] > 5
 
 
-def test_runway_counts_unknown_cycles_as_monthly(finance) -> None:
-    """D3 finding: a 'weekly' cycle was divided by 12 in runway but not in subscriptions."""
+def test_runway_counts_unknown_cycles_at_face_value(finance) -> None:
+    """D3 finding: a 'weekly' cycle was divided by 12 in runway but not in subscriptions.
+
+    The shared fixture has no unknown cycle, so this test writes one: with the
+    old code the component is 40.42 (5/12) and this assertion fails.
+    """
+
+    document = json.loads((finance / "subscriptions.json").read_text(encoding="utf-8"))
+    document["subscriptions"].append(
+        {"vendor": "C", "amount_usd": 5, "cycle": "weekly"}
+    )
+    (finance / "subscriptions.json").write_text(json.dumps(document), encoding="utf-8")
 
     data = _payload(cfo_mcp.cfo_runway(3))
-    assert data["components"]["subscriptions_monthly_usd"] == 40  # A 20 + A 120/12 + B 10
+    assert data["components"]["subscriptions_monthly_usd"] == 45  # 20 + 10 + 10 + 5
 
 
 def test_runway_without_cash_is_insufficient_data(finance) -> None:
