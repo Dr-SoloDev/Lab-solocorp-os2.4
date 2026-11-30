@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Run all due loops. Call from cron: */30 * * * * python3 -m loop_runner.main"""
+
 import sys
 from datetime import datetime
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from loop_runner.loops import ALL_LOOPS
@@ -44,7 +46,9 @@ def main(dry_run: bool = False) -> None:
                 if result:
                     print(f"[{loop.loop_id}]\n{result}\n")
             except Exception as e:
-                print(f"[{loop.loop_id}] SKIPPED: {e}")
+                # A raised loop is a FAILURE, not a skip — execute() already
+                # recorded success=False and a FAIL verdict before raising.
+                print(f"[{loop.loop_id}] FAILED: {e}")
 
 
 if __name__ == "__main__":
