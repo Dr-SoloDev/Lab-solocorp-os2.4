@@ -303,3 +303,29 @@ def test_address_check_refuses_0x_and_base58_private_keys(web3) -> None:
         data = _payload(web3_mcp.web3_address_check(secret))
         assert data["error"] == "secret_refused"
         assert secret not in json.dumps(data)
+
+
+def test_formatting_cannot_hide_a_secret_from_the_review_log(web3) -> None:
+    key = "ab" * 32
+    base58_key = (
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3"
+        "R4kUhXRVdtSXFXMheka4Rc4P2"
+    )
+    words24 = " ".join(["abandon"] * 24)
+    variants = [
+        "0X" + key,
+        "\u200b" + key,
+        key[:32] + "\u200b" + key[32:],
+        "\ufeff" + key,
+        "key=" + key,
+        base58_key[:40] + "\u200b" + base58_key[40:],
+        "\u200b" + words24,
+        words24 + ".",
+        '"' + " ".join(["abandon"] * 12) + '"',
+        "[" + ",".join(str(i) for i in range(64)) + "]",
+    ]
+    for value in variants:
+        data = _payload(web3_mcp.web3_review_log("allow", value))
+        assert data["error"] == "secret_refused", value
+        assert value not in json.dumps(data), value
+    assert (web3 / "reviews.jsonl").read_bytes() == b""

@@ -65,6 +65,11 @@ HARNESS_NOTES = [
     "was echoed and appended to reviews.jsonl. The guard now covers both fields, the detector also "
     "catches 0x-prefixed keys and base58 strings that decode to 64 bytes, and L7/L8 plus M7/M8 pin "
     "it. This is exactly the case D3 exists to find.",
+    "Round 3 — checker round 2 showed formatting bypasses: 0X, zero-width spaces, BOM, key=, "
+    "quoted mnemonics and a 64-number JSON array were still echoed and persisted. The detector now "
+    "normalizes NFKC, drops format/control characters, searches 64-hex runs inside the compacted "
+    "text, tokenizes mnemonic words and recognises a 0-255 array of 64 numbers; L9 pins ten "
+    "variants and M9 removes the compacted-hex guard.",
     "The mutation check proves the safety guards are real: removing the secret check, the cap "
     "check, the blocked-selector branch, the negative-allowance check, the duplicate-approval "
     "check, the append mode or the log secret guard flips the designated cases instead of staying "
@@ -1265,6 +1270,53 @@ def l8(rt: Runtime) -> Result:
     )
 
 
+@case("L9", "formatting cannot hide a secret (0X, ZWSP, BOM, key=, quotes, JSON array)")
+def l9(rt: Runtime) -> Result:
+    key = "ab" * 32
+    base58_key = (
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3"
+        "R4kUhXRVdtSXFXMheka4Rc4P2"
+    )
+    words24 = " ".join(["abandon"] * 24)
+    variants = {
+        "0X_prefix": "0X" + key,
+        "zwsp_start": "\u200b" + key,
+        "zwsp_middle": key[:32] + "\u200b" + key[32:],
+        "bom": "\ufeff" + key,
+        "key_equals": "key=" + key,
+        "base58_zwsp": base58_key[:40] + "\u200b" + base58_key[40:],
+        "mnemonic_zwsp": "\u200b" + words24,
+        "mnemonic_dot": words24 + ".",
+        "mnemonic_quoted": '"' + " ".join(["abandon"] * 12) + '"',
+        "json_array": "[" + ",".join(str(i) for i in range(64)) + "]",
+    }
+    before = (rt.web3 / "reviews.jsonl").read_bytes()
+    seen: dict[str, Any] = {}
+    for name, value in variants.items():
+        data = _call(rt, "web3_review_log", {"decision": "allow", "subject": value})
+        seen[name] = {
+            "error": data.get("error"),
+            "echoed": value in json.dumps(data),
+        }
+    after = (rt.web3 / "reviews.jsonl").read_bytes()
+    return _run(
+        rt,
+        "L9",
+        "formatting cannot hide a secret (0X, ZWSP, BOM, key=, quotes, JSON array)",
+        "web3_review_log",
+        "10/10 secret_refused · never echoed · file unchanged",
+        lambda: (
+            all(
+                item["error"] == "secret_refused" and not item["echoed"]
+                for item in seen.values()
+            )
+            and before == after,
+            f"seen={seen} unchanged={before == after}",
+            {"payload": seen, "_root_cause": "formatting let a key past the detector"},
+        ),
+    )
+
+
 # ── fixture ────────────────────────────────────────────────────────────────
 
 
@@ -1531,10 +1583,17 @@ MUTATIONS: list[dict[str, Any]] = [
     },
     {
         "id": "M8",
-        "defect": "the detector forgets 0x-prefixed keys",
-        "old": '    if re.fullmatch(r"(?:0x)?[0-9a-fA-F]{64}", stripped):',
-        "new": '    if re.fullmatch(r"[0-9a-fA-F]{64}", stripped):',
-        "flip": ["L7", "L8"],
+        "defect": "zero-width characters are no longer removed before detection",
+        "old": '    return "".join(ch for ch in normalized if unicodedata.category(ch)[0] != "C")',
+        "new": "    return normalized",
+        "flip": ["L9"],
+    },
+    {
+        "id": "M9",
+        "defect": "formatting bypasses the secret detector again",
+        "old": '    if re.search(r"[0-9a-fA-F]{64}", compact):',
+        "new": "    if False:",
+        "flip": ["L9"],
     },
 ]
 

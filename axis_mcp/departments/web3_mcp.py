@@ -18,6 +18,7 @@ import json
 import math
 import os
 import re
+import unicodedata
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -150,22 +151,40 @@ def _chains(config: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return normalized
 
 
+def _visible_text(text: str) -> str:
+    """NFKC plus removal of format/control characters (ZWSP, BOM, bidi marks).
+
+    A key pasted with a zero-width space is still a key. Formatting must not be
+    a way past the secret check, so invisible characters are dropped before any
+    pattern is applied.
+    """
+
+    normalized = unicodedata.normalize("NFKC", str(text or ""))
+    return "".join(ch for ch in normalized if unicodedata.category(ch)[0] != "C")
+
+
 def _secret_like(text: str) -> bool:
-    stripped = text.strip()
-    if re.fullmatch(r"(?:0x)?[0-9a-fA-F]{64}", stripped):
+    visible = _visible_text(text)
+    lowered = visible.strip().strip("\"'`").lower()
+    if lowered.startswith(("private", "privkey", "seed", "mnemonic", "secret")):
         return True
-    words = stripped.split()
-    if len(words) in {12, 15, 18, 21, 24} and all(word.isalpha() for word in words):
+    compact = "".join(ch for ch in visible if ch.isalnum())
+    if re.search(r"[0-9a-fA-F]{64}", compact):
         return True
-    if 80 <= len(stripped) <= 100 and set(stripped) <= set(_B58_ALPHABET):
-        decoded = _b58decode(stripped)
+    words = re.findall(r"[A-Za-z]+", visible)
+    if len(words) in {12, 15, 18, 21, 24}:
+        return True
+    array = re.fullmatch(r"\[\s*\d{1,3}(?:\s*,\s*\d{1,3}){63}\s*\]", visible.strip())
+    if array:
+        numbers = [int(value) for value in re.findall(r"\d{1,3}", visible)]
+        if all(0 <= value <= 255 for value in numbers):
+            return True
+    compact_b58 = "".join(ch for ch in visible if not ch.isspace())
+    if 80 <= len(compact_b58) <= 100 and set(compact_b58) <= set(_B58_ALPHABET):
+        decoded = _b58decode(compact_b58)
         if decoded is not None and len(decoded) == 64:
             return True
-    lowered = stripped.lower()
-    return any(
-        lowered.startswith(prefix)
-        for prefix in ("private", "privkey", "seed", "mnemonic", "secret")
-    )
+    return False
 
 
 def _b58decode(text: str) -> bytes | None:
