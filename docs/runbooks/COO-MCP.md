@@ -108,7 +108,7 @@ PY
 
 | `error.code` | ความหมาย | ทำอะไร |
 |:--|:--|:--|
-| `NOT_OPERATIONAL` | ปลายทางไม่ใช่แผนก operational | ใช้ 4 แผนก: cto · content-creator · product · legal |
+| `NOT_OPERATIONAL` | ปลายทางไม่ใช่แผนก operational | ใช้ 5 แผนก: cto · content-creator · product · legal · coo (ดู `config/departments.json`) |
 | `SELF_HANDOFF` | from == to | ใช้ handoff ข้ามแผนกเท่านั้น |
 | `MISSING_WORK_ITEM` | ไม่มี work_item | ใส่ชื่องาน |
 | `MISSING_PAYLOAD` | ไม่มี artifacts และไม่มี deadline | ใส่ path หรือ deadline |
@@ -151,7 +151,7 @@ git checkout -- bus/evidence/2026-11-30/d2-coo bus/evidence/2026-11-30/d3-coo do
 1. แผนกนั้นต้องมี MCP ของตัวเอง + ผ่าน D1–D4 (ADR-041)
 2. ย้ายจาก `planned` → `operational` ใน `config/departments.json`
 3. `pytest tests/test_departments_map.py` ต้องผ่าน (planned ที่มี MCP = แดง)
-4. รัน D3 ใหม่ — `policy_four_operational` จะเปลี่ยนเป็นจำนวนใหม่ (แก้ expectation ตามจริง)
+4. รัน D2/D3 ใหม่ — เคส `policy_operational_set` (D2) / `P1` (D3) อ่านชุด operational จาก `config/departments.json` โดยตรง จึงไม่ต้องแก้ expectation เมื่อจำนวนแผนกเปลี่ยน
 
 ## 8. Non-goals — สิ่งที่ runbook นี้ **ไม่** รับรอง
 
@@ -174,11 +174,11 @@ git checkout -- bus/evidence/2026-11-30/d2-coo bus/evidence/2026-11-30/d3-coo do
 
 | Field | Value |
 |:--|:--|
-| Verifier | `Reality Checker` subagent — independent session, did not build the MCP |
-| Commit ที่ตรวจ | `15d8c79` (runbook) · branch `docs/coo-d4` |
+| Verifier | `Reality Checker` subagent — independent session, 4 rounds |
+| Commit ที่ตรวจ | `af01364` (5-department wiring) |
 | คำสั่งที่รัน + exit code | pytest `24 passed` (0) · D2 `13/13` (0) · replay vs `git show HEAD` baseline `VERIFY PASSED 27` (0) · fresh D3 `27/27` (0) |
-| §4 snippet | ไม่มี busd → `bus_unavailable` · busd ปัจจุบัน → `handoff/1` · busd รุ่นเก่า (404) → `Not Found` · ไม่มี traceback ทุกกรณี |
-| Environment | Ubuntu 24.04.5 LTS · Python 3.12.3 · worktree `.venv` symlink |
-| Findings | รอบ 1 **NEEDS WORK** (§4 crash + ขาดแถว 404 + symptom `.venv` ผิด) · รอบ 2 PASS + F7 (404 พิมพ์ `None`) · รอบ 3 ปิด F7 |
-| Verdict | **PASS** — `Reality Checker subagent · 15d8c79 · 4/4 commands exit 0 · PASS` |
-| หมายเหตุ | หลังเซ็นแก้เฉพาะ §10 (metadata) — ไม่เปลี่ยนคำสั่ง/ตัวเลขใน §3 |
+| §5 check | รายชื่อ 5 แผนกตรงกับ `config/departments.json` และ runtime policy |
+| Restore | §6 คืนทั้ง D2 + D3 → `git status` ว่าง |
+| Rounds | 1 **NEEDS WORK** (§4 crash) · 2 PASS + F7 · 3 ปิด F7 · 4 PASS บน 5 แผนก |
+| Post-sign edits | §7 (ชื่อเคสที่เปลี่ยน) + §10 metadata — ไม่กระทบ §2–§6 |
+| Verdict | **PASS** — `Reality Checker subagent · af01364 · 4/4 commands exit 0 · PASS` |

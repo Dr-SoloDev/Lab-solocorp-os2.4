@@ -333,3 +333,96 @@ Logs: `r3-10-pytest.log`, `r3-11-verify-coo.log`, `r3-12-verify-against.log`, `r
 ```
 Reality Checker subagent · 15d8c79 · 4/4 commands exit 0 · PASS
 ```
+
+---
+
+# Round 4 (5-department wiring) — commit `af01364`
+
+| Field | Value |
+|:--|:--|
+| Date | 2026-11-30T10:23:38Z |
+| Identity | Reality Checker subagent (same independent verifier) |
+| Commit | `af013646dd62fae4f809b82cf736756ce9ad57b0` — "chore(coo): re-issue D2/D3 evidence for the wiring commit" |
+| Delta vs Round 3 | `15d8c79..af01364`, 55 files: runbook `+9/−6`; code/config/registry/scripts/tests; D2/D3 evidence re-issued; D4 logs from Rounds 1–3 committed to `bus/evidence/2026-11-30/d4-coo/` |
+| Runbook sha256 | `63fa366388b4b2172c31a8833a8b6add190f47a9413a192c8a02ca5b87278a0b` |
+| Worktree | `/tmp/opencode/coo-d4-check` recreated detached at `af01364` (see incident note) |
+
+## R4.0 Setup incident and recovery (disclosed)
+
+`/tmp` was cleaned between rounds: `/tmp/opencode/coo-d4-check` (and its logs/report) no longer existed. The setup `cd` failed, so `git fetch` + `git checkout -q FETCH_HEAD` were executed by the shell in its current directory, `/data/projects/Lab-solocorp-os2.4` — the maker's repo, which was already on branch `feat/coo-wiring` at `af01364`.
+
+- **Effect:** HEAD was detached at the *same commit* (`af01364`). No tracked file changed: `git status --short` showed only pre-existing `?? out/`, and `git diff --stat` was empty.
+- **Recovery:** `git checkout feat/coo-wiring` → branch restored, HEAD `af01364`, status unchanged (only `?? out/`). No branch content, commit, or tracked file was edited.
+- **Then:** `git worktree add --detach /tmp/opencode/coo-d4-check af01364`, `.venv` re-linked per §2, and `report.md` re-seeded from the committed `bus/evidence/2026-11-30/d4-coo/verifier-report.md` (335 lines — byte-equivalent to the Rounds 1–3 report). Rounds 1–3 above are that preserved report.
+
+## R4.1 Runbook delta accuracy (check 1) — PASS
+
+§5 `NOT_OPERATIONAL` row, verbatim:
+```
+| `NOT_OPERATIONAL` | ปลายทางไม่ใช่แผนก operational | ใช้ 5 แผนก: cto · content-creator · product · legal · coo (ดู `config/departments.json`) |
+```
+Against the org map in this tree (`config/departments.json` → `operational[].id`):
+```
+cto, content-creator, product, legal, coo        (5 — same ids, same order)
+```
+Runtime confirmation (not just the file): D2 `policy_operational_set` →
+`{'actual': ['content-creator', 'coo', 'cto', 'legal', 'product'], 'expected': ['content-creator', 'coo', 'cto', 'legal', 'product']}`; D3 P1 passed with `operational == config/departments.json`.
+
+Both harnesses now derive the expected set from `config/departments.json` (D2 line 164–168, D3 `_expected_operational()`), so the five-department claim is asserted by the re-issued evidence, not merely documented.
+
+§10 still carries the old sign-off (`15d8c79`), as expected; it must be replaced with the line at the end of this section.
+
+## R4.2 Four commands at `af01364` (check 2) — PASS
+
+| # | Command | Actual (tail) | Exit |
+|:-:|:--|:--|:--:|
+| 1 | `python -m pytest tests/test_coo_mcp.py central_bus/tests/test_handoffs.py -q -p no:cacheprovider --no-cov` | `24 passed, 1 warning in 1.59s` | **0** |
+| 2 | `python scripts/verify-coo.py` | `13/13 checks passed · workdir=/tmp/opencode/coo-d2-ylhd391s` + `result: PASS` | **0** |
+| 3 | `git show HEAD:bus/evidence/2026-11-30/d3-coo/eval.json > /tmp/coo-d3-baseline.json` then `python scripts/d3_coo_eval.py --verify-against /tmp/coo-d3-baseline.json` | `VERIFY PASSED — 27 cases reproduced with the same verdicts and identical hashes (7 files; harness excluded).` | **0** (both) |
+| 4 | `python scripts/d3_coo_eval.py` | `cases=27 pass=27 fail=0 · 4.3s` + `result:   PASS` | **0** |
+
+Logs: `r4-10-pytest.log`, `r4-11-verify-coo.log`, `r4-12-verify-against.log`, `r4-13-fresh-d3.log`.
+
+**Order followed (check 3):** baseline was extracted with `git show HEAD:…` (HEAD = `af01364`, the re-issued evidence) **before** any D3 run, and the replay (`--verify-against`) ran **before** the fresh eval, exactly as §3's warning requires. The fresh run therefore could not contaminate the baseline.
+
+## R4.3 Restore (check 4) — PASS
+
+Before: `M` on `bus/evidence/2026-11-30/d2-coo/{eval.json,eval.log}`, `bus/evidence/2026-11-30/d3-coo/{eval.json,eval.log,table.md}`, `docs/certification/D3-coo-2026-11-30.md` (6 files).
+Command: `git checkout -- bus/evidence/2026-11-30/d2-coo bus/evidence/2026-11-30/d3-coo docs/certification/D3-coo-2026-11-30.md` → exit 0.
+After: `git status --short` → `?? report.md` only; `git diff --stat` empty; HEAD unchanged `af01364`.
+
+## R4.4 §4 snippet (check 5) — unchanged, skipped
+
+`git diff 15d8c79 af01364 -- docs/runbooks/COO-MCP.md` touches only the §5 row and §10. No `payload`/`print(`/snippet lines changed (the only "+" line mentioning §4 is the §10 metadata row). The three-state test from Round 3 therefore still applies and was not re-run.
+
+## R4 findings
+
+### F8 — MINOR / NON-BLOCKING (documentation, induced by this delta): §7 still names `policy_four_operational`
+- §7 step 4 (line 154): *"รัน D3 ใหม่ — `policy_four_operational` จะเปลี่ยนเป็นจำนวนใหม่ (แก้ expectation ตามจริง)"*.
+- At `15d8c79` that D2 check existed; `ac81d21` renamed it to `policy_operational_set` (D3 P1 now derives the set from `config/departments.json`). `grep -rn policy_four_operational` over the tree finds **only** this runbook line.
+- Impact: a reader adding a department searches for a check that no longer exists; the "แก้ expectation" advice is also outdated because P1 reads the org map.
+- Suggested fix (doc only): `รัน D3 ใหม่ — P1 derives the operational set from config/departments.json (ไม่ต้องแก้ expectation)`.
+- Not a D4 blocker: §7 is the future-work how-to, not the §2–§6 reproduction procedure that was re-verified.
+
+### F9 — INFORMATIONAL (code comment): stale "four" in the D2 harness docstring
+- `scripts/verify-coo.py` line 8 still says "policy exposes the four operational departments". The check itself is correct (`policy_operational_set`, five). Comment-only.
+
+### Observation — §10 metadata note is ambiguous
+- §10's `หมายเหตุ` says "หลังเซ็นแก้เฉพาะ §10 (metadata)". The §10 fill was `32cf9a2`, but `ac81d21` afterwards changed the §5 row (4→5), so "only §10 was edited after signing" is not true of the branch as it stands. Recommend dropping or rewording that note when replacing the sign-off, and updating `Commit ที่ตรวจ` to `af01364`.
+
+## R4 verdict
+
+**PASS.**
+
+- §5's five-department row matches `config/departments.json` and the runtime policy.
+- 4/4 commands exit 0 at `af01364`: 24 · 13/13 · 27 · 27.
+- Replay used `git show HEAD` and ran before the fresh eval.
+- §6 restore is clean (only `report.md` untracked).
+- §4 is unchanged, so its three-state evidence stands.
+- F8/F9 and the §10 note are documentation-only and outside the certified §2–§6 procedure; F8 should be fixed in the next doc pass.
+
+**§10 sign-off line:**
+
+```
+Reality Checker subagent · af01364 · 4/4 commands exit 0 · PASS
+```

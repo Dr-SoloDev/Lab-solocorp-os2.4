@@ -1,0 +1,32 @@
+[PASS] P1  busd advertises exactly the operational departments in the      53ms
+[PASS] P2  policy states the SLA and the envelope cap                       9ms
+[PASS] H1  a valid handoff is delivered to the recipient channel           16ms
+[PASS] H2  the recipient sees the handoff in its inbox                      9ms
+[PASS] H3  the inbox returns the full ledger record                        10ms
+[PASS] H4  the envelope carries paths, not payloads                         0ms
+[PASS] A1  ack moves the handoff to accepted and stamps the time           14ms
+[PASS] A2  a second ack is a conflict                                       9ms
+[PASS] A3  a handoff can be rejected                                       32ms
+[PASS] V1  a planned department may not receive a handoff                  11ms
+[PASS] V2  an unknown department is refused                                11ms
+[PASS] V3  self-handoff is refused                                          7ms
+[PASS] V4  an empty work item is refused                                    8ms
+[PASS] V5  a handoff with no artifact and no deadline is refused            7ms
+[PASS] V6  an artifact path may not escape the repo                         8ms
+[PASS] V7  an absolute artifact path is refused                            10ms
+[PASS] V8  an invalid priority is refused                                  11ms
+[PASS] V9  a malformed deadline is refused                                  7ms
+[PASS] V10 an oversized envelope is refused (paths, not payloads)           9ms
+[PASS] V11 the ack status is validated                                      7ms
+[PASS] S1  an overdue handoff is flagged by the SLA report                 23ms
+[PASS] S2  an overdue handoff can be escalated to the CEO                  18ms
+[PASS] S3  escalating an unknown handoff is refused                         7ms
+[PASS] D1  the daily digest reflects queue, pending and overdue            15ms
+[PASS] R1  a sender is rate limited after 30 handoffs in an hour          631ms
+[PASS] X1  a handoff works while the COO MCP is stopped
+[PASS] X2  a bus outage is reported, not raised
+
+cases=27 pass=27 fail=0 · 4.3s
+evidence: bus/evidence/2026-11-30/d3-coo
+doc:      docs/certification/D3-coo-2026-11-30.md
+result:   PASS

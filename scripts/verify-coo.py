@@ -5,7 +5,7 @@ What D2 asks: a tool that "really calls tools" and finishes with an exit code a
 checker can trust. This harness starts a **throwaway busd** (temp database, temp
 bus root), drives ``axis_mcp.coo`` over MCP stdio, and asserts the contract:
 
-* policy exposes the four operational departments,
+* policy exposes exactly the operational set in config/departments.json,
 * a valid handoff is delivered to the recipient's channel and the ledger,
 * planned departments, self-handoffs and empty work items are refused,
 * ack works once (a second ack is a conflict),
@@ -161,11 +161,17 @@ def main() -> int:
 
             policy = _decode(client.call_tool("coo_bus_policy", {}))
             operational = set(policy.get("operational_departments", []))
+            expected_operational = {
+                entry["id"]
+                for entry in json.loads(
+                    (ROOT / "config" / "departments.json").read_text(encoding="utf-8")
+                )["operational"]
+            }
             check(
-                "policy_four_operational",
+                "policy_operational_set",
                 policy.get("contract") == "handoff/1"
-                and operational == {"cto", "content-creator", "product", "legal"},
-                sorted(operational),
+                and operational == expected_operational,
+                {"actual": sorted(operational), "expected": sorted(expected_operational)},
             )
 
             sent = _decode(

@@ -55,6 +55,21 @@ def test_every_operational_department_owns_a_registered_mcp(org, module_ids) -> 
         )
 
 
+def test_orchestrator_is_a_coo_function_not_a_head(org) -> None:
+    """Owner decision 2026-11-30: COO is the orchestrator; 04-orchestrator is a role."""
+
+    coo = next(d for d in org["operational"] if d["id"] == "coo")
+    assert "04-orchestrator" in coo.get("function_profiles", [])
+    assert coo.get("bottleneck_rule"), (
+        "COO must declare how it avoids becoming a bottleneck (control-only, "
+        "no artifact bytes, store-and-forward, read-only digest)"
+    )
+    os_profiles = next(
+        layer for layer in org["support_layers"] if layer["layer"] == "os_functions"
+    )["profiles"]
+    assert "04-orchestrator" not in os_profiles
+
+
 def test_planned_departments_have_no_mcp(org, module_ids) -> None:
     for dept in org["planned"]:
         assert dept["mcp"] is None, (
@@ -91,6 +106,8 @@ def test_every_profile_is_classified_exactly_once(org) -> None:
             claim(profile, f"function:{dept['id']}")
     for dept in org["planned"]:
         claim(dept["head_profile"], f"planned:{dept['id']}")
+        for profile in dept.get("planned_functions", []):
+            claim(profile, f"planned-function:{dept['id']}")
     for layer in org["support_layers"]:
         for profile in layer.get("profiles", []):
             claim(profile, f"support:{layer['layer']}")
