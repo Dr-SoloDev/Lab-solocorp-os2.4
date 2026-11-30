@@ -3,47 +3,48 @@
 > อัปเดตทุกครั้งก่อนเลิกงาน อ่านทุกครั้งตอนเริ่มงาน (`/bootstrap` แล้วเปิดไฟล์นี้)
 > กฎ: สั้น ตรงจุด มี commit hash + คำสั่งรันต่อเสมอ
 
-## 🅿️ PARKED — 2026-11-30 (Owner พัก: "สมองตัน คิดไม่ออก")
+## 🅿️ PARKED — 2026-11-30 (อัปเดตหลัง merge PR #61)
 
-**หยุดตรงนี้โดยไม่มีอะไรค้างกลางอากาศ** — ทุกอย่าง commit/push แล้ว หรืออยู่ใน PR ที่เปิดรอ
+**สถานะ: ไม่มีงานค้างกลางอากาศ** — ทุกอย่าง merge/commit/push แล้ว หรืออยู่ใน PR ที่รอ Owner
 
-- `origin/main` = **`c43ff02`** (PR #59 brain sync merged)
-- worktree หลัก `/data/projects/Lab-solocorp-os2.4` = branch **`chore/main-baseline`** @ **`6919d73`** (parking commit) · main line = `c43ff02`
-- `curious-nebula` = branch `main` @ `c43ff02` สะอาด
-- **PR #60 เปิดอยู่ ยังไม่ merge** (CI เขียวครบ) — `fix/loop: brain auto-commit fails loud on wrong branch or rejected push`
+- `origin/main` = **`82b0dcd`** (PR #61 model-health fail-loud merged)
+- worktree หลัก `/data/projects/Lab-solocorp-os2.4` = branch `chore/main-baseline` (merged `origin/main` แล้ว — ฐานเดียวกับ main)
+- `curious-nebula` = branch `main` @ **`82b0dcd`** สะอาด (ff แล้ว)
+- **PR #60 ยัง OPEN ยังไม่ merge** — `fix/loop: brain auto-commit fails loud on wrong branch or rejected push`
   https://github.com/Dr-SoloDev/Lab-solocorp-os2.4/pull/60
-- worktree ของ PR #60: **ถูกลบแล้ว** (tmp ถูกเคลียร์) — สร้างใหม่: `git fetch && git worktree add /tmp/opencode/brain-loop-fix origin/fix/brain-auto-commit-fail-loud`
+- merge แล้ววันนี้: PR #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · **#61 `82b0dcd`**
 
-### รอ Owner ตัดสิน (เรียงตามลำดับ)
+### รอ Owner ตัดสิน (ลำดับ)
 
-1. **merge PR #60 ไหม** — ถ้า merge: loop จะ "แดงดัง" ทุก 30 นาทีจนกว่าจะย้าย cron ไป worktree ที่ pin branch (นั่นคือพฤติกรรมที่ถูก)
-2. **ops หลัง merge** — เลือก: (ก) worktree เฉพาะ `brain/auto` + `SOLOCORP_BRAIN_BRANCH` ใน crontab (แนะนำ) / (ข) ย้าย cron ไป worktree ที่ checkout `main` (ระวัง `state.db` หาย → loop อื่น due พร้อมกัน)
-3. **Phase 3** — ตัด `bus/` (747 tracked files) + `decisions/` ออกจาก `_BRAIN_DIRS` ไหม
-4. **Phase 4** — merge loop + drift detector + alert (ยังไม่เริ่ม)
-5. **กฎใหม่ `rules/06`** — "งานอัตโนมัติจะรายงานสำเร็จได้ต่อเมื่อมาจาก exit code + หลักฐาน" (ยังไม่เขียน)
+1. **merge PR #60 ไหม** — หลัง merge loop จะ FAIL ดังทุก 30 นาที จนกว่าจะ pin branch (นั่นคือพฤติกรรมที่ถูก)
+2. **ops หลัง merge #60** — (ก) worktree เฉพาะ `brain/auto` + `SOLOCORP_BRAIN_BRANCH` (แนะนำ) / (ข) ย้าย cron ไป worktree ที่ checkout `main` (ระวัง `state.db` หาย → loop อื่น due พร้อมกัน)
+3. **Phase 3** — ตัด `bus/` (747 tracked) + `decisions/` (36 tracked) ออกจาก `_BRAIN_DIRS`
+4. **Phase 4** — merge loop + drift detector + alert
+5. **กฎใหม่ `rules/06`** — "งานอัตโนมัติรายงานสำเร็จได้ต่อเมื่อมาจาก exit code + หลักฐาน"
+6. **Model health Level B** — chain 5 ตัวอัปเดตล่าสุด 2026-11-13 · candidate 37 ตัว (รวม `opencode-go/deepseek-v4.1-flash` ที่ session นี้ใช้) → refresh + `--verify-all` รายเดือน
+7. **Model health Level C** — `workers/` path idle (`processed 0 task(s)`) → จะเลิกใช้ไหม; ถ้าเลิก ปิด `agent_worker` cron + model check พร้อมกัน
 
-### หลักฐานที่เก็บไว้ (เผื่อต้องดูซ้ำ)
+### ทำเสร็จแล้ววันนี้ (2026-11-30)
 
-- scratch repo ทดสอบ 4 เคส: **ถูกลบแล้ว** (tmp) — สร้างใหม่ได้จาก PR #60 body (ตาราง 4 เคส)
-- rescue patch ของ `curious-nebula`: `~/.opencode/rescue/curious-nebula-staged-20261129.patch` (sha256 `64567d13…c9dbf1`) — ✅ ยังอยู่
-- หลักฐาน lock drift: PR #57 `84d510b` · PR #58 `c42675c` · PR #59 `c43ff02` — ✅ อยู่บน main ครบ
+- **PR #61 `82b0dcd`** — model health เลิก fail-open: ตรวจไม่ได้ → `ok=False` + `[FAIL]` + `ceo_alerts` (เดิม `[OK] 5/5` ทั้งที่ไม่ได้ตรวจ) · `TimestampedWriter` → watchdog log มีวันที่ทุกบรรทัด
+- `tests/test_guard.py` date-flake (review_date ครบ 90 วันพอดี) แก้ใน PR #61
+- creator drafts 21 ไฟล์ (`bus/media/creator/dr-solodev/2026-11-30/`) committed เป็น content — gate **ไม่ผ่าน** ห้ามโพสต์
 
-### ⚠️ ตรวจซ้ำ 2026-11-30 (หลังพัก 1 วัน)
+### หลักฐานที่เก็บไว้
 
-- PR #60: ยัง **OPEN · CLEAN · MERGEABLE** · head `31513e0` · CI เขียวครบ — ไม่มีใครแตะ
-- `origin/main` ยัง `c43ff02` · `curious-nebula` สะอาด · rescue patch sha256 ตรง
-- **cron ยังรันอยู่** — รอบล่าสุด `2026-11-30 11:00`: daily_brief ✅ · news_daily ✅ (95 ข่าว) · creator_daily ✅ · media_daily ⏭ (flowkit refused) · pipeline_executor ⏭ (queue ว่าง) · brain_auto_commit ⏭ (1 change = `out/` ไม่ใช่ brain)
-- **ของใหม่ที่ยังไม่ commit:** `bus/media/creator/dr-solodev/2026-11-30/` **21 ไฟล์** (creator_daily, gate ไม่ผ่าน 2–3 ข้อ — ห้ามโพสต์จนแก้)
-- ⚠️ รอบ `brain_auto_commit` ถัดไป (~12:00) จะกวาด 21 ไฟล์นี้เข้า commit ในชื่อ "brain" เพราะ `bus/` ยังอยู่ใน `_BRAIN_DIRS` (นี่คือหลักฐานสดของ Phase 3) — และ push จะล้มเงียบ (โค้ดเก่า) → commit อยู่แค่เครื่อง ไม่หาย แต่เป็น drift
+- rescue patch `curious-nebula`: `~/.opencode/rescue/curious-nebula-staged-20261129.patch` (sha256 `64567d13…`) ✅
+- lock drift: PR #57 `84d510b` · PR #58 `c42675c`
+- model health before/after: PR #61 `82b0dcd` (อยู่ใน PR body)
+- scratch repo 4 เคสของ PR #60: ถูกลบแล้ว (tmp) — สร้างใหม่ได้จาก PR #60 body
 
 ### เริ่มงานครั้งหน้า (2 คำสั่ง)
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 6919d73 (parking) หรือใหม่กว่า
-gh pr view 60 && gh pr checks 60                               # ดูว่า PR ยังเปิด/เขียวอยู่ไหม
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 82b0dcd หรือใหม่กว่า
+gh pr view 60 && gh pr checks 60                               # PR #60 ยังเปิดอยู่ไหม
 ```
 
-**ห้าม:** merge PR #60 ก่อนตัดสินข้อ 2 · apply patch jsonc parity ตรง ๆ (อยู่ใน `bus/evidence/misty-cabin-wip/`)
+**ห้าม:** merge PR #60 ก่อนตัดสินข้อ 2 · apply patch jsonc parity ตรง ๆ (`bus/evidence/misty-cabin-wip/`)
 
 ---
 
