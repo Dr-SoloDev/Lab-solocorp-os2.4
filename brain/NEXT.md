@@ -17,8 +17,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`e71a57a`** (Sales D1–D3 + **Sales D4** merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `e71a57a` สะอาด · `brain/auto` @ `e71a57a`
+- `origin/main` = **`a304681`** (Sales D1–D4 + **Sales operational** merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `a304681` สะอาด · `brain/auto` @ `a304681`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -159,7 +159,14 @@ require `Tests + Coverage Gate` + `Config Lint (skills / agents / permissions)`
 **Sales D4 ปิดแล้ว (PR #92):** runbook + `Reality Checker` 2 รอบ · 4/4 exit 0
 · F1 สำคัญ: §5 สัญญา field ที่ไม่มีบน error path → แก้แล้ว · registry **Sales D1–D4 ✅**
 
-**ถัดไป:** **wiring Sales** — registry/opencode + operational (7 แผนก) + heartbeat + D2/D3 หนึ่งรอบ
+**Sales operational ปิดแล้ว (PR #93):** 7 operational · 3 planned · 10 modules · 9 servers
+· heartbeat 10/10 · full suite 1674 · live sales pipeline 0 / signals 4 (honest)
+· MCP generations เหลือ 8 process (1/server) · branch protection บล็อก merge ก่อน CI ผ่าน (ทำงานจริง)
+
+**ถัดไป (เลือก):**
+- **CMO** — positioning/offer (แผนก planned ถัดไป)
+- **Support** หรือ **Web3** — ตามความจำเป็น
+- **SOL experiment** — ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน
 
 **SOL experiment trigger:** ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน
 
@@ -228,7 +235,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น e71a57a หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น a304681 หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
