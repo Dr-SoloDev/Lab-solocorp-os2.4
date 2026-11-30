@@ -207,6 +207,24 @@ def _secret_like(text: str) -> bool:
                 decoded = _b58decode(b58_run[start : start + length])
                 if decoded is not None and len(decoded) == 64:
                     return True
+
+    # A key split by whitespace is still a key: every whitespace character
+    # (space, NBSP, thin space, U+2028/2029) is removed and the whole text is
+    # checked once. A sentence only matches if every remaining character is a
+    # hex digit or base58 symbol, which is not how prose looks.
+    hex_joined = re.sub(r"[\s,_-]+", "", visible)
+    if hex_joined[:2].lower() == "0x":
+        hex_joined = hex_joined[2:]
+    if (
+        len(hex_joined) >= 64
+        and re.fullmatch(r"[0-9a-fA-F]+", hex_joined) is not None
+    ):
+        return True
+    b58_joined = re.sub(r"\s+", "", visible)
+    if 64 <= len(b58_joined) <= 100 and set(b58_joined) <= set(_B58_ALPHABET):
+        decoded = _b58decode(b58_joined)
+        if decoded is not None and len(decoded) == 64:
+            return True
     return False
 
 

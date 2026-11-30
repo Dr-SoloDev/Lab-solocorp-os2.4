@@ -71,6 +71,12 @@ HARNESS_NOTES = [
     "sliding windows, so a wrapper cannot shift a key past the check; L10 pins fourteen variants, "
     "M9 removes the base58 scan and M10 removes the spaced JSON-array branch. I4 pins "
     "requires_human_review on every read tool and M11 removes it from department info.",
+    "Round 5 — checker round 4 split keys with whitespace (space, NBSP, thin space, U+2028) so each "
+    "token was too short. A joined pass now removes whitespace and separators from the whole text "
+    "and checks once: a 64+ hex-only remainder or a base58-only 64-100 string that decodes to 64 "
+    "bytes is refused. L11 pins seven split variants, L12 pins the subject cap, L10 gains a "
+    "fullwidth variant, and M12/M13/M14 remove the joined base58 pass, the joined hex pass and "
+    "NFKC respectively.",
     "The mutation check proves the safety guards are real: removing the secret guard, the cap, the "
     "blocked-selector branch, the negative-allowance check, the duplicate-approval check, the append "
     "mode, the hex rule, the base58 scan, the JSON-array branch or the human-review flag flips the "
@@ -1085,7 +1091,8 @@ def l1(rt: Runtime) -> Result:
             and data.get("record", {}).get("ts") == REFERENCE.isoformat()
             and data.get("total_reviews") == 1
             and data.get("bad_lines") == 1
-            and len(lines) == 3,
+            and len(lines) == 3
+            and data.get("requires_human_review") is True,
             f"ts={data.get('record', {}).get('ts')} total={data.get('total_reviews')} lines={len(lines)}",
             {"payload": data},
         ),
@@ -1369,6 +1376,7 @@ def l10(rt: Runtime) -> Result:
         "hex_with_g": key[:32] + "g" + key[32:],
         "hex_with_thai": key[:32] + "ก" + key[32:],
         "hex_with_cyrillic": key[:32] + "д" + key[32:],
+        "hex_fullwidth": ("ａｂ" * 16) + ("ab" * 16),
     }
     before = (rt.web3 / "reviews.jsonl").read_bytes()
     seen: dict[str, Any] = {}
@@ -1387,12 +1395,68 @@ def l10(rt: Runtime) -> Result:
         "L10",
         "wrappers and insertions cannot hide a base58 or hex key",
         "web3_review_log",
-        "14/14 secret_refused · never echoed · file unchanged",
+        "15/15 secret_refused · never echoed · file unchanged",
         lambda: (
             all(item["error"] == "secret_refused" and not item["echoed"] for item in seen.values())
             and before == after,
             f"seen={seen} unchanged={before == after}",
             {"payload": seen, "_root_cause": "a wrapper shifted the key past the detector"},
+        ),
+    )
+
+
+@case("L11", "a key split by whitespace is still refused")
+def l11(rt: Runtime) -> Result:
+    b58 = (
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3"
+        "R4kUhXRVdtSXFXMheka4Rc4P2"
+    )
+    key = "ab" * 32
+    variants = {
+        "b58_space": b58[:40] + " " + b58[40:],
+        "b58_nbsp": b58[:40] + "\u00a0" + b58[40:],
+        "b58_thin": b58[:40] + "\u2009" + b58[40:],
+        "b58_line_sep": b58[:40] + "\u2028" + b58[40:],
+        "hex_space": " ".join(key[i : i + 8] for i in range(0, 64, 8)),
+        "hex_nbsp": "\u00a0".join(key[i : i + 8] for i in range(0, 64, 8)),
+        "hex_0x_space": "0x" + " ".join(key[i : i + 4] for i in range(0, 64, 4)),
+    }
+    before = (rt.web3 / "reviews.jsonl").read_bytes()
+    seen: dict[str, Any] = {}
+    for name, value in variants.items():
+        data = _call(rt, "web3_review_log", {"decision": "allow", "subject": value})
+        seen[name] = {"error": data.get("error"), "echoed": value in json.dumps(data)}
+    after = (rt.web3 / "reviews.jsonl").read_bytes()
+    return _run(
+        rt,
+        "L11",
+        "a key split by whitespace is still refused",
+        "web3_review_log",
+        "7/7 secret_refused · never echoed · file unchanged",
+        lambda: (
+            all(item["error"] == "secret_refused" and not item["echoed"] for item in seen.values())
+            and before == after,
+            f"seen={seen} unchanged={before == after}",
+            {"payload": seen, "_root_cause": "whitespace split the key into short tokens"},
+        ),
+    )
+
+
+@case("L12", "a subject over 200 characters is refused")
+def l12(rt: Runtime) -> Result:
+    before = (rt.web3 / "reviews.jsonl").read_bytes()
+    data = _call(rt, "web3_review_log", {"decision": "allow", "subject": "x" * 201})
+    after = (rt.web3 / "reviews.jsonl").read_bytes()
+    return _run(
+        rt,
+        "L12",
+        "a subject over 200 characters is refused",
+        "web3_review_log",
+        "error subject_too_long · file unchanged",
+        lambda: (
+            data.get("error") == "subject_too_long" and before == after,
+            f"error={data.get('error')} unchanged={before == after}",
+            {"payload": data},
         ),
     )
 
@@ -1688,6 +1752,27 @@ MUTATIONS: list[dict[str, Any]] = [
         "old": '            "requires_human_review": True,\n            "control_rule": (',
         "new": '            "control_rule": (',
         "flip": ["I4"],
+    },
+    {
+        "id": "M12",
+        "defect": "the joined base58 pass is removed",
+        "old": '    b58_joined = re.sub(r"\\s+", "", visible)',
+        "new": '    b58_joined = ""',
+        "flip": ["L11"],
+    },
+    {
+        "id": "M13",
+        "defect": "the joined hex pass is removed",
+        "old": '    hex_joined = re.sub(r"[\\s,_-]+", "", visible)',
+        "new": '    hex_joined = ""',
+        "flip": ["L11"],
+    },
+    {
+        "id": "M14",
+        "defect": "NFKC normalization is removed",
+        "old": '    return strip_cm(unicodedata.normalize("NFKC", strip_cm(raw)))',
+        "new": "    return strip_cm(raw)",
+        "flip": ["L10"],
     },
 ]
 

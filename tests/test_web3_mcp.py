@@ -371,3 +371,37 @@ def test_every_read_tool_requires_human_review(web3) -> None:
     ]
     for tool, args in calls:
         assert _payload(getattr(web3_mcp, tool)(**args))["requires_human_review"] is True
+
+
+def test_whitespace_cannot_split_a_key_past_the_detector(web3) -> None:
+    b58 = (
+        "2AXDGYSE4f2sz7tvMMzyHvUfcoJmxudvdhBcmiUSo6ijwfYmfZYsKRxboQMPh3"
+        "R4kUhXRVdtSXFXMheka4Rc4P2"
+    )
+    key = "ab" * 32
+    variants = [
+        b58[:40] + " " + b58[40:],
+        b58[:40] + "\u00a0" + b58[40:],
+        b58[:40] + "\u2009" + b58[40:],
+        b58[:40] + "\u2028" + b58[40:],
+        " ".join(key[i : i + 8] for i in range(0, 64, 8)),
+        "\u00a0".join(key[i : i + 8] for i in range(0, 64, 8)),
+    ]
+    for value in variants:
+        data = _payload(web3_mcp.web3_review_log("allow", value))
+        assert data["error"] == "secret_refused", value
+        assert value not in json.dumps(data), value
+    assert (web3 / "reviews.jsonl").read_bytes() == b""
+
+
+def test_fullwidth_hex_is_normalized_before_detection(web3) -> None:
+    value = ("ａｂ" * 16) + ("ab" * 16)
+    data = _payload(web3_mcp.web3_review_log("allow", value))
+    assert data["error"] == "secret_refused"
+
+
+def test_subject_length_cap(web3) -> None:
+    too_long = _payload(web3_mcp.web3_review_log("allow", "x" * 201))
+    assert too_long["error"] == "subject_too_long"
+    accepted = _payload(web3_mcp.web3_review_log("allow", " ".join(["word"] * 40)))
+    assert accepted["logged"] is True
