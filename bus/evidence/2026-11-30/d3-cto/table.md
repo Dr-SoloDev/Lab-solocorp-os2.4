@@ -1,0 +1,37 @@
+# CTO MCP — D3 results (20261130T065402Z)
+
+| # | Case | Tool | Expected | Actual | Verdict |
+|:--|:--|:--|:--|:--|:--:|
+| A1 | architect_route returns the pipeline it routes to | `architect_route` | status=ok · routed_to=['engineering','qa'] · trace echoed | status=ok routed_to=['engineering', 'qa'] trace=20261130T065402Z-a1 | **PASS** |
+| A2 | architect_pipeline_define persists | `architect_pipeline_define` | persisted=true · phases=['architect', 'engineering', 'qa'] · storage file exists | persisted=True phases=['architect', 'engineering', 'qa'] storage=central_bus/cto-pipelines.json | **PASS** |
+| A3 | architect_pipeline_get reads the definition back | `architect_pipeline_get` | phases == the three declared phases (survives a new call) | status=ok phases=['architect', 'engineering', 'qa'] | **PASS** |
+| A4 | architect_pipeline_get refuses an unknown id | `architect_pipeline_get` | status=error · error=pipeline_not_found · known lists the defined id | status=error error=pipeline_not_found known=['d3-pipeline-20261130T064942Z', 'd3-pipeline-20261130T065046Z', 'd3-pipeline-20261130T065143Z', 'd3-pipeline-20261130T065250Z', 'd3-pipeline-20261130T065327Z', 'd3-pipeline-20261130T065402Z'] | **PASS** |
+| A5 | architect_pipeline_define rejects an empty phase list | `architect_pipeline_define` | status=error · error=empty_pipeline | status=error error=empty_pipeline | **PASS** |
+| A6 | architect_pipeline_define rejects >32 phases | `architect_pipeline_define` | status=error · error=too_many_phases (limit 32) | status=error error=too_many_phases | **PASS** |
+| A7 | re-defining a pipeline replaces it (last write wins, readably) | `architect_pipeline_define` | phases replaced with ['architect', 'qa'] and read back | defined=['architect', 'qa'] readback=['architect', 'qa'] | **PASS** |
+| Q1 | qa_run_test(smoke) runs pytest and stores matching evidence | `qa_run_test` | result=passed · exit_code=0 · evidence sha256 matches file · exactly 1 tool_call row | result=passed exit=0 evidence=on-disk hash=match tool_calls+=1 | **PASS** |
+| Q2 | qa_run_test(config-lint) passes the CI config gate | `qa_run_test` | result=passed · exit_code=0 · evidence hash matches | result=passed exit=0 evidence=on-disk hash=match tool_calls+=1 | **PASS** |
+| Q3 | qa_run_test(cto-mcp) runs this server's own test suite | `qa_run_test` | result=passed · exit_code=0 · the harness's own tests are green | result=passed exit=0 evidence=on-disk hash=match tool_calls+=1 | **PASS** |
+| Q4 | qa_run_test(department-mcp) passes | `qa_run_test` | result=passed · exit_code=0 | result=passed exit=0 evidence=on-disk hash=match tool_calls+=1 | **PASS** |
+| Q5 | qa_run_test refuses an unknown suite and lists valid ones | `qa_run_test` | status=error · error=unknown_suite · valid_suites contains the 4 configured suites | status=error error=unknown_suite valid=['config-lint', 'cto-mcp', 'department-mcp', 'smoke'] | **PASS** |
+| Q6 | qa_run_test rejects a traversal-shaped suite id | `qa_run_test` | status=error · error=invalid_suite_id (no subprocess started) | status=error error=invalid_suite_id | **PASS** |
+| Q7 | qa_record_evidence writes a file and a hashed row | `qa_record_evidence` | recorded_at set · evidence file on disk · sha256 matches · result echoed | recorded_at=set file=ok | **PASS** |
+| Q8 | qa_record_evidence rejects an invented status | `qa_record_evidence` | status=error · error=invalid_status | status=error error=invalid_status | **PASS** |
+| Q9 | qa_record_evidence rejects an unsafe task id | `qa_record_evidence` | status=error · error=invalid_task_id | status=error error=invalid_task_id | **PASS** |
+| Q10 | every configured suite still points at real files inside the repo | `config/cto-qa-suites.json` | >=4 suites · no missing path · no path outside the repo · no empty suite | suites=4 missing=[] outside=[] empty=[] | **PASS** |
+| E1 | engineering_register_artifact indexes a real file with its hash | `engineering_register_artifact` | status=ok · sha256 == sha256(README.md) on disk | sha256=match path=README.md | **PASS** |
+| E2 | engineering_register_artifact refuses a missing file | `engineering_register_artifact` | status=error · error=artifact_missing | status=error error=artifact_missing | **PASS** |
+| E3 | engineering_register_artifact refuses a path outside the repo | `engineering_register_artifact` | status=error · error=path_out_of_bounds | status=error error=path_out_of_bounds | **PASS** |
+| E4 | engineering_build_backend admits it cannot build | `engineering_build_backend` | status=not_implemented · implemented=false · artifacts=[] · reason names a real route | status=not_implemented implemented=False artifacts=[] | **PASS** |
+| E5 | engineering_build_frontend admits it cannot build | `engineering_build_frontend` | status=not_implemented · implemented=false · artifacts=[] | status=not_implemented implemented=False | **PASS** |
+| E6 | engineering_code_review records a request, does not review | `engineering_code_review` | status=not_implemented · implemented=false · reason points to a reviewer | status=not_implemented implemented=False | **PASS** |
+| U1 | health is measured and all three checks pass | `unified_technical_health` | status=healthy · checks={db,cache,modules}=true · database/cache named | status=healthy checks={'db': True, 'cache': True, 'modules': True} db=connected cache=active | **PASS** |
+| U2 | unified_list_tools scopes a namespace | `unified_list_tools` | namespace='qa' → exactly [qa_run_test, qa_record_evidence] | tools=['qa_run_test', 'qa_record_evidence'] | **PASS** |
+| U3 | unified_list_tools reports all four namespaces | `unified_list_tools` | namespaces == architect, engineering, qa, unified | namespaces=['architect', 'engineering', 'qa', 'unified'] | **PASS** |
+| U4 | pipeline status shows the artifact registered earlier | `unified_pipeline_status` | artifacts.count >= 1 and the README artifact is listed | artifacts=6 items=['README.md', 'README.md', 'README.md', 'README.md', 'README.md', 'README.md'] | **PASS** |
+| U5 | health usage counters agree with the database | `unified_technical_health` | usage.tool_calls == db row count (this call's row is inserted before the body runs) | usage.tool_calls=174 db_rows=174 | **PASS** |
+| R1 | every traced call produced exactly one tool_calls row | `tool_calls(table)` | a1/q1/q7 each have exactly 1 row, matched by trace_id + tool_name | a1=1 q7=1 q1=1 (expected 1 each) | **PASS** |
+| R2 | no recorded row is left in 'running' or 'pending' | `tool_calls(table)` | 0 rows stuck in running/pending (the recorder always closes) | stuck=0 total=174 by_status=[('completed', 102), ('error', 54), ('not_implemented', 18)] | **PASS** |
+| R3 | the recorder stores the failure status instead of flattening it | `tool_calls(table)` | >=3 non-success rows exist (E4/E5/E6 recorded as not_implemented) | non-success rows=72 sample=[('engineering_build_backend', 'not_implemented'), ('engineering_build_frontend', 'not_implemented'), ('engineering_code_review', 'not_implemented')] | **PASS** |
+| R4 | evidence rows carry a sha256 that matches a file on disk | `qa_evidence(table)` | last 5 rows: every evidence_file exists and its sha256 matches | checked=5 all_match=True first=('central_bus/content/qa_results/qa-smoke-cto-sk-20261.json', True) | **PASS** |
+| R5 | the server advertises every tool the namespace list claims | `tools/list` | the 12 declared tools are advertised and nothing else | advertised=12 tools · missing=[] extra=[] | **PASS** |
