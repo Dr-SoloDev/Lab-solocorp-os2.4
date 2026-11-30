@@ -30,4 +30,4 @@
 | L2 | an invalid activity kind is refused | `sales_log_activity` | error=invalid_kind | error=invalid_kind | **PASS** |
 | L3 | an activity for an unknown deal is refused | `sales_log_activity` | error=deal_not_found | error=deal_not_found | **PASS** |
 | L4 | an overlong note is refused | `sales_log_activity` | error=note_too_long | error=note_too_long | **PASS** |
-| X1 | contract files are untouched; exactly one activity line was added | `files` | pipeline/targets/signals hashes unchanged · activities grew by exactly one line | contract_unchanged=True new_lines=1 | **PASS** |
+| X1 | contract files are untouched; exactly one activity line was added | `files` | pipeline/targets/signals hashes unchanged · activities grew by exactly one line | contract_unchanged=True new_lines=1 history_kept=True | **PASS** |

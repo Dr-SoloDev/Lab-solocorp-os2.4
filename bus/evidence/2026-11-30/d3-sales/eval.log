@@ -28,6 +28,6 @@
 [PASS] L2 an invalid activity kind is refused: error=invalid_kind
 [PASS] L3 an activity for an unknown deal is refused: error=deal_not_found
 [PASS] L4 an overlong note is refused: error=note_too_long
-[PASS] X1 contract files are untouched; exactly one activity line was added: contract_unchanged=True new_lines=1
+[PASS] X1 contract files are untouched; exactly one activity line was added: contract_unchanged=True new_lines=1 history_kept=True
 
 result: PASS
