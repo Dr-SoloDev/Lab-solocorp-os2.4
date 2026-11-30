@@ -161,11 +161,17 @@ def main() -> int:
 
             policy = _decode(client.call_tool("coo_bus_policy", {}))
             operational = set(policy.get("operational_departments", []))
+            expected_operational = {
+                entry["id"]
+                for entry in json.loads(
+                    (ROOT / "config" / "departments.json").read_text(encoding="utf-8")
+                )["operational"]
+            }
             check(
-                "policy_four_operational",
+                "policy_operational_set",
                 policy.get("contract") == "handoff/1"
-                and operational == {"cto", "content-creator", "product", "legal"},
-                sorted(operational),
+                and operational == expected_operational,
+                {"actual": sorted(operational), "expected": sorted(expected_operational)},
             )
 
             sent = _decode(
