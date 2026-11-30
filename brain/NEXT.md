@@ -3,11 +3,33 @@
 > อัปเดตทุกครั้งก่อนเลิกงาน อ่านทุกครั้งตอนเริ่มงาน (`/bootstrap` แล้วเปิดไฟล์นี้)
 > กฎ: สั้น ตรงจุด มี commit hash + คำสั่งรันต่อเสมอ
 
+## 🪪 RESUME CARD — 2026-12-01 (อ่าน 30 วินาทีนี้พอ)
+
+| | |
+|:--|:--|
+| `origin/main` | **`2e04c97`** (CMO D1+D2 merged) |
+| Operational (7) | CTO · COO · CFO · Sales · Content · Product · Legal |
+| Planned (3) | **CMO** (D1 ✅ D2 ✅ → **D3 ถัดไป**) · Support · Web3 |
+| Registry / servers | 10 modules · 9 opencode servers · heartbeats 10/10 |
+| กติกาเหล็ก | **1 MCP = 1 แผนก** (ADR-041) · branch protection require Tests+Config Lint · Sellbird = AGPL (ideas only) · test knob (`*_NOW`) ห้ามใช้ prod · Sales/pre-send = advisory ไม่ส่ง |
+| ถัดไป | **CMO D3** (≥20 เคส) → D4 → wiring/operational → แล้วค่อย Support/Web3 หรือ SOL experiment |
+| SOL trigger | ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน |
+
+**คำสั่งเริ่มงาน:**
+```bash
+cd /data/projects/Lab-solocorp-os2.4
+source .venv/bin/activate && export PYTHONPATH=.
+pytest tests/ central_bus/tests/ -q          # 1687 passed baseline
+python scripts/validate-opencode-config.py   # OK
+python scripts/verify-<dept>.py              # ตามแผนกที่ทำ
+```
+**Ops ที่ต้องจำ:** หลังแก้ `opencode.jsonc` host อาจเหลือ MCP หลาย generation → `bash scripts/restart-mcp.sh --yes` แล้ว reconnect 8 servers (`opencode api post "/api/experimental/mcp/<s>/connect?location[directory]=$PWD"`)
+
 ## ⏰ Automation ที่ตั้งไว้ (2026-11-30)
 
 | ชื่อ | id | ยิงเมื่อ | ทำอะไร |
 |:--|:--|:--|:--|
-| `coo-resume-after-break` | `aut_22c1f5d220018C19CUBIUUTu4j` | 2026-11-30 **21:03 +07** (3 ชม.หลังตั้ง) | prompt เข้า session นี้: กลับมาต่อคิว dept keys → org view → CFO/Sales |
+| ~~`coo-resume-after-break`~~ | `aut_22c1f5d220018C19CUBIUUTu4j` | **ยิงแล้ว 30 พ.ย. 21:03** · หมดอายุ | ใช้แล้ว — ไม่ต้องตั้งซ้ำ |
 
 - เก็บใน OpenCode DB (`~/.local/share/opencode/opencode.db`) — **ไม่อยู่ใน git** จึงบันทึกไว้ที่นี่
 - `status: active` · `runCount: 0` · expires 22:03 +07 (กันค้าง)
