@@ -7,8 +7,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`360868c`** (org model + COO D2 + **COO D3** merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `360868c` สะอาด · `brain/auto` @ `360868c`
+- `origin/main` = **`ce78606`** (org model + COO D2/D3/**D4** merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `ce78606` สะอาด · `brain/auto` @ `ce78606`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -88,9 +88,16 @@
 | tests | handoff 15 + coo 9 · full suite **1624 passed** |
 | D3: 27 เคส ผ่าน MCP + busd จริง | `scripts/d3_coo_eval.py` **27 PASS / 0 FAIL** · `docs/certification/D3-coo-2026-11-30.md` · `bus/evidence/2026-11-30/d3-coo/` |
 | ผู้ตรวจอิสระ 2 รอบ → PASS | รอบ 1 **NEEDS WORK** (evidence ข้าม tree) → re-run บน branch 8/8 hashes → รอบ 2 PASS · sign-off ใน §8 |
-| PR | #74 (D2) + #75 (D3) merged `360868c` |
+| D4 runbook + ผู้ตรวจอิสระ 3 รอบ | `docs/runbooks/COO-MCP.md` · `Reality Checker` **4/4 exit 0** · sign-off ใน §10 · `bus/evidence/2026-11-30/d4-coo/` |
+| **COO ครบ D1–D4** | registry: coo MCP D1✅ D2✅ D3✅ **D4✅** |
+| PR | #74 (D2) + #75 (D3) + #76 (D4) merged `ce78606` |
 
-**ถัดไป:** **D4** (runbook + ผู้ตรวจอิสระเดินตาม) → wiring registry/opencode → เปลี่ยน COO เป็น operational ใน departments.json
+**ถัดไป (wiring — คิวเดียว):**
+1. เพิ่ม `coo` ใน `config/module-registry.json` + `axis_mcp/module_registry.py` (DEFAULT_MODULES)
+2. เพิ่ม `coo` ใน `opencode.jsonc` mcp.servers
+3. ย้าย COO จาก `planned` → `operational` ใน `config/departments.json` + รัน guard
+4. **restart busd** ให้โหลด `/v1/handoff` (ตัวที่รันอยู่เป็นรุ่นเก่า → 404)
+5. heartbeat + `verify-runtime-proof.py` + D2/D3 หนึ่งรอบ
 
 ### Org model ล็อกแล้ว — 1 MCP = 1 แผนก (2026-11-30)
 
@@ -138,7 +145,7 @@
 4. เฝ้าผลรอบแรกของ cron ใหม่: `brain_merge` (ทุก 2 ชม.) และ monthly verify (1 ธ.ค. 09:00)
 5. (optional) Model health chain ผ่านจริง 5/5; candidate 37 ตัวยังไม่เพิ่ม — เพิ่มเมื่อต้องการ
 6. (optional) model chain refresh — 37 candidates ยังไม่เพิ่ม; 5/5 ที่มีอยู่ผ่านจริง
-7. **COO MCP** — D1 ✅ D2 ✅ D3 ✅ · ถัดไป **D4** (runbook) → wiring → operational
+7. **COO MCP** — D1–D4 ✅ ครบ · ถัดไป **wiring** (registry/opencode + operational + restart busd)
 8. **engineering_build_*** — ยังไม่ implement จริง (คืน `not_implemented` + route) — ต้องมีการตัดสินใจว่าจะสร้าง codegen หรือไม่
 9. **เก็บกวาด runtime labels** — `department_mcp` ยัง list 21 profile dirs (มี `classification` แล้ว) ให้เปลี่ยนเป็น org view เต็มรูปแบบในรอบถัดไป
 
@@ -157,7 +164,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 360868c หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น ce78606 หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
