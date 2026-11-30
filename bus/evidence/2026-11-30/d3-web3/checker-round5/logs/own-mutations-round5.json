@@ -1,0 +1,73 @@
+{
+  "baseline_sha256": "058ac226cee89076c683cc265208ddec1a170fbbd7b4b2d375f71d92421dc23f",
+  "final_sha256": "058ac226cee89076c683cc265208ddec1a170fbbd7b4b2d375f71d92421dc23f",
+  "mutations": [
+    {
+      "defect": "review log drops the human-review flag",
+      "expect_flip": [
+        "L1"
+      ],
+      "failed_cases": {
+        "L1": "FAIL"
+      },
+      "id": "R1",
+      "observed": {
+        "L1": "FAIL"
+      },
+      "restored": true
+    },
+    {
+      "defect": "subject cap removed",
+      "expect_flip": [
+        "L12"
+      ],
+      "failed_cases": {
+        "L12": "FAIL"
+      },
+      "id": "R2",
+      "observed": {
+        "L12": "FAIL"
+      },
+      "restored": true
+    },
+    {
+      "defect": "joined hex pass no longer removes commas/underscores/dashes",
+      "expect_flip": [],
+      "failed_cases": {},
+      "id": "R3",
+      "observed": {},
+      "restored": true
+    },
+    {
+      "defect": "joined base58 pass removes only ASCII spaces",
+      "expect_flip": [
+        "L11"
+      ],
+      "failed_cases": {
+        "L11": "FAIL",
+        "X1": "FAIL"
+      },
+      "id": "R4",
+      "observed": {
+        "L11": "FAIL"
+      },
+      "restored": true
+    },
+    {
+      "defect": "the optional 0x strip before the joined hex check is removed",
+      "expect_flip": [
+        "L11"
+      ],
+      "failed_cases": {
+        "L11": "FAIL",
+        "X1": "FAIL"
+      },
+      "id": "R5",
+      "observed": {
+        "L11": "FAIL"
+      },
+      "restored": true
+    }
+  ],
+  "restored": true
+}

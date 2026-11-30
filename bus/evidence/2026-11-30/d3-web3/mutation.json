@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T19:57:19.367456+00:00",
+  "generated_at": "2026-11-30T20:14:02.115467+00:00",
   "mutations": [
     {
       "defect": "the address check accepts secret-like input",
@@ -89,10 +89,10 @@
         "L8": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.923
+      "other_pass_ratio": 0.906
     },
     {
-      "defect": "the hex token rule is removed",
+      "defect": "the hex window check is removed",
       "flip": [
         "L9"
       ],
@@ -101,10 +101,10 @@
         "L9": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.962
+      "other_pass_ratio": 0.852
     },
     {
-      "defect": "the base58 sliding-window scan is removed",
+      "defect": "the base58 window check is removed",
       "flip": [
         "L10"
       ],
@@ -113,7 +113,7 @@
         "L10": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.981
+      "other_pass_ratio": 0.907
     },
     {
       "defect": "the spaced JSON array branch is removed",
@@ -140,7 +140,7 @@
       "other_pass_ratio": 1.0
     },
     {
-      "defect": "the joined base58 pass is removed",
+      "defect": "the hex prefix count is zeroed",
       "flip": [
         "L11"
       ],
@@ -149,10 +149,10 @@
         "L11": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.981
+      "other_pass_ratio": 0.852
     },
     {
-      "defect": "the joined hex pass is removed",
+      "defect": "the base58 prefix count is zeroed",
       "flip": [
         "L11"
       ],
@@ -161,7 +161,7 @@
         "L11": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.981
+      "other_pass_ratio": 0.907
     },
     {
       "defect": "NFKC normalization is removed",
@@ -174,12 +174,24 @@
       },
       "ok": true,
       "other_pass_ratio": 0.981
+    },
+    {
+      "defect": "the mixed-separator window scan is removed",
+      "flip": [
+        "L13"
+      ],
+      "id": "M15",
+      "observed": {
+        "L13": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 0.852
     }
   ],
   "passed": true,
-  "repo_head": "c941cc7",
+  "repo_head": "95866b9",
   "restored": true,
   "schema_version": 1,
   "source": "axis_mcp/departments/web3_mcp.py",
-  "source_sha256": "058ac226cee89076c683cc265208ddec1a170fbbd7b4b2d375f71d92421dc23f"
+  "source_sha256": "46b69036f491892a518ebe9670f3a45a6c8c274b5ec2ed167dc78e168b71a466"
 }
