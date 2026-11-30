@@ -54,3 +54,20 @@ Registry กลาง: `profiles/CERTIFICATION-REGISTRY.md` — ผู้ตร�
 - ถ้าองค์กรยังไม่มีใครผ่าน D2+ → งาน execution ต้องแนบ "D2 test" ไว้ในงาน (ชิ้นงานแรกของทุก agent = mini-agent ของตัวเอง)
 - งานเสร็จ → ผู้ตรวจเช็คหลักฐานขั้นต่ำตามด่าน **ก่อน** report ต่อ Owner
 - หลักฐานเก็บที่ `bus/evidence/` — ตาม SOP-06
+
+## 7. งานอัตโนมัติ — "สำเร็จ" ต้องมาจาก exit code (เพิ่ม 2026-11-30)
+
+งานอัตโนมัติทุกชนิด (loop, cron, automation, watchdog) รายงาน "สำเร็จ" ได้ต่อเมื่อ:
+
+1. **เช็ก return code ของทุกคำสั่งที่พึ่งพา** — ไม่ทิ้ง stderr ไม่กลืน exception
+2. **มีหลักฐานที่คนอื่นตรวจซ้ำได้** — log/verdict/state ที่บอกเวลาและสิ่งที่เกิดขึ้นจริง
+3. **"ตรวจไม่ได้" = ไม่ผ่าน** — ห้ามถูกอ่านเป็น "ปกติ" (fail-closed ไม่ใช่ fail-open)
+
+**interlock:** ผู้ที่เขียน job ต้องมี guard test ที่ **ล้มเมื่อสัญญาณเท็จกลับมา** — ไม่ใช่แค่แก้ครั้งเดียวแล้วจบ
+
+**ที่มา — 2026-11-30 เจอ 3 เคสในวันเดียว:**
+- `config/.module-registry.json.lock` — docstring อ้าง "git-ignored and empty" แต่ `.gitignore` ไม่มีบรรทัดนั้น (drift 22 วัน) → PR #57
+- `central_bus/content/*.lock` 19 ไฟล์ถูก track เป็น source (ด้านกลับของ invariant เดียวกัน) → PR #58
+- `brain_auto_commit` พิมพ์ `✅ committed` ทั้งที่ `git push` exit 128 · `watchdog` พิมพ์ `[OK] LLM chain 5/5` ทั้งที่อ่าน `opencode models` ไม่ได้เลย → PR #60, #61
+
+> กฎย่อ: **ถ้าไม่มี exit code อย่าเขียน ✅**
