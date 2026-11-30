@@ -92,12 +92,14 @@ send({"jsonrpc":"2.0","method":"notifications/initialized"})
 send({"jsonrpc":"2.0","id":2,"method":"tools/call",
       "params":{"name":"coo_bus_policy","arguments":{}}})
 r = json.loads(p.stdout.readline())["result"]
-print(json.loads(r["content"][0]["text"])["contract"])
+payload = json.loads(r["content"][0]["text"])
+print(payload.get("contract") or payload.get("error"))
 p.stdin.close(); p.wait(timeout=10)
 PY
 ```
 
-ต้องได้ `handoff/1` (ถ้า busd ไม่รัน จะได้ `bus_unavailable` — ถูกต้อง ไม่ใช่ crash)
+ต้องได้ `handoff/1` เมื่อ busd ทันสมัย · ถ้า busd ไม่รัน/เป็นรุ่นเก่า จะพิมพ์ `bus_unavailable`
+(ไม่ใช่ traceback) — ทั้งสองกรณีคือ "ทำงานถูก" แต่คนละสถานะ
 
 ## 5. Reading the output
 
@@ -125,7 +127,8 @@ PY
 | อาการ | สาเหตุ | ทำอะไร |
 |:--|:--|:--|
 | `bus_unavailable` | busd ไม่รัน / URL ผิด | ตั้ง `SOLOCORP_BUS_URL` หรือเปิด busd `:8099` |
-| `FileNotFoundError: '.venv/bin/python3'` | รันจาก worktree | `ln -s <main>/.venv .venv` (§2) |
+| `No such file or directory` ตอน `source .venv/bin/activate` หรือ pytest | รันจาก worktree ที่ไม่มี `.venv` | `ln -s <main>/.venv .venv` (§2) |
+| `/v1/handoff` ตอบ **404** ทั้งที่ busd รันอยู่ | busd เป็น process รุ่นเก่า (เริ่มก่อนโค้ดใหม่) | รีสตาร์ท busd ให้โหลด `central_bus/main.py` รุ่นปัจจุบัน |
 | `Address already in use` | port ซ้อน (harnessเลือก port เอง) | ปิด process ค้าง หรือรอแล้วรันใหม่ |
 | `NOT_OPERATIONAL` ทั้งที่ตั้งใจส่งไป CFO | CFO ยัง planned | ต้องมี MCP + D1–D4 ก่อน (ADR-041) |
 | เทสต์ D3 แดงเพราะ template | รัน `d3_coo_eval.py` ทับ doc ที่เซ็นแล้ว | ใช้ §6 restore |
