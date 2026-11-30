@@ -3,6 +3,16 @@
 > อัปเดตทุกครั้งก่อนเลิกงาน อ่านทุกครั้งตอนเริ่มงาน (`/bootstrap` แล้วเปิดไฟล์นี้)
 > กฎ: สั้น ตรงจุด มี commit hash + คำสั่งรันต่อเสมอ
 
+## ⏰ Automation ที่ตั้งไว้ (2026-11-30)
+
+| ชื่อ | id | ยิงเมื่อ | ทำอะไร |
+|:--|:--|:--|:--|
+| `coo-resume-after-break` | `aut_22c1f5d220018C19CUBIUUTu4j` | 2026-11-30 **21:03 +07** (3 ชม.หลังตั้ง) | prompt เข้า session นี้: กลับมาต่อคิว dept keys → org view → CFO/Sales |
+
+- เก็บใน OpenCode DB (`~/.local/share/opencode/opencode.db`) — **ไม่อยู่ใน git** จึงบันทึกไว้ที่นี่
+- `status: active` · `runCount: 0` · expires 22:03 +07 (กันค้าง)
+- ถ้าไม่ต้องการแล้ว: `tools.automation.delete({id})` หรือ pause
+
 ## ✅ CURRENT STATE — 2026-11-30 (Phase 3/4 + rules/06 + Model health B/C ปิดครบ)
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
