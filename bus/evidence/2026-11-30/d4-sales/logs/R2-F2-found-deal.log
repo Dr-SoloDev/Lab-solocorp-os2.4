@@ -1,0 +1,5 @@
+keys: ['checks', 'deal_id', 'issues', 'note', 'ok', 'runtime', 'send', 'status']
+status='ok' ok=False send=False issues=['email_verified', 'opt_out_present'] checks=9
+  check=email_verified ok=False detail='email_status=guess'
+  check=subject_present ok=True detail='subject is empty'
+  check=body_present ok=True detail='body is empty'
