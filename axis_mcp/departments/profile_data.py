@@ -14,6 +14,8 @@ from __future__ import annotations
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+
+from ..runtime_freshness import freshness
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -251,6 +253,67 @@ def bus_summary(dept: str) -> dict[str, Any]:
         "files": len(files),
         "newest": newest.name if newest else None,
         "newest_age_hours": age_hours,
+    }
+
+
+def org_view() -> dict[str, Any]:
+    """The org model as the runtime should present it (ADR-041).
+
+    ``list_departments()`` answers "which profile directories exist"; this
+    answers "which departments operate, which are planned, and what sits under
+    each head". The bridge MCP uses this so it stops calling 21 profiles
+    "departments".
+    """
+
+    import json
+
+    try:
+        document = json.loads(Path(_DEPT_MAP_PATH).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeError) as exc:
+        return {
+            "status": "error",
+            "error": "org_map_unavailable",
+            "message": f"{type(exc).__name__}: {exc}",
+        }
+
+    def head_of(profile: str) -> str:
+        entry = by_id(profile)
+        return entry["head"] if entry else profile
+
+    operational = []
+    for dept in document.get("operational", []):
+        operational.append(
+            {
+                "id": dept["id"],
+                "name": dept.get("name", dept["id"]),
+                "head": dept.get("head", ""),
+                "mcp": dept.get("mcp"),
+                "certification": dept.get("certification", ""),
+                "functions": [
+                    {"profile": profile, "head": head_of(profile)}
+                    for profile in dept.get("function_profiles", [])
+                ],
+            }
+        )
+    planned = [
+        {
+            "id": dept["id"],
+            "name": dept.get("name", dept["id"]),
+            "head": dept.get("head", ""),
+            "mcp": None,
+        }
+        for dept in document.get("planned", [])
+    ]
+    return {
+        "status": "ok",
+        "model": "1 MCP = 1 department (ADR-041)",
+        "source": _relative(Path(_DEPT_MAP_PATH)),
+        "operational": operational,
+        "planned": planned,
+        "support_layers": document.get("support_layers", []),
+        "bridges": document.get("bridges", []),
+        "count": {"operational": len(operational), "planned": len(planned)},
+        "runtime": freshness(),
     }
 
 
