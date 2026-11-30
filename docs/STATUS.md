@@ -30,10 +30,10 @@
 | Canonical skills (`skills/@axis/**/SKILL.md`) | **25** |
 | OpenCode agent files (`.opencode/agents/*.md`) | **87** |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
-| MCP servers (`opencode.jsonc` → `mcp.servers`) | **10** (9 enabled, `stealth-browser` disabled) |
-| Registry modules (`config/module-registry.json`) | **11** (8 department + 3 platform/bridge; `engineering`/`qa` retired — ADR-041) |
-| **Operational departments** (own MCP, per ADR-041) | **8** — CTO · Content · Product · Legal · COO · CFO · Sales · CMO |
-| Planned departments (profile only, no MCP) | **2** — Support · Web3 |
+| MCP servers (`opencode.jsonc` → `mcp.servers`) | **11** (10 enabled, `stealth-browser` disabled) |
+| Registry modules (`config/module-registry.json`) | **12** (9 department + 3 platform/bridge; `engineering`/`qa` retired — ADR-041) |
+| **Operational departments** (own MCP, per ADR-041) | **9** — CTO · Content · Product · Legal · COO · CFO · Sales · CMO · Web3 |
+| Planned departments (profile only, no MCP) | **1** — Support |
 | Profile classification | **21/21** in `config/departments.json` (operational / function / planned / support) |
 | Pipeline commands (`opencode.jsonc` → `commands`) | **13** |
 
@@ -61,6 +61,9 @@ Canonical config is **`opencode.jsonc` only**. `opencode.json` is retired; histo
   advisory pre-send gate, append-only activity, 16/16 D2).
 - `cmo` MCP — D1–D4 (2026-11-30: 52/52 D3, 8/8 mutation, runbook replayed by
   `Reality Checker` 10/10; marketing contract, never produces media or sends).
+- `web3` MCP — D1–D4 (2026-11-30: 55/55 D3, 15/15 mutation, six checker rounds,
+  runbook replayed by `Reality Checker` 9/10 + 1 designed refusal; offline review,
+  never signs or broadcasts).
 - `axis-status MCP` — D1–D4
 - App shell — D3 not passed (operational runs, not independent D3/D4)
 

@@ -59,7 +59,7 @@ def test_department_list_returns_the_org_model() -> None:
     payload = _payload(department_mcp.department_list())
     assert payload["status"] == "ok"
     assert payload["model"].startswith("1 MCP = 1 department")
-    assert payload["count"] == {"operational": 8, "planned": 2}
+    assert payload["count"] == {"operational": 9, "planned": 1}
 
     operational = {item["id"]: item for item in payload["operational"]}
     assert set(operational) == {
@@ -71,13 +71,14 @@ def test_department_list_returns_the_org_model() -> None:
         "cfo",
         "sales",
         "cmo",
+        "web3",
     }
     assert operational["cto"]["mcp"] == "cto"
     assert len(operational["cto"]["functions"]) == 7
     assert operational["coo"]["functions"][0]["profile"] == "04-orchestrator"
     assert all(item["mcp"] for item in payload["operational"])
     assert all(item["mcp"] is None for item in payload["planned"])
-    assert {item["id"] for item in payload["planned"]} == {"support", "web3"}
+    assert {item["id"] for item in payload["planned"]} == {"support"}
     assert payload["bridges"][0]["id"] == "departments"
     assert payload["runtime"]["status"] in {"current", "stale", "unknown"}
 
