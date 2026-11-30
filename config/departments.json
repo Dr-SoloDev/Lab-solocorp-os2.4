@@ -5,7 +5,8 @@
     "principle": "1 MCP = 1 department. A unit is an operational department only if it owns an MCP module; profiles without an MCP are functions, planned work, or support layers.",
     "decided_by": "Owner (L5) + CEO — session 2026-11-30",
     "adr": "decisions/ADR-041-one-mcp-one-department.md",
-    "note": "This file is the single source of truth for the org model. INDEX.md and STATUS.md describe it; they do not define it."
+    "note": "This file is the single source of truth for the org model. INDEX.md and STATUS.md describe it; they do not define it.",
+    "bus_contract": "COO owns the handoff rules; busd enforces them (POST /v1/handoff). The bus stays a platform service — COO does not absorb it (decision B1b, 2026-11-30)."
   },
   "operational": [
     {
@@ -58,32 +59,95 @@
     }
   ],
   "planned": [
-    {"id": "coo", "name": "COO", "head": "กิจ", "mcp": null, "head_profile": "02-coo", "priority": 1, "why": "L3 gatekeeper — กัน Owner ออกจาก L1–L3"},
-    {"id": "cfo", "name": "CFO", "head": "meetoo", "mcp": null, "head_profile": "02-cfo", "priority": 2, "why": "เงิน/ต้นทุน/งบ"},
-    {"id": "cmo", "name": "CMO", "head": "มาร์ค", "mcp": null, "head_profile": "03-cmo", "priority": 3, "why": "marketing/brand (คนละงานกับ Content)"},
-    {"id": "sales", "name": "Sales", "head": "เซลส์", "mcp": null, "head_profile": "11-sales", "priority": 4, "why": "รายได้/deal pipeline"},
-    {"id": "support", "name": "Support", "head": "ซัพพอร์ต", "mcp": null, "head_profile": "12-support", "priority": 5, "why": "customer success"},
-    {"id": "web3", "name": "Web3", "head": "อัยวา", "mcp": null, "head_profile": "14-web3", "priority": 6, "why": "Solana/DeFi — แยกเพราะเป็นสายธุรกิจ ไม่ใช่ทีมเทคภายใน"}
+    {
+      "id": "coo",
+      "name": "COO",
+      "head": "กิจ",
+      "mcp": null,
+      "head_profile": "02-coo",
+      "priority": 1,
+      "why": "L3 gatekeeper — กัน Owner ออกจาก L1–L3",
+      "planned_functions": [
+        "04-orchestrator"
+      ],
+      "scope": "L3 gatekeeper: daily ops, workflow verification, handoff governance. Owns the orchestrator role (triage/decompose/SOP), but the mechanisms stay distributed: busd routing, loop_runner scheduling, pipeline_executor.",
+      "bottleneck_rule": "COO sits on the Control Layer only. It never carries artifact bytes; mailboxes work without it; handoffs use store-and-forward; digest is read-only and scheduled. Enforcement lives in busd, not in the COO process."
+    },
+    {
+      "id": "cfo",
+      "name": "CFO",
+      "head": "meetoo",
+      "mcp": null,
+      "head_profile": "02-cfo",
+      "priority": 2,
+      "why": "เงิน/ต้นทุน/งบ"
+    },
+    {
+      "id": "cmo",
+      "name": "CMO",
+      "head": "มาร์ค",
+      "mcp": null,
+      "head_profile": "03-cmo",
+      "priority": 3,
+      "why": "marketing/brand (คนละงานกับ Content)"
+    },
+    {
+      "id": "sales",
+      "name": "Sales",
+      "head": "เซลส์",
+      "mcp": null,
+      "head_profile": "11-sales",
+      "priority": 4,
+      "why": "รายได้/deal pipeline"
+    },
+    {
+      "id": "support",
+      "name": "Support",
+      "head": "ซัพพอร์ต",
+      "mcp": null,
+      "head_profile": "12-support",
+      "priority": 5,
+      "why": "customer success"
+    },
+    {
+      "id": "web3",
+      "name": "Web3",
+      "head": "อัยวา",
+      "mcp": null,
+      "head_profile": "14-web3",
+      "priority": 6,
+      "why": "Solana/DeFi — แยกเพราะเป็นสายธุรกิจ ไม่ใช่ทีมเทคภายใน"
+    }
   ],
   "support_layers": [
     {
       "layer": "control",
-      "profiles": ["01-ceo"],
+      "profiles": [
+        "01-ceo"
+      ],
       "note": "CEO = ชั้นตัดสินใจ (L4) ไม่ใช่แผนกที่ผลิตงาน"
     },
     {
       "layer": "platform",
-      "mcps": ["solocorp", "central-bus", "axis-status"],
+      "mcps": [
+        "solocorp",
+        "central-bus",
+        "axis-status"
+      ],
       "note": "โครงสร้างพื้นฐาน: org/routing, bus, observability — ไม่มี domain งาน"
     },
     {
       "layer": "os_functions",
-      "profiles": ["04-orchestrator", "18-psychology"],
-      "note": "function ของ AI-Native OS (ADR-037): pipeline coordination + behavioral layer"
+      "profiles": [
+        "18-psychology"
+      ],
+      "note": "function ของ AI-Native OS (ADR-037): behavioral layer (Psychology)"
     },
     {
       "layer": "owner_direct",
-      "profiles": ["19-rd-lab"],
+      "profiles": [
+        "19-rd-lab"
+      ],
       "note": "R&D Lab รายงาน Owner ตรง ไม่ผ่าน pipeline"
     }
   ],

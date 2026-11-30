@@ -1,8 +1,8 @@
-# DESIGN — COO × Central Bus (v0.1 DRAFT)
+# DESIGN — COO × Central Bus (v0.2 — decisions taken)
 
 > **คำถามจาก Owner (2026-11-30):** "COO คือ orchestrator ที่คุม Central Bus — ชั้นส่งและรับข้อมูล
 > ม้าที่ส่งสารสำคัญ … แต่ Central Bus ไว้ข้างนอกลอย ๆ เหมือนยืนแก้ผ้า ควรทำยังไงดี"
-> **สถานะ:** DRAFT — ต้องให้ Owner เคาะ 2 ข้อก่อนเริ่ม COO D1
+> **สถานะ:** **ตัดสินแล้ว 2026-11-30** — B1b (กฎอยู่ที่ busd) + B2 (orchestrator เป็น function ใต้ COO)
 
 ---
 
@@ -155,3 +155,36 @@ B ตอบคำถาม "ใครคุมบัส" แบบแยกส�
 
 > **ข้อควรระวัง:** ถ้าเลือก B แต่ยังให้แผนกถือ `bus_mcp` อยู่ = ใส่เสื้อให้บัสแต่ยังไม่ติดกระดุม
 > การ "ให้บัสมีเสื้อผ้า" จบได้ก็ต่อเมื่อ **ใครถือ master key** ถูกจำกัดจริง
+
+
+---
+
+## 8. Decisions (2026-11-30)
+
+| # | คำถาม | คำตัดสิน | เหตุผล |
+|:-:|:--|:--|:--|
+| **B1** | ใครบังคับกฎ handoff | **B1b — `busd` บังคับ, COO เป็นเจ้าของกฎ + ผู้เฝ้า** | ถ้า COO ล่ม handoff ยังวิ่ง · ไม่มี central process ใหม่ในเส้นทางงาน |
+| **B2** | `04-orchestrator` | **function ใต้ COO** (planned_function) · ไม่เป็น head แยก | กลไก orchestration กระจายอยู่แล้ว (busd routing · loop_runner · pipeline_executor) · สองหัวที่ประสานงานกัน = ความกำกวม |
+
+ผลใน `config/departments.json`:
+- `planned[coo].planned_functions = ["04-orchestrator"]`
+- `planned[coo].bottleneck_rule` = ข้อกำหนดกันคอขวด
+- `support_layers[os_functions]` เหลือเฉพาะ Psychology
+- `_meta.bus_contract` = "COO owns the rules, busd enforces them"
+
+Guard: `tests/test_departments_map.py` เพิ่มเทสต์ว่า orchestrator ต้องเป็น function ของ COO,
+COO ต้องประกาศ `bottleneck_rule`, และห้ามกลับไปอยู่ใน OS layer
+
+## 9. Corrections to an external draft (อย่ากลับไปใช้เลขเก่า)
+
+ข้อเสนอจากภายนอก (2026-11-30) ใช้ได้บางส่วน แต่มี 4 จุดที่ขัดกับของจริงใน repo:
+
+| ข้อเสนอ | ของจริง | ผลถ้า不做แก้ |
+|:--|:--|:--|
+| "18 แผนก" | 4 operational + 6 planned (ADR-041) | ตัวเลขแตกเป็นสองชุดอีกครั้ง |
+| "ทำงานร่วมกับ CAIO" | ไม่มี CAIO ใน org | ตั้ง role ผีที่ไม่มี MCP/เจ้าของ |
+| "สร้าง `skills/@axis/coo/daily-ops`" | **มีอยู่แล้ว** | สร้างซ้ำ → skill id ชนกัน (validator fail) |
+| "สร้าง `profiles/02-coo/HEAD.md`" | convention = `SOUL.md` เดียว | identity สองที่ → drift |
+
+เพิ่มเติม: `05-architect` ถูกยุบเข้า CTO แล้ว (ไม่ใช่ actor แยก) และไม่ควรฝัง "พอร์ต 8099" ลงในดีไซน์
+— COO ควรคุยผ่าน MCP tools/HTTP API ตามสัญญา
