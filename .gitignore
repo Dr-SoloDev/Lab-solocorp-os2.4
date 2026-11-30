@@ -208,3 +208,6 @@ legal_vault/reviews/*
 # `python scripts/verify-runtime-proof.py`; never source.
 central_bus/cto-pipelines.json
 central_bus/content/qa_results/qa-*-cto-*.json
+
+# Handoff envelopes are runtime delivery data (the ledger lives in bus.db).
+central_bus/*/handoff-ho-*.json
