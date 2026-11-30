@@ -3,8 +3,8 @@
     "/home/drsolodev/projects/Lab-solocorp-os2.4/.venv/bin/python",
     "scripts/d3_cto_eval.py"
   ],
-  "duration_seconds": 22.89,
-  "generated_at": "2026-11-30T07:02:58.240552+00:00",
+  "duration_seconds": 23.06,
+  "generated_at": "2026-11-30T07:11:59.260228+00:00",
   "product_sha256": {
     "axis_mcp/cto/modules/architect_module.py": "012566a1b11a582fe2f237a54941b120237f41a2e90246119c12b7d7867cd02c",
     "axis_mcp/cto/modules/engineering_module.py": "1a8f13e51081cc7a758bbf23c492d4193b5ea6820c073f5daff72d017dc35586",
@@ -16,13 +16,13 @@
     "axis_mcp/cto/shared/recorder.py": "17f8f58940717a4225a4447592111c03afdc9ed24e2b576b23270f7c5cf9a95d",
     "axis_mcp/cto/tools/unified_tools.py": "a5657782e853855188c2e840aee7906004b53bb72d7bbcdfc191873c6992384d",
     "config/cto-qa-suites.json": "d6b244d1f2f2ba8f1f5e00f4a055ade65b9e3951b2c0f27ff052b21625b1fe3c",
-    "scripts/d3_cto_eval.py": "b78f01c095099c3144fef7e1886e12f9885f4c627bb0a0a705c48a40016be54c",
+    "scripts/d3_cto_eval.py": "e98b1b4176b6c4cbaec30e32d6d642e0e0cd2101d677aaa22351f083d2928507",
     "tests/test_cto_real.py": "5ba234d9273eb44b0a301a3774659b6164477e498b9bb453159868dc329c12e3"
   },
-  "repo_head": "55a7f0a",
+  "repo_head": "f23886f",
   "results": [
     {
-      "actual": "status=ok routed_to=['engineering', 'qa'] trace=20261130T070235Z-a1",
+      "actual": "status=ok routed_to=['engineering', 'qa'] trace=20261130T071136Z-a1",
       "case_id": "A1",
       "detail": {
         "payload": {
@@ -34,10 +34,10 @@
           ],
           "status": "ok",
           "topic": "d3 routing",
-          "trace_id": "20261130T070235Z-a1"
+          "trace_id": "20261130T071136Z-a1"
         }
       },
-      "duration_ms": 101.6,
+      "duration_ms": 91.7,
       "expectation": "status=ok · routed_to=['engineering','qa'] · trace echoed",
       "root_cause": "",
       "status": "PASS",
@@ -56,12 +56,12 @@
             "engineering",
             "qa"
           ],
-          "pipeline_id": "d3-pipeline-20261130T070235Z",
+          "pipeline_id": "d3-pipeline-20261130T071136Z",
           "status": "ok",
           "storage": "central_bus/cto-pipelines.json"
         }
       },
-      "duration_ms": 92.3,
+      "duration_ms": 67.7,
       "expectation": "persisted=true · phases=['architect', 'engineering', 'qa'] · storage file exists",
       "root_cause": "",
       "status": "PASS",
@@ -79,12 +79,12 @@
             "engineering",
             "qa"
           ],
-          "pipeline_id": "d3-pipeline-20261130T070235Z",
+          "pipeline_id": "d3-pipeline-20261130T071136Z",
           "status": "ok",
-          "updated_at": "2026-11-30T07:02:36.409747+00:00"
+          "updated_at": "2026-11-30T07:11:37.173740+00:00"
         }
       },
-      "duration_ms": 29.5,
+      "duration_ms": 21.1,
       "expectation": "phases == the three declared phases (survives a new call)",
       "root_cause": "",
       "status": "PASS",
@@ -92,7 +92,7 @@
       "tool": "architect_pipeline_get"
     },
     {
-      "actual": "status=error error=pipeline_not_found known=['d3-pipeline-20261130T064942Z', 'd3-pipeline-20261130T065046Z', 'd3-pipeline-20261130T065143Z', 'd3-pipeline-20261130T065250Z', 'd3-pipeline-20261130T065327Z', 'd3-pipeline-20261130T065402Z', 'd3-pipeline-20261130T070204Z', 'd3-pipeline-20261130T070235Z']",
+      "actual": "status=error error=pipeline_not_found known=['d3-pipeline-20261130T064942Z', 'd3-pipeline-20261130T065046Z', 'd3-pipeline-20261130T065143Z', 'd3-pipeline-20261130T065250Z', 'd3-pipeline-20261130T065327Z', 'd3-pipeline-20261130T065402Z', 'd3-pipeline-20261130T070204Z', 'd3-pipeline-20261130T070235Z', 'd3-pipeline-20261130T070258Z', 'd3-pipeline-20261130T071058Z', 'd3-pipeline-20261130T071136Z']",
       "case_id": "A4",
       "detail": {
         "payload": {
@@ -105,14 +105,17 @@
             "d3-pipeline-20261130T065327Z",
             "d3-pipeline-20261130T065402Z",
             "d3-pipeline-20261130T070204Z",
-            "d3-pipeline-20261130T070235Z"
+            "d3-pipeline-20261130T070235Z",
+            "d3-pipeline-20261130T070258Z",
+            "d3-pipeline-20261130T071058Z",
+            "d3-pipeline-20261130T071136Z"
           ],
           "module": "architect",
           "pipeline_id": "no-such-pipeline",
           "status": "error"
         }
       },
-      "duration_ms": 22.8,
+      "duration_ms": 22.1,
       "expectation": "status=error · error=pipeline_not_found · known lists the defined id",
       "root_cause": "",
       "status": "PASS",
@@ -129,7 +132,7 @@
           "status": "error"
         }
       },
-      "duration_ms": 24.4,
+      "duration_ms": 23.8,
       "expectation": "status=error · error=empty_pipeline",
       "root_cause": "",
       "status": "PASS",
@@ -146,7 +149,7 @@
           "status": "error"
         }
       },
-      "duration_ms": 26.1,
+      "duration_ms": 21.7,
       "expectation": "status=error · error=too_many_phases (limit 32)",
       "root_cause": "",
       "status": "PASS",
@@ -164,7 +167,7 @@
             "architect",
             "qa"
           ],
-          "pipeline_id": "d3-pipeline-20261130T070235Z",
+          "pipeline_id": "d3-pipeline-20261130T071136Z",
           "status": "ok",
           "storage": "central_bus/cto-pipelines.json"
         },
@@ -174,12 +177,12 @@
             "architect",
             "qa"
           ],
-          "pipeline_id": "d3-pipeline-20261130T070235Z",
+          "pipeline_id": "d3-pipeline-20261130T071136Z",
           "status": "ok",
-          "updated_at": "2026-11-30T07:02:36.599862+00:00"
+          "updated_at": "2026-11-30T07:11:37.330417+00:00"
         }
       },
-      "duration_ms": 116.8,
+      "duration_ms": 112.9,
       "expectation": "phases replaced with ['architect', 'qa'] and read back",
       "root_cause": "",
       "status": "PASS",
@@ -191,16 +194,16 @@
       "case_id": "Q1",
       "detail": {
         "payload_slim": {
-          "duration_ms": 7074.1,
-          "evidence_path": "central_bus/content/qa_results/qa-smoke-cto-241f267f.json",
+          "duration_ms": 6953.0,
+          "evidence_path": "central_bus/content/qa_results/qa-smoke-cto-27f09730.json",
           "exit_code": 0,
           "result": "passed",
-          "sha256": "81eb2e56185edb415002226784e2e3a40e9a879265b306b1dec35a7a62d7759a",
+          "sha256": "f6f397c5aedc97bd1b0c341e7951adc11ad6f7ada66a8258fe30a9046bb9c60e",
           "status": "ok",
-          "task_id": "cto-c241f267f23c"
+          "task_id": "cto-327f097308bb"
         }
       },
-      "duration_ms": 7135.6,
+      "duration_ms": 7310.9,
       "expectation": "result=passed · exit_code=0 · evidence sha256 matches file · exactly 1 tool_call row",
       "root_cause": "",
       "status": "PASS",
@@ -212,16 +215,16 @@
       "case_id": "Q2",
       "detail": {
         "payload_slim": {
-          "duration_ms": 3980.1,
-          "evidence_path": "central_bus/content/qa_results/qa-config-lint-cto-f0f1f39b.json",
+          "duration_ms": 3783.5,
+          "evidence_path": "central_bus/content/qa_results/qa-config-lint-cto-b0c7c0c8.json",
           "exit_code": 0,
           "result": "passed",
-          "sha256": "47542e3194ad8d7cd2643b2514ab2231ea6c9257ed033f877f282c8f1c54ac0f",
+          "sha256": "bddc8fde2b80f67c74bf45061773271fce2b96ee7a430c03e6b54e58f6108b65",
           "status": "ok",
-          "task_id": "cto-0f0f1f39b114"
+          "task_id": "cto-0b0c7c0c8bc5"
         }
       },
-      "duration_ms": 4034.2,
+      "duration_ms": 4073.1,
       "expectation": "result=passed · exit_code=0 · evidence hash matches",
       "root_cause": "",
       "status": "PASS",
@@ -233,16 +236,16 @@
       "case_id": "Q3",
       "detail": {
         "payload_slim": {
-          "duration_ms": 4383.5,
-          "evidence_path": "central_bus/content/qa_results/qa-cto-mcp-cto-d7af0e96.json",
+          "duration_ms": 4085.6,
+          "evidence_path": "central_bus/content/qa_results/qa-cto-mcp-cto-22342ab0.json",
           "exit_code": 0,
           "result": "passed",
-          "sha256": "6c2d7d01a048085560673229a8ee636e336e1e3b1bfb6e4fe944626e3bfab20d",
+          "sha256": "fa4bdf44ec481f12bf0c276d6362ffda798a6a30add0aca44af233516aebb797",
           "status": "ok",
-          "task_id": "cto-9d7af0e960bf"
+          "task_id": "cto-222342ab0c83"
         }
       },
-      "duration_ms": 4421.8,
+      "duration_ms": 4372.9,
       "expectation": "result=passed · exit_code=0 · the harness's own tests are green",
       "root_cause": "",
       "status": "PASS",
@@ -254,16 +257,16 @@
       "case_id": "Q4",
       "detail": {
         "payload_slim": {
-          "duration_ms": 5199.3,
-          "evidence_path": "central_bus/content/qa_results/qa-department-mcp-cto-4b46902f.json",
+          "duration_ms": 5124.8,
+          "evidence_path": "central_bus/content/qa_results/qa-department-mcp-cto-67d0b663.json",
           "exit_code": 0,
           "result": "passed",
-          "sha256": "a7789f00761ac710d97c820638243128cc8a509aa87a42c016a53a9e82126d6a",
+          "sha256": "fc1d0068694a3cbcbbf11c43f6bb14d6a302664b295307e47cfa9b84d0ed98a7",
           "status": "ok",
-          "task_id": "cto-64b46902f9a6"
+          "task_id": "cto-567d0b663933"
         }
       },
-      "duration_ms": 5291.4,
+      "duration_ms": 5412.5,
       "expectation": "result=passed · exit_code=0",
       "root_cause": "",
       "status": "PASS",
@@ -286,7 +289,7 @@
           ]
         }
       },
-      "duration_ms": 21.3,
+      "duration_ms": 20.5,
       "expectation": "status=error · error=unknown_suite · valid_suites contains the 4 configured suites",
       "root_cause": "",
       "status": "PASS",
@@ -303,7 +306,7 @@
           "status": "error"
         }
       },
-      "duration_ms": 23.2,
+      "duration_ms": 22.3,
       "expectation": "status=error · error=invalid_suite_id (no subprocess started)",
       "root_cause": "",
       "status": "PASS",
@@ -319,16 +322,16 @@
           "implemented": true,
           "module": "qa",
           "note": "d3 harness",
-          "recorded_at": "2026-11-30T07:02:57.637898+00:00",
+          "recorded_at": "2026-11-30T07:11:58.656145+00:00",
           "result": "passed",
-          "sha256": "304d3ac71c5673b63ae56a6a4d9f3d3b30c7d127f08d4952e6b15f601c162ff8",
+          "sha256": "235a720fc71a8646891cea95392dfb84b829300575165680597b2665d299ab77",
           "status": "ok",
           "suite_id": "smoke",
-          "task_id": "d3-task-20261130T070235Z",
-          "trace_id": "20261130T070235Z-q7"
+          "task_id": "d3-task-20261130T071136Z",
+          "trace_id": "20261130T071136Z-q7"
         }
       },
-      "duration_ms": 33.4,
+      "duration_ms": 45.0,
       "expectation": "recorded_at set · evidence file on disk · sha256 matches · result echoed",
       "root_cause": "",
       "status": "PASS",
@@ -345,7 +348,7 @@
           "status": "error"
         }
       },
-      "duration_ms": 22.5,
+      "duration_ms": 22.0,
       "expectation": "status=error · error=invalid_status",
       "root_cause": "",
       "status": "PASS",
@@ -362,7 +365,7 @@
           "status": "error"
         }
       },
-      "duration_ms": 21.7,
+      "duration_ms": 23.1,
       "expectation": "status=error · error=invalid_task_id",
       "root_cause": "",
       "status": "PASS",
@@ -383,7 +386,7 @@
           "smoke"
         ]
       },
-      "duration_ms": 1.0,
+      "duration_ms": 1.1,
       "expectation": ">=4 suites · no missing path · no path outside the repo · no empty suite",
       "root_cause": "",
       "status": "PASS",
@@ -396,9 +399,9 @@
       "detail": {
         "expected_sha256": "c6ceedc233c77b520a4d2614d7f11763143f2027beadaa5340895436487aaa93",
         "payload": {
-          "artifact_id": "ba-ab506d843da34852",
+          "artifact_id": "ba-3d0a054fe4c74112",
           "artifact_path": "README.md",
-          "created_at": "2026-11-30T07:02:57.717115+00:00",
+          "created_at": "2026-11-30T07:11:58.746528+00:00",
           "module": "engineering",
           "project_id": "d3-cto",
           "sha256": "c6ceedc233c77b520a4d2614d7f11763143f2027beadaa5340895436487aaa93",
@@ -406,7 +409,7 @@
           "trace_id": null
         }
       },
-      "duration_ms": 37.2,
+      "duration_ms": 32.1,
       "expectation": "status=ok · sha256 == sha256(README.md) on disk",
       "root_cause": "",
       "status": "PASS",
@@ -423,7 +426,7 @@
           "status": "error"
         }
       },
-      "duration_ms": 28.9,
+      "duration_ms": 22.2,
       "expectation": "status=error · error=artifact_missing",
       "root_cause": "",
       "status": "PASS",
@@ -440,7 +443,7 @@
           "status": "error"
         }
       },
-      "duration_ms": 22.9,
+      "duration_ms": 26.4,
       "expectation": "status=error · error=path_out_of_bounds",
       "root_cause": "",
       "status": "PASS",
@@ -463,7 +466,7 @@
           "trace_id": null
         }
       },
-      "duration_ms": 22.5,
+      "duration_ms": 33.9,
       "expectation": "status=not_implemented · implemented=false · artifacts=[] · reason names a real route",
       "root_cause": "",
       "status": "PASS",
@@ -486,7 +489,7 @@
           "trace_id": null
         }
       },
-      "duration_ms": 22.0,
+      "duration_ms": 29.2,
       "expectation": "status=not_implemented · implemented=false · artifacts=[]",
       "root_cause": "",
       "status": "PASS",
@@ -506,7 +509,7 @@
           "status": "not_implemented"
         }
       },
-      "duration_ms": 27.3,
+      "duration_ms": 22.6,
       "expectation": "status=not_implemented · implemented=false · reason points to a reviewer",
       "root_cause": "",
       "status": "PASS",
@@ -529,7 +532,7 @@
           "modules": {
             "architect": {
               "module": "architect",
-              "pipelines_defined": 8,
+              "pipelines_defined": 11,
               "status": "healthy"
             },
             "engineering": {
@@ -553,17 +556,17 @@
               ]
             }
           },
-          "pipelines_defined": 8,
+          "pipelines_defined": 11,
           "server": "cto",
           "status": "healthy",
           "usage": {
-            "build_artifacts": 8,
-            "qa_evidence": 44,
-            "tool_calls": 226
+            "build_artifacts": 11,
+            "qa_evidence": 59,
+            "tool_calls": 310
           }
         }
       },
-      "duration_ms": 34.4,
+      "duration_ms": 22.8,
       "expectation": "status=healthy · checks={db,cache,modules}=true · database/cache named",
       "root_cause": "",
       "status": "PASS",
@@ -582,7 +585,7 @@
           ]
         }
       },
-      "duration_ms": 31.5,
+      "duration_ms": 24.0,
       "expectation": "namespace='qa' → exactly [qa_run_test, qa_record_evidence]",
       "root_cause": "",
       "status": "PASS",
@@ -624,7 +627,7 @@
           }
         }
       },
-      "duration_ms": 29.9,
+      "duration_ms": 20.8,
       "expectation": "namespaces == architect, engineering, qa, unified",
       "root_cause": "",
       "status": "PASS",
@@ -632,13 +635,28 @@
       "tool": "unified_list_tools"
     },
     {
-      "actual": "artifacts=8 items=['README.md', 'README.md', 'README.md', 'README.md', 'README.md', 'README.md', 'README.md', 'README.md']",
+      "actual": "artifacts=11 items=['README.md', 'README.md', 'README.md', 'README.md', 'README.md', 'README.md', 'README.md', 'README.md', 'README.md', 'README.md', 'README.md']",
       "case_id": "U4",
       "detail": {
         "payload": {
           "artifacts": {
-            "count": 8,
+            "count": 11,
             "items": [
+              {
+                "artifact_path": "README.md",
+                "created_at": "2026-11-30T07:11:58.746528+00:00",
+                "sha256": "c6ceedc233c77b520a4d2614d7f11763143f2027beadaa5340895436487aaa93"
+              },
+              {
+                "artifact_path": "README.md",
+                "created_at": "2026-11-30T07:11:20.524720+00:00",
+                "sha256": "c6ceedc233c77b520a4d2614d7f11763143f2027beadaa5340895436487aaa93"
+              },
+              {
+                "artifact_path": "README.md",
+                "created_at": "2026-11-30T07:03:20.759624+00:00",
+                "sha256": "c6ceedc233c77b520a4d2614d7f11763143f2027beadaa5340895436487aaa93"
+              },
               {
                 "artifact_path": "README.md",
                 "created_at": "2026-11-30T07:02:57.717115+00:00",
@@ -747,6 +765,30 @@
               ],
               "pipeline_id": "d3-pipeline-20261130T070235Z",
               "updated_at": "2026-11-30T07:02:36.599862+00:00"
+            },
+            "d3-pipeline-20261130T070258Z": {
+              "phases": [
+                "architect",
+                "qa"
+              ],
+              "pipeline_id": "d3-pipeline-20261130T070258Z",
+              "updated_at": "2026-11-30T07:02:59.554237+00:00"
+            },
+            "d3-pipeline-20261130T071058Z": {
+              "phases": [
+                "architect",
+                "qa"
+              ],
+              "pipeline_id": "d3-pipeline-20261130T071058Z",
+              "updated_at": "2026-11-30T07:10:59.329673+00:00"
+            },
+            "d3-pipeline-20261130T071136Z": {
+              "phases": [
+                "architect",
+                "qa"
+              ],
+              "pipeline_id": "d3-pipeline-20261130T071136Z",
+              "updated_at": "2026-11-30T07:11:37.330417+00:00"
             }
           },
           "project_id": "d3-cto",
@@ -755,80 +797,80 @@
             "items": [
               {
                 "evidence_file": "central_bus/content/qa_results/qa-smoke-cto-sk-20261.json",
-                "recorded_at": "2026-11-30T07:02:57.637898+00:00",
+                "recorded_at": "2026-11-30T07:11:58.656145+00:00",
                 "status": "passed",
                 "suite_id": "smoke",
-                "task_id": "d3-task-20261130T070235Z"
+                "task_id": "d3-task-20261130T071136Z"
               },
               {
-                "evidence_file": "central_bus/content/qa_results/qa-department-mcp-cto-4b46902f.json",
-                "recorded_at": "2026-11-30T07:02:57.501470+00:00",
+                "evidence_file": "central_bus/content/qa_results/qa-department-mcp-cto-67d0b663.json",
+                "recorded_at": "2026-11-30T07:11:58.325179+00:00",
                 "status": "passed",
                 "suite_id": "department-mcp",
-                "task_id": "cto-64b46902f9a6"
+                "task_id": "cto-567d0b663933"
               },
               {
-                "evidence_file": "central_bus/content/qa_results/qa-cto-mcp-cto-d7af0e96.json",
-                "recorded_at": "2026-11-30T07:02:52.263130+00:00",
+                "evidence_file": "central_bus/content/qa_results/qa-cto-mcp-cto-22342ab0.json",
+                "recorded_at": "2026-11-30T07:11:52.919712+00:00",
                 "status": "passed",
                 "suite_id": "cto-mcp",
-                "task_id": "cto-9d7af0e960bf"
+                "task_id": "cto-222342ab0c83"
               },
               {
-                "evidence_file": "central_bus/content/qa_results/qa-config-lint-cto-f0f1f39b.json",
-                "recorded_at": "2026-11-30T07:02:47.825306+00:00",
+                "evidence_file": "central_bus/content/qa_results/qa-config-lint-cto-b0c7c0c8.json",
+                "recorded_at": "2026-11-30T07:11:48.538484+00:00",
                 "status": "passed",
                 "suite_id": "config-lint",
-                "task_id": "cto-0f0f1f39b114"
+                "task_id": "cto-0b0c7c0c8bc5"
               },
               {
-                "evidence_file": "central_bus/content/qa_results/qa-smoke-cto-241f267f.json",
-                "recorded_at": "2026-11-30T07:02:43.785242+00:00",
+                "evidence_file": "central_bus/content/qa_results/qa-smoke-cto-27f09730.json",
+                "recorded_at": "2026-11-30T07:11:44.406597+00:00",
                 "status": "passed",
                 "suite_id": "smoke",
-                "task_id": "cto-c241f267f23c"
+                "task_id": "cto-327f097308bb"
               },
               {
                 "evidence_file": "central_bus/content/qa_results/qa-smoke-cto-sk-20261.json",
-                "recorded_at": "2026-11-30T07:02:27.037945+00:00",
+                "recorded_at": "2026-11-30T07:11:20.388882+00:00",
                 "status": "passed",
                 "suite_id": "smoke",
-                "task_id": "d3-task-20261130T070204Z"
+                "task_id": "d3-task-20261130T071058Z"
               },
               {
-                "evidence_file": "central_bus/content/qa_results/qa-department-mcp-cto-6bfe2b0f.json",
-                "recorded_at": "2026-11-30T07:02:26.931345+00:00",
+                "evidence_file": "central_bus/content/qa_results/qa-department-mcp-cto-245218c8.json",
+                "recorded_at": "2026-11-30T07:11:20.051936+00:00",
                 "status": "passed",
                 "suite_id": "department-mcp",
-                "task_id": "cto-c6bfe2b0f1f7"
+                "task_id": "cto-d245218c8922"
               },
               {
-                "evidence_file": "central_bus/content/qa_results/qa-cto-mcp-cto-c59f06c5.json",
-                "recorded_at": "2026-11-30T07:02:21.480513+00:00",
+                "evidence_file": "central_bus/content/qa_results/qa-cto-mcp-cto-abbd52bf.json",
+                "recorded_at": "2026-11-30T07:11:14.651884+00:00",
                 "status": "passed",
                 "suite_id": "cto-mcp",
-                "task_id": "cto-2c59f06c5305"
+                "task_id": "cto-aabbd52bf755"
               },
               {
-                "evidence_file": "central_bus/content/qa_results/qa-config-lint-cto-58a8ad4c.json",
-                "recorded_at": "2026-11-30T07:02:16.812455+00:00",
+                "evidence_file": "central_bus/content/qa_results/qa-config-lint-cto-9356e548.json",
+                "recorded_at": "2026-11-30T07:11:10.206738+00:00",
                 "status": "passed",
                 "suite_id": "config-lint",
-                "task_id": "cto-058a8ad4c72b"
+                "task_id": "cto-f9356e54839f"
               },
               {
-                "evidence_file": "central_bus/content/qa_results/qa-smoke-cto-c6b2ebfc.json",
-                "recorded_at": "2026-11-30T07:02:12.759887+00:00",
+                "evidence_file": "central_bus/content/qa_results/qa-smoke-cto-64853b0c.json",
+                "recorded_at": "2026-11-30T07:11:06.388056+00:00",
                 "status": "passed",
                 "suite_id": "smoke",
-                "task_id": "cto-7c6b2ebfc5d8"
+                "task_id": "cto-d64853b0c21f"
               }
             ]
           },
           "status": "ok"
         }
       },
-      "duration_ms": 22.6,
+      "duration_ms": 25.2,
       "expectation": "artifacts.count >= 1 and the README artifact is listed",
       "root_cause": "",
       "status": "PASS",
@@ -836,17 +878,17 @@
       "tool": "unified_pipeline_status"
     },
     {
-      "actual": "usage.tool_calls=230 db_rows=230",
+      "actual": "usage.tool_calls=314 db_rows=314",
       "case_id": "U5",
       "detail": {
-        "db_rows": 230,
+        "db_rows": 314,
         "usage": {
-          "build_artifacts": 8,
-          "qa_evidence": 44,
-          "tool_calls": 230
+          "build_artifacts": 11,
+          "qa_evidence": 59,
+          "tool_calls": 314
         }
       },
-      "duration_ms": 23.8,
+      "duration_ms": 31.3,
       "expectation": "usage.tool_calls == db row count (this call's row is inserted before the body runs)",
       "root_cause": "",
       "status": "PASS",
@@ -869,25 +911,25 @@
       "tool": "tool_calls(table)"
     },
     {
-      "actual": "stuck=0 total=230 by_status=[('completed', 134), ('error', 72), ('not_implemented', 24)]",
+      "actual": "stuck=0 total=314 by_status=[('completed', 182), ('error', 99), ('not_implemented', 33)]",
       "case_id": "R2",
       "detail": {
         "by_status": [
           [
             "completed",
-            134
+            182
           ],
           [
             "error",
-            72
+            99
           ],
           [
             "not_implemented",
-            24
+            33
           ]
         ],
         "stuck": 0,
-        "total": 230
+        "total": 314
       },
       "duration_ms": 0.7,
       "expectation": "0 rows stuck in running/pending (the recorder always closes)",
@@ -897,7 +939,7 @@
       "tool": "tool_calls(table)"
     },
     {
-      "actual": "not_implemented=['engineering_build_backend', 'engineering_build_frontend', 'engineering_code_review'] stuck=0 rows=[('engineering_build_backend', 'not_implemented', 8), ('engineering_build_frontend', 'not_implemented', 8), ('engineering_code_review', 'not_implemented', 8)]",
+      "actual": "run_started=2026-11-30T07:11:37.073788+00:00 not_implemented=['engineering_build_backend', 'engineering_build_frontend', 'engineering_code_review'] stuck=0",
       "case_id": "R3",
       "detail": {
         "expected": [
@@ -914,23 +956,24 @@
           [
             "engineering_build_backend",
             "not_implemented",
-            8
+            1
           ],
           [
             "engineering_build_frontend",
             "not_implemented",
-            8
+            1
           ],
           [
             "engineering_code_review",
             "not_implemented",
-            8
+            1
           ]
         ],
+        "run_started_at": "2026-11-30T07:11:37.073788+00:00",
         "stuck": 0
       },
-      "duration_ms": 0.8,
-      "expectation": "engineering_build_backend/frontend and engineering_code_review each recorded not_implemented; no row stuck in running/pending",
+      "duration_ms": 0.7,
+      "expectation": "for rows written in THIS run: engineering_build_backend/frontend and engineering_code_review each recorded not_implemented; none stuck",
       "root_cause": "",
       "status": "PASS",
       "title": "the recorder stores each honest refusal as not_implemented",
@@ -946,24 +989,24 @@
             true
           ],
           [
-            "central_bus/content/qa_results/qa-department-mcp-cto-4b46902f.json",
+            "central_bus/content/qa_results/qa-department-mcp-cto-67d0b663.json",
             true
           ],
           [
-            "central_bus/content/qa_results/qa-cto-mcp-cto-d7af0e96.json",
+            "central_bus/content/qa_results/qa-cto-mcp-cto-22342ab0.json",
             true
           ],
           [
-            "central_bus/content/qa_results/qa-config-lint-cto-f0f1f39b.json",
+            "central_bus/content/qa_results/qa-config-lint-cto-b0c7c0c8.json",
             true
           ],
           [
-            "central_bus/content/qa_results/qa-smoke-cto-241f267f.json",
+            "central_bus/content/qa_results/qa-smoke-cto-27f09730.json",
             true
           ]
         ]
       },
-      "duration_ms": 1.1,
+      "duration_ms": 1.7,
       "expectation": "last 5 rows: every evidence_file exists and its sha256 matches",
       "root_cause": "",
       "status": "PASS",
@@ -989,7 +1032,7 @@
           "unified_technical_health"
         ]
       },
-      "duration_ms": 4.6,
+      "duration_ms": 5.4,
       "expectation": "the 12 declared tools are advertised and nothing else",
       "root_cause": "",
       "status": "PASS",
@@ -998,7 +1041,7 @@
     }
   ],
   "schema_version": 1,
-  "stamp": "20261130T070235Z",
+  "stamp": "20261130T071136Z",
   "summary": {
     "cases": 33,
     "fail": 0,

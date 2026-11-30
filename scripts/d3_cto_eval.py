@@ -68,6 +68,10 @@ HARNESS_NOTES = [
     "inside check(). F2 — R3 accepted any non-success row; it now requires the three named tools "
     "(engineering_build_backend/frontend, engineering_code_review) to have left not_implemented rows. "
     "Harness-only changes; product code and verdicts unchanged.",
+    "Checker round #2 (same subagent, after the fixes): PASS, with one masking risk — R3 read "
+    "the whole `cto.db`, so on a long-lived database old rows could satisfy it even if this run's "
+    "E4 failed (demonstrated on a 258-row copy). R3 is now scoped to `created_at >= run start`; "
+    "the `--verify-against` summary also reports how many files it actually compared.",
     "The failing-suite path (exit_code != 0 -> result 'failed') is exercised through Q3: the "
     "`cto-mcp` suite contains tests/test_cto_real.py::test_qa_run_test_reports_a_failing_suite, "
     "which asserts that mapping in-process.",
@@ -110,6 +114,7 @@ class Runtime:
     project_id: str = "d3-cto"
     pipeline_id: str = ""
     artifact_path: str = "README.md"
+    started_at: str = ""
     evidence: dict[str, Any] = field(default_factory=dict)
 
 
@@ -1067,11 +1072,13 @@ def r2(rt: Runtime) -> Result:
 
 @case("R3", "the recorder stores each honest refusal as not_implemented")
 def r3(rt: Runtime) -> Result:
-    """Name the three tools, not just "some non-success rows exist".
+    """Require the three named tools, **within this run**.
 
-    Checker finding F2 (2026-11-30): the first version counted any non-success
-    row, so an unrelated `error` elsewhere could satisfy it. This version
-    requires E4, E5 and E6 each to have left a ``not_implemented`` row.
+    Round-1 checker found the count was too loose (any non-success row). Round
+    2 found a worse hole: on a long-lived ``cto.db`` a historical row could
+    satisfy the check even when the current E4 failed. The query is now scoped
+    to ``created_at >= runtime.started_at``, so only rows written by this run
+    count.
     """
 
     expected = {
@@ -1085,12 +1092,14 @@ def r3(rt: Runtime) -> Result:
         try:
             rows = conn.execute(
                 "SELECT tool_name, status, COUNT(*) FROM tool_calls "
-                "WHERE tool_name IN (?, ?, ?) "
+                "WHERE tool_name IN (?, ?, ?) AND created_at >= ? "
                 "GROUP BY tool_name, status",
-                tuple(sorted(expected)),
+                (*sorted(expected), rt.started_at),
             ).fetchall()
             stuck = conn.execute(
-                "SELECT COUNT(*) FROM tool_calls WHERE status IN ('running','pending')"
+                "SELECT COUNT(*) FROM tool_calls "
+                "WHERE status IN ('running','pending') AND created_at >= ?",
+                (rt.started_at,),
             ).fetchone()[0]
         finally:
             conn.close()
@@ -1100,11 +1109,13 @@ def r3(rt: Runtime) -> Result:
         ok = not_implemented == expected and stuck == 0
         return (
             ok,
-            f"not_implemented={sorted(not_implemented)} stuck={stuck} rows={rows}",
+            f"run_started={rt.started_at} not_implemented={sorted(not_implemented)} "
+            f"stuck={stuck}",
             {
                 "expected": sorted(expected),
                 "not_implemented": sorted(not_implemented),
                 "stuck": stuck,
+                "run_started_at": rt.started_at,
                 "rows": rows,
             },
         )
@@ -1114,8 +1125,8 @@ def r3(rt: Runtime) -> Result:
         "R3",
         "the recorder stores each honest refusal as not_implemented",
         "tool_calls(table)",
-        "engineering_build_backend/frontend and engineering_code_review each recorded "
-        "not_implemented; no row stuck in running/pending",
+        "for rows written in THIS run: engineering_build_backend/frontend and "
+        "engineering_code_review each recorded not_implemented; none stuck",
         check,
     )
 
@@ -1409,7 +1420,14 @@ def run_all() -> tuple[list[Result], dict[str, str], float, str]:
     with MCPStdioClient(
         [PYTHON, "-m", "axis_mcp.cto.server"], cwd=ROOT, startup_timeout=120
     ) as client:
-        rt = Runtime(client=client, stamp=stamp)
+        rt = Runtime(
+            client=client,
+            stamp=stamp,
+            # Every row this run writes is stamped after this instant, which is
+            # what lets R3 scope its query to the current run instead of the
+            # whole database (checker finding, round 2).
+            started_at=datetime.now(timezone.utc).isoformat(),
+        )
         for case_id, title, fn in CASES:
             result = fn(rt)
             results.append(result)
@@ -1438,12 +1456,15 @@ def verify_against(path: Path) -> int:
         if prior["expectation"] != row.expectation:
             mismatches.append(f"{row.case_id}: expectation text changed")
 
+    compared = 0
     for prior_sha, now_sha in ((committed.get("product_sha256", {}), manifest),):
         for rel, digest in prior_sha.items():
             if rel == "scripts/d3_cto_eval.py":
                 continue
             if now_sha.get(rel) != digest:
                 mismatches.append(f"{rel}: sha256 changed since the recorded run")
+            else:
+                compared += 1
 
     if mismatches:
         print("\nVERIFY FAILED — the live server disagrees with the recorded run:")
@@ -1452,7 +1473,8 @@ def verify_against(path: Path) -> int:
         return 1
     print(
         f"\nVERIFY PASSED — {len(results)} cases reproduced with the same verdicts"
-        f" and identical product hashes ({len(manifest)} files)."
+        f" and identical product hashes ({compared} of {len(manifest)} files compared;"
+        f" the harness itself is excluded)."
     )
     return 0
 
