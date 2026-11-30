@@ -41,6 +41,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from central_bus import __version__ as BUS_VERSION
+from central_bus import handoffs as handoff_service
 from central_bus.aar import AARGenerator
 from central_bus.api_compliance import router as compliance_router
 from central_bus.api_keys import validate_key, hash_key, extract_agent_from_key
@@ -329,6 +330,123 @@ async def list_ceo_alerts(acknowledged: str = "all", limit: int = 50):
     params.append(max(1, min(int(limit), 500)))
     rows = await services["db"].fetch_all(sql, tuple(params))
     return {"count": len(rows), "alerts": [dict(r) for r in rows]}
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# Handoff contract (ADR-041 / COO control layer, B1b)
+#   The COO owns these rules; busd enforces them so a COO outage cannot stop
+#   cross-department work (docs/plans/COO-BUS-DESIGN-v0.1.md §2.5).
+# ═══════════════════════════════════════════════════════════════════════
+
+
+@app.get("/v1/handoff/policy")
+async def handoff_policy():
+    """The rules currently enforced: operational departments, SLA, limits."""
+    return handoff_service.policy()
+
+
+@app.post("/v1/handoff")
+async def create_handoff(request: Request):
+    """Validate a handoff envelope and deliver it to the recipient's channel.
+
+    Body: ``from_dept, to_dept, work_item, artifacts[], deadline, priority,
+    trace_id, note``. Artifact **paths only** — the envelope is capped at 8 KB.
+    """
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse(status_code=400, content=_error_response(
+            code="VALIDATION_ERROR", message="Request body must be valid JSON",
+            detail={"reason": "invalid JSON"},
+            request_id=request.headers.get("X-Request-Id", ""),
+        ))
+
+    services = await _get_services()
+    try:
+        result = await handoff_service.create_handoff(services["db"], payload)
+    except handoff_service.HandoffError as exc:
+        return JSONResponse(status_code=exc.status_code, content=_error_response(
+            code=exc.code.upper(), message=exc.message, detail={"field": exc.code},
+            request_id=request.headers.get("X-Request-Id", ""),
+        ))
+    return result
+
+
+@app.get("/v1/handoff")
+async def list_handoffs(dept: str | None = None, status: str | None = None, limit: int = 50):
+    """List handoffs, optionally for one recipient and/or one status."""
+    services = await _get_services()
+    items = await handoff_service.list_handoffs(
+        services["db"], dept=dept, status=status, limit=limit
+    )
+    return {"count": len(items), "handoffs": items}
+
+
+@app.get("/v1/handoff/sla/report")
+async def handoff_sla():
+    """Pending handoffs with age and overdue flag (read-only, not in the hot path)."""
+    services = await _get_services()
+    return await handoff_service.sla_report(services["db"])
+
+
+@app.get("/v1/handoff/{handoff_id}")
+async def get_handoff(handoff_id: str):
+    services = await _get_services()
+    try:
+        return await handoff_service.get_handoff(services["db"], handoff_id)
+    except handoff_service.HandoffError as exc:
+        return JSONResponse(status_code=exc.status_code, content=_error_response(
+            code=exc.code.upper(), message=exc.message, detail={"id": handoff_id},
+            request_id="",
+        ))
+
+
+@app.post("/v1/handoff/{handoff_id}/ack")
+async def ack_handoff(handoff_id: str, request: Request):
+    """Recipient acknowledges: accepted | rejected | done (with an optional note)."""
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = {}
+    services = await _get_services()
+    try:
+        return await handoff_service.ack_handoff(
+            services["db"],
+            handoff_id,
+            str(payload.get("status", "")).strip(),
+            str(payload.get("note", ""))[:400],
+            str(payload.get("agent_id", ""))[:80],
+        )
+    except handoff_service.HandoffError as exc:
+        return JSONResponse(status_code=exc.status_code, content=_error_response(
+            code=exc.code.upper(), message=exc.message, detail={"id": handoff_id},
+            request_id=request.headers.get("X-Request-Id", ""),
+        ))
+
+
+@app.post("/v1/escalations")
+async def create_escalation(request: Request):
+    """Record an escalation for the CEO (used by COO when a handoff is overdue)."""
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse(status_code=400, content=_error_response(
+            code="VALIDATION_ERROR", message="Request body must be valid JSON",
+            detail={"reason": "invalid JSON"}, request_id="",
+        ))
+    services = await _get_services()
+    try:
+        return await handoff_service.create_escalation(
+            services["db"],
+            source=str(payload.get("source", "coo"))[:80],
+            title=str(payload.get("title", "")),
+            detail=str(payload.get("detail", "")),
+            severity=str(payload.get("severity", "warning")),
+        )
+    except handoff_service.HandoffError as exc:
+        return JSONResponse(status_code=exc.status_code, content=_error_response(
+            code=exc.code.upper(), message=exc.message, detail={}, request_id="",
+        ))
 
 
 # ══════════════════════════════════════════════════════════════════════

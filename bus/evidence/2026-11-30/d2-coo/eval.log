@@ -1,0 +1,15 @@
+[ok  ] tools_advertised: ['coo_ack', 'coo_bus_policy', 'coo_daily_digest', 'coo_dispatch_handoff', 'coo_escalate', 'coo_inbox', 'coo_sla_report']
+[ok  ] policy_four_operational: ['content-creator', 'cto', 'legal', 'product']
+[ok  ] dispatch_delivers: {'id': 'ho-3724ed9c63ab402d', 'envelope': '/tmp/opencode/coo-d2-kzdsrj80/central_bus/product/handoff-ho-3724ed9c63ab402d.json'}
+[ok  ] planned_department_refused: {'error': {'code': 'NOT_OPERATIONAL', 'detail': {'field': 'not_operational'}, 'message': "to_dept 'cfo' is not an operational department (ADR-041; operational: content-creator, cto, legal, product)", 'request_id': '11b50598-a9b9-4d80-ab7e-2b7812bdcc2d'}, 'http_status': 422, 'status': 'error'}
+[ok  ] self_handoff_refused: {'error': {'code': 'SELF_HANDOFF', 'detail': {'field': 'self_handoff'}, 'message': 'from_dept and to_dept must differ', 'request_id': '36e09078-f817-4328-b7d5-615e03af7b78'}, 'http_status': 422, 'status': 'error'}
+[ok  ] missing_work_item_refused: {'error': {'code': 'MISSING_WORK_ITEM', 'detail': {'field': 'missing_work_item'}, 'message': 'work_item is required', 'request_id': 'c323d47a-583f-424d-b66a-5d55cefdd846'}, 'http_status': 422, 'status': 'error'}
+[ok  ] inbox_sees_the_handoff: 1
+[ok  ] ack_accepts_once: accepted
+[ok  ] double_ack_conflicts: 409
+[ok  ] sla_marks_overdue: {'pending': 1, 'overdue': 1}
+[ok  ] escalation_recorded: esc-3250d5d328f1
+[ok  ] digest_reflects_reality: {'oldest_age_hours': 0.0, 'overdue': 1, 'pending': 1, 'sla_hours': 24}
+[ok  ] busd_still_healthy: http://127.0.0.1:34507
+
+result: PASS

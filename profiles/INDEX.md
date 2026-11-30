@@ -29,7 +29,7 @@
 | # | Profile | Name | Responsibility | Status |
 |:-:|:--------|:-----|:--------------|:------:|
 | `01-ceo` | **CEO** | [เทอโบ ไชยศรีรัมย์ (Turbo)](01-ceo/SOUL.md) | Vision, Strategy, Final Decision | Active |
-| `02-coo` | **COO** | [กิจ (Kit)](02-coo/SOUL.md) | Daily Operations, L1-L3 Gatekeeper, Team Control | 🆕 Active |
+| `02-coo` | **COO** | [กิจ (Kit)](02-coo/SOUL.md) | Daily Operations, L1-L3 Gatekeeper, Team Control | 🟡 Planned — MCP built (D2), not in the operating loop until D4 (ADR-041) |
 | `02-cfo` | **CFO** | [meetoo](02-cfo/SOUL.md) | Finance, Budget, Investment | Active |
 | `03-cmo` | **CMO** | [มาร์ค](03-cmo/SOUL.md) | Marketing, Content, Brand | Active |
 

@@ -150,6 +150,28 @@ CREATE TABLE IF NOT EXISTS escalations (
     created_at      TEXT DEFAULT (datetime('now'))
 );
 
+-- Handoffs (ADR-041 / COO design B1b) — control-layer contract enforced by busd.
+-- One row per cross-department handoff; the envelope is also written to the
+-- recipient's channel so the recipient can read it without asking COO.
+CREATE TABLE IF NOT EXISTS handoffs (
+    id              TEXT PRIMARY KEY,
+    from_dept       TEXT NOT NULL,
+    to_dept         TEXT NOT NULL,
+    work_item       TEXT NOT NULL,
+    status          TEXT NOT NULL DEFAULT 'pending',
+    priority        TEXT NOT NULL DEFAULT 'P2',
+    artifacts_json  TEXT NOT NULL DEFAULT '[]',
+    deadline        TEXT,
+    trace_id        TEXT,
+    note            TEXT,
+    envelope_json   TEXT NOT NULL,
+    created_at      TEXT NOT NULL,
+    acked_at        TEXT,
+    updated_at      TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_handoffs_to ON handoffs(to_dept, status);
+CREATE INDEX IF NOT EXISTS idx_handoffs_from ON handoffs(from_dept, created_at);
+
 -- Evidence Archive (ADR-016) — auto-collected task results
 CREATE TABLE IF NOT EXISTS evidence (
     id              TEXT PRIMARY KEY,
