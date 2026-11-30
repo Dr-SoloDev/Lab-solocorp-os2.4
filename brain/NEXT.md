@@ -17,8 +17,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`a304681`** (Sales D1–D4 + **Sales operational** merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `a304681` สะอาด · `brain/auto` @ `a304681`
+- `origin/main` = **`2e04c97`** (Sales operational + **CMO D1/D2** merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `2e04c97` สะอาด · `brain/auto` @ `2e04c97`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -163,10 +163,11 @@ require `Tests + Coverage Gate` + `Config Lint (skills / agents / permissions)`
 · heartbeat 10/10 · full suite 1674 · live sales pipeline 0 / signals 4 (honest)
 · MCP generations เหลือ 8 process (1/server) · branch protection บล็อก merge ก่อน CI ผ่าน (ทำงานจริง)
 
-**ถัดไป (เลือก):**
-- **CMO** — positioning/offer (แผนก planned ถัดไป)
-- **Support** หรือ **Web3** — ตามความจำเป็น
-- **SOL experiment** — ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน
+**CMO D1+D2 ปิดแล้ว (PR #94):** ทีม 8 (รวม **Audience Insight** — ไม่ใช้คำว่า psychologist)
+· `marketing/` contract + `cmo_mcp` 7 tools + harness **12/12** + 13 tests · full suite **1687**
+· brief บังคับ insight 4 ข้อ (state/resistance/proof/angle) + เส้นแดง no dark patterns
+
+**ถัดไป:** **CMO D3** (≥20 เคส) → D4 → wiring/operational
 
 **SOL experiment trigger:** ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน
 
@@ -235,7 +236,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น a304681 หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 2e04c97 หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
