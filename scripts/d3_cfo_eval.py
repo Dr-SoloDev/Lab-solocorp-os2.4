@@ -36,6 +36,7 @@ sys.path.insert(0, str(ROOT))
 from axis_mcp.departments.mcp_stdio import MCPStdioClient, MCPStdioError  # noqa: E402
 
 PYTHON = sys.executable
+REFERENCE = datetime(2026, 11, 30, 12, 0, tzinfo=timezone.utc)
 PRODUCT_FILES = [
     "axis_mcp/departments/cfo_mcp.py",
     "finance/README.md",
@@ -53,6 +54,14 @@ HARNESS_NOTES = [
     "cfo_mcp (monthly/unknown at face value, yearly /12) and pinned with a unit test.",
     "Two expectations were wrong on the first pass (the current month holds two ledger entries, "
     "so LLM cost is 1.5 not 0.5). The harness arithmetic was corrected; the tool was right.",
+    "Checker round 1 (2026-11-30) found F1 the evidence was emitted from a dirty sibling commit, "
+    "F2 the unit test asserted the pre-fix value on a fixture with no unknown cycle, and F3 the "
+    "harness was date-fragile. Fixed: evidence re-run on the branch, the unit test uses a weekly "
+    "row (45 vs 40.42), and the harness pins SOLOCORP_FINANCE_NOW to 2026-11-30T12:00Z.",
+    "Checker round 2 found F3 was still not wired: the harness mentioned the env but never passed "
+    "it to the child, so the run was date-bound. It is now in the child env, and the fix was "
+    "proved by simulating a 2026-12-01 server clock: with the env the run passes (25/25), without "
+    "it five cases fail (B1, B2, S1, R1, M1).",
 ]
 
 
@@ -637,7 +646,7 @@ def m1(rt: Runtime) -> Result:
 
 @case("M2", "a past month reports only its own expenses")
 def m2(rt: Runtime) -> Result:
-    previous = (_now().replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+    previous = (REFERENCE.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
     data = _call(rt, "cfo_monthly_report", {"month": previous})
     totals = data.get("totals") or {}
     return _run(
@@ -694,8 +703,10 @@ def m3(rt: Runtime) -> Result:
 def _seed(root: Path) -> tuple[Path, Path]:
     finance = root / "finance"
     finance.mkdir()
-    now = _now()
-    previous = (now.replace(day=1) - timedelta(days=1)).isoformat()
+    now = REFERENCE
+    previous = (
+        (now.replace(day=1) - timedelta(days=1)).replace(day=15, hour=12).isoformat()
+    )
     (finance / "budget.json").write_text(
         json.dumps(
             {
@@ -820,6 +831,9 @@ def run_all() -> tuple[list[Result], dict[str, str], float, str]:
             env={
                 "SOLOCORP_FINANCE_DIR": str(finance),
                 "SOLOCORP_TOKEN_LEDGER": str(ledger),
+                # Pin the server clock to the same instant the fixture used;
+                # without this the expectations drift on month boundaries.
+                "SOLOCORP_FINANCE_NOW": REFERENCE.isoformat(),
             },
             startup_timeout=60,
         )
