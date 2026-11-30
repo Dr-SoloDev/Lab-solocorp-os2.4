@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-11-30T18:56:51.155579+00:00",
+  "generated_at": "2026-11-30T19:10:18.249169+00:00",
   "product_sha256": {
-    "axis_mcp/departments/web3_mcp.py": "6b4c82058426ea94e0d25aa8967642209cf2dde62de6f6a9530d1668de8d373a",
-    "scripts/d3_web3_eval.py": "d935bdb6c4c98863d75c0bc43ad9af810942f19867856a9bfc37b36a9b134b99",
+    "axis_mcp/departments/web3_mcp.py": "d2d0ec03cda0eb9935e52b256412f21e6716e59b11d03b1831901ff08f2858bf",
+    "scripts/d3_web3_eval.py": "80b837d184fe603ce74c7997daa214ee1501731e131094dab6937ae591f81821",
     "scripts/verify-web3.py": "1bd1915ec8422fb94beb4d8c9ea26ff288309ae92b175895e350c9da4f8b9ac4",
-    "tests/test_web3_mcp.py": "3692ae493a5316b75c6e95f8fae56fce76b58773d96b99acf080d3f5efbc18ff",
-    "web3/README.md": "7563b53d9f40651e6ab1b151e2fdded81dc82d1ddf59a36fdf1c1d6ddd29a09d",
+    "tests/test_web3_mcp.py": "48c26ebef1e550d6e9115be3a9d33ef0cde13c2e7acac07f66f0b849a97c7e23",
+    "web3/README.md": "758b425317664563da13fa750cd23fde0f9a40e52f3de0d5db4e7284d46b42d3",
     "web3/accounts.json": "4063718dba2e3d2890b5c58c28ac02542f845a91ec668b2a219c1008fd638719",
     "web3/approvals.json": "5118a9414cdaa93212bd493ed987c3b618b81c3a4d72ed7692127e47055010d5",
     "web3/config.json": "9ec057032c4fb4c6cb58044155063b2b1163cb8c29b50a603f981d220902ec80",
     "web3/protocols.json": "7b245499ddd745b655c7e01712b2d4ee4722d3f23c2d83ea2fd2376f63c1d3c3"
   },
-  "repo_head": "cfdf657",
+  "repo_head": "2908888",
   "results": [
     {
       "actual": "head=web3-aywa ids=['smart-contract-engineer', 'blockchain-security-auditor', 'defi-protocol-analyst', 'solana-developer']",
@@ -38,8 +38,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -98,8 +98,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -134,7 +134,7 @@
       "tool": "web3_department_info"
     },
     {
-      "actual": "runtime={'newer_source_count': 0, 'newer_sources': [], 'newest_source_at': '2026-11-30T18:56:49.654468+00:00', 'process_started_at': '2026-11-30T18:56:50.029611+00:00', 'reason': 'no source file is newer than this process', 'restart_required': False, 'status': 'current'}",
+      "actual": "runtime={'newer_source_count': 0, 'newer_sources': [], 'newest_source_at': '2026-11-30T19:10:16.496739+00:00', 'process_started_at': '2026-11-30T19:10:17.637910+00:00', 'reason': 'no source file is newer than this process', 'restart_required': False, 'status': 'current'}",
       "case_id": "I3",
       "detail": {
         "payload": {
@@ -158,8 +158,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -206,8 +206,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -236,8 +236,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -266,8 +266,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -296,8 +296,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -326,8 +326,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -356,8 +356,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -384,7 +384,7 @@
           "status": "error"
         }
       },
-      "duration_ms": 0.1,
+      "duration_ms": 0.0,
       "expectation": "error secret_refused · input absent from the response",
       "root_cause": "",
       "status": "PASS",
@@ -482,8 +482,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -546,8 +546,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -646,8 +646,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -727,7 +727,7 @@
       "detail": {
         "payload": {
           "error": "missing_data",
-          "message": "approvals.json does not exist at /tmp/opencode/web3-d3-alfjztkd/web3/approvals.json",
+          "message": "approvals.json does not exist at /tmp/opencode/web3-d3-xjlj449z/web3/approvals.json",
           "status": "error"
         }
       },
@@ -754,8 +754,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -789,8 +789,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -824,8 +824,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -858,8 +858,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -892,8 +892,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -927,8 +927,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -1059,8 +1059,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -1090,7 +1090,7 @@
           "status": "ok"
         }
       },
-      "duration_ms": 0.1,
+      "duration_ms": 0.0,
       "expectation": "immutability/access/upgrade/audit · every section non-empty · not an audit",
       "root_cause": "",
       "status": "PASS",
@@ -1137,8 +1137,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -1193,8 +1193,8 @@
           "runtime": {
             "newer_source_count": 0,
             "newer_sources": [],
-            "newest_source_at": "2026-11-30T18:56:49.654468+00:00",
-            "process_started_at": "2026-11-30T18:56:50.029611+00:00",
+            "newest_source_at": "2026-11-30T19:10:16.496739+00:00",
+            "process_started_at": "2026-11-30T19:10:17.637910+00:00",
             "reason": "no source file is newer than this process",
             "restart_required": false,
             "status": "current"
@@ -1267,7 +1267,7 @@
       "detail": {
         "payload": {
           "error": "missing_data",
-          "message": "protocols.json does not exist at /tmp/opencode/web3-d3-alfjztkd/web3/protocols.json",
+          "message": "protocols.json does not exist at /tmp/opencode/web3-d3-xjlj449z/web3/protocols.json",
           "status": "error"
         }
       },
@@ -1292,7 +1292,7 @@
             "subject": "proposal",
             "ts": "2026-12-01T12:00:00+00:00"
           },
-          "review_id": "rev-3b68ad08ea",
+          "review_id": "rev-5170aebfbc",
           "status": "ok",
           "total_reviews": 1
         }
@@ -1319,7 +1319,7 @@
             "subject": "tx-2",
             "ts": "2026-12-01T12:00:00+00:00"
           },
-          "review_id": "rev-bd08441bf2",
+          "review_id": "rev-da5fe1b865",
           "status": "ok",
           "total_reviews": 2
         }
@@ -1363,7 +1363,7 @@
               "subject": "long-note",
               "ts": "2026-12-01T12:00:00+00:00"
             },
-            "review_id": "rev-3929cc0405",
+            "review_id": "rev-18d8318c82",
             "status": "ok",
             "total_reviews": 3
           },
@@ -1418,18 +1418,68 @@
       "tool": "web3_review_log"
     },
     {
+      "actual": "seen={'hex64': {'error': 'secret_refused', 'echoed': False}, 'hex64_0x': {'error': 'secret_refused', 'echoed': False}, 'base58_64bytes': {'error': 'secret_refused', 'echoed': False}} unchanged=True",
+      "case_id": "L7",
+      "detail": {
+        "_root_cause": "a pasted key was stored and echoed by the log",
+        "payload": {
+          "base58_64bytes": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex64": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex64_0x": {
+            "echoed": false,
+            "error": "secret_refused"
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "3/3 secret_refused · never echoed · file unchanged",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a secret in the subject is refused and nothing is written",
+      "tool": "web3_review_log"
+    },
+    {
+      "actual": "seen={'mnemonic24': {'error': 'secret_refused', 'echoed': False}, 'hex64_0x': {'error': 'secret_refused', 'echoed': False}} unchanged=True",
+      "case_id": "L8",
+      "detail": {
+        "_root_cause": "a mnemonic or key in the note was stored",
+        "payload": {
+          "hex64_0x": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "mnemonic24": {
+            "echoed": false,
+            "error": "secret_refused"
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "2/2 secret_refused · never echoed · file unchanged",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a secret in the note is refused and nothing is written",
+      "tool": "web3_review_log"
+    },
+    {
       "actual": "contract_unchanged=True prefix_kept=True appended=3 valid=4 bad=1 stray=[]",
       "case_id": "X1",
       "detail": {
         "after": {
-          "/tmp/opencode/web3-d3-alfjztkd/web3/approvals.json": "432ab0b7ef8e2fecd90a5afce9720023e39960ba9b05a86a22df1a21cd2a6a16",
-          "/tmp/opencode/web3-d3-alfjztkd/web3/config.json": "676ad1d685bcf16529f70ee9e8f6aaa44d465a02ddfed851ea6b2b759d153b57",
-          "/tmp/opencode/web3-d3-alfjztkd/web3/protocols.json": "d3a7828e342bebcef639eaf702814d870fe2ead177f791ec5e9281bd5392d10d"
+          "/tmp/opencode/web3-d3-xjlj449z/web3/approvals.json": "432ab0b7ef8e2fecd90a5afce9720023e39960ba9b05a86a22df1a21cd2a6a16",
+          "/tmp/opencode/web3-d3-xjlj449z/web3/config.json": "676ad1d685bcf16529f70ee9e8f6aaa44d465a02ddfed851ea6b2b759d153b57",
+          "/tmp/opencode/web3-d3-xjlj449z/web3/protocols.json": "d3a7828e342bebcef639eaf702814d870fe2ead177f791ec5e9281bd5392d10d"
         },
         "before": {
-          "/tmp/opencode/web3-d3-alfjztkd/web3/approvals.json": "432ab0b7ef8e2fecd90a5afce9720023e39960ba9b05a86a22df1a21cd2a6a16",
-          "/tmp/opencode/web3-d3-alfjztkd/web3/config.json": "676ad1d685bcf16529f70ee9e8f6aaa44d465a02ddfed851ea6b2b759d153b57",
-          "/tmp/opencode/web3-d3-alfjztkd/web3/protocols.json": "d3a7828e342bebcef639eaf702814d870fe2ead177f791ec5e9281bd5392d10d"
+          "/tmp/opencode/web3-d3-xjlj449z/web3/approvals.json": "432ab0b7ef8e2fecd90a5afce9720023e39960ba9b05a86a22df1a21cd2a6a16",
+          "/tmp/opencode/web3-d3-xjlj449z/web3/config.json": "676ad1d685bcf16529f70ee9e8f6aaa44d465a02ddfed851ea6b2b759d153b57",
+          "/tmp/opencode/web3-d3-xjlj449z/web3/protocols.json": "d3a7828e342bebcef639eaf702814d870fe2ead177f791ec5e9281bd5392d10d"
         }
       },
       "duration_ms": 0.0,
@@ -1441,10 +1491,10 @@
     }
   ],
   "schema_version": 1,
-  "stamp": "20261130T185649Z",
+  "stamp": "20261130T191016Z",
   "summary": {
-    "cases": 47,
+    "cases": 49,
     "fail": 0,
-    "pass": 47
+    "pass": 49
   }
 }

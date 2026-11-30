@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T18:56:49.654723+00:00",
+  "generated_at": "2026-11-30T19:10:16.497098+00:00",
   "mutations": [
     {
       "defect": "the address check accepts secret-like input",
@@ -25,7 +25,7 @@
         "T2": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.978
+      "other_pass_ratio": 0.979
     },
     {
       "defect": "blocked selectors pass",
@@ -75,13 +75,41 @@
         "X1": "FAIL"
       },
       "ok": true,
-      "other_pass_ratio": 0.956
+      "other_pass_ratio": 0.957
+    },
+    {
+      "defect": "the review log stores secrets again",
+      "flip": [
+        "L7",
+        "L8"
+      ],
+      "id": "M7",
+      "observed": {
+        "L7": "FAIL",
+        "L8": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 0.979
+    },
+    {
+      "defect": "the detector forgets 0x-prefixed keys",
+      "flip": [
+        "L7",
+        "L8"
+      ],
+      "id": "M8",
+      "observed": {
+        "L7": "FAIL",
+        "L8": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 0.979
     }
   ],
   "passed": true,
-  "repo_head": "cfdf657",
+  "repo_head": "2908888",
   "restored": true,
   "schema_version": 1,
   "source": "axis_mcp/departments/web3_mcp.py",
-  "source_sha256": "6b4c82058426ea94e0d25aa8967642209cf2dde62de6f6a9530d1668de8d373a"
+  "source_sha256": "d2d0ec03cda0eb9935e52b256412f21e6716e59b11d03b1831901ff08f2858bf"
 }

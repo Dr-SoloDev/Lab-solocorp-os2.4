@@ -1,0 +1,61 @@
+{
+  "address_check": {
+    "error": "secret_refused",
+    "message": "input looks like a private key or seed phrase — never paste it here",
+    "status": "error"
+  },
+  "key_in_log": true,
+  "key_in_response": true,
+  "log_bytes": 383,
+  "log_sha256": "26c16a260a08a5ec013f8dd349389d571807da5bb551daf70f586d690916269b",
+  "mnemonic_in_log": true,
+  "mnemonic_in_response": true,
+  "normal_address": {
+    "address_length": 42,
+    "chain": "ethereum",
+    "format": "evm",
+    "note": "unchecksummed (EIP-55 not applied)",
+    "requires_human_review": true,
+    "runtime": {
+      "newer_source_count": 0,
+      "newer_sources": [],
+      "newest_source_at": "2026-11-30T19:00:46.622085+00:00",
+      "process_started_at": "2026-11-30T19:03:18.212585+00:00",
+      "reason": "no source file is newer than this process",
+      "restart_required": false,
+      "status": "current"
+    },
+    "status": "ok",
+    "valid": true
+  },
+  "review_log_note": {
+    "bad_lines": 0,
+    "logged": true,
+    "record": {
+      "decision": "allow",
+      "note": "abandon ability able about above absent absorb abstract absurd abuse access accident",
+      "requires_human_review": true,
+      "subject": "audit",
+      "ts": "2026-12-01T12:00:00+00:00"
+    },
+    "review_id": "rev-1eda10712d",
+    "status": "ok",
+    "total_reviews": 1
+  },
+  "review_log_subject": {
+    "bad_lines": 0,
+    "logged": true,
+    "record": {
+      "decision": "allow",
+      "note": "",
+      "requires_human_review": true,
+      "subject": "abababababababababababababababababababababababababababababababab",
+      "ts": "2026-12-01T12:00:00+00:00"
+    },
+    "review_id": "rev-9760eaef19",
+    "status": "ok",
+    "total_reviews": 0
+  },
+  "sentinel_key": "abababababababababababababababababababababababababababababababab",
+  "sentinel_mnemonic": "abandon ability able about above absent absorb abstract absurd abuse access accident"
+}
