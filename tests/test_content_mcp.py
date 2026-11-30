@@ -1462,9 +1462,13 @@ def _renderer_payload(mod, **extra):
     }
 
 
-def test_renderer_steps_and_sync_report_on_success(tmp_path):
+def test_renderer_steps_and_sync_report_on_success(tmp_path, monkeypatch):
     mod = _load_renderer(tmp_path)
     mod._run = _fake_renderer_run(mod)  # type: ignore[method-assign]
+    # Faked pipeline makes no network calls; host socket noise is out of scope
+    # here (the strict P2 egress gate is covered by test_p2_sandbox.py +
+    # scripts/verify_p2_sandbox.py on the real sandboxed path).
+    monkeypatch.setenv("SOLOCORP_EGRESS_STRICT", "0")
     result = mod.render(_renderer_payload(mod))
 
     assert set(result["steps"]) == {
@@ -1489,9 +1493,10 @@ def test_renderer_steps_and_sync_report_on_success(tmp_path):
     assert result["steps"]["output_audit"]["output"]["bitrate_bps"] == 300000
 
 
-def test_renderer_tts_silence_fallback_degraded(tmp_path):
+def test_renderer_tts_silence_fallback_degraded(tmp_path, monkeypatch):
     mod = _load_renderer(tmp_path)
     mod._run = _fake_renderer_run(mod, fail_tts_index=3)  # type: ignore[method-assign]
+    monkeypatch.setenv("SOLOCORP_EGRESS_STRICT", "0")  # faked pipeline; see above
     result = mod.render(_renderer_payload(mod, tts_fallback="silence"))
 
     assert result["degraded"] is True
@@ -1514,9 +1519,10 @@ def test_renderer_tts_fail_without_fallback_aborts(tmp_path):
     assert excinfo.value.steps["piper_tts"]["error"] == "RuntimeError"  # type: ignore[attr-defined]
 
 
-def test_renderer_visual_static_card_fallback_degraded(tmp_path):
+def test_renderer_visual_static_card_fallback_degraded(tmp_path, monkeypatch):
     mod = _load_renderer(tmp_path)
     mod._run = _fake_renderer_run(mod, fail_visual=True)  # type: ignore[method-assign]
+    monkeypatch.setenv("SOLOCORP_EGRESS_STRICT", "0")  # faked pipeline; see above
     result = mod.render(_renderer_payload(mod, visual_fallback="static_card"))
 
     assert result["degraded"] is True

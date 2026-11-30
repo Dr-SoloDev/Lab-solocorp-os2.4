@@ -229,6 +229,56 @@ captions. The synth bed is a local placeholder, not licensed music.
   is pinned, golden/threshold validation, manifest+PSNR passthrough, MCP
   golden rejection.
 
+## P2 Sandbox (branch `feat/p2-sandbox`, unmerged)
+
+- **Launcher chain (only production path):**
+  `content_service._execute_local_media_pipeline` wraps the worker as
+  `systemd-run --user --scope -p MemoryMax=4G -p CPUQuota=200% bwrap
+  --unshare-net --bind / / --proc /proc --dev /dev --bind /tmp /tmp --
+  <python render>`. Raw `unshare -n` alone is `EPERM/Operation not
+  permitted` on this host (verified), so the netns comes from bwrap's
+  `CLONE_NEWNET` — same isolation, unprivileged, loopback stays up, and
+  the proven Chromium flow (local server on 127.0.0.1) keeps working.
+  `SOLOCORP_SANDBOX_MODE=disable` bypasses the wrapper; the audit then
+  records `sandbox_active=False` instead of passing silently.
+- **Chromium sandbox normal + root-guard kept (P0 untouched):** no
+  `--no-sandbox` / `--disable-setuid-sandbox` reaches `chromium.launch`
+  (userns sandbox stays on); both scene scripts keep the
+  `refusing to run Chrome as root` guard, the `CHROME_BIN` version pin
+  (`158.0.8127.88`) and the sha256 pin.
+- **Egress counter in audit (zero egress = 0):** the renderer parses
+  `/proc/net/{tcp,tcp6,udp,udp6}` from inside its own netns and counts
+  sockets whose REMOTE peer is outside 127.0.0.1/`::1` (a zero remote is
+  a LISTEN with no peer — not egress). Inside the P2 netns every table
+  is empty, so the count is deterministically 0. Strict mode (default)
+  fails the `output_audit` on any external peer (fail-closed);
+  `SOLOCORP_EGRESS_STRICT=0` downgrades to an explicit warning for dev
+  runs with faked pipelines — never a silent pass.
+- **Limit verification (measured, not claimed):** the render reads its
+  own cgroup (`memory.max` = `4294967296`, `cpu.max` = `200000 100000`)
+  and records `limits_verified`. A 200M hog under a 50M+noswap scope is
+  SIGKILLed (exit 137) — the mechanism is proven, not just logged.
+  Nuance (honest): `MemoryMax` alone does not cap anonymous pages that
+  spill to swap (1G survived a 50M scope on this 2G-swap host); the
+  guard test pins `MemorySwapMax=0` to prove the kill path, while the
+  P2 evidence records the real `memory.swap.max` value.
+- **Evidence harness (`scripts/verify_p2_sandbox.py`):** 3× real
+  sandboxed renders on an isolated bus (never production), each
+  asserting launcher/netns/limits/zero-egress/≤180s, plus sha 3/3,
+  per-scene PSNR ≥ 40 dB vs golden run 1, and 3/3 manifest verify.
+  ```bash
+  P2_SANDBOX_ROOT=/tmp/opencode/axis-p2-sandbox-001 \
+    /data/projects/Lab-solocorp-os2.4/.venv/bin/python scripts/verify_p2_sandbox.py
+  ```
+- **Unit tests (`tests/test_p2_sandbox.py`, 14 tests, no engines):**
+  tools present + raw-unshare EPERM rationale + bwrap netns emptiness,
+  egress 0 on loopback-only / >0 on spoofed 8.8.8.8, fail-closed gate on
+  spoof (strict raises, lax warns explicitly), hex classifiers, OOM kill
+  under tiny limit, exact 4G/200% cgroup values, Chromium guards,
+  wrapper chain contents, disable passthrough, missing-tools error,
+  and a mocked-`subprocess.run` proof that the real launcher path
+  routes through the sandbox.
+
 ## Latest Render Evidence
 
 - Job: `local-media-e15ad3f3b36b4302b31084811c2f8d0b`.
