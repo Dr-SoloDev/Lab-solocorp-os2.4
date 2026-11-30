@@ -1,0 +1,19 @@
+PYTHONPATH=. .venv/bin/python3 - <<'PY'
+import json, subprocess
+p = subprocess.Popen([".venv/bin/python3", "-m", "axis_mcp.departments.sales_mcp"],
+    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+    text=True, bufsize=1)
+def send(o):
+    p.stdin.write(json.dumps(o, separators=(",", ":")) + "\n"); p.stdin.flush()
+send({"jsonrpc":"2.0","id":1,"method":"initialize","params":{
+      "protocolVersion":"2024-11-05","capabilities":{},
+      "clientInfo":{"name":"sales-runbook","version":"1.0"}}})
+json.loads(p.stdout.readline())
+send({"jsonrpc":"2.0","method":"notifications/initialized"})
+send({"jsonrpc":"2.0","id":2,"method":"tools/call",
+      "params":{"name":"sales_pipeline_summary","arguments":{}}})
+r = json.loads(p.stdout.readline())["result"]
+payload = json.loads(r["content"][0]["text"])
+print(payload.get("status"), payload.get("deals"), payload.get("error"))
+p.stdin.close(); p.wait(timeout=10)
+PY

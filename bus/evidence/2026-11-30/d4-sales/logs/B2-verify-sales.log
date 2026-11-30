@@ -1,0 +1,20 @@
+[ok  ] tools_advertised
+[ok  ] summary_numbers
+[ok  ] health_flags_next_step
+[ok  ] health_flags_stale
+[ok  ] stale_list
+[ok  ] forecast_weighted
+[ok  ] activity_logged
+[ok  ] activity_resets_staleness
+[ok  ] invalid_kind_refused
+[ok  ] unknown_deal_refused
+[ok  ] activity_append_only
+[ok  ] pre_send_passes_clean
+[ok  ] pre_send_blocks_unverified_and_bad_copy
+[ok  ] signals_catalog
+[ok  ] missing_pipeline_reported
+[ok  ] invalid_stage_refused
+
+16/16 checks passed · workdir=/tmp/opencode/sales-d2-pfgyxkug
+evidence: bus/evidence/2026-11-30/d2-sales
+result: PASS

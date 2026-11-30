@@ -1,0 +1,30 @@
+=== §3 #1: pytest ===
+exit=0
+=== §3 #2: verify-sales.py ===
+exit=0
+=== §3 #3: replay vs committed baseline ===
+baseline_write_exit=0
+exit=0
+=== §3 #4: fresh D3 ===
+exit=0
+=== §4: manual stdio (verbatim) ===
+exit=0
+=== claim 3: hashes before ===
+exit=0
+=== claim 3: summary + signals + pre-send(D-missing) ===
+exit=0
+=== claim 3: hashes after ===
+exit=0
+hash_diff_exit=0
+=== §6: restore ===
+$ git status --short (pre-restore)
+ M bus/evidence/2026-11-30/d2-sales/eval.json
+ M bus/evidence/2026-11-30/d2-sales/eval.log
+ M bus/evidence/2026-11-30/d3-sales/eval.json
+ M docs/certification/D3-sales-2026-11-30.md
+?? report.md
+$ git checkout -- bus/evidence/2026-11-30/d2-sales bus/evidence/2026-11-30/d3-sales docs/certification/D3-sales-2026-11-30.md
+exit=0
+$ git status --short (post-restore)
+?? report.md
+=== done ===
