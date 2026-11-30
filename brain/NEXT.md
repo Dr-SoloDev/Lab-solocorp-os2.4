@@ -17,8 +17,8 @@
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`1cd72cd`** (org + COO + auth + org view + **CFO D1** merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `1cd72cd` สะอาด · `brain/auto` @ `1cd72cd`
+- `origin/main` = **`5e126f3`** (org + COO + auth + org view + **CFO D2** + SOL variant merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `5e126f3` สะอาด · `brain/auto` @ `5e126f3`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -116,12 +116,14 @@ live test: dept ส่งเอง 200 · ปลอมเป็น cto 403 · �
 **Org view ปิดแล้ว (PR #80):** `departments.department_list` = 5 operational + 5 planned + functions
 (ไม่นับ 21 profile เป็นแผนก) · ลบ handoff envelope ที่หลุดเข้า git 36 ไฟล์ + gitignore
 
-**CFO D1 ปิดแล้ว (PR #81):** `docs/certification/D1-cfo-mcp.md` — 6 tools, data contract ก่อน tool,
-hard stops (ไม่โอนเงิน/ไม่ถือ credential/append-only), และ 4 คำถาม Owner:
-C1 currency=USD · C2 seed budget=0 · C3 request ≠ actual · C4 cash balance ใส่เอง
+**CFO D2 ปิดแล้ว (PR #82):** `finance/` contract (budget/subscriptions/expenses) +
+`axis_mcp/departments/cfo_mcp.py` 6 tools (read-only) + `scripts/verify-cfo.py` **12/12** +
+`tests/test_cfo_mcp.py` 14 tests · full suite **1654 passed**
 
-**ถัดไป (CFO D2):** สร้าง `finance/` contract + 3 tools ที่ข้อมูลจริงรองรับ
-(`cfo_llm_cost` จาก ledger 168 entries · `cfo_subscriptions` · `cfo_budget_status`) + `scripts/verify-cfo.py`
+**SOL treasury:** บันทึกเป็น PARKED variant B (investor/dividend · ไม่รู้ private key · แตะเงินไม่ได้)
+พร้อมบันได devnet → mainnet ≤3,000 THB → revenue-linked · เริ่มเมื่อบ้านนิ่ง (CFO D4 + 7 วันไม่มี P0 + ledger ตรง 1 เดือน)
+
+**ถัดไป:** **CFO D3** — ≥20 เคส (เงินติดลบ/ศูนย์ · dept ไม่รู้จัก · JSONL เสีย · เดือนเปลี่ยนปี) → D4 → operational
 
 ### Org model ล็อกแล้ว — 1 MCP = 1 แผนก (2026-11-30)
 
@@ -188,7 +190,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 1cd72cd หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 5e126f3 หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 
