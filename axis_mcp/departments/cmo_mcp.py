@@ -17,8 +17,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
+import unicodedata
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -88,6 +90,94 @@ def _read_json(path: Path) -> dict[str, Any]:
     if not isinstance(document, dict):
         raise CmoError("invalid_data", f"{path.name} must be a JSON object")
     return document
+
+
+def _string_list(document: dict[str, Any], field: str) -> list[str]:
+    values = document.get(field)
+    if values is None:
+        return []
+    if not isinstance(values, list):
+        raise CmoError("invalid_data", f"brand.json: {field} must be a list")
+    items: list[str] = []
+    for index, item in enumerate(values):
+        if not isinstance(item, str):
+            raise CmoError(
+                "invalid_data", f"brand.json: {field}[{index}] must be a string"
+            )
+        items.append(item)
+    return items
+
+
+def _validated_brand(document: dict[str, Any]) -> dict[str, Any]:
+    """Normalize brand.json, refusing shapes that would silently mislead.
+
+    A string where a list belongs is the dangerous case: iterating it produces
+    one value per character, which looks like data instead of an error. The
+    same rule applies per element: str(dict) is not a value the Owner wrote.
+    """
+
+    name = document.get("name")
+    if name is None:
+        name = ""
+    if not isinstance(name, str):
+        raise CmoError("invalid_data", "brand.json: name must be a string")
+
+    positioning = document.get("positioning")
+    if positioning is None:
+        positioning = ""
+    if not isinstance(positioning, str):
+        raise CmoError("invalid_data", "brand.json: positioning must be a string")
+
+    voice = document.get("voice")
+    if voice is None:
+        voice = {}
+    if not isinstance(voice, dict):
+        raise CmoError("invalid_data", "brand.json: voice must be an object")
+
+    return {
+        "name": name,
+        "positioning": positioning.strip(),
+        "value_props": _string_list(document, "value_props"),
+        "voice": {
+            "attributes": _string_list(voice, "attributes"),
+            "avoid": _string_list(voice, "avoid"),
+        },
+        "links": _string_list(document, "links"),
+    }
+
+
+def _single_line(value: Any, field: str) -> str:
+    """Reject text that could forge structure in the markdown brief.
+
+    A newline inside objective/audience/insight can inject a heading or a fake
+    "Status: approved" line into the handoff artifact, so it is refused rather
+    than silently collapsed: the caller must send one line per field. Python's
+    splitlines() covers \\v, \\f, \\x1c-\\x1e, \\x85, U+2028 and U+2029, and the
+    category check catches every remaining control/line/paragraph separator.
+    """
+
+    text = str(value or "").strip()
+    if text and (
+        len(text.splitlines()) != 1
+        or any(unicodedata.category(ch) in {"Cc", "Zl", "Zp"} for ch in text)
+    ):
+        raise CmoError("invalid_text", f"{field} must be a single line")
+    return text
+
+
+def _channel_metric(row: dict[str, Any], name: str, key: str, *, integral: bool) -> Any:
+    value = row.get(key)
+    if value is None:
+        value = 0
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise CmoError("invalid_data", f"channel {name}: {key} must be a number")
+    if not math.isfinite(value):
+        raise CmoError("invalid_data", f"channel {name}: {key} must be finite")
+    if integral:
+        if isinstance(value, float) and not value.is_integer():
+            raise CmoError("invalid_data", f"channel {name}: {key} must be an integer")
+        return int(value)
+    return float(value)
 
 
 def _read_jsonl(path: Path) -> tuple[list[dict[str, Any]], int]:
@@ -177,22 +267,16 @@ def cmo_brand_guide() -> str:
     """Brand positioning, voice and links from marketing/brand.json."""
 
     try:
-        document = _read_json(_marketing_dir() / "brand.json")
-        positioning = str(document.get("positioning") or "").strip()
-        value_props = [str(item) for item in document.get("value_props") or []]
-        voice = document.get("voice") or {}
-        configured = bool(positioning and value_props)
+        brand = _validated_brand(_read_json(_marketing_dir() / "brand.json"))
+        configured = bool(brand["positioning"] and brand["value_props"])
         return as_json(
             {
                 "status": "ok",
-                "name": str(document.get("name") or ""),
-                "positioning": positioning,
-                "value_props": value_props,
-                "voice": {
-                    "attributes": [str(x) for x in (voice.get("attributes") or [])],
-                    "avoid": [str(x) for x in (voice.get("avoid") or [])],
-                },
-                "links": [str(x) for x in document.get("links") or []],
+                "name": brand["name"],
+                "positioning": brand["positioning"],
+                "value_props": brand["value_props"],
+                "voice": brand["voice"],
+                "links": brand["links"],
                 "configured": configured,
                 "note": ""
                 if configured
@@ -218,8 +302,9 @@ def cmo_content_brief(
     """Issue a brief for Content — the four audience insight fields are required."""
 
     try:
-        objective = (objective or "").strip()
-        audience = (audience or "").strip()
+        objective = _single_line(objective, "objective")
+        audience = _single_line(audience, "audience")
+        deadline = _single_line(deadline, "deadline")
         format = (format or "").strip().lower()
         if not objective:
             raise CmoError("missing_objective", "objective is required")
@@ -231,10 +316,10 @@ def cmo_content_brief(
             )
 
         insight = {
-            "state": (state or "").strip(),
-            "resistance": (resistance or "").strip(),
-            "proof": (proof or "").strip(),
-            "angle": (angle or "").strip(),
+            "state": _single_line(state, "state"),
+            "resistance": _single_line(resistance, "resistance"),
+            "proof": _single_line(proof, "proof"),
+            "angle": _single_line(angle, "angle"),
         }
         missing = [name for name, value in insight.items() if not value]
         if missing:
@@ -244,14 +329,24 @@ def cmo_content_brief(
                 missing=missing,
             )
 
-        # The brand file is optional context, but if it is corrupt the brief
-        # must not silently claim a voice that the contract cannot confirm.
-        brand = _read_json(_marketing_dir() / "brand.json")
-        voice = brand.get("voice") or {}
+        # brand.json is a tracked contract file. If it is missing or corrupt the
+        # brief must not silently claim a voice the contract cannot confirm.
+        brand = _validated_brand(_read_json(_marketing_dir() / "brand.json"))
+        voice = brand["voice"]
         voice_attrs = (
-            ", ".join(str(x) for x in voice.get("attributes") or []) or "(not set)"
+            ", ".join(
+                _single_line(item, f"brand.json voice.attributes[{index}]")
+                for index, item in enumerate(voice["attributes"])
+            )
+            or "(not set)"
         )
-        avoid = ", ".join(str(x) for x in voice.get("avoid") or []) or "(not set)"
+        avoid = (
+            ", ".join(
+                _single_line(item, f"brand.json voice.avoid[{index}]")
+                for index, item in enumerate(voice["avoid"])
+            )
+            or "(not set)"
+        )
 
         slug = _slug(objective)
         brief_id = f"brief-{slug}-{uuid.uuid4().hex[:8]}"
@@ -320,9 +415,11 @@ def cmo_campaign_plan(goal: str, audience: str, channels: str = "") -> str:
         audience = (audience or "").strip()
         if not goal or not audience:
             raise CmoError("missing_field", "goal and audience are required")
-        channel_list = [
-            c.strip().lower() for c in (channels or "").split(",") if c.strip()
-        ]
+        channel_list: list[str] = []
+        for item in (channels or "").split(","):
+            name = item.strip().lower()
+            if name and name not in channel_list:
+                channel_list.append(name)
         if not channel_list:
             channel_list = ["seo", "social", "content", "email"]
         roles = {
@@ -386,15 +483,19 @@ def cmo_channel_health() -> str:
             "spend_usd": 0.0,
             "revenue_usd": 0.0,
         }
-        for row in rows:
+        seen: set[str] = set()
+        for index, row in enumerate(rows):
             if not isinstance(row, dict):
-                continue
+                raise CmoError("invalid_data", f"channels[{index}] must be an object")
             name = str(row.get("name") or "unknown")
-            reach = int(row.get("reach") or 0)
-            engagement = int(row.get("engagement") or 0)
-            leads = int(row.get("leads") or 0)
-            spend = float(row.get("spend_usd") or 0)
-            revenue = float(row.get("revenue_usd") or 0)
+            if name in seen:
+                raise CmoError("invalid_data", f"duplicate channel {name}")
+            seen.add(name)
+            reach = _channel_metric(row, name, "reach", integral=True)
+            engagement = _channel_metric(row, name, "engagement", integral=True)
+            leads = _channel_metric(row, name, "leads", integral=True)
+            spend = _channel_metric(row, name, "spend_usd", integral=False)
+            revenue = _channel_metric(row, name, "revenue_usd", integral=False)
             if min(reach, engagement, leads, spend, revenue) < 0:
                 raise CmoError("invalid_metric", f"negative metric on channel {name}")
             totals["reach"] += reach
@@ -514,10 +615,22 @@ def cmo_experiment_log(
             "decision": decision,
             "note": note,
         }
+        root = _marketing_dir().resolve()
         path = _marketing_dir() / "experiments.jsonl"
+        if not path.resolve().is_relative_to(root):
+            raise CmoError(
+                "invalid_path", "experiments.jsonl escapes the marketing root"
+            )
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+        try:
+            with path.open("a", encoding="utf-8") as handle:
+                handle.write(
+                    json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+                )
+        except OSError as exc:
+            raise CmoError(
+                "write_failed", f"experiments.jsonl: {type(exc).__name__}"
+            ) from exc
         rows, bad = _read_jsonl(path)
         return as_json(
             {

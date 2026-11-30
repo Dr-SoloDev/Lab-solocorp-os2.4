@@ -3,12 +3,44 @@
 > อัปเดตทุกครั้งก่อนเลิกงาน อ่านทุกครั้งตอนเริ่มงาน (`/bootstrap` แล้วเปิดไฟล์นี้)
 > กฎ: สั้น ตรงจุด มี commit hash + คำสั่งรันต่อเสมอ
 
+## 🪪 RESUME CARD — 2026-12-01 (อ่าน 30 วินาทีนี้พอ)
+
+| | |
+|:--|:--|
+| `origin/main` | **`2e04c97`** (CMO D1+D2 merged) |
+| Operational (7) | CTO · COO · CFO · Sales · Content · Product · Legal |
+| Planned (3) | **CMO** (D1 ✅ D2 ✅ → **D3 ถัดไป**) · Support · Web3 |
+| Registry / servers | 10 modules · 9 opencode servers · heartbeats 10/10 |
+| กติกาเหล็ก | **1 MCP = 1 แผนก** (ADR-041) · branch protection require Tests+Config Lint · Sellbird = AGPL (ideas only) · test knob (`*_NOW`) ห้ามใช้ prod · Sales/pre-send = advisory ไม่ส่ง |
+| ถัดไป | **CMO D3** (≥20 เคส) → D4 → wiring/operational → แล้วค่อย Support/Web3 หรือ SOL experiment |
+| SOL trigger | ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน |
+
+**คำสั่งเริ่มงาน:**
+```bash
+cd /data/projects/Lab-solocorp-os2.4
+source .venv/bin/activate && export PYTHONPATH=.
+pytest tests/ central_bus/tests/ -q          # 1687 passed baseline
+python scripts/validate-opencode-config.py   # OK
+python scripts/verify-<dept>.py              # ตามแผนกที่ทำ
+```
+**Ops ที่ต้องจำ:** หลังแก้ `opencode.jsonc` host อาจเหลือ MCP หลาย generation → `bash scripts/restart-mcp.sh --yes` แล้ว reconnect 8 servers (`opencode api post "/api/experimental/mcp/<s>/connect?location[directory]=$PWD"`)
+
+## ⏰ Automation ที่ตั้งไว้ (2026-11-30)
+
+| ชื่อ | id | ยิงเมื่อ | ทำอะไร |
+|:--|:--|:--|:--|
+| ~~`coo-resume-after-break`~~ | `aut_22c1f5d220018C19CUBIUUTu4j` | **ยิงแล้ว 30 พ.ย. 21:03** · หมดอายุ | ใช้แล้ว — ไม่ต้องตั้งซ้ำ |
+
+- เก็บใน OpenCode DB (`~/.local/share/opencode/opencode.db`) — **ไม่อยู่ใน git** จึงบันทึกไว้ที่นี่
+- `status: active` · `runCount: 0` · expires 22:03 +07 (กันค้าง)
+- ถ้าไม่ต้องการแล้ว: `tools.automation.delete({id})` หรือ pause
+
 ## ✅ CURRENT STATE — 2026-11-30 (Phase 3/4 + rules/06 + Model health B/C ปิดครบ)
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`e12fd19`** (org model + COO D1–D4 + **wiring/operational** merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `e12fd19` สะอาด · `brain/auto` @ `e12fd19`
+- `origin/main` = **`2e04c97`** (Sales operational + **CMO D1/D2** merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `2e04c97` สะอาด · `brain/auto` @ `2e04c97`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -96,10 +128,70 @@
 · busd รีสตาร์ท (user unit) → `/v1/handoff/policy` = 5 แผนก · heartbeat 8/8 · D2 13/13 · D3 27/27
 · **live check จาก session:** `coo_bus_policy` = handoff/1 (5 dept) · `coo_daily_digest` = ok (queue 0)
 
-**ถัดไป (เรียงตาม ADR-041 §D5):**
-1. **Security debt:** per-department API keys → ปิดช่อง "ack identity advisory"
-2. Cleanup: `department_mcp` ยัง list 21 profile dirs (มี classification แล้ว) → org view เต็มรูปแบบ
-3. แผนกถัดไป: **CFO** หรือ **Sales** (เลือกตามความเสี่ยง/รายได้)
+**Security debt ปิดแล้ว (2026-11-30):** busd บังคับ scope `admin/control/dept/readonly` —
+dept ส่งได้เฉพาะจากตัวเอง · ack เฉพาะผู้รับ · SLA เฉพาะ control/admin · readonly เขียนไม่ได้
+(`central_bus/tests/test_handoff_auth.py` 9 tests) · busd รีสตาร์ทแล้ว · unauth = 401
+**Dept keys ออกแล้ว (2026-11-30 21:04 +07):** 5 คีย์ (coo=control, อื่น ๆ=dept)
+เก็บที่ `~/.hermes/solocorp/dept-keys-20261130T140408Z.json` (0600) — **ห้าม commit/พิมพ์เต็ม**
+live test: dept ส่งเอง 200 · ปลอมเป็น cto 403 · อ่าน SLA 403 · control 200 · cleanup แล้ว
+
+**Org view ปิดแล้ว (PR #80):** `departments.department_list` = 5 operational + 5 planned + functions
+(ไม่นับ 21 profile เป็นแผนก) · ลบ handoff envelope ที่หลุดเข้า git 36 ไฟล์ + gitignore
+
+**CFO D2 ปิดแล้ว (PR #82):** `finance/` contract (budget/subscriptions/expenses) +
+`axis_mcp/departments/cfo_mcp.py` 6 tools (read-only) + `scripts/verify-cfo.py` **12/12** +
+`tests/test_cfo_mcp.py` 14 tests · full suite **1654 passed**
+
+**SOL treasury:** บันทึกเป็น PARKED variant B (investor/dividend · ไม่รู้ private key · แตะเงินไม่ได้)
+พร้อมบันได devnet → mainnet ≤3,000 THB → revenue-linked · เริ่มเมื่อบ้านนิ่ง (CFO D4 + 7 วันไม่มี P0 + ledger ตรง 1 เดือน)
+
+**CFO D3 ปิดแล้ว (PR #84):** 25 เคส · **เจอบั๊กจริง** (runway หาร cycle ที่ไม่รู้จักด้วย 12) + interlock test
+· ผู้ตรวจ 3 รอบ (รอบ 1–2 = NEEDS WORK จริง: evidence ข้าม tree · interlock ปลอม · env pin ไม่ได้ต่อสาย)
+· หลักฐาน `bus/evidence/2026-11-30/d3-cfo/` · registry: **CFO D1–D3 ✅**
+
+**CFO D4 ปิดแล้ว (PR #85):** runbook `docs/runbooks/CFO-MCP.md` + `Reality Checker` 2 รอบ
+· 4/4 คำสั่ง exit 0 · §8 no-write proof · F1/F2 (evidence อ้างก่อนมี · `.venv` symlink ไม่ถูก ignore) แก้แล้ว
+· registry: **CFO D1–D4 ✅**
+
+**CFO operational ปิดแล้ว (PR #86):** 6 operational · 4 planned · 9 modules · 8 servers
+· heartbeat 9/9 · departments 21/21 · full suite 1655 · live `cfo_budget_status` 6 แผนก
+· MCP generations ถูกรวมเหลือชุดเดียว (restart + reconnect 7 servers)
+
+**Sales = แผนกแยก (Owner 2026-11-30):** ไม่ยุบรวม CMO — ชื่อเป็นสินทรัพย์แบรนด์
+· catalog entry: `docs/showcase/SALES-DEPARTMENT-CATALOG.md` (one-liner + 6 clip hooks)
+· สถานะจริง: planned · ยังไม่มี MCP → ถ้าจะให้ operational ต้อง D1–D4
+
+**Sales D1+D2 ปิดแล้ว (PR #88):** `sales/` contract + `sales_mcp` 6 tools + harness **13/13** + 14 tests
+· full suite **1669 passed** · `docs/certification/D1-sales-mcp.md`
+
+**Sellbird analysis (PR #89):** `docs/plans/SELLBIRD-ANALYSIS-v0.1.md`
+· **license = AGPL-3.0-only** (MIT เฉพาะ Harvey ≤0.3.x) → ห้าม copy โค้ด
+· เก็บเป็น benchmark; borrow 3 patterns ใน Sales D3: `email_status` · `sales_pre_send_check` (advisory) · `sales_signals`
+
+**Sales patterns ปิดแล้ว (PR #90):** `email_status` · `sales_pre_send_check` (advisory, send:false) · `sales_signals`
+· harness **16/16** · tests **19** · full suite **1674** · ไม่มีโค้ด upstream (clean-room)
+
+**✅ Process fix (2026-11-30):** เปิด branch protection บน `main` แล้ว —
+require `Tests + Coverage Gate` + `Config Lint (skills / agents / permissions)`
+· force-push / delete branch ปิด · admin ไม่ถูกบังคับ (Owner ยัง bypass ได้ถ้าจำเป็น)
+
+**Sales D3 ปิดแล้ว (PR #91):** 31 เคส · ผู้ตรวจ 2 รอบ (รอบ 1 จับ guard หลอก: closed filter + truncate log)
+· แก้ fixture ให้ mutation แดงจริง · registry: **Sales D1–D3 ✅**
+
+**Sales D4 ปิดแล้ว (PR #92):** runbook + `Reality Checker` 2 รอบ · 4/4 exit 0
+· F1 สำคัญ: §5 สัญญา field ที่ไม่มีบน error path → แก้แล้ว · registry **Sales D1–D4 ✅**
+
+**Sales operational ปิดแล้ว (PR #93):** 7 operational · 3 planned · 10 modules · 9 servers
+· heartbeat 10/10 · full suite 1674 · live sales pipeline 0 / signals 4 (honest)
+· MCP generations เหลือ 8 process (1/server) · branch protection บล็อก merge ก่อน CI ผ่าน (ทำงานจริง)
+
+**CMO D1+D2 ปิดแล้ว (PR #94):** ทีม 8 (รวม **Audience Insight** — ไม่ใช้คำว่า psychologist)
+· `marketing/` contract + `cmo_mcp` 7 tools + harness **12/12** + 13 tests · full suite **1687**
+· brief บังคับ insight 4 ข้อ (state/resistance/proof/angle) + เส้นแดง no dark patterns
+
+**ถัดไป:** **CMO D3** (≥20 เคส) → D4 → wiring/operational
+
+**SOL experiment trigger:** ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน
 
 ### Org model ล็อกแล้ว — 1 MCP = 1 แผนก (2026-11-30)
 
@@ -166,7 +258,7 @@ opencode api get "/api/mcp?location[directory]=$D"   # ต้อง connected �
 ### เริ่มงานครั้งหน้า
 
 ```bash
-cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น e12fd19 หรือใหม่กว่า
+cd /data/projects/Lab-solocorp-os2.4 && git log --oneline -3   # ต้องเห็น 2e04c97 หรือใหม่กว่า
 crontab -l | grep -E "SOLOCORP_BRAIN|check-model-health|agent_worker"
 ```
 

@@ -1,0 +1,54 @@
+[PASS] I1 eight specialists including Audience Insight, no psychologist label: count=8 ids=['growth-hacker', 'social-media-strategist', 'brand-guardian', 'seo-specialist', 'agentic-search-optimizer', 'marketing-automation', 'audience-insight', 'marketing-analyst']
+[PASS] I2 head and control rule state the department boundary: head=cmo-mark rule=ไม่ผลิตสื่อ · ไม่ส่งข้อความ · ไม่อนุมัติงบหรือสัญญา · ไม่แต่งตัวเลข · ไม่ใช้ dark patterns
+[PASS] I3 runtime freshness is reported: runtime={'newer_source_count': 0, 'newer_sources': [], 'newest_source_at': '2026-11-30T17:49:35.798957+00:00', 'process_started_at': '2026-11-30T17:49:36.878352+00:00', 'reason': 'no source file is newer than this process', 'restart_required': False, 'status': 'current'}
+[PASS] B1 brand guide reports a configured brand with voice and links: configured=True voice={'attributes': ['clear', 'direct'], 'avoid': ['hype']} links=['https://example.com']
+[PASS] B2 empty positioning is reported as not configured: configured=False note=Owner has not filled positioning/value_props yet
+[PASS] B3 a missing brand file is missing_data: error=missing_data
+[PASS] B4 a corrupt brand file is invalid_data: error=invalid_data
+[PASS] B5 a brand document that is not an object is invalid_data: error=invalid_data
+[PASS] B6 voice with the wrong shape is invalid_data, not an empty voice: error=invalid_data payload={'error': 'invalid_data', 'message': 'brand.json: voice must be an object', 'status': 'error'}
+[PASS] B7 value_props as a string is invalid_data, not one prop per character: error=invalid_data props=None
+[PASS] B8 a value_props element that is not a string is invalid_data: error=invalid_data props=None
+[PASS] B9 a links element that is not a string is invalid_data: error=invalid_data links=None
+[PASS] R1 a complete brief is written with the four insight fields and a hash: status=ok inside=True sha_ok=True
+[PASS] R2 omitting any one insight field reports exactly that field: missing={'state': ['state'], 'resistance': ['resistance'], 'proof': ['proof'], 'angle': ['angle']}
+[PASS] R3 omitting all four insight fields lists all four in order: error=missing_insight missing=['state', 'resistance', 'proof', 'angle']
+[PASS] R4 an unsupported format is refused: error=invalid_format
+[PASS] R5 an objective that cannot slug is refused: error=invalid_slug
+[PASS] R6 a missing objective is refused: error=missing_objective
+[PASS] R7 a missing audience is refused: error=missing_audience
+[PASS] R8 a brief with the brand contract missing is refused: error=missing_data
+[PASS] R9 a brief with a corrupt brand is refused: error=invalid_data
+[PASS] R10 format is case-insensitive and normalized: status=ok format=clip
+[PASS] R11 a long objective is slugged to 64 characters: status=ok name=brief-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-ad7dc220.md
+[PASS] R12 a briefs directory that escapes the marketing root is refused: error=invalid_path outside_files=0
+[PASS] C1 the plan has default channels, five phases, KPIs and a CFO budget route: channels=['seo', 'social', 'content', 'email'] phases=5 kpis=['reach', 'engagement_rate', 'leads', 'cost_per_lead']
+[PASS] C2 explicit channels are deduped and unknown ones get a fallback role: names=['seo', 'paid', 'podcast'] podcast_role=ตามความเหมาะสม
+[PASS] C3 a plan without a goal or audience is refused: no_goal=missing_field no_audience=missing_field
+[PASS] N1 per-channel ratios are correct and null on zero denominators: paid={'cost_per_lead_usd': 5.0, 'engagement': 100, 'engagement_rate': 0.05, 'leads': 20, 'name': 'paid', 'reach': 2000, 'revenue_usd': 300.0, 'roi': 2.0, 'spend_usd': 100.0} seo_roi=None empty={'cost_per_lead_usd': None, 'engagement': 0, 'engagement_rate': None, 'leads': 0, 'name': 'empty', 'reach': 0, 'revenue_usd': 0.0, 'roi': None, 'spend_usd': 0.0}
+[PASS] N2 totals aggregate channels with the same null rule: totals={'cost_per_lead_usd': 3.33, 'engagement': 150, 'engagement_rate': 0.05, 'leads': 30, 'reach': 3000, 'revenue_usd': 300.0, 'roi': 2.0, 'spend_usd': 100.0}
+[PASS] N3 a negative metric is invalid_metric: error=invalid_metric
+[PASS] N4 a non-numeric metric is invalid_data, not a crash: error=invalid_data
+[PASS] N5 a channel row that is not an object is invalid_data, not skipped: error=invalid_data count=None
+[PASS] N6 channels that are not a list are invalid_data: error=invalid_data
+[PASS] N7 a missing metrics file is missing_data: error=missing_data
+[PASS] N8 a corrupt metrics file is invalid_data: error=invalid_data
+[PASS] N9 an empty channel list reports zero channels and null totals: count=0 totals={'cost_per_lead_usd': None, 'engagement': 0, 'engagement_rate': None, 'leads': 0, 'reach': 0, 'revenue_usd': 0.0, 'roi': None, 'spend_usd': 0.0}
+[PASS] S1 the SEO checklist has exactly four non-empty sections: keys=['cannibalization', 'content', 'links', 'technical']
+[PASS] S2 the SEO checklist is advisory and never claims to crawl or change pages: note=advisory only — no crawl, no Search Console, no page changes
+[PASS] E1 a valid experiment appends one line with the pinned clock: ts=2026-12-01T12:00:00+00:00 total=1 bad=1 lines=3
+[PASS] E2 a second experiment keeps history and appends exactly one more line: prefix_kept=True lines=4 total=2
+[PASS] E3 an invalid decision is refused and writes nothing: error=invalid_decision unchanged=True
+[PASS] E4 a missing hypothesis, metric or result is refused: errors={'hypothesis': 'missing_field', 'metric': 'missing_field', 'result': 'missing_field'}
+[PASS] E5 a 801-character note is refused and 800 is accepted: too_long=note_too_long accepted=True total=3
+[PASS] E6 decision is case-insensitive and stored lowercase: decision=adopt total=4
+[PASS] R13 line breaks in any brief field are refused (no markdown injection): errors={'objective': 'invalid_text', 'audience': 'invalid_text', 'deadline': 'invalid_text', 'state': 'invalid_text', 'resistance': 'invalid_text', 'proof': 'invalid_text', 'angle': 'invalid_text'}
+[PASS] R14 exotic line separators are refused in every brief field: errors={"objective:'\\u2028'": 'invalid_text', "objective:'\\u2029'": 'invalid_text', "objective:'\\x0b'": 'invalid_text', "objective:'\\x0c'": 'invalid_text', "objective:'\\r'": 'invalid_text', 'audience': 'invalid_text', 'deadline': 'invalid_text', 'state': 'invalid_text', 'resistance': 'invalid_text', 'proof': 'invalid_text', 'angle': 'invalid_text'}
+[PASS] R15 a newline in the brand voice refuses the brief but not brand_guide: brief=invalid_text guide=ok
+[PASS] N10 NaN, Infinity and fractional counts are invalid_data: codes={'nan': 'invalid_data', 'inf': 'invalid_data', 'fraction': 'invalid_data'}
+[PASS] N11 duplicate channel rows are invalid_data, not double counted: error=invalid_data count=None
+[PASS] E7 a symlinked experiment log cannot write outside the marketing root: error=invalid_path outside_bytes=0
+[PASS] E8 an experiment log that cannot be opened is write_failed: error=write_failed
+[PASS] X1 reads never write; the log only appends; briefs stay inside briefs/: contract_unchanged=True prefix_kept=True appended=4 valid=5 bad=1 briefs=3 inside=True stray=[]
+
+result: PASS

@@ -1,0 +1,54 @@
+[PASS] I1  eight specialists including Audience Insight, no psycholog       0ms
+[PASS] I2  head and control rule state the department boundary              0ms
+[PASS] I3  runtime freshness is reported                                    0ms
+[PASS] B1  brand guide reports a configured brand with voice and link       0ms
+[PASS] B2  empty positioning is reported as not configured                  0ms
+[PASS] B3  a missing brand file is missing_data                             0ms
+[PASS] B4  a corrupt brand file is invalid_data                             0ms
+[PASS] B5  a brand document that is not an object is invalid_data           0ms
+[PASS] B6  voice with the wrong shape is invalid_data, not an empty v       0ms
+[PASS] B7  value_props as a string is invalid_data, not one prop per        0ms
+[PASS] B8  a value_props element that is not a string is invalid_data       0ms
+[PASS] B9  a links element that is not a string is invalid_data             0ms
+[PASS] R1  a complete brief is written with the four insight fields a       0ms
+[PASS] R2  omitting any one insight field reports exactly that field        0ms
+[PASS] R3  omitting all four insight fields lists all four in order         0ms
+[PASS] R4  an unsupported format is refused                                 0ms
+[PASS] R5  an objective that cannot slug is refused                         0ms
+[PASS] R6  a missing objective is refused                                   0ms
+[PASS] R7  a missing audience is refused                                    0ms
+[PASS] R8  a brief with the brand contract missing is refused               0ms
+[PASS] R9  a brief with a corrupt brand is refused                          0ms
+[PASS] R10 format is case-insensitive and normalized                        0ms
+[PASS] R11 a long objective is slugged to 64 characters                     0ms
+[PASS] R12 a briefs directory that escapes the marketing root is refu       0ms
+[PASS] C1  the plan has default channels, five phases, KPIs and a CFO       0ms
+[PASS] C2  explicit channels are deduped and unknown ones get a fallb       0ms
+[PASS] C3  a plan without a goal or audience is refused                     0ms
+[PASS] N1  per-channel ratios are correct and null on zero denominato       0ms
+[PASS] N2  totals aggregate channels with the same null rule                0ms
+[PASS] N3  a negative metric is invalid_metric                              0ms
+[PASS] N4  a non-numeric metric is invalid_data, not a crash                0ms
+[PASS] N5  a channel row that is not an object is invalid_data, not s       0ms
+[PASS] N6  channels that are not a list are invalid_data                    0ms
+[PASS] N7  a missing metrics file is missing_data                           0ms
+[PASS] N8  a corrupt metrics file is invalid_data                           0ms
+[PASS] N9  an empty channel list reports zero channels and null total       0ms
+[PASS] S1  the SEO checklist has exactly four non-empty sections            0ms
+[PASS] S2  the SEO checklist is advisory and never claims to crawl or       0ms
+[PASS] E1  a valid experiment appends one line with the pinned clock        0ms
+[PASS] E2  a second experiment keeps history and appends exactly one        0ms
+[PASS] E3  an invalid decision is refused and writes nothing                0ms
+[PASS] E4  a missing hypothesis, metric or result is refused                0ms
+[PASS] E5  a 801-character note is refused and 800 is accepted              0ms
+[PASS] E6  decision is case-insensitive and stored lowercase                0ms
+[PASS] R13 line breaks in any brief field are refused (no markdown in       0ms
+[PASS] R14 exotic line separators are refused in every brief field          0ms
+[PASS] R15 a newline in the brand voice refuses the brief but not bra       0ms
+[PASS] N10 NaN, Infinity and fractional counts are invalid_data             0ms
+[PASS] N11 duplicate channel rows are invalid_data, not double counte       0ms
+[PASS] E7  a symlinked experiment log cannot write outside the market       0ms
+[PASS] E8  an experiment log that cannot be opened is write_failed          0ms
+[PASS] X1  reads never write; the log only appends; briefs stay inside briefs/
+
+refusing to overwrite bus/evidence/2026-11-30/d3-cmo/eval.json — use --force
