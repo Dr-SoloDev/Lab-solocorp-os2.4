@@ -32,7 +32,8 @@ def sales_dir(tmp_path, monkeypatch):
                      "owner": "sales", "next_step": "send quote", "email_status": "guess",
                      "updated_at": _iso(REFERENCE - timedelta(days=20))},
                     {"deal_id": "D-3", "account": "Gamma", "stage": "won", "amount_usd": 500,
-                     "owner": "founder", "next_step": "onboard", "updated_at": _iso(REFERENCE)},
+                     "owner": "founder", "next_step": "onboard",
+                     "updated_at": _iso(REFERENCE - timedelta(days=60))},
                 ]
             }
         ),
@@ -41,7 +42,11 @@ def sales_dir(tmp_path, monkeypatch):
     (directory / "targets.json").write_text(
         json.dumps({"monthly_target_usd": 5000}), encoding="utf-8"
     )
-    (directory / "activities.jsonl").write_text("", encoding="utf-8")
+    (directory / "activities.jsonl").write_text(
+        json.dumps({"ts": _iso(REFERENCE - timedelta(days=70)), "deal_id": "D-3",
+                    "kind": "note", "note": "seeded"}) + "\n",
+        encoding="utf-8",
+    )
     monkeypatch.setenv("SOLOCORP_SALES_DIR", str(directory))
     monkeypatch.setenv("SOLOCORP_SALES_NOW", _iso(REFERENCE))
     return directory
@@ -90,7 +95,9 @@ def test_log_activity_appends_and_resets_staleness(sales_dir) -> None:
     logged = _payload(sales_mcp.sales_log_activity("D-2", "call", "spoke to buyer"))
     assert logged["logged"] is True
     lines = (sales_dir / "activities.jsonl").read_text(encoding="utf-8").strip().splitlines()
-    assert len(lines) == 1 and json.loads(lines[0])["kind"] == "call"
+    assert len(lines) == 2
+    assert json.loads(lines[0])["note"] == "seeded"  # history preserved
+    assert json.loads(lines[1])["kind"] == "call"
     assert _payload(sales_mcp.sales_stale_deals(14))["count"] == 0
 
 
