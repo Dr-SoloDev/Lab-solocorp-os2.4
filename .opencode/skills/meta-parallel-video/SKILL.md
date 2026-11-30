@@ -1,3 +1,8 @@
+---
+name: meta-parallel-video
+description: Generate six 10-second Meta AI clips in parallel from one script (parallel subagents, then concat).
+---
+
 # Skill: meta-parallel-video — สั่ง Meta AI เจน 6 คลิปขนานในแชทเดียว
 
 > บทเรียนคืน 14 พ.ย. 2026 กับ Owner: เจนทีละคลิปต่อกันในแชทเดียว ทั้งช้า ทั้งบริบทพัง หน้าเพี้ยน งง มั่ว (context collapse) — สั่งขนาน 6 subagents ทีเดียวจบ เร็วกว่า 5-6 เท่า หน้าตัวละครนิ่งกว่า

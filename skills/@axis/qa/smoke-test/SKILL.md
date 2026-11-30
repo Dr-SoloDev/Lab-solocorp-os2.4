@@ -1,5 +1,6 @@
 ---
 name: "@axis/qa/smoke-test"
+description: Run a smoke test suite for any service and collect evidence.
 version: 0.1.0
 category: qa
 platforms: [opencode, grok, claude]

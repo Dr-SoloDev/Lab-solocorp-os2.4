@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate ``opencode.jsonc`` against what is actually on disk.
 
-Five checks, each with an explicit, reviewed allowlist so a gap can never pass
+Seven checks, each with an explicit, reviewed allowlist so a gap can never pass
 silently:
 
 1. ``skills-paths``        every path in ``skills.paths`` exists on disk, and
@@ -49,6 +49,14 @@ Exit codes
     0 = all checks pass (in ``--warn-only`` mode: findings are reported, still 0)
     1 = at least one finding in strict mode
     2 = config unreadable / unparsable / bad usage
+
+6. ``skill-description``   every skill the config exposes has a non-empty
+                           ``description``; V2 does not advertise a skill
+                           without one, so the model can never pick it.
+7. ``permission-actions``  permission rules use V2 action names. ``bash``,
+                           ``task`` and ``permission`` are V1 names (never
+                           enforced in V2); ``list``/``todowrite`` match no V2
+                           tool. Both are silent no-ops, so they fail here.
 """
 
 from __future__ import annotations
@@ -462,6 +470,88 @@ def check_skill_manifest(root: Path, sources: dict[str, list[Path]]) -> dict:
     }
 
 
+V1_PERMISSION_ACTIONS = {
+    "bash": "shell",
+    "task": "subagent",
+    "permission": "permissions",
+}
+
+V2_NONEXISTENT_ACTIONS = {"list", "todowrite"}
+
+
+def check_permission_actions(config: dict) -> dict:
+    findings: list[str] = []
+    checked = 0
+
+    def scan(scope: str, rules: object) -> None:
+        nonlocal checked
+        if not isinstance(rules, list):
+            return
+        for rule in rules:
+            checked += 1
+            if not isinstance(rule, dict):
+                findings.append(f"{scope}: rule is not an object: {rule!r}")
+                continue
+            action = rule.get("action")
+            if action in V1_PERMISSION_ACTIONS:
+                findings.append(
+                    f"{scope}: action '{action}' is a V1 name and is not enforced "
+                    f"in V2 — use '{V1_PERMISSION_ACTIONS[action]}'"
+                )
+            elif action in V2_NONEXISTENT_ACTIONS:
+                findings.append(
+                    f"{scope}: action '{action}' matches no V2 tool — the rule is inert"
+                )
+            for key in ("action", "resource", "effect"):
+                if not rule.get(key):
+                    findings.append(f"{scope}: rule missing '{key}': {rule}")
+
+    scan("permissions", config.get("permissions"))
+    for agent_id, block in sorted((config.get("agents") or {}).items()):
+        scan(f"agents.{agent_id}.permissions", (block or {}).get("permissions"))
+
+    return {
+        "id": "permission-actions",
+        "status": "fail" if findings else "pass",
+        "summary": f"{checked} permission rules checked against V2 action names",
+        "findings": findings,
+        "notes": [],
+    }
+
+
+def check_skill_descriptions(root: Path, sources: dict[str, list[Path]]) -> dict:
+    findings: list[str] = []
+    checked = 0
+    seen: set[Path] = set()
+
+    for skill_id, dirs in sorted(sources.items()):
+        for skill_dir in dirs:
+            if skill_dir in seen:
+                continue
+            seen.add(skill_dir)
+            skill_md = skill_dir / "SKILL.md"
+            if not skill_md.is_file():
+                continue
+            checked += 1
+            text = skill_md.read_text(encoding="utf-8", errors="ignore")
+            match = re.match(r"^---\n(.*?)\n---", text, re.S)
+            frontmatter = match.group(1) if match else ""
+            desc = re.search(r"^description:\s*(\S.*)$", frontmatter, re.M)
+            if not desc or not desc.group(1).strip():
+                findings.append(
+                    f"{skill_md.relative_to(root.resolve())} has no description — "
+                    "V2 does not advertise a skill without one (id=" + skill_id + ")"
+                )
+
+    return {
+        "id": "skill-description",
+        "status": "fail" if findings else "pass",
+        "summary": f"{checked} skills advertised to the model (description present)",
+        "findings": findings,
+        "notes": [],
+    }
+
+
 def head_profiles_from_index(root: Path) -> list[str]:
     """Profile slugs that represent heads, parsed from profiles/INDEX.md.
 
@@ -617,8 +707,10 @@ def run_checks(root: Path) -> list[dict]:
         skills_check,
         check_skill_id_collisions(sources),
         check_skill_manifest(root, sources),
+        check_skill_descriptions(root, sources),
         check_agents_coverage(root, config),
         check_permission_lint(root, config),
+        check_permission_actions(config),
     ]
 
 

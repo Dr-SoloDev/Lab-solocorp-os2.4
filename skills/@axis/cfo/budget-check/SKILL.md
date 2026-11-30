@@ -1,5 +1,6 @@
 ---
 name: "@axis/cfo/budget-check"
+description: Check budgets, analyze costs, and project ROI before approving spend.
 version: 0.1.0
 category: cfo
 platforms: [opencode, grok]

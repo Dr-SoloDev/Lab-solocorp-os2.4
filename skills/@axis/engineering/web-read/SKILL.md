@@ -1,5 +1,6 @@
 ---
 name: "@axis/engineering/web-read"
+description: Read JavaScript-rendered pages with /web-read <url> when webfetch returns only source.
 version: 0.1.0
 category: engineering
 platforms: [opencode, grok]
