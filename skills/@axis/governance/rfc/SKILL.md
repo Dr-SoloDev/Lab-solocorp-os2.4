@@ -1,5 +1,6 @@
 ---
 name: "@axis/governance/rfc"
+description: Create or review an RFC for a significant change in SoloCorp OS.
 version: 0.1.0
 category: governance
 platforms: [opencode, grok]

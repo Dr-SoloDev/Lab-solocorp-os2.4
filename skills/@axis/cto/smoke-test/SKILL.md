@@ -1,5 +1,6 @@
 ---
 name: "@axis/cto/smoke-test"
+description: CTO shadow shim: forwards to qa/smoke-test and implements nothing itself.
 version: 1.0.0-dualrun
 category: cto
 platforms: [opencode, grok, claude]

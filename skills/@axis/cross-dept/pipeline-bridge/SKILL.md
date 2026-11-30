@@ -1,5 +1,6 @@
 ---
 name: "@axis/cross-dept/pipeline-bridge"
+description: Hand off work across departments with a structured handoff and audit trail.
 version: 0.1.0
 category: cross-dept
 platforms: [opencode, grok]

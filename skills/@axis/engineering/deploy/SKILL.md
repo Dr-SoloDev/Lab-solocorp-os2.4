@@ -1,5 +1,6 @@
 ---
 name: "@axis/engineering/deploy"
+description: Trigger a deployment, check its status, and roll back safely.
 version: 0.1.0
 category: engineering
 platforms: [opencode, grok]
