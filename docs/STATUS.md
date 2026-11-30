@@ -30,7 +30,7 @@
 | Canonical skills (`skills/@axis/**/SKILL.md`) | **25** |
 | OpenCode agent files (`.opencode/agents/*.md`) | **87** |
 | Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
-| MCP servers (`opencode.jsonc` → `mcp.servers`) | **6** (5 enabled, `stealth-browser` disabled) |
+| MCP servers (`opencode.jsonc` → `mcp.servers`) | **7** (6 enabled, `stealth-browser` disabled) |
 | Registry modules (`config/module-registry.json`) | **8** (5 department + 3 platform/bridge; `engineering`/`qa` retired — ADR-041) |
 | **Operational departments** (own MCP, per ADR-041) | **5** — CTO · Content · Product · Legal · COO |
 | Planned departments (profile only, no MCP) | **5** — CFO · CMO · Sales · Support · Web3 |
@@ -79,6 +79,7 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 | Brain → main | automated by `brain_merge` (2h, L4); conflict / rejected push / drift = FAIL | `loop_runner/loops/brain_merge.py` |
 | Model health (names) | every 5 min via watchdog; "cannot check" = FAIL (not OK) | `scripts/_watchdog_run.py` → `audit_models` |
 | Model health (real) | monthly real verification (5 LLM calls) | cron `0 9 1 * *` → `logs/model-health-verify.log` |
+| Handoff contract | enforced by `busd` (`/v1/handoff`) — restart the user unit after changing `central_bus/handoffs.py` | `systemctl --user restart solocorp-bus` |
 | Agent worker cron | **disabled** (4,429 runs with 0 tasks vs 1 run with work); queue is served by `pipeline_executor` | re-enable by uncommenting the crontab line (backup: `~/.opencode/crontab-before-levelbc-20261130.txt`) |
 | Restarting MCPs | `scripts/restart-mcp.sh --yes` kills generations, but the **host marks them failed and does not reconnect by itself**; reconnect each server via `opencode api post "/api/experimental/mcp/<server>/connect?location[directory]=$PWD"` | 2026-11-30: after a kill, `axis-status`/`cto`/`departments`/`central-bus`/`content-creator` all showed `failed: MCP server process exited` until reconnected |
 

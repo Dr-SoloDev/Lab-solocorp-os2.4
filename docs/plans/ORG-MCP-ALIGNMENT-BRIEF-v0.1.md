@@ -1,6 +1,6 @@
-# BRIEF — Org × MCP Alignment (v0.1 DRAFT)
+# BRIEF — Org × MCP Alignment (v0.1 — implemented by ADR-041)
 
-> **สถานะ:** DRAFT สำหรับ Owner ทบทวน — ยังไม่ใช่ข้อตกลง
+> **สถานะ:** **Implemented** — Owner อนุมัติ 2026-11-30 → ADR-041 + `config/departments.json` + guard `tests/test_departments_map.py`
 > **วันที่:** 2026-11-30 · **ผู้ร่าง:** CEO (เทอโบ) · **ผู้อนุมัติ:** Owner (L5 = โครงสร้างองค์กร)
 > **ที่มา:** Owner brief 2026-11-30 — "1 MCP = 1 แผนก" + ลดจำนวนแผนกที่ซ้ำซ้อน + โฟกัสทีละงานจนจบ
 > **อ่านคู่กับ:** ADR-037 (C-Suite + AI-Native OS) · ADR-036 (รวม Architect+Engineering+QA → `cto`)

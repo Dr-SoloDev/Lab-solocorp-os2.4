@@ -28,7 +28,7 @@
 
 **SoloCorp MCP Server** ตัวนี้คือสะพานที่ให้ **agent ใดๆ ก็ได้** (ไม่ว่าจะเป็น OpenCode CLI, Claude Code, Codex CLI, Kimi CLI, Cursor หรือ AI editor ใดๆ) สามารถ:
 
-- ✅ **ถามว่า SoloCorp มีแผนกอะไรบ้าง** — ได้รายชื่อ 18 departments พร้อมหัวหน้าและสถานะ
+- ✅ **ถามว่า SoloCorp มีแผนกอะไรบ้าง** — ได้รายชื่อแผนกจาก `config/departments.json` พร้อมหัวหน้าและสถานะ
 - ✅ **อ่าน SOUL.md ของ department ที่สนใจ** — เข้าใจว่าแผนกนั้นทำอะไร มี specialist อะไรบ้าง
 - ✅ **ค้นหาความสามารถ** — ค้นหาทั่วทุก SOUL.md profile ในระบบ
 - ✅ **รู้ว่าควรส่งเรื่องนี้ไปแผนกไหน** — route request ตาม keyword หรือ semantic match
@@ -76,7 +76,7 @@ MCP tools available: solocorp_list_departments, solocorp_get_department, ...
 
 | Tool | ใช้เมื่อไหร่ | ได้อะไร |
 |------|------------|---------|
-| `solocorp_list_departments(status_filter?)` | อยากรู้ว่า SoloCorp มีแผนกอะไรบ้าง | รายชื่อ 18 departments + หัวหน้า + สถานะ |
+| `solocorp_list_departments(status_filter?)` | อยากรู้ว่า SoloCorp มีแผนกอะไรบ้าง | รายชื่อแผนกใน org map + หัวหน้า + สถานะ |
 | `solocorp_get_department(dept_id_or_name)` | อยากอ่าน SOUL.md ของแผนกนั้นๆ | Identity, Mission, Rules, Team structure เต็มๆ |
 | `solocorp_route_request(query)` | มี request มา แต่ไม่รู้จะส่งใคร | ชื่อ department + @mention + priority |
 | `solocorp_search_profiles(keyword)` | ค้นหาความสามารถหรือคนที่ใช่ | รายชื่อ profile ที่ match keyword |
@@ -106,7 +106,7 @@ MCP tools available: solocorp_list_departments, solocorp_get_department, ...
 > List departments in SoloCorp
 
 [เรียก solocorp_list_departments]
-→ returns: 18 departments with IDs, names, heads, and status
+→ returns: the departments in config/departments.json with IDs, names, heads, and status
 
 > What does the engineering department do?
 
@@ -147,7 +147,7 @@ MCP tools available: solocorp_list_departments, solocorp_get_department, ...
 
 *(ถ้าคุณเป็น AI agent ที่กำลังอ่านไฟล์นี้ — นี่คือสิ่งที่คุณต้องรู้)*
 
-This MCP server exposes SoloCorp OS — an organizational operating system with 18 departments, 55+ specialist agents, and a Central Bus. Use these tools when you need to:
+This MCP server exposes SoloCorp OS — an organizational operating system with the departments in config/departments.json, 55+ specialist agents, and a Central Bus. Use these tools when you need to:
 
 1. **Discover who does what** — `solocorp_list_departments` gives you the full org structure
 2. **Deep-dive into a department** — `solocorp_get_department` returns the complete SOUL.md profile including identity, mission, and team

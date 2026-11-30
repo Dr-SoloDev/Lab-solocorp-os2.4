@@ -64,7 +64,7 @@ System รัน mirror check auto สำหรับ L3+ — ผมไม่ต
 | vision, strategy, decision | CEO (เทอโบ) | `@ceo-turbo` |
 | การเงิน, งบ, cost, budget | CFO (meetoo) | `@cfo-meetoo` |
 | การตลาด, brand, content, social | CMO (มาร์ค) | `@cmo-mark` |
-| pipeline, orchestration, workflow | Orchestrator (พี่วุฒิ) | `@orchestrator-wut` |
+| pipeline, orchestration, workflow | Orchestrator function ใต้ COO | `@coo-kit` (head) / `@orchestrator-wut` (function) |
 | architecture, bus, routing, system | CTO (เวคเตอร์, primary) — alias Architect (พี่ทรงศักดิ์) | `@cto` (alias `@architect-songsak` 1 release) |
 | product, feature, PRD, roadmap | Product (โปรดัค) | `@product-produck` |
 | code, backend, frontend, implement | CTO (เวคเตอร์, primary) — alias Engineering (ช่างฟูล) | `@cto` (alias `@changful` 1 release) |
