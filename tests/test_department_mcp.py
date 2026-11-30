@@ -55,13 +55,24 @@ def test_dedicated_modules_are_named_not_guessed() -> None:
 # ── tools ───────────────────────────────────────────────────────────────────
 
 
-def test_department_list_returns_every_department() -> None:
+def test_department_list_returns_the_org_model() -> None:
     payload = _payload(department_mcp.department_list())
     assert payload["status"] == "ok"
-    assert payload["count"] == 21
+    assert payload["model"].startswith("1 MCP = 1 department")
+    assert payload["count"] == {"operational": 5, "planned": 5}
+
+    operational = {item["id"]: item for item in payload["operational"]}
+    assert set(operational) == {"cto", "content-creator", "product", "legal", "coo"}
+    assert operational["cto"]["mcp"] == "cto"
+    assert len(operational["cto"]["functions"]) == 7
+    assert operational["coo"]["functions"][0]["profile"] == "04-orchestrator"
+    assert all(item["mcp"] for item in payload["operational"])
+    assert all(item["mcp"] is None for item in payload["planned"])
+    assert {item["id"] for item in payload["planned"]} == {
+        "cfo", "cmo", "sales", "support", "web3"
+    }
+    assert payload["bridges"][0]["id"] == "departments"
     assert payload["runtime"]["status"] in {"current", "stale", "unknown"}
-    ids = {item["id"] for item in payload["departments"]}
-    assert {"02-cfo", "18-psychology", "19-rd-lab"} <= ids
 
 
 def test_department_info_has_head_and_roster() -> None:

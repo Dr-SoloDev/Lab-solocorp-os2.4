@@ -70,30 +70,13 @@ def _resolve(dept: str) -> dict[str, Any] | None:
 
 @mcp.tool()
 def department_list() -> str:
-    """List every department with head, scope, dedicated module and bus files."""
+    """The org model: operational departments, planned ones, and support layers.
 
-    departments = profile_data.list_departments()
-    items = []
-    for entry in departments:
-        module = profile_data.module_for(entry["id"])
-        bus = profile_data.bus_summary(entry["id"])
-        items.append(
-            {
-                "id": entry["id"],
-                "name": entry["name"],
-                "head": entry["head"],
-                "status": entry["status"],
-                "dedicated_mcp": module,
-                "classification": profile_data.classification_for(entry["id"]),
-                "bus_files": bus["files"],
-            }
-        )
-    return _ok(
-        department="__all__",
-        count=len(items),
-        departments=items,
-        runtime=freshness(),
-    )
+    This is the bridge's corrected view — it no longer calls 21 profile
+    directories "departments" (ADR-041).
+    """
+
+    return bus_store.as_json(profile_data.org_view())
 
 
 @mcp.tool()
