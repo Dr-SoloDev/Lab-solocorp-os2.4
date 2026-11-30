@@ -45,6 +45,18 @@ Sales MCP = แผนกขาย (L2) ที่ตอบเรื่อง **pi
 | `sales_forecast(month)` | weighted vs target | — |
 | `sales_log_activity(deal_id, kind, note)` | บันทึกกิจกรรม | `activities.jsonl` (append) |
 
+## 4b. เพิ่มเติมจาก benchmark (D2.5, เขียนเองทั้งหมด)
+
+หลังวิเคราะห์ Sellbird (AGPL — ดู `docs/plans/SELLBIRD-ANALYSIS-v0.1.md`) เรา borrow **แนวคิด** ไม่ใช่โค้ด:
+
+| เพิ่ม | ทำอะไร | ขอบเขต |
+|:--|:--|:--|
+| `email_status` ในดีล | verified/risky/guess/invalid/unknown | read-only field |
+| `sales_pre_send_check` | ตรวจ merge tag ค้าง · คำต้องห้าม · ความยาว · link · opt-out · อีเมลต้อง verified | **advisory เท่านั้น · `send: false` เสมอ** |
+| `sales_signals` | อ่าน signal catalog ที่ Owner/CMO ยืนยัน (`sales/signals.json`) | read-only |
+
+> ไม่มีการส่งอีเมลใน AXIS — checker นี้มีไว้เตือนก่อนที่มนุษย์จะส่งเอง
+
 ## 5. ขอบเขตสิทธิ (hard stop)
 
 - **ห้าม** ส่งอีเมล/ข้อความ/โพสต์ หรือเชื่อม CRM ภายนอก

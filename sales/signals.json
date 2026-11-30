@@ -1,0 +1,32 @@
+{
+  "_meta": {
+    "schema_version": 1,
+    "note": "Owner/CMO confirms which signals define a good prospect. Tools only read this file; confirmation is an edit here, not a tool write."
+  },
+  "signals": [
+    {
+      "id": "no-online-booking",
+      "name": "No online booking",
+      "description": "The business takes appointments by phone only; a booking flow is an obvious gap.",
+      "confirmed": false
+    },
+    {
+      "id": "hiring-ops",
+      "name": "Hiring an ops role",
+      "description": "They are hiring a dispatcher/coordinator, which usually means manual work is hurting.",
+      "confirmed": false
+    },
+    {
+      "id": "running-ads",
+      "name": "Running ads",
+      "description": "They already spend to get attention; the landing/booking path is worth improving.",
+      "confirmed": false
+    },
+    {
+      "id": "stale-content",
+      "name": "Stale content",
+      "description": "The site has not been updated in a long time; a refresh is easy to justify.",
+      "confirmed": false
+    }
+  ]
+}

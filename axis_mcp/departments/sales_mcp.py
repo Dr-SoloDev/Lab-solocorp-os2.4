@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -48,6 +49,9 @@ WEIGHTS = {
 }
 OPEN_STAGES = {"lead", "qualified", "proposal", "negotiation"}
 ACTIVITY_KINDS = {"note", "call", "email", "meeting", "proposal"}
+EMAIL_STATUSES = {"verified", "risky", "guess", "invalid", "unknown"}
+BANNED_PHRASES = ("guarantee", "100%", "act now", "limited time", "risk-free")
+OPT_OUT_WORDS = ("unsubscribe", "opt out", "opt-out", "ยกเลิก", "ไม่ต้องการ")
 MAX_NOTE = 500
 
 
@@ -142,6 +146,13 @@ def _deals() -> list[dict[str, Any]]:
         amount = _usd(row.get("amount_usd"))
         if amount < 0:
             raise SalesError("invalid_amount", f"deal {deal_id} has a negative amount")
+        email_status = str(row.get("email_status") or "unknown").strip().lower()
+        if email_status not in EMAIL_STATUSES:
+            raise SalesError(
+                "invalid_email_status",
+                f"deal {deal_id} has email_status '{email_status}' "
+                f"(allowed: {', '.join(sorted(EMAIL_STATUSES))})",
+            )
         deals.append(
             {
                 "deal_id": deal_id,
@@ -150,6 +161,7 @@ def _deals() -> list[dict[str, Any]]:
                 "amount_usd": amount,
                 "owner": str(row.get("owner") or "unassigned"),
                 "next_step": str(row.get("next_step") or "").strip(),
+                "email_status": email_status,
                 "updated_at": row.get("updated_at"),
             }
         )
@@ -229,6 +241,7 @@ def sales_pipeline_summary() -> str:
             stage: {"count": 0, "amount_usd": 0.0} for stage in STAGES
         }
         by_owner: dict[str, dict[str, Any]] = {}
+        by_email: dict[str, int] = {status: 0 for status in sorted(EMAIL_STATUSES)}
         total = 0.0
         weighted = 0.0
         for deal in deals:
@@ -236,6 +249,7 @@ def sales_pipeline_summary() -> str:
             amount = deal["amount_usd"]
             total += amount
             weighted += amount * WEIGHTS[stage]
+            by_email[deal["email_status"]] += 1
             by_stage[stage]["count"] += 1
             by_stage[stage]["amount_usd"] = round(
                 by_stage[stage]["amount_usd"] + amount, 2
@@ -259,6 +273,7 @@ def sales_pipeline_summary() -> str:
                 "by_owner": sorted(
                     by_owner.values(), key=lambda x: x["amount_usd"], reverse=True
                 ),
+                "by_email_status": by_email,
                 "bad_activity_lines": bad_activity,
                 "runtime": freshness(),
             }
@@ -419,6 +434,94 @@ def sales_log_activity(deal_id: str, kind: str, note: str) -> str:
                 "path": str(path.relative_to(ROOT))
                 if path.is_relative_to(ROOT)
                 else str(path),
+            }
+        )
+    except SalesError as exc:
+        return _error(exc.code, exc.message)
+
+
+@mcp.tool()
+def sales_pre_send_check(deal_id: str, subject: str = "", body: str = "") -> str:
+    """Deterministic pre-send checks for one deal — advisory, nothing is sent."""
+
+    try:
+        deal_id = (deal_id or "").strip()
+        deals = _deals()
+        deal = next((d for d in deals if d["deal_id"] == deal_id), None)
+        if deal is None:
+            raise SalesError("deal_not_found", f"no deal {deal_id}")
+
+        subject = (subject or "").strip()
+        body = (body or "").strip()
+        checks: list[dict[str, Any]] = []
+        issues: list[str] = []
+
+        def check(name: str, ok: bool, detail: str = "") -> None:
+            checks.append({"check": name, "ok": ok, "detail": detail})
+            if not ok:
+                issues.append(name)
+
+        check("email_verified", deal["email_status"] == "verified",
+              f"email_status={deal['email_status']}")
+        check("subject_present", bool(subject), "subject is empty")
+        check("body_present", bool(body), "body is empty")
+        check("subject_length", len(subject) <= 80, f"{len(subject)} chars (max 80)")
+        check("body_length", len(body) <= 1200, f"{len(body)} chars (max 1200)")
+        leftover = re.findall(r"\{\{\s*[A-Za-z0-9_.-]+\s*\}\}", subject + " " + body)
+        check("merge_tags_filled", not leftover, f"unfilled: {leftover[:3]}")
+        lowered = (subject + " " + body).lower()
+        hits = [phrase for phrase in BANNED_PHRASES if phrase in lowered]
+        check("no_banned_phrases", not hits, f"found: {hits}")
+        links = len(re.findall(r"https?://", subject + " " + body))
+        check("links_bounded", links <= 2, f"{links} links (max 2)")
+        check("opt_out_present", any(word in lowered for word in OPT_OUT_WORDS),
+              "no opt-out wording")
+
+        return as_json(
+            {
+                "status": "ok",
+                "deal_id": deal_id,
+                "ok": not issues,
+                "issues": issues,
+                "checks": checks,
+                "send": False,
+                "note": "advisory only — AXIS does not send email; a human decides",
+                "runtime": freshness(),
+            }
+        )
+    except SalesError as exc:
+        return _error(exc.code, exc.message)
+
+
+@mcp.tool()
+def sales_signals() -> str:
+    """The signal catalog the Owner/CMO confirms (read-only)."""
+
+    try:
+        document = _read_json(_sales_dir() / "signals.json")
+        rows = document.get("signals")
+        if not isinstance(rows, list):
+            raise SalesError("invalid_data", "signals must be a list")
+        signals = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            signals.append(
+                {
+                    "id": str(row.get("id") or ""),
+                    "name": str(row.get("name") or ""),
+                    "description": str(row.get("description") or ""),
+                    "confirmed": bool(row.get("confirmed")),
+                }
+            )
+        return as_json(
+            {
+                "status": "ok",
+                "count": len(signals),
+                "confirmed_count": sum(1 for item in signals if item["confirmed"]),
+                "signals": signals,
+                "note": "confirmation is an Owner edit of sales/signals.json; this tool never writes",
+                "runtime": freshness(),
             }
         )
     except SalesError as exc:

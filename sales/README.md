@@ -5,7 +5,8 @@ missing or invalid file is `missing_data` / `invalid_data`, never a guess.
 
 | File | Tracked? | Purpose |
 |:--|:--:|:--|
-| `pipeline.json` | ✅ git | deals: id, account, stage, amount, owner, next step, updated_at |
+| `pipeline.json` | ✅ git | deals: id, account, stage, amount, owner, next step, email_status, updated_at |
+| `signals.json` | ✅ git | the signal catalog the Owner/CMO confirms |
 | `targets.json` | ✅ git | monthly target (0 until the Owner sets it) |
 | `activities.jsonl` | ❌ gitignored | append-only activity log |
 
@@ -21,6 +22,9 @@ missing or invalid file is `missing_data` / `invalid_data`, never a guess.
 
 Stages: `lead` · `qualified` · `proposal` · `negotiation` · `won` · `lost`.
 Weights: 0.1 · 0.25 · 0.5 · 0.75 · 1 · 0.
+
+`email_status`: `verified` · `risky` · `guess` · `invalid` · `unknown` (default `unknown`).
+`sales_pre_send_check` only passes when the address is `verified`; it never sends.
 
 ## activities.jsonl
 

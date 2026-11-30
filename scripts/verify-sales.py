@@ -62,6 +62,7 @@ def _seed(root: Path) -> Path:
                         "amount_usd": 1000,
                         "owner": "sales",
                         "next_step": "",
+                        "email_status": "verified",
                         "updated_at": _iso(REFERENCE),
                     },
                     {
@@ -71,6 +72,7 @@ def _seed(root: Path) -> Path:
                         "amount_usd": 2000,
                         "owner": "sales",
                         "next_step": "send quote",
+                        "email_status": "guess",
                         "updated_at": _iso(REFERENCE - timedelta(days=20)),
                     },
                     {
@@ -91,6 +93,25 @@ def _seed(root: Path) -> Path:
         json.dumps({"monthly_target_usd": 5000}), encoding="utf-8"
     )
     (sales / "activities.jsonl").write_text("", encoding="utf-8")
+    (sales / "signals.json").write_text(
+        json.dumps(
+            {
+                "signals": [
+                    {
+                        "id": "no-online-booking",
+                        "name": "No online booking",
+                        "confirmed": False,
+                    },
+                    {
+                        "id": "hiring-ops",
+                        "name": "Hiring an ops role",
+                        "confirmed": True,
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
     return sales
 
 
@@ -131,6 +152,8 @@ def main() -> int:
                     "sales_stale_deals",
                     "sales_forecast",
                     "sales_log_activity",
+                    "sales_pre_send_check",
+                    "sales_signals",
                 }
                 <= set(names),
                 names,
@@ -239,6 +262,55 @@ def main() -> int:
                 "activity_append_only",
                 len(lines) == 1 and json.loads(lines[0])["kind"] == "call",
                 len(lines),
+            )
+
+            pre_send = _decode(
+                client.call_tool(
+                    "sales_pre_send_check",
+                    {
+                        "deal_id": "D-1",
+                        "subject": "Quick question",
+                        "body": "Hi. unsubscribe",
+                    },
+                )
+            )
+            check(
+                "pre_send_passes_clean",
+                pre_send.get("ok") is True and pre_send.get("send") is False,
+                {"issues": pre_send.get("issues"), "send": pre_send.get("send")},
+            )
+
+            pre_send_bad = _decode(
+                client.call_tool(
+                    "sales_pre_send_check",
+                    {
+                        "deal_id": "D-2",
+                        "subject": "Hi {{first_name}}",
+                        "body": "guarantee",
+                    },
+                )
+            )
+            issues = set(pre_send_bad.get("issues") or [])
+            check(
+                "pre_send_blocks_unverified_and_bad_copy",
+                {
+                    "email_verified",
+                    "merge_tags_filled",
+                    "no_banned_phrases",
+                    "opt_out_present",
+                }
+                <= issues,
+                sorted(issues),
+            )
+
+            signals = _decode(client.call_tool("sales_signals", {}))
+            check(
+                "signals_catalog",
+                signals.get("count") == 2 and signals.get("confirmed_count") == 1,
+                {
+                    "count": signals.get("count"),
+                    "confirmed": signals.get("confirmed_count"),
+                },
             )
 
             original = (sales / "pipeline.json").read_bytes()
