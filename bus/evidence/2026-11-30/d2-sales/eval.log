@@ -1,0 +1,15 @@
+[ok  ] tools_advertised: ['sales_deal_health', 'sales_department_info', 'sales_forecast', 'sales_log_activity', 'sales_pipeline_summary', 'sales_stale_deals']
+[ok  ] summary_numbers: {'deals': 3, 'open_deals': 2, 'total_amount_usd': 3500.0, 'weighted_amount_usd': 1600.0}
+[ok  ] health_flags_next_step: ['no_next_step']
+[ok  ] health_flags_stale: {'flags': ['stale'], 'idle': 20.0}
+[ok  ] stale_list: 1
+[ok  ] forecast_weighted: {'weighted_open_usd': 1100.0, 'gap_usd': 3400.0, 'coverage': 0.22}
+[ok  ] activity_logged: act-337c8ee258
+[ok  ] activity_resets_staleness: 0
+[ok  ] invalid_kind_refused: invalid_kind
+[ok  ] unknown_deal_refused: deal_not_found
+[ok  ] activity_append_only: 1
+[ok  ] missing_pipeline_reported: missing_data
+[ok  ] invalid_stage_refused: invalid_stage
+
+result: PASS
