@@ -174,8 +174,11 @@ git checkout -- bus/evidence/2026-11-30/d2-coo bus/evidence/2026-11-30/d3-coo do
 
 | Field | Value |
 |:--|:--|
-| Verifier | _(เติมโดยผู้ตรวจ)_ |
-| Commit ที่ตรวจ | _(เติมโดยผู้ตรวจ)_ |
-| คำสั่งที่รัน + exit code | _(เติมโดยผู้ตรวจ)_ |
-| Environment | _(เติมโดยผู้ตรวจ)_ |
-| Verdict | _(เติมโดยผู้ตรวจ)_ |
+| Verifier | `Reality Checker` subagent — independent session, did not build the MCP |
+| Commit ที่ตรวจ | `15d8c79` (runbook) · branch `docs/coo-d4` |
+| คำสั่งที่รัน + exit code | pytest `24 passed` (0) · D2 `13/13` (0) · replay vs `git show HEAD` baseline `VERIFY PASSED 27` (0) · fresh D3 `27/27` (0) |
+| §4 snippet | ไม่มี busd → `bus_unavailable` · busd ปัจจุบัน → `handoff/1` · busd รุ่นเก่า (404) → `Not Found` · ไม่มี traceback ทุกกรณี |
+| Environment | Ubuntu 24.04.5 LTS · Python 3.12.3 · worktree `.venv` symlink |
+| Findings | รอบ 1 **NEEDS WORK** (§4 crash + ขาดแถว 404 + symptom `.venv` ผิด) · รอบ 2 PASS + F7 (404 พิมพ์ `None`) · รอบ 3 ปิด F7 |
+| Verdict | **PASS** — `Reality Checker subagent · 15d8c79 · 4/4 commands exit 0 · PASS` |
+| หมายเหตุ | หลังเซ็นแก้เฉพาะ §10 (metadata) — ไม่เปลี่ยนคำสั่ง/ตัวเลขใน §3 |

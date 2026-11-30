@@ -1,0 +1,17 @@
+[ok  ] tools_advertised
+[ok  ] policy_four_operational
+[ok  ] dispatch_delivers
+[ok  ] planned_department_refused
+[ok  ] self_handoff_refused
+[ok  ] missing_work_item_refused
+[ok  ] inbox_sees_the_handoff
+[ok  ] ack_accepts_once
+[ok  ] double_ack_conflicts
+[ok  ] sla_marks_overdue
+[ok  ] escalation_recorded
+[ok  ] digest_reflects_reality
+[ok  ] busd_still_healthy
+
+13/13 checks passed · workdir=/tmp/opencode/coo-d2-tn_00uce
+evidence: bus/evidence/2026-11-30/d2-coo
+result: PASS

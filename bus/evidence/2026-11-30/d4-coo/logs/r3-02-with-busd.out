@@ -1,0 +1,4 @@
+temp_busd url=http://127.0.0.1:46611 workdir=/tmp/opencode/coo-r2-snippet-82humad6
+snippet_exit = 0
+snippet_stdout: handoff/1
+snippet_stderr: (empty)
