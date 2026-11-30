@@ -155,16 +155,10 @@ SKILL_SEARCH_DEPTH = (
 # ID and the LAST configured source wins, so this maps id → the directory that
 # MUST win. Anything else is silent override and fails the gate.
 SKILL_ID_OVERRIDE_ALLOWLIST: dict[str, tuple[str, str]] = {
-    "deploy": (
-        "skills/@axis/engineering/deploy",
-        "CTO shadow shim skills/@axis/cto/deploy forwards to this skill — canonical must win; "
-        "rename the cto shim dir before it can be loaded (Wave 4 / CTO)",
-    ),
-    "smoke-test": (
-        "skills/@axis/qa/smoke-test",
-        "CTO shadow shim skills/@axis/cto/smoke-test forwards to this skill — canonical must win; "
-        "rename the cto shim dir before it can be loaded (Wave 4 / CTO)",
-    ),
+    # Empty since 2026-11-30 (P1): the CTO shadow shims were renamed to
+    # `cto-deploy` / `cto-smoke-test`, so no two sources define one ID.
+    # Keep the mechanism: a future duplicate must be declared here, with the
+    # winning directory and a reason, instead of losing silently.
 }
 
 
@@ -408,6 +402,13 @@ def check_skill_id_collisions(sources: dict[str, list[Path]]) -> dict:
             )
             continue
         notes.append(f"skill id '{skill_id}' override allowed: {expected_winner} wins — {reason}")
+
+    for stale_id in sorted(SKILL_ID_OVERRIDE_ALLOWLIST):
+        if stale_id not in colliding:
+            findings.append(
+                f"stale SKILL_ID_OVERRIDE_ALLOWLIST entry '{stale_id}' — no duplicate "
+                "skill id by that name is loaded"
+            )
 
     return {
         "id": "skill-id-collisions",

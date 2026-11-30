@@ -1,0 +1,27 @@
+[skill]
+name = "@axis/platform/opencode-permissions"
+version = "0.1.0"
+description = "OpenCode permissions and policies: allow/ask/deny rules, external directories, saved approvals, and hard-deny policies."
+category = "platform"
+
+[dept]
+owner = "cto"
+consumers = ["ceo", "coo", "cto", "architect", "engineering", "qa", "content-creator"]
+
+[bus]
+registered = false
+reason = "OpenCode platform workflow skill: ใช้งานผ่าน tool/config ในเครื่อง ไม่ผ่าน Central Bus queue"
+
+[mirror]
+minimum_level = "L1"
+check_on_invoke = false
+description = "ความรู้เชิง platform ไม่ใช่ decision — Mirror Check เกิดที่งานที่นำไปใช้"
+
+[dependencies]
+skills = []
+bus_version = ">=0.6.0"
+
+[[triggers]]
+keyword = "/opencode-permissions"
+description = "OpenCode permissions — platform guide"
+platforms = ["opencode"]

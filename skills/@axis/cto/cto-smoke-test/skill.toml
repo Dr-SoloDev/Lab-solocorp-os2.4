@@ -1,5 +1,5 @@
 [skill]
-name = "@axis/cto/smoke-test"
+name = "@axis/cto/cto-smoke-test"
 version = "1.0.0-dualrun"
 description = "CTO shadow shim — forward smoke-test to @axis/qa/smoke-test (no logic, additive)"
 category = "cto"

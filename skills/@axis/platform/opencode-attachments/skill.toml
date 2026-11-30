@@ -1,0 +1,27 @@
+[skill]
+name = "@axis/platform/opencode-attachments"
+version = "0.1.0"
+description = "Feed images, PDFs, and files to the model correctly (read tool limits vs composer attachments vs references)."
+category = "platform"
+
+[dept]
+owner = "cto"
+consumers = ["ceo", "coo", "cto", "architect", "engineering", "qa", "content-creator"]
+
+[bus]
+registered = false
+reason = "OpenCode platform workflow skill: ใช้งานผ่าน tool/config ในเครื่อง ไม่ผ่าน Central Bus queue"
+
+[mirror]
+minimum_level = "L1"
+check_on_invoke = false
+description = "ความรู้เชิง platform ไม่ใช่ decision — Mirror Check เกิดที่งานที่นำไปใช้"
+
+[dependencies]
+skills = []
+bus_version = ">=0.6.0"
+
+[[triggers]]
+keyword = "/opencode-attachments"
+description = "OpenCode attachments — platform guide"
+platforms = ["opencode"]
