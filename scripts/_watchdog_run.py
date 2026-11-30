@@ -16,11 +16,15 @@ import time
 import urllib.request
 
 from central_bus.monitor_watchdog import (
+    TimestampedWriter,
     watchdog_loop,
     check_dead_letters,
     check_orphaned_messages,
     check_model_health,
 )
+
+# Log lines were undated (17.5k lines, 0 dates) — stamp every line.
+sys.stdout = TimestampedWriter(sys.stdout)
 from central_bus.watchdog_triage import format_report, run_triage
 
 BUS_URL = os.environ.get("SOLOCORP_BUS_URL", "http://127.0.0.1:8099")
@@ -98,11 +102,12 @@ elif triage.has_candidates:
               "หลัง Owner ดู report ครบ 1 สัปดาห์)")
 
 # ── LLM model health ──────────────────────────────────────────────────
-if models.get("skipped"):
-    print(f"[INFO] ข้าม model health check: {models.get('error')}")
-elif not models.get("ok", True):
+# "ตรวจไม่ได้" ต้องไม่ถูกอ่านเป็น "ผ่าน" (Level A, 2026-11-30):
+# audit เดิมคืน ok=True + usable=chain เมื่ออ่าน `opencode models` ไม่ได้
+# → watchdog พิมพ์ [OK] (5/5) ทั้งที่ไม่ได้ตรวจอะไรเลย
+if models.get("missing"):
     failed = True
-    missing = models.get("missing", [])
+    missing = models["missing"]
     print(f"[WARN] LLM chain มีโมเดลที่หายไป {len(missing)} ตัว: {missing}")
     print("[WARN] agent ทั้ง 19 ตัวจะ 'ตาบอด' (ไม่มี error ชัดเจน) — "
           "แก้ workers/llm_provider.py MODEL_FALLBACKS")
@@ -113,6 +118,20 @@ elif not models.get("ok", True):
             "chain": models.get("chain", []),
             "usable": models.get("usable", []),
             "checked_at": models.get("checked_at"),
+        },
+        status="failed",
+    )
+elif models.get("skipped") or not models.get("ok", True):
+    failed = True
+    reason = models.get("error") or "model health check ไม่ได้ทำงาน"
+    print(f"[FAIL] ตรวจ LLM model health ไม่ได้: {reason}")
+    print("[FAIL] สถานะ chain = ไม่ทราบ (ไม่ใช่ 'ปกติ') — ห้ามถือว่าผ่าน")
+    _report_to_ceo(
+        summary=f"🚨 ตรวจ LLM model health ไม่ได้: {reason}",
+        details={
+            "chain": models.get("chain", []),
+            "checked_at": models.get("checked_at"),
+            "error": reason,
         },
         status="failed",
     )
