@@ -6,6 +6,7 @@ import base64
 import binascii
 import errno
 import os
+import shutil
 import tempfile
 import time
 import hashlib
@@ -2018,6 +2019,89 @@ def _local_media_scenes(script: str) -> list[dict[str, Any]]:
     return scenes
 
 
+# P2 sandbox: net isolation + resource limits for the local render worker.
+# Raw `unshare -n` needs privilege (EPERM/Operation not permitted on this host
+# without a user namespace), so the launcher uses bwrap's CLONE_NEWNET
+# (`bwrap --unshare-net`, verified working unprivileged with loopback up) under
+# `systemd-run --user --scope` with MemoryMax=4G + CPUQuota=200%.
+SANDBOX_MEMORY_MAX = os.environ.get("SOLOCORP_SANDBOX_MEMORY_MAX", "4G")
+SANDBOX_CPU_QUOTA = os.environ.get("SOLOCORP_SANDBOX_CPU_QUOTA", "200%")
+
+
+def _sandbox_tools_available() -> dict[str, bool]:
+    return {
+        "systemd-run": shutil.which("systemd-run") is not None,
+        "bwrap": shutil.which("bwrap") is not None,
+        "unshare": shutil.which("unshare") is not None,
+    }
+
+
+def _sandbox_mode() -> str:
+    mode = (os.environ.get("SOLOCORP_SANDBOX_MODE") or "auto").strip().lower()
+    if mode not in ("auto", "force", "disable"):
+        raise ContentServiceError(
+            "SOLOCORP_SANDBOX_MODE must be auto, force, or disable"
+        )
+    return mode
+
+
+def _sandbox_descriptor() -> dict[str, str]:
+    return {
+        "launcher": "systemd-run --user --scope + bwrap --unshare-net",
+        "memory_max": SANDBOX_MEMORY_MAX,
+        "cpu_quota": SANDBOX_CPU_QUOTA,
+        "net": "bwrap --unshare-net (CLONE_NEWNET; raw `unshare -n` alone is EPERM here)",
+        "chromium": "userns sandbox, no --no-sandbox (P0 kept)",
+        "root_guard": "kept (P0: refuse root without userns)",
+    }
+
+
+def _build_sandbox_command(
+    base_cmd: list[str], *, mode: str | None = None
+) -> tuple[list[str], dict[str, str] | None]:
+    """Wrap the render command in resource limits + net isolation (P2).
+
+    Returns (command, descriptor-or-None). ``disable`` returns the base
+    command unchanged (the render audit then records sandbox_active=False).
+    Missing tools raise fail-closed unless explicitly disabled.
+    """
+
+    active_mode = mode or _sandbox_mode()
+    if active_mode == "disable":
+        return list(base_cmd), None
+    tools = _sandbox_tools_available()
+    if not (tools["systemd-run"] and tools["bwrap"]):
+        missing = sorted(name for name in ("systemd-run", "bwrap") if not tools[name])
+        raise ContentServiceError(
+            "P2 sandbox requires systemd-run + bwrap "
+            f"(missing: {', '.join(missing)}); set SOLOCORP_SANDBOX_MODE=disable "
+            "to bypass (the audit will record sandbox_active=False)"
+        )
+    return [
+        "systemd-run",
+        "--user",
+        "--scope",
+        "-p",
+        f"MemoryMax={SANDBOX_MEMORY_MAX}",
+        "-p",
+        f"CPUQuota={SANDBOX_CPU_QUOTA}",
+        "bwrap",
+        "--unshare-net",
+        "--bind",
+        "/",
+        "/",
+        "--proc",
+        "/proc",
+        "--dev",
+        "/dev",
+        "--bind",
+        "/tmp",
+        "/tmp",
+        "--",
+        *base_cmd,
+    ], _sandbox_descriptor()
+
+
 def _execute_local_media_pipeline(payload: dict[str, Any]) -> dict[str, Any]:
     venv_python = (
         ROOT / ".venv" / "Scripts" / "python.exe"
@@ -2032,6 +2116,17 @@ def _execute_local_media_pipeline(payload: dict[str, Any]) -> dict[str, Any]:
         command[0] = os.environ.get("PYTHON") or sys.executable
     environment = os.environ.copy()
     environment["SOLOCORP_BUS_ROOT"] = str(bus_store.BUS_ROOT)
+    # P2: wrap the worker in systemd-run limits + bwrap net isolation.
+    # The render script re-verifies from inside (cgroup files, /proc/net)
+    # and records the audit; the launcher never self-certifies.
+    sandbox_desc: dict[str, str] | None = None
+    if _sandbox_mode() != "disable":
+        command, sandbox_desc = _build_sandbox_command(command)
+    environment["SOLOCORP_SANDBOX_ACTIVE"] = "1" if sandbox_desc else "0"
+    if sandbox_desc:
+        environment["SOLOCORP_SANDBOX_DESC"] = json.dumps(
+            sandbox_desc, ensure_ascii=False, sort_keys=True
+        )
     try:
         completed = subprocess.run(
             command,
@@ -2350,6 +2445,9 @@ def _render_campaign_media_local_locked(
             "golden_video": golden_abs,
             "manifest": render.get("manifest"),
             "manifest_check": render.get("manifest_check"),
+            "sandbox": render.get("sandbox"),
+            "egress": render.get("egress"),
+            "egress_warning": render.get("egress_warning"),
             "tts_fallback": tts_mode,
             "visual_fallback": visual_mode,
             "lifecycle_state": "scaffold",
@@ -2378,6 +2476,9 @@ def _render_campaign_media_local_locked(
             "degraded": False,
             "fallbacks": None,
             "sync_report": [],
+            "sandbox": None,
+            "egress": None,
+            "egress_warning": None,
             "tts_fallback": tts_mode,
             "visual_fallback": visual_mode,
             "lifecycle_state": "scaffold",
@@ -2412,12 +2513,28 @@ def _render_campaign_media_local_locked(
                     ),
                     "psnr_threshold_db": result_record.get("psnr_threshold_db"),
                     "golden_video": golden_abs,
+                    "sandbox_active": bool(
+                        (result_record.get("sandbox") or {}).get("launcher_sandbox")
+                    ),
+                    "netns_isolated": bool(
+                        (result_record.get("sandbox") or {}).get("netns_isolated")
+                    ),
+                    "limits_verified": bool(
+                        (result_record.get("sandbox") or {}).get("limits_verified")
+                    ),
+                    "egress_peers_outside_loopback": int(
+                        (result_record.get("egress") or {}).get(
+                            "egress_peers_outside_loopback", 0
+                        )
+                    ),
                 },
             }
         ],
     )[0]
     review = _review_campaign(canonical_id)
     failed = execution_status == "failed"
+    sandbox_info = result_record.get("sandbox") or {}
+    egress_info = result_record.get("egress") or {}
     return {
         "campaign_id": canonical_id,
         "job_id": job_id,
@@ -2438,6 +2555,14 @@ def _render_campaign_media_local_locked(
         "psnr_report": result_record.get("psnr_report", []),
         "psnr_threshold_db": result_record.get("psnr_threshold_db"),
         "manifest": result_record.get("manifest"),
+        "sandbox": result_record.get("sandbox"),
+        "egress": result_record.get("egress"),
+        "sandbox_active": bool(sandbox_info.get("launcher_sandbox")),
+        "netns_isolated": bool(sandbox_info.get("netns_isolated")),
+        "limits_verified": bool(sandbox_info.get("limits_verified")),
+        "egress_peers_outside_loopback": int(
+            egress_info.get("egress_peers_outside_loopback", 0)
+        ),
         "tts_fallback": tts_mode,
         "visual_fallback": visual_mode,
         "error": result_record.get("message") if failed else None,

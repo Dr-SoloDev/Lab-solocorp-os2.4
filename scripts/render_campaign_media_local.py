@@ -453,6 +453,170 @@ def _measure_ebur128(path: Path) -> dict[str, float]:
     }
 
 
+# ── P2 sandbox: net isolation check + cgroup limit verify + egress audit ──
+
+SANDBOX_MEMORY_MAX_BYTES = 4 * 1024 * 1024 * 1024  # MemoryMax=4G
+SANDBOX_CPU_QUOTA_PREFIX = "200000"  # CPUQuota=200% -> cpu.max "200000 100000"
+
+_PROC_NET_FILES = ("tcp", "tcp6", "udp", "udp6")
+
+
+def _hex_ip_is_wildcard(family: str, hex_ip: str) -> bool:
+    text = (hex_ip or "").strip().lower()
+    if family == "tcp6":
+        return text == "0" * 32
+    return text == "00000000"
+
+
+def _hex_ip_is_loopback(family: str, hex_ip: str) -> bool:
+    text = (hex_ip or "").strip().lower()
+    if family == "tcp6":
+        # /proc/net/tcp6 stores each 32-bit word little-endian, so ::1
+        # shows up as 00000000000000000000000001000000.
+        return text == "00000000000000000000000001000000"
+    # IPv4 /proc/net/tcp stores the address little-endian per 32-bit word,
+    # so 127.0.0.0/8 always ends in byte 0x7F ("...7f"); 127.0.0.1 is
+    # "0100007f" and 0.0.0.0 is "00000000" (handled as wildcard above).
+    return (
+        len(text) == 8
+        and text.endswith("7f")
+        and all(ch in "0123456789abcdef" for ch in text)
+    )
+
+
+def _parse_proc_net_table(path: Path) -> list[tuple[str, str]]:
+    """Return [(local_hex_ip, remote_hex_ip)] rows; missing files read as []."""
+
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return []
+    rows: list[tuple[str, str]] = []
+    for line in lines[1:]:  # skip the "sl local_address rem_address ..." header
+        parts = line.split()
+        if len(parts) < 3 or ":" not in parts[1] or ":" not in parts[2]:
+            continue
+        local_ip = parts[1].rsplit(":", 1)[0]
+        remote_ip = parts[2].rsplit(":", 1)[0]
+        if local_ip and remote_ip:
+            rows.append((local_ip, remote_ip))
+    return rows
+
+
+def _count_egress_sockets(proc_net: str = "/proc/net") -> dict[str, Any]:
+    """Count sockets outside 127.0.0.1 (P2 egress audit).
+
+    zero egress = no socket whose REMOTE peer is outside loopback and
+    non-zero. A zero remote (``00000000`` / ``::``) is a LISTEN socket with
+    no peer yet — not egress. Local binds outside loopback are reported
+    separately as ``non_loopback_binds`` (host-infra noise when unsandboxed).
+    Inside the P2 netns every table is empty, so all counts are 0.
+    """
+
+    root = Path(proc_net)
+    total = 0
+    egress_peers = 0
+    non_loopback_binds = 0
+    files_read = 0
+    peer_samples: list[str] = []
+    for name in _PROC_NET_FILES:
+        table = root / name
+        if table.is_file():
+            files_read += 1
+        family = "tcp6" if name.endswith("6") else "tcp"
+        for local_ip, remote_ip in _parse_proc_net_table(table):
+            total += 1
+            if not _hex_ip_is_loopback(family, local_ip) and not _hex_ip_is_wildcard(
+                family, local_ip
+            ):
+                non_loopback_binds += 1
+            if not _hex_ip_is_loopback(family, remote_ip) and not _hex_ip_is_wildcard(
+                family, remote_ip
+            ):
+                egress_peers += 1
+                if len(peer_samples) < 5:
+                    peer_samples.append(f"{name}:{remote_ip}")
+    return {
+        "proc_net": str(root),
+        "files_read": files_read,
+        "total_entries": total,
+        "egress_peers_outside_loopback": egress_peers,
+        "non_loopback_binds": non_loopback_binds,
+        "peer_samples": peer_samples,
+    }
+
+
+def _read_cgroup_limit(relative: str) -> str | None:
+    """Best-effort read of this process's cgroup limit file (P2 limit verify)."""
+
+    try:
+        lines = Path("/proc/self/cgroup").read_text(encoding="utf-8").splitlines()
+        scope_path = (lines[0] if lines else "").split(":")[-1].strip().lstrip("/")
+        if not scope_path:
+            return None
+        return (
+            (Path("/sys/fs/cgroup") / scope_path / relative)
+            .read_text(encoding="utf-8")
+            .strip()
+        )
+    except (OSError, IndexError):
+        return None
+
+
+def _sandbox_status() -> dict[str, Any]:
+    """Describe the P2 sandbox from inside the render process (verified, not claimed)."""
+
+    egress = _count_egress_sockets()
+    memory_max = _read_cgroup_limit("memory.max")
+    cpu_max = _read_cgroup_limit("cpu.max")
+    swap_max = _read_cgroup_limit("memory.swap.max")
+    limits_verified = memory_max == str(SANDBOX_MEMORY_MAX_BYTES) and (
+        cpu_max or ""
+    ).split()[:1] == [SANDBOX_CPU_QUOTA_PREFIX]
+    netns_isolated = egress["files_read"] > 0 and egress["total_entries"] == 0
+    return {
+        "launcher_sandbox": os.environ.get("SOLOCORP_SANDBOX_ACTIVE") == "1",
+        "launcher_desc": os.environ.get("SOLOCORP_SANDBOX_DESC"),
+        "uid": os.getuid() if hasattr(os, "getuid") else None,
+        "netns_isolated": netns_isolated,
+        "memory_max": memory_max,
+        "cpu_max": cpu_max,
+        "memory_swap_max": swap_max,
+        "limits_verified": limits_verified,
+        "chromium_sandbox": "userns (P0: no --no-sandbox; root-guard kept)",
+        "egress": egress,
+    }
+
+
+def _check_egress(status: dict[str, Any]) -> str | None:
+    """Fail-closed egress gate: raises in strict mode, warns in lax mode.
+
+    Returns None when clean, a warning string when lax mode downgrades a
+    dirty count. Strict (default) raises RuntimeError on any external peer.
+    """
+
+    egress = status.get("egress", {}) if isinstance(status, dict) else {}
+    try:
+        peers = int(egress.get("egress_peers_outside_loopback", 0))
+    except (TypeError, ValueError):
+        peers = 0
+    if peers <= 0:
+        return None
+    samples = ", ".join(list(egress.get("peer_samples", []) or [])[:5])
+    detail = (
+        f"egress audit failed: {peers} socket(s) with peers outside 127.0.0.1"
+        + (f" ({samples})" if samples else "")
+        + "; run inside the P2 sandbox (systemd-run + bwrap --unshare-net)"
+    )
+    if os.environ.get("SOLOCORP_EGRESS_STRICT", "1").strip().lower() in (
+        "0",
+        "false",
+        "no",
+    ):
+        return detail + " [downgraded to warning by SOLOCORP_EGRESS_STRICT=0]"
+    raise RuntimeError(detail + " or set SOLOCORP_EGRESS_STRICT=0 for dev")
+
+
 STEP_NAMES = (
     "input_validation",
     "piper_tts",
@@ -1039,6 +1203,8 @@ def render(payload: dict[str, Any]) -> dict[str, Any]:
 
     _step_begin(steps, "output_audit")
     psnr_report: list[dict[str, Any]] = []
+    sandbox_report: dict[str, Any] = {}
+    egress_warning: str | None = None
     try:
         probe = _run(
             [
@@ -1119,6 +1285,12 @@ def render(payload: dict[str, Any]) -> dict[str, Any]:
                 threshold_db=psnr_threshold,
                 work_dir=work_dir,
             )
+        # P2: sandbox + egress audit. The netns check, cgroup limits, and
+        # socket counts are measured from inside this process — never claimed
+        # by the launcher. Strict mode fails the audit on any external peer
+        # (fail-closed); SOLOCORP_EGRESS_STRICT=0 downgrades to a warning.
+        sandbox_report = _sandbox_status()
+        egress_warning = _check_egress(sandbox_report)
         _step_ok(
             steps,
             "output_audit",
@@ -1131,8 +1303,15 @@ def render(payload: dict[str, Any]) -> dict[str, Any]:
                 "bitrate_bps": bitrate_bps,
                 "integrated_lufs": audio_measurement["integrated_lufs"],
                 "true_peak_dbtp": audio_measurement["true_peak_dbtp"],
+                "sandbox": sandbox_report,
+                "egress_warning": egress_warning,
             },
-            message="output audit passed: file, duration, resolution, bitrate, LUFS/TP",
+            message="output audit passed: file, duration, resolution, bitrate, LUFS/TP"
+            + (
+                f"; egress {sandbox_report['egress']['egress_peers_outside_loopback']} peers outside 127.0.0.1"
+                f" (netns_isolated={sandbox_report['netns_isolated']}, limits_verified={sandbox_report['limits_verified']})"
+            )
+            + (f"; WARNING: {egress_warning}" if egress_warning else ""),
         )
     except Exception as exc:
         _step_fail(steps, "output_audit", exc)
@@ -1221,6 +1400,9 @@ def render(payload: dict[str, Any]) -> dict[str, Any]:
         "degraded": degraded,
         "psnr_report": psnr_report,
         "psnr_threshold_db": psnr_threshold if golden_video is not None else None,
+        "sandbox": sandbox_report,
+        "egress": sandbox_report.get("egress", {}),
+        "egress_warning": egress_warning,
         "manifest": manifest,
         "manifest_check": manifest_check,
         "font_check": font_report,
