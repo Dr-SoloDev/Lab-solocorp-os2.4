@@ -177,7 +177,6 @@ scan_advisory() {
     [ -z "$line" ] && continue
     known="review"
     case "$line" in
-      *sk-solocorp-admin-local-dev-001*) known="dev key ที่ประกาศไว้ (ไม่ใช่ secret)" ;;
       *ccsk-REPLACE_WITH_NEW_KEY*)       known="placeholder" ;;
       *ccsk-1234567890abcdef*)           known="ค่าทดสอบ" ;;
       *your-maxplus-api-key-here*)       known="placeholder" ;;

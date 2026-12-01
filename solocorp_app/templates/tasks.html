@@ -40,7 +40,8 @@
             <div class="muted">sha256 {{ artifact.sha256[:16] }}…</div>
             {% endfor %}
           {% elif task.artifact_refs %}
-            {% for ref in task.artifact_refs %}<div>{{ ref }}</div>{% endfor %}
+            <div class="muted">legacy (no artifact on disk)</div>
+            {% for ref in task.artifact_refs %}<div class="muted">{{ ref }}</div>{% endfor %}
           {% else %}
             <span class="muted">no artifact</span>
           {% endif %}

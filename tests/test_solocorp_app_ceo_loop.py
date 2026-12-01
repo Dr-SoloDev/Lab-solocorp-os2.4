@@ -314,6 +314,9 @@ def test_legacy_task_file_readable_without_rewrite(shell):
 
     html = shell.client.get("/tasks").text
     assert legacy_id in html
+    # S4: a completed task with no verified artifact must be labelled, never
+    # presented as a fresh result (history itself is not rewritten).
+    assert "legacy (no artifact on disk)" in html
     assert "content/old.md" in html
 
     assert hashlib.sha256(path.read_bytes()).hexdigest() == digest_before

@@ -234,15 +234,20 @@ def test_two_processes_agree_on_the_generated_key(tmp_path: Path) -> None:
             env=env,
             text=True,
             stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
         )
         for _ in range(2)
     ]
     keys = []
     for process in processes:
-        stdout, _ = process.communicate(timeout=60)
+        stdout, stderr = process.communicate(timeout=60)
         if process.returncode != 0:
-            pytest.skip("subprocess could not run solocorp_secrets")
+            # Never skip here: a failing import/resolver is exactly the failure
+            # this test exists to catch. A skip would hide it.
+            pytest.fail(
+                "admin key subprocess failed "
+                f"(rc={process.returncode}): {stderr.decode('utf-8', 'replace')[-600:]}"
+            )
         keys.append(stdout.strip().splitlines()[-1])
 
     assert keys[0] == keys[1]

@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path("/tmp/opencode/coo-d4-check")
 PYTHON = sys.executable
-ADMIN_KEY = "sk-solocorp-admin-local-dev-001"
+ADMIN_KEY = "<redacted-retired-dev-key>"
 
 SNIPPET = r"""
 import json, subprocess
