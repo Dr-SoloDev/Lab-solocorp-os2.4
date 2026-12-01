@@ -411,8 +411,35 @@ class ProviderClient:
         )
         return result
 
-    @staticmethod
+    def _provenance(self, settings: ProviderSettings | None) -> dict[str, Any]:
+        """Where the call went and how it was authenticated — never the secret.
+
+        ``provider_mode`` is ``stub`` when ``base_url`` points at a loopback
+        host (our test stub, or any local endpoint): the bundle must not read as
+        a real hosted inference. A remote ``https`` endpoint is ``real``.
+        """
+
+        if settings is None:
+            return {
+                "base_url": None,
+                "provider_mode": "unknown",
+                "local_stub": None,
+                "credential_source": "none",
+            }
+        base_url = settings.base_url
+        local_stub = False
+        if base_url:
+            host = urllib.parse.urlsplit(base_url).hostname
+            local_stub = bool(host) and _is_loopback_host(host)
+        return {
+            "base_url": base_url,
+            "provider_mode": "stub" if local_stub else "real",
+            "local_stub": local_stub,
+            "credential_source": self.store.credential_source(settings) or "none",
+        }
+
     def _result(
+        self,
         state: str,
         settings: ProviderSettings | None,
         *,
@@ -426,6 +453,7 @@ class ProviderClient:
             "state": state,
             "provider": settings.provider if settings else None,
             "model": settings.model if settings else None,
+            **self._provenance(settings),
             "text": text,
             "error": error,
             "usage": usage,

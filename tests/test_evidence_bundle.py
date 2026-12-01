@@ -219,3 +219,173 @@ def test_changed_artifact_is_refused_before_copying(
         build_bundle(task_id, out)
     assert excinfo.value.code == CODE_ARTIFACT_CHANGED
     assert not out.exists() or not any(out.iterdir())
+
+
+# ── S5.1: extra files must be caught ────────────────────────────────────────
+
+
+def _verify(bundle: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["bash", str(bundle / "verify.sh")], capture_output=True, text=True
+    )
+
+
+def test_extra_file_in_artifact_is_rejected(tmp_path: Path, monkeypatch, capsys) -> None:
+    task_id, _ = _real_task(tmp_path, monkeypatch)
+    capsys.readouterr()
+    out = tmp_path / "bundle"
+    build_bundle(task_id, out)
+    assert _verify(out).returncode == 0
+
+    (out / "artifact" / "evil.txt").write_text("not part of the task", encoding="utf-8")
+
+    result = _verify(out)
+    assert result.returncode == 1
+    assert "UNEXPECTED_FILE: artifact/evil.txt" in (result.stdout + result.stderr)
+
+
+def test_extra_file_at_bundle_root_is_rejected(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    task_id, _ = _real_task(tmp_path, monkeypatch)
+    capsys.readouterr()
+    out = tmp_path / "bundle"
+    build_bundle(task_id, out)
+
+    (out / "notes.txt").write_text("extra", encoding="utf-8")
+
+    result = _verify(out)
+    assert result.returncode == 1
+    assert "UNEXPECTED_FILE: notes.txt" in (result.stdout + result.stderr)
+
+
+def test_deleted_sha256sums_is_rejected(tmp_path: Path, monkeypatch, capsys) -> None:
+    task_id, _ = _real_task(tmp_path, monkeypatch)
+    capsys.readouterr()
+    out = tmp_path / "bundle"
+    build_bundle(task_id, out)
+
+    (out / "SHA256SUMS").unlink()
+
+    assert _verify(out).returncode == 1
+
+
+def test_edited_task_json_is_rejected(tmp_path: Path, monkeypatch, capsys) -> None:
+    task_id, _ = _real_task(tmp_path, monkeypatch)
+    capsys.readouterr()
+    out = tmp_path / "bundle"
+    build_bundle(task_id, out)
+
+    task = out / "task.json"
+    task.write_text(task.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+
+    assert _verify(out).returncode == 1
+
+
+def test_edited_verify_script_is_rejected(tmp_path: Path, monkeypatch, capsys) -> None:
+    """verify.sh hashes itself via the MANIFEST list (a file cannot hash itself)."""
+
+    task_id, _ = _real_task(tmp_path, monkeypatch)
+    capsys.readouterr()
+    out = tmp_path / "bundle"
+    build_bundle(task_id, out)
+
+    verify = out / "verify.sh"
+    verify.write_text(
+        verify.read_text(encoding="utf-8") + "\n# tampered\n", encoding="utf-8"
+    )
+
+    result = _verify(out)
+    assert result.returncode == 1
+
+
+# ── S5.2: endpoint provenance is recorded, never a credential ───────────────
+
+
+def _task_with_provider(tmp_path: Path, provider: dict) -> tuple[str, Path]:
+    tracker = TaskTracker(tmp_path / "tasks")
+    record = tracker.create(
+        dept="content", module="content-creator", brief="stub turn", task_type="content"
+    )
+    artifact = tmp_path / "draft.md"
+    artifact.write_text("# draft\n", encoding="utf-8")
+    import hashlib
+
+    digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+    tracker.update_status(
+        record["task_id"],
+        "completed",
+        artifact_refs=[str(artifact)],
+        artifacts=[{"path": str(artifact), "sha256": digest, "bytes": artifact.stat().st_size}],
+        provider=provider,
+    )
+    return record["task_id"], artifact
+
+
+def test_stub_bundle_is_labelled_and_has_no_credential(tmp_path: Path) -> None:
+    secret = "sk-super-secret-value-should-never-appear"
+    provider = {
+        "state": "configured",
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "base_url": "http://127.0.0.1:8898/v1",
+        "provider_mode": "stub",
+        "local_stub": True,
+        "credential_source": "file",
+        "usage": {"total_tokens": 60},
+        "estimate": {"formatted": "≈ $0.000482"},
+        "error": None,
+        # A well-behaved runtime never sends this; include it to prove the
+        # bundle drops anything that is not on the allowlist.
+        "credential": secret,
+        "credential_hint": secret[-4:],
+    }
+    task_id, _ = _task_with_provider(tmp_path, provider)
+    out = tmp_path / "bundle"
+
+    build_bundle(task_id, out, tracker=TaskTracker(tmp_path / "tasks"))
+
+    manifest = (out / "MANIFEST.md").read_text(encoding="utf-8")
+    assert "LOCAL STUB provider (no real inference)" in manifest
+    assert "provider_mode: `stub`" in manifest
+    assert "base_url: `http://127.0.0.1:8898/v1`" in manifest
+    assert "credential_source: `file`" in manifest
+    assert "not recorded" in manifest
+
+    usage_text = (out / "usage.json").read_text(encoding="utf-8")
+    usage = json.loads(usage_text)
+    assert usage["provider_mode"] == "stub"
+    assert usage["local_stub"] is True
+    assert usage["base_url"] == "http://127.0.0.1:8898/v1"
+    assert usage["credential_source"] == "file"
+
+    combined = manifest + usage_text
+    assert secret not in combined
+    assert secret[-4:] not in combined
+    assert "credential" not in usage
+
+    assert _verify(out).returncode == 0
+
+
+def test_real_provider_bundle_has_no_stub_warning(tmp_path: Path) -> None:
+    provider = {
+        "state": "configured",
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "base_url": None,
+        "provider_mode": "real",
+        "local_stub": False,
+        "credential_source": "env",
+        "usage": {"total_tokens": 10},
+        "estimate": None,
+        "error": None,
+    }
+    task_id, _ = _task_with_provider(tmp_path, provider)
+    out = tmp_path / "bundle"
+
+    build_bundle(task_id, out, tracker=TaskTracker(tmp_path / "tasks"))
+
+    manifest = (out / "MANIFEST.md").read_text(encoding="utf-8")
+    assert "LOCAL STUB" not in manifest
+    assert "provider_mode: `real`" in manifest
+    assert _verify(out).returncode == 0

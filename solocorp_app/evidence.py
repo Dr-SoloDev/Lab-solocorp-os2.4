@@ -35,15 +35,58 @@ CODE_OUT_NOT_EMPTY = "EVIDENCE_OUT_NOT_EMPTY"
 CODE_BAD_ARGS = "EVIDENCE_BAD_ARGS"
 CODE_ARTIFACT_CHANGED = "EVIDENCE_ARTIFACT_CHANGED"
 
-VERIFY_SCRIPT = """#!/usr/bin/env bash
-# Re-check this evidence bundle. Exit 0 = intact, 1 = tampered/missing.
+VERIFY_SCRIPT = r"""#!/usr/bin/env bash
+# Re-check this evidence bundle.
+# Exit 0 = intact · 1 = missing/changed/unexpected file.
 set -euo pipefail
 cd "$(dirname "$0")"
+
+fail() {
+  echo "VERIFY FAILED: $*" >&2
+  exit 1
+}
+
 if command -v sha256sum >/dev/null 2>&1; then
-  sha256sum -c SHA256SUMS
+  hash_file() { sha256sum "$@"; }
 else
-  shasum -a 256 -c SHA256SUMS
+  hash_file() { shasum -a 256 "$@"; }
 fi
+
+tmpdir="$(mktemp -d)"
+trap 'rm -rf "$tmpdir"' EXIT
+
+# 1) Every file listed in SHA256SUMS must exist and match its hash.
+hash_file -c SHA256SUMS || exit 1
+
+# 2) The hashes recorded in MANIFEST (which also cover verify.sh) must match.
+sed -n '/HASHES:BEGIN/,/HASHES:END/p' MANIFEST.md \
+  | grep -v 'HASHES:' > "$tmpdir/manifest.hashes"
+[ -s "$tmpdir/manifest.hashes" ] || fail "MANIFEST has no HASHES block"
+hash_file -c "$tmpdir/manifest.hashes" || exit 1
+
+# 3) The two lists must agree (MANIFEST also covers verify.sh; SHA256SUMS
+#    also covers MANIFEST). A lone edit of either list is caught here.
+grep -v '  verify.sh$' "$tmpdir/manifest.hashes" | sort > "$tmpdir/manifest.list"
+grep -v '  MANIFEST.md$' SHA256SUMS | sort > "$tmpdir/sums.list"
+diff -u "$tmpdir/sums.list" "$tmpdir/manifest.list" > /dev/null \
+  || fail "MANIFEST hashes and SHA256SUMS disagree"
+
+# 4) No unexpected files anywhere in the bundle.
+{
+  cut -d' ' -f3- SHA256SUMS
+  echo SHA256SUMS
+  echo verify.sh
+} | sort > "$tmpdir/expected"
+find . -type f ! -name '.verify.*' | sed 's|^\./||' | sort > "$tmpdir/actual"
+unexpected="$(comm -13 "$tmpdir/expected" "$tmpdir/actual" | sed '/^$/d')"
+if [ -n "$unexpected" ]; then
+  while IFS= read -r extra; do
+    echo "UNEXPECTED_FILE: $extra" >&2
+  done <<< "$unexpected"
+  fail "unexpected file(s) in the bundle"
+fi
+
+echo "OK: bundle intact ($(wc -l < SHA256SUMS | tr -d ' ') listed files)"
 """
 
 
@@ -85,10 +128,18 @@ def _repo_root() -> Path:
 
 
 def _usage_summary(record: dict[str, Any]) -> dict[str, Any]:
+    """Provider facts for the bundle. Never includes a credential or its hint."""
+
     provider = record.get("provider")
     if not isinstance(provider, dict):
         return {
             "state": "none",
+            "provider": None,
+            "model": None,
+            "base_url": None,
+            "provider_mode": "unknown",
+            "local_stub": None,
+            "credential_source": "unknown",
             "estimate": None,
             "actual": None,
             "note": "task record has no provider usage",
@@ -97,6 +148,10 @@ def _usage_summary(record: dict[str, Any]) -> dict[str, Any]:
         "state": provider.get("state"),
         "provider": provider.get("provider"),
         "model": provider.get("model"),
+        "base_url": provider.get("base_url"),
+        "provider_mode": provider.get("provider_mode") or "unknown",
+        "local_stub": provider.get("local_stub"),
+        "credential_source": provider.get("credential_source") or "unknown",
         "estimate": provider.get("estimate"),
         "actual": provider.get("usage"),
         "error": provider.get("error"),
@@ -201,8 +256,23 @@ def build_bundle(
         json.dumps(usage, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
+    verify_path = out / "verify.sh"
+    verify_path.write_text(VERIFY_SCRIPT, encoding="utf-8")
+    try:
+        os.chmod(verify_path, 0o755)
+    except OSError:  # pragma: no cover - filesystem without POSIX modes
+        pass
+
+    # MANIFEST records a hash list that also covers verify.sh (a file cannot
+    # hash itself); SHA256SUMS then covers MANIFEST. Both lists are cross-checked
+    # by verify.sh, so a lone edit of either one is detected.
+    manifest_names = ["verify.sh", "task.json", "usage.json"] + [
+        c["file"] for c in copied
+    ]
+    hashes = [(name, _sha256(out / name)) for name in manifest_names]
+
     commit = _git_commit(repo_root or _repo_root())
-    manifest = _manifest_markdown(task_id, task_document, copied, usage, commit)
+    manifest = _manifest_markdown(task_id, task_document, copied, usage, commit, hashes)
     (out / "MANIFEST.md").write_text(manifest, encoding="utf-8")
 
     # SHA256SUMS covers the payload + task + usage + manifest (not itself, not verify.sh).
@@ -212,13 +282,6 @@ def build_bundle(
     ]:
         sums.append(f"{_sha256(out / name)}  {name}")
     (out / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="utf-8")
-
-    verify_path = out / "verify.sh"
-    verify_path.write_text(VERIFY_SCRIPT, encoding="utf-8")
-    try:
-        os.chmod(verify_path, 0o755)
-    except OSError:  # pragma: no cover - filesystem without POSIX modes
-        pass
 
     return {
         "task_id": task_id,
@@ -242,33 +305,51 @@ def _manifest_markdown(
     copied: list[dict[str, Any]],
     usage: dict[str, Any],
     commit: str,
+    hashes: list[tuple[str, str]],
 ) -> str:
+    provider_mode = usage.get("provider_mode") or "unknown"
     lines = [
         f"# Evidence bundle — {task_id}",
         "",
-        "Built by `solocorp evidence`. Everything in this directory is a copy of",
-        "what the app recorded; nothing here was generated by hand.",
-        "",
-        "## Facts",
-        "",
-        f"- commit: `{commit}`",
-        f"- task: `{task_id}`",
-        f"- status: `{record.get('status')}`",
-        f"- module: `{record.get('module')}`",
-        f"- created: `{record.get('created_at')}`",
-        f"- completed: `{record.get('completed_at')}`",
-        f"- route: {record.get('route_reason') or '—'}",
-        "",
-        "## Provider",
-        "",
-        f"- state: `{usage.get('state')}`",
-        f"- provider/model: `{usage.get('provider')}` / `{usage.get('model')}`",
-        f"- estimate: `{(usage.get('estimate') or {}).get('formatted') if isinstance(usage.get('estimate'), dict) else usage.get('estimate')}`",
-        f"- actual usage: `{json.dumps(usage.get('actual'), ensure_ascii=False)}`",
-        "",
-        "## Artifacts",
-        "",
     ]
+    if provider_mode == "stub":
+        lines.extend(
+            [
+                "> ⚠️ This bundle used a LOCAL STUB provider (no real inference).",
+                "",
+            ]
+        )
+    lines.extend(
+        [
+            "Built by `solocorp evidence`. Everything in this directory is a copy of",
+            "what the app recorded; nothing here was generated by hand.",
+            "",
+            "## Facts",
+            "",
+            f"- commit: `{commit}`",
+            f"- task: `{task_id}`",
+            f"- status: `{record.get('status')}`",
+            f"- module: `{record.get('module')}`",
+            f"- created: `{record.get('created_at')}`",
+            f"- completed: `{record.get('completed_at')}`",
+            f"- route: {record.get('route_reason') or '—'}",
+            "",
+            "## Provider",
+            "",
+            f"- state: `{usage.get('state')}`",
+            f"- provider/model: `{usage.get('provider')}` / `{usage.get('model')}`",
+            f"- base_url: `{usage.get('base_url') or '(provider default)'}`",
+            f"- provider_mode: `{provider_mode}`"
+            + ("  ← local stub, no real inference" if provider_mode == "stub" else ""),
+            f"- credential_source: `{usage.get('credential_source')}`",
+            "- credential: **not recorded** (no value, no hint)",
+            f"- estimate: `{(usage.get('estimate') or {}).get('formatted') if isinstance(usage.get('estimate'), dict) else usage.get('estimate')}`",
+            f"- actual usage: `{json.dumps(usage.get('actual'), ensure_ascii=False)}`",
+            "",
+            "## Artifacts",
+            "",
+        ]
+    )
     for entry in copied:
         lines.append(
             f"- `{entry['file']}` — {entry['bytes']} bytes · sha256 `{entry['sha256']}`"
@@ -277,15 +358,37 @@ def _manifest_markdown(
     lines.extend(
         [
             "",
+            "## Hashes",
+            "",
+            "This block is the manifest copy of the hash list. It also covers",
+            "`verify.sh` (a file cannot hash itself). `SHA256SUMS` covers everything",
+            "here plus this manifest; `verify.sh` checks both lists and refuses",
+            "files that are not listed.",
+            "",
+            "<!-- HASHES:BEGIN -->",
+        ]
+    )
+    for name, digest in hashes:
+        lines.append(f"{digest}  {name}")
+    lines.extend(
+        [
+            "<!-- HASHES:END -->",
+            "",
             "## Verify",
             "",
             "```bash",
-            "bash verify.sh          # exit 0 = intact, exit 1 = missing/tampered",
+            "bash verify.sh          # exit 0 = intact, exit 1 = missing/changed/extra",
             "```",
             "",
-            "`SHA256SUMS` lists `task.json`, `usage.json`, `MANIFEST.md` and every",
-            "artifact copy. Flip one byte anywhere in those files and `verify.sh`",
-            "fails.",
+            "Checks: (1) every listed file exists with a matching hash; (2) the",
+            "hashes in this manifest match, including `verify.sh`; (3) the two",
+            "hash lists agree; (4) no unlisted file exists anywhere in the bundle",
+            "(`UNEXPECTED_FILE`).",
+            "",
+            "**Limitation:** the bundle is not signed. The chain detects any single",
+            "file being added, removed or changed, but a deliberate rewrite of every",
+            "file (including this manifest) cannot be detected without an external",
+            "signature/commit anchor. The `commit` above is the external anchor.",
             "",
             "## Replay",
             "",
@@ -303,7 +406,6 @@ def _manifest_markdown(
         ]
     )
     return "\n".join(lines)
-
 
 __all__ = [
     "CODE_ARTIFACT_CHANGED",

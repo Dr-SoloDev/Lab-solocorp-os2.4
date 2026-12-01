@@ -151,9 +151,12 @@ solocorp evidence --task task-1a2b3c4d5e6f --out ./evidence-task-1a2b3c4d5e6f
 cd ./evidence-task-1a2b3c4d5e6f && bash verify.sh    # exit 0 = ครบ/ตรง
 ```
 
-ได้ `MANIFEST.md` (commit + provider + วิธี replay), `task.json` (record ดิบ),
-`artifact/<ไฟล์>` (สำเนา), `usage.json` (estimate vs actual), `SHA256SUMS`, `verify.sh`
-— task ที่ไม่มีไฟล์จริงจะถูกปฏิเสธ (`EVIDENCE_NO_ARTIFACT`) ไม่สร้าง bundle หลอก
+ได้ `MANIFEST.md` (commit + provider + base_url/provider_mode + วิธี replay),
+`task.json` (record ดิบ), `artifact/<ไฟล์>` (สำเนา), `usage.json` (estimate vs actual),
+`SHA256SUMS`, `verify.sh`
+— `verify.sh` ตรวจไฟล์ครบ/ตรง **และปฏิเสธไฟล์เกิน** (`UNEXPECTED_FILE`) ·
+task ที่ไม่มีไฟล์จริงจะถูกปฏิเสธ (`EVIDENCE_NO_ARTIFACT`) ไม่สร้าง bundle หลอก ·
+ถ้าใช้ local stub จะมีบรรทัดเตือน `LOCAL STUB provider (no real inference)` ใน MANIFEST
 
 ### งานแรกผ่านหน้าแชต (ทางเลือก)
 
