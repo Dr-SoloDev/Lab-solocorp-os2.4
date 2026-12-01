@@ -24,10 +24,13 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-ROOT = Path(__file__).resolve().parent.parent
-TASKS_ROOT = Path(
-    os.environ.get("SOLOCORP_TASKS_ROOT", ROOT / "central_bus" / "content" / "tasks")
-)
+from . import paths
+
+ROOT = paths.CANDIDATE_ROOT
+TASKS_ROOT = paths.central_bus_dir() / "content" / "tasks"
+if os.environ.get("SOLOCORP_TASKS_ROOT"):
+    # Kept as a literal override for scripts and tests that already set it.
+    TASKS_ROOT = Path(os.environ["SOLOCORP_TASKS_ROOT"])
 
 VALID_STATUSES = {"pending", "running", "completed", "failed", "cancelled"}
 
@@ -39,7 +42,12 @@ class TaskTracker:
     """Create, read, update task records in Central Bus."""
 
     def __init__(self, tasks_root: Path | None = None) -> None:
-        self.root = tasks_root or TASKS_ROOT
+        if tasks_root is not None:
+            self.root = Path(tasks_root)
+        elif os.environ.get("SOLOCORP_TASKS_ROOT"):
+            self.root = Path(os.environ["SOLOCORP_TASKS_ROOT"])
+        else:
+            self.root = paths.central_bus_dir() / "content" / "tasks"
         self.root.mkdir(parents=True, exist_ok=True)
 
     def _validate_task_id(self, task_id: str) -> None:

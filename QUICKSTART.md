@@ -1,0 +1,227 @@
+# QUICKSTART — ติดตั้ง AXIS บนเครื่องของคุณเอง (Rung 1)
+
+> **สถานะของเอกสารนี้:** ทุกคำสั่งถูก **รันจริงบน venv สะอาด** (`/tmp/rung1-venv`)
+> เมื่อ 2026-12-01/02 — หลักฐานอยู่ใน `bus/evidence/2026-12-01/rung1-packaging/`
+> สิ่งที่ยังไม่ผ่านเขียนไว้ใน §6 ตรง ๆ ไม่มีการกลบ
+
+เป้าหมายของ Rung 1: **คนที่ไม่ใช่ Owner ติดตั้งเอง ใส่ key เอง สั่งงาน 1 งาน
+และได้ไฟล์จริง** โดยเราไม่ต้องแตะเครื่องเขา
+
+---
+
+## 0. สิ่งที่ต้องมีก่อน
+
+| ต้องมี | ค่า |
+|:--|:--|
+| Python | **3.10 ขึ้นไป** (ทดสอบบน 3.12) |
+| ตัวติดตั้ง | `pipx` (แนะนำ) หรือ `pip` ใน venv |
+| อย่างอื่น | ไม่ต้องมี Docker · ไม่ต้องมี GPU · ไม่ต้องมี account · ไม่ต้องมี key ของเรา |
+
+```bash
+python3 --version        # ต้อง >= 3.10
+pipx --version || python3 -m pip --version
+```
+
+---
+
+## 1. ติดตั้ง (คำสั่งที่ 1)
+
+เลือกทางใดทางหนึ่ง:
+
+```bash
+# ทาง A — pipx (แนะนำ: ถอนง่าย, ไม่ปนกับ system python)
+git clone <repo-url> Lab-solocorp-os2.4 && cd Lab-solocorp-os2.4
+pipx install .
+```
+
+```bash
+# ทาง B — venv ส่วนตัว (ไม่ต้องมี pipx)
+python3 -m venv ~/.venvs/solocorp
+~/.venvs/solocorp/bin/pip install /path/to/Lab-solocorp-os2.4
+```
+
+สิ่งที่ได้: คำสั่ง `solocorp` ตัวเดียว
+
+---
+
+## 2. รันแอป (คำสั่งที่ 2)
+
+```bash
+solocorp
+# SoloCorp App on http://127.0.0.1:8766  (loopback only)
+```
+
+เปิด `http://127.0.0.1:8766`
+
+- bind **loopback เท่านั้น** (`127.0.0.1`, `localhost`, `::1`) — host อื่นถูกปฏิเสธ ไม่ใช่แค่เตือน
+- พอร์ตไม่ว่าง → exit code 2 พร้อมข้อความ (ไม่เปลี่ยนพอร์ตเองเงียบ ๆ)
+- เปลี่ยนพอร์ต: `solocorp --port 8767` หรือ `SOLOCORP_APP_PORT=8767`
+
+ตรวจเร็ว ๆ:
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8766/          # 200
+curl -s http://127.0.0.1:8766/api/modules | head -c 300                  # JSON
+```
+
+---
+
+## 3. ใส่ key ของตัวเอง (คำสั่งที่ 3)
+
+เปิด `http://127.0.0.1:8766/settings` แล้วกรอก:
+
+| ช่อง | ตัวอย่าง |
+|:--|:--|
+| Provider | `openai` · `anthropic` · `openrouter` · `opencode` (หรือชื่อของคุณเอง) |
+| Model | model id จริงของผู้ให้บริการ |
+| Base URL | ไม่บังคับ (สำหรับ provider ที่มี base URL เอง) |
+| API key | key ของคุณ |
+
+- key ถูกเขียนที่ `<data dir>/config/provider.credentials.json` โหมด **0600**
+  (ไม่ได้อยู่ใน git, ไม่ได้อยู่ใน site-packages)
+- env var ที่ชื่อเดียวกับ `api_key_ref` (ค่าเริ่มต้น `SOLOCORP_PROVIDER_API_KEY`)
+  **ชนะไฟล์** — ใช้เมื่อไม่อยากให้ key ลงดิสก์
+- หน้า Settings แสดงแค่ 4 ตัวท้ายของ key (ไม่เคยแสดง key เต็ม)
+- สถานะจะเปลี่ยนเป็น `configured`
+
+> **ตรงไปตรงมา:** รอบนี้ยังไม่มี turn ใดในแอปที่เอา key ไปเรียกโมเดลจริง
+> (Phase 2) — การ save แค่เก็บ choice + credential ไว้ให้ turn ถัดไป
+> ไม่ได้ส่ง key ออกเน็ตเวิร์กตอน save
+
+---
+
+## 4. งานแรกที่ได้ "ไฟล์จริง" — Content draft
+
+```bash
+solocorp draft \
+  --title "สรุปบริการของเรา 1 หน้า" \
+  --topic "ลูกค้าควรเลือกเราอย่างไร" \
+  --audience "เจ้าของธุรกิจขนาดเล็ก"
+```
+
+ผลลัพธ์ (JSON):
+
+```json
+{
+  "status": "created",
+  "module": "content-creator",
+  "filename": "สรุปบริการของเรา-1-หน้า_20261201T170153360344Z.md",
+  "bytes": 2344,
+  "data_root": "/home/<you>/.local/share/solocorp",
+  "human_review_required": true,
+  "artifact": "/home/<you>/.local/share/solocorp/central_bus/content/<filename>.md",
+  "sha256": "b8f6a66e…"
+}
+```
+
+- ไฟล์จริงอยู่ใต้ data dir ของคุณ พร้อม SHA-256 ให้ตรวจซ้ำได้
+- ไม่เรียกโมเดล · ไม่เผยแพร่ · ไฟล์เป็น scaffold + provenance และติดธง
+  `human_review_required`
+- `--type social_post` หรือ `--type newsletter` ได้ด้วย
+
+**สิ่งที่คำสั่งนี้พิสูจน์:** registry → module host → spawn โมดูลด้วย Python
+ของ environment ที่ติดตั้ง → เรียก tool ของ Content MCP → เขียนไฟล์ใต้ data dir
+(ไม่ใช่ `.venv/bin/python3` ของ repo และไม่ใช่ site-packages)
+
+---
+
+## 5. ดูว่าโมดูลใช้ Python ตัวไหน
+
+```bash
+# ระหว่างที่แอปรันอยู่ หรือระหว่าง solocorp draft ทำงาน
+ps -eo pid,args | grep "axis_mcp.departments.content_mcp" | grep -v grep
+```
+
+จะเห็น interpreter เป็นของ environment ที่ติดตั้ง (เช่น
+`/tmp/rung1-venv/bin/python3` หรือ `~/.local/pipx/venvs/solocorp/bin/python3`)
+ไม่ใช่ `<repo>/.venv/bin/python3`
+
+ใน UI: `Modules → content-creator → Enable` จะเห็นสถานะ `connected`
+
+---
+
+## 6. ข้อจำกัดที่ยังไม่จริง (อ่านก่อนคาดหวัง)
+
+| # | ข้อจำกัด | ความหมาย |
+|:-:|:--|:--|
+| 1 | **loopback only, ไม่มี login** | เปิดให้เครื่องอื่นใน network ไม่ได้ และไม่ควรทำ |
+| 2 | **หน้า CEO Chat ยังไม่สร้างไฟล์** | route Phase 2 เรียก tool `content_department_info` (ไม่ใช่ `create_content_draft`) → task จบเป็น `completed` แต่ artifact เป็นเพียง ref ของ department info ไม่มีไฟล์ผลลัพธ์ ใช้ `solocorp draft` (§4) แทน |
+| 3 | **provider ที่ save ไว้ยังไม่ถูกเรียกใช้** | ยังไม่มี turn ที่ต่อ LLM จริง (Phase 2) |
+| 4 | **โมดูลที่ต้องใช้ข้อมูลองค์กร** | `product` · `legal` · `cfo` · `sales` · `cmo` · `web3` · `departments` อ่านโฟลเดอร์ `profiles/`, `finance/`, `sales/`, `web3/`, `legal_vault/`, `docs/` ของ repo — ติดตั้งแบบ wheel จะไม่พบข้อมูลเหล่านี้และรายงาน missing data (ไม่เดาตัวเลข) |
+| 5 | **ไม่มี render วิดีโอ/เสียง** | ไม่มี Piper/FFmpeg/Concat ใน Rung 1 · `generate_image` / `generate_voiceover` ต้องมี key ของ provider ปลายทางและยังไม่ถูกทดสอบบนเครื่องสะอาด |
+| 6 | **web3 อ่านอย่างเดียว** | ตรวจ address/approval แบบ offline ไม่ sign ไม่ broadcast ไม่มี seed phrase |
+| 7 | **ไม่มี account / ไม่มี telemetry** | ไม่มี phone-home, ไม่มี license server ในรอบนี้ |
+| 8 | **ภาษาไทยในชื่อไฟล์** | ไฟล์จัดเก็บตามชื่อที่ slug แล้ว (ภาษาไทยได้) — บน filesystem ที่ normalize ต่างกัน ชื่ออาจเพี้ยน ให้ยึด `sha256` เป็นตัวอ้างอิง |
+| 9 | **ทดสอบบน Linux เท่านั้น** | การติดตั้ง/รันผ่านการทดสอบบน Linux (Python 3.12) — Windows/macOS ยังไม่ทดสอบ แม้โค้ดจะมี branch สำหรับ Windows |
+
+---
+
+## 7. ข้อมูลอยู่ที่ไหน (data dir)
+
+ติดตั้งแบบ package → **ไม่เขียนอะไรลง site-packages และไม่เขียนลง repo**:
+
+```
+~/.local/share/solocorp/                 # หรือ $XDG_DATA_HOME/solocorp
+├── config/
+│   ├── module-registry.json             # โมดูลที่เปิด/ปิด (command[0] = "self")
+│   ├── provider.json                    # provider/model ที่เลือก (ไม่มีความลับ)
+│   └── provider.credentials.json        # key (0600, ไม่มีใน git)
+├── central_bus/
+│   ├── content/                         # artifact ทุกชิ้น + task record
+│   └── module-registry.state.json       # สถานะ connected/error (derived)
+└── bus/
+    └── queue/                           # คิวงาน (ถ้ามี)
+```
+
+**โหมดพัฒนา (repo checkout) ไม่เปลี่ยน:** ถ้ารันจาก repo โดยไม่ตั้ง env
+ข้อมูลยังอยู่ที่ `bus/`, `central_bus/`, `config/` ของ repo เหมือนเดิม
+(ตรวจจับอัตโนมัติจาก `pyproject.toml` + `axis_mcp/module_registry.py` ที่อยู่ข้างกัน)
+
+| env | ผล |
+|:--|:--|
+| `SOLOCORP_DATA_DIR` | ย้าย data root ทั้งก้อน (เก็บถาวร/ย้ายเครื่อง/ทดสอบ) |
+| `SOLOCORP_BUS_DIR` | เปลี่ยนเฉพาะ queue root (เดิมมีอยู่แล้ว) |
+| `SOLOCORP_BUS_ROOT` | เปลี่ยนเฉพาะ artifact root (เดิมมีอยู่แล้ว) |
+| `SOLOCORP_CONFIG_DIR` | เปลี่ยนเฉพาะ config root |
+| `XDG_DATA_HOME` | เปลี่ยนฐานของ default data dir |
+| `SOLOCORP_APP_PORT` / `SOLOCORP_APP_HOST` | พอร์ต/host ของแอป (host ยังถูกจำกัดที่ loopback) |
+
+---
+
+## 8. ถอนการติดตั้ง
+
+```bash
+pipx uninstall solocorp              # ทาง A
+# หรือ
+~/.venvs/solocorp/bin/pip uninstall solocorp   # ทาง B
+```
+
+ข้อมูลและ key **ไม่ถูกลบ** โดย `uninstall` (ตั้งใจ) — ลบเองเมื่อแน่ใจ:
+
+```bash
+rm -r ~/.local/share/solocorp
+```
+
+---
+
+## 9. แก้ปัญหาที่พบบ่อย
+
+| อาการ | สาเหตุ/ทางแก้ |
+|:--|:--|
+| `cannot bind 127.0.0.1:8766` | พอร์ตถูกใช้ → `solocorp --port 8767` |
+| `refusing to bind 0.0.0.0` | ตั้ง host นอก loopback — ไม่อนุญาตโดยดีไซน์ |
+| `solocorp: command not found` | `pipx ensurepath` แล้วเปิด shell ใหม่ |
+| `solocorp draft failed: module content-creator is disabled` | เปิดใน `Modules` หรือแก้ `module-registry.json` (`"status": "enabled"`) |
+| `No module named axis_mcp` ตอน spawn | รันผ่าน `solocorp` (console script) ไม่ใช่ `python -c` จาก cwd อื่น |
+| อยากเห็น log | `SOLOCORP_APP_LOG_LEVEL=debug solocorp` |
+
+---
+
+## 10. สำหรับนักพัฒนา (ไม่ใช่ผู้ใช้ปลายทาง)
+
+```bash
+source .venv/bin/activate && export PYTHONPATH=.
+python -m solocorp_app --port 8766          # ยังทำงานเหมือนเดิม
+python -m pytest tests/ central_bus/tests/ --tb=short \
+  --cov-report=json:.coverage.json --no-header -q
+```

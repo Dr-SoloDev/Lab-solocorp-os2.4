@@ -127,8 +127,21 @@ def run(host: str, port: int, sock: socket.socket | None = None) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Entry point for ``solocorp`` and ``python -m solocorp_app``.
+
+    ``solocorp draft …`` creates one real Content draft; anything else is the
+    server, so existing invocations (``python -m solocorp_app --port 8766``)
+    keep their exact meaning.
+    """
+
+    args = list(argv) if argv is not None else list(sys.argv[1:])
+    if args[:1] == ["draft"]:
+        from .cli import draft_command
+
+        return draft_command(args[1:])
+
     try:
-        host, port = resolve_binding(argv=argv)
+        host, port = resolve_binding(argv=args)
         sock = bind_socket(host, port)
     except PortUnavailableError as exc:
         print(f"SoloCorp App cannot start: {exc}", file=sys.stderr)

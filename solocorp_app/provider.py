@@ -29,10 +29,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
-ROOT = Path(__file__).resolve().parent.parent
+from axis_mcp import paths
 
-DEFAULT_CONFIG_PATH = ROOT / "config" / "provider.json"
-DEFAULT_CREDENTIALS_PATH = ROOT / "config" / "provider.credentials.json"
+ROOT = paths.CANDIDATE_ROOT
+
+# Provider choice and credential live beside the module registry: ``config/`` in
+# a checkout (git-tracked choice, ignored credential), the data root's
+# ``config/`` when installed — never inside site-packages.
+DEFAULT_CONFIG_PATH = paths.config_dir() / "provider.json"
+DEFAULT_CREDENTIALS_PATH = paths.config_dir() / "provider.credentials.json"
 
 # Name of the credential slot used when the caller does not name one. The value
 # is an environment variable name, not a key: the same slot can be satisfied by
@@ -99,9 +104,13 @@ class ProviderStore:
         *,
         env: Mapping[str, str] | None = None,
     ) -> None:
-        self.config_path = Path(config_path) if config_path else DEFAULT_CONFIG_PATH
+        self.config_path = (
+            Path(config_path) if config_path else paths.config_dir() / "provider.json"
+        )
         self.credentials_path = (
-            Path(credentials_path) if credentials_path else DEFAULT_CREDENTIALS_PATH
+            Path(credentials_path)
+            if credentials_path
+            else paths.config_dir() / "provider.credentials.json"
         )
         self._env = os.environ if env is None else env
 

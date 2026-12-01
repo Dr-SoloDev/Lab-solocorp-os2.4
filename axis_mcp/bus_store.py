@@ -15,8 +15,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parent.parent
-BUS_ROOT = Path(os.environ.get("SOLOCORP_BUS_ROOT", ROOT / "central_bus"))
+from . import paths
+
+ROOT = paths.CANDIDATE_ROOT
+BUS_ROOT = paths.central_bus_dir()
 MAX_PAYLOAD_BYTES = 2 * 1024 * 1024
 _COMPONENT_RE = re.compile(r"^[\w-]{1,64}$", re.UNICODE)
 _EXT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,15}$")

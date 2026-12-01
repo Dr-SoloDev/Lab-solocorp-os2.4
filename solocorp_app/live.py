@@ -31,10 +31,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_QUEUE_DIR = (
-    Path(os.environ.get("SOLOCORP_BUS_DIR", str(REPO_ROOT / "bus"))) / "queue"
-)
+from axis_mcp import paths
+
+REPO_ROOT = paths.CANDIDATE_ROOT
+# Queue lives under the data root: ``bus/queue`` in a checkout (unchanged),
+# ``~/.local/share/solocorp/bus/queue`` for an installed package.
+DEFAULT_QUEUE_DIR = paths.bus_dir() / "queue"
 
 SESSION_LIMIT = 30
 # D2: สั้นกว่า poll 3s เสมอ — กัน request ซ้อนกัน

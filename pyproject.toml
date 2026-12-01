@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "solocorp"
+version = "0.1.0"
+description = "SoloCorp OS local-first app: one CEO surface over department MCP modules"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "SoloCorp Organization (Dr-SoloDev)" }]
+keywords = ["mcp", "agents", "local-first", "solocorp"]
+
+# Runtime dependencies of the app + the modules it spawns. CI keeps installing
+# requirements.txt (it also carries the test stack); these are the subset the
+# installed product needs, kept in the same version ranges so a clean
+# `pip install .` and CI cannot disagree about FastAPI/starlette/mcp.
+dependencies = [
+  "fastapi>=0.139.0",
+  "uvicorn[standard]>=0.31.1",
+  "starlette>=0.46.0",
+  "jinja2>=3.1.4,<4.0",
+  "pydantic>=2.11.0",
+  "mcp>=1.28.1,<2.0.0",
+  "python-dotenv>=1.0.0",
+]
+
+[project.scripts]
+solocorp = "solocorp_app.__main__:main"
+
+[tool.setuptools]
+# Repo-root helper module used by the module registry (single file, not a
+# package). Everything else is discovered below.
+py-modules = ["solocorp_lock"]
+
+[tool.setuptools.packages.find]
+include = ["axis_mcp*", "solocorp_app*", "solocorp_skills*"]
+exclude = ["axis_mcp.central_bus*", "axis_mcp.tools*", "tests*"]
+
+[tool.setuptools.package-data]
+solocorp_app = ["templates/*.html", "static/*"]
+axis_mcp = [
+  "departments/content_skills/media-production/*.md",
+  "assets/docs/brand/*.md",
+]

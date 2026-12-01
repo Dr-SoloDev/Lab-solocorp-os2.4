@@ -71,6 +71,23 @@ This repository is a **pre-release**. **v2.4.0 is the product-pack line** (CFO, 
 
 > **Multi-client archives (2026-11-08 → 2026-11-22):** bundles for Hermes, Codex, Grok, Claude Code, and Copilot were retired from the active path by the L5 Owner direction. They are preserved in tag `archive/multi-client-2026-11-08` — do not treat any `.grok/`, `dist/codex/`, or Copilot path in the working tree as an active target; check that tag if you need the old multi-client material. Legacy helpers `scripts/build-profiles.py` and `scripts/export-codex-agents.py` were archived to `archive/multi-client/` on 2026-11-22 (branch `chore/archive-multi-client`, guard tag `archive/opencode-cutover-20261122`) — canonical config is `opencode.jsonc`.
 
+## Install the local app (Rung 1 — tested on a clean venv 2026-12-02)
+
+```bash
+pipx install .        # or: python3 -m venv ~/.venvs/solocorp && ~/.venvs/solocorp/bin/pip install .
+solocorp              # → http://127.0.0.1:8766 (loopback only)
+```
+
+ใส่ provider key ของคุณเองที่ `http://127.0.0.1:8766/settings` แล้วสั่งงานจริงหนึ่งงาน:
+
+```bash
+solocorp draft --title "…" --topic "…" --audience "…"
+```
+
+ขั้นตอนเต็ม (สิ่งที่ต้องมี · ที่เก็บข้อมูล · ข้อจำกัด · ถอนการติดตั้ง): [`QUICKSTART.md`](QUICKSTART.md).
+ติดตั้งแบบ package → ข้อมูลอยู่ใต้ `~/.local/share/solocorp` (override ด้วย `SOLOCORP_DATA_DIR`);
+repo checkout ยังใช้ `bus/`, `central_bus/`, `config/` เหมือนเดิมเมื่อไม่ได้ตั้ง env.
+
 ## Try it
 
 ```bash
