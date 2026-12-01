@@ -321,6 +321,7 @@ class AppRuntime:
             "completed",
             artifact_refs=artifact_refs,
             artifacts=artifacts,
+            provider=_provider_summary(provider_turn),
         )
         # P2-08: raw stays on disk for debug; API echo gets redacted brief.
         return {
@@ -333,13 +334,26 @@ class AppRuntime:
         }
 
     def _provider_turn(self, brief: str, *, remaining: float) -> dict[str, Any]:
-        """One provider completion, best effort. Never raises."""
+        """One provider completion, best effort. Never raises.
+
+        The pre-run estimate (E7) is computed first from the same configured
+        provider and passed along, so the usage log and the task record can
+        compare estimate vs actual without a second code path.
+        """
+
+        estimate: dict[str, Any] | None = None
+        try:
+            from .cost import estimate_from_store
+
+            estimate = estimate_from_store(self.provider, brief)
+        except Exception:  # noqa: BLE001 - an estimate must never break a turn
+            estimate = None
 
         try:
             from .llm import ProviderClient
 
             return ProviderClient(self.provider).complete(
-                brief, remaining_budget=remaining
+                brief, remaining_budget=remaining, estimate=estimate
             )
         except Exception as exc:  # noqa: BLE001 - a turn must not crash on this
             return {
@@ -353,6 +367,7 @@ class AppRuntime:
                     "hint": "ตรวจ provider ใน /settings แล้วลองใหม่",
                 },
                 "usage": None,
+                "estimate": estimate,
                 "duration_ms": 0.0,
             }
 
@@ -519,6 +534,26 @@ class AppRuntime:
         finally:
             self._connect_pool.shutdown(wait=False, cancel_futures=True)
 
+
+
+
+def _provider_summary(turn: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The provider facts worth keeping on the task record (no prompt/reply)."""
+
+    if not isinstance(turn, dict):
+        return None
+    return {
+        "state": turn.get("state"),
+        "provider": turn.get("provider"),
+        "model": turn.get("model"),
+        "base_url": turn.get("base_url"),
+        "provider_mode": turn.get("provider_mode"),
+        "local_stub": turn.get("local_stub"),
+        "credential_source": turn.get("credential_source"),
+        "usage": turn.get("usage"),
+        "estimate": turn.get("estimate"),
+        "error": turn.get("error"),
+    }
 
 
 def _is_within(path: Path, root: Path) -> bool:

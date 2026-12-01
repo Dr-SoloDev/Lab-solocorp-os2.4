@@ -144,7 +144,8 @@ def _ensure_local_admin_key() -> None:
 def main(argv: Sequence[str] | None = None) -> int:
     """Entry point for ``solocorp`` and ``python -m solocorp_app``.
 
-    ``solocorp draft …`` creates one real Content draft; anything else is the
+    ``solocorp draft …`` creates one real Content draft, ``solocorp evidence …``
+    builds a verifiable bundle for a completed task; anything else is the
     server, so existing invocations (``python -m solocorp_app --port 8766``)
     keep their exact meaning.
     """
@@ -154,6 +155,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         from .cli import draft_command
 
         return draft_command(args[1:])
+    if args[:1] == ["evidence"]:
+        from .cli import evidence_command
+
+        return evidence_command(args[1:])
 
     try:
         host, port = resolve_binding(argv=args)

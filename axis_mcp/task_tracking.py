@@ -147,6 +147,7 @@ class TaskTracker:
         *,
         artifact_refs: list[str] | None = None,
         artifacts: list[dict[str, Any]] | None = None,
+        provider: dict[str, Any] | None = None,
         error: dict[str, Any] | None = None,
     ) -> dict[str, Any] | None:
         """Update task status and optional result/error.
@@ -191,6 +192,8 @@ class TaskTracker:
                 record["artifact_refs"] = [result_ref] if result_ref else []
         if artifacts is not None:
             record["artifacts"] = list(artifacts)
+        if provider is not None:
+            record["provider"] = provider
         if error is not None:
             record["error"] = error
             record["error_detail"] = (
@@ -237,6 +240,8 @@ def _normalize_record(record: dict[str, Any]) -> dict[str, Any]:
         normalized["artifact_refs"] = [result_ref] if result_ref else []
     if not isinstance(normalized.get("artifacts"), list):
         normalized["artifacts"] = []
+    if "provider" not in normalized:
+        normalized["provider"] = None
     if "route_reason" not in normalized:
         normalized["route_reason"] = None
     if "app_version" not in normalized:

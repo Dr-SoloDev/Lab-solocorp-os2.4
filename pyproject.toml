@@ -44,4 +44,5 @@ solocorp_app = ["templates/*.html", "static/*"]
 axis_mcp = [
   "departments/content_skills/media-production/*.md",
   "assets/docs/brand/*.md",
+  "assets/config/*.json",
 ]

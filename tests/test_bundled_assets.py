@@ -65,3 +65,24 @@ def test_required_files_exist_where_package_data_expects_them() -> None:
         / "media-production"
         / "SKILL.md"
     ).is_file()
+
+
+def test_bundled_model_prices_match_the_repo_table() -> None:
+    """The wheel must price models the same way the repo does."""
+
+    relative = Path("config/model-prices.json")
+    repo_file = REPO_ROOT / relative
+    bundled = paths.bundled_asset(str(relative))
+
+    assert repo_file.is_file()
+    assert bundled.is_file(), "the wheel copy of model-prices.json is missing"
+    assert _sha256(bundled) == _sha256(repo_file), (
+        "axis_mcp/assets copy drifted from config/model-prices.json — "
+        "update both in the same commit"
+    )
+
+
+def test_package_data_ships_the_price_table() -> None:
+    document = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))
+    axis_data = document["tool"]["setuptools"]["package-data"]["axis_mcp"]
+    assert "assets/config/*.json" in axis_data

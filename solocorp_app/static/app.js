@@ -90,3 +90,48 @@
 
   window.setInterval(refresh, POLL_INTERVAL_MS);
 })();
+
+// CEO Chat: pre-run cost estimate (Rung 1 E7). Cosmetic and fail-open: the
+// server-rendered line stays if the fetch fails, and nothing is sent to a
+// provider — /api/chat/estimate is a pure calculation.
+(function () {
+  "use strict";
+
+  var line = document.getElementById("estimate-line");
+  var input = document.querySelector('textarea[name="brief"]');
+  if (!line || !input) {
+    return;
+  }
+
+  var endpoint = line.getAttribute("data-endpoint") || "/api/chat/estimate";
+  var timer = null;
+
+  function render(data) {
+    if (!data || !data.formatted) {
+      return;
+    }
+    line.textContent =
+      "ประมาณการ: " + data.formatted +
+      " · เป็นการประมาณ (in ≈ ตัวอักษร/4, out ~800) ยังไม่เรียก provider";
+  }
+
+  function ask() {
+    fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ brief: input.value })
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : null;
+      })
+      .then(render)
+      .catch(function () {
+        /* fail-open: keep the last rendered estimate */
+      });
+  }
+
+  input.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(ask, 350);
+  });
+})();
