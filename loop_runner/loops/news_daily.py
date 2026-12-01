@@ -39,8 +39,10 @@ from solocorp_skills.news import (  # noqa: E402
     save_seen,
 )
 
+from solocorp_secrets import admin_key
+
 BUS_URL = os.environ.get("SOLOCORP_BUS_URL", "http://127.0.0.1:8099")
-API_KEY = os.environ.get("SOLOCORP_API_KEY", "sk-solocorp-admin-local-dev-001")
+API_KEY = os.environ.get("SOLOCORP_API_KEY") or admin_key()
 
 MAX_SOURCES_PER_RUN = 15
 MAX_ITEMS_PER_SOURCE = 15

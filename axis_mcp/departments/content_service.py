@@ -44,11 +44,14 @@ from axis_mcp.bus_store import (
     submit_to_bus,
 )
 from axis_mcp import bus_store
+from axis_mcp import paths
 from solocorp_skills.redact import gate_report_md, publish_gate, redact
 
 ROOT = Path(__file__).resolve().parents[2]
-PROFILE_PATH = ROOT / "profiles" / "15-content-creator" / "SOUL.md"
-BRAND_GUIDELINES_PATH = ROOT / "docs" / "brand" / "BRAND-GUIDELINES-v1.md"
+# Read-only repo material. A checkout reads the live file; an installed package
+# reads the copy shipped in the wheel (axis_mcp/assets) — see axis_mcp.paths.
+PROFILE_PATH = paths.asset_path("profiles/15-content-creator/SOUL.md")
+BRAND_GUIDELINES_PATH = paths.asset_path("docs/brand/BRAND-GUIDELINES-v1.md")
 DEPARTMENT = "content"
 CONTENT_TYPES = {"article", "social_post", "newsletter"}
 CLIENT_GENERATED_ARTIFACT_TYPES = {

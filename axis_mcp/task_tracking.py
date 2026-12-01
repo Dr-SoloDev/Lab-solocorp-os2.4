@@ -24,10 +24,13 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-ROOT = Path(__file__).resolve().parent.parent
-TASKS_ROOT = Path(
-    os.environ.get("SOLOCORP_TASKS_ROOT", ROOT / "central_bus" / "content" / "tasks")
-)
+from . import paths
+
+ROOT = paths.CANDIDATE_ROOT
+TASKS_ROOT = paths.central_bus_dir() / "content" / "tasks"
+if os.environ.get("SOLOCORP_TASKS_ROOT"):
+    # Kept as a literal override for scripts and tests that already set it.
+    TASKS_ROOT = Path(os.environ["SOLOCORP_TASKS_ROOT"])
 
 VALID_STATUSES = {"pending", "running", "completed", "failed", "cancelled"}
 
@@ -39,7 +42,12 @@ class TaskTracker:
     """Create, read, update task records in Central Bus."""
 
     def __init__(self, tasks_root: Path | None = None) -> None:
-        self.root = tasks_root or TASKS_ROOT
+        if tasks_root is not None:
+            self.root = Path(tasks_root)
+        elif os.environ.get("SOLOCORP_TASKS_ROOT"):
+            self.root = Path(os.environ["SOLOCORP_TASKS_ROOT"])
+        else:
+            self.root = paths.central_bus_dir() / "content" / "tasks"
         self.root.mkdir(parents=True, exist_ok=True)
 
     def _validate_task_id(self, task_id: str) -> None:
@@ -83,6 +91,7 @@ class TaskTracker:
             "started_at": None,
             "completed_at": None,
             "result_ref": artifacts[0] if artifacts else None,
+            "artifacts": [],
             "error": None,
             "error_detail": None,
             "app_version": app_version,
@@ -137,9 +146,15 @@ class TaskTracker:
         error_detail: str | dict[str, Any] | None = None,
         *,
         artifact_refs: list[str] | None = None,
+        artifacts: list[dict[str, Any]] | None = None,
         error: dict[str, Any] | None = None,
     ) -> dict[str, Any] | None:
-        """Update task status and optional result/error."""
+        """Update task status and optional result/error.
+
+        ``artifacts`` is the verified detail list (``path`` + ``sha256`` +
+        ``bytes``) the app writes when it has proven the files exist. It is
+        additive: older readers keep using ``artifact_refs``.
+        """
 
         if status not in VALID_STATUSES:
             raise ValueError(
@@ -174,6 +189,8 @@ class TaskTracker:
             record["result_ref"] = result_ref
             if artifact_refs is None:
                 record["artifact_refs"] = [result_ref] if result_ref else []
+        if artifacts is not None:
+            record["artifacts"] = list(artifacts)
         if error is not None:
             record["error"] = error
             record["error_detail"] = (
@@ -218,6 +235,8 @@ def _normalize_record(record: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(artifacts, list):
         result_ref = normalized.get("result_ref")
         normalized["artifact_refs"] = [result_ref] if result_ref else []
+    if not isinstance(normalized.get("artifacts"), list):
+        normalized["artifacts"] = []
     if "route_reason" not in normalized:
         normalized["route_reason"] = None
     if "app_version" not in normalized:

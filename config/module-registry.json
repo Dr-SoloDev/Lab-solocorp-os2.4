@@ -7,7 +7,7 @@
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
       "axis_mcp.server"
     ],
@@ -30,7 +30,7 @@
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
       "axis_mcp.bus_mcp"
     ],
@@ -50,7 +50,7 @@
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
       "axis_mcp.departments.content_mcp"
     ],
@@ -71,7 +71,7 @@
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
       "axis_mcp.departments.department_mcp"
     ],
@@ -91,7 +91,7 @@
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
       "axis_mcp.cto.server"
     ],
@@ -111,7 +111,7 @@
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
       "axis_mcp.departments.product_mcp"
     ],
@@ -131,7 +131,7 @@
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
       "axis_mcp.departments.legal_mcp"
     ],
@@ -151,7 +151,7 @@
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
       "axis_mcp.coo"
     ],
@@ -171,7 +171,7 @@
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
       "axis_mcp.departments.cfo_mcp"
     ],
@@ -191,7 +191,7 @@
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
       "axis_mcp.departments.sales_mcp"
     ],
@@ -211,7 +211,7 @@
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
       "axis_mcp.departments.cmo_mcp"
     ],
@@ -231,7 +231,7 @@
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
       "axis_mcp.departments.web3_mcp"
     ],

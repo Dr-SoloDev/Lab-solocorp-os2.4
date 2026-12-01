@@ -7,12 +7,12 @@
 
 | | |
 |:--|:--|
-| `origin/main` | **`29c195e`** (CMO D4 PASSED + wiring merged) |
-| Operational (8) | CTO · COO · CFO · Sales · Content · Product · Legal · **CMO** |
-| Planned (2) | Support · Web3 |
-| Registry / servers | 11 modules · 10 opencode servers (9 enabled) |
+| `origin/main` | **`c6ec8ac`** (Web3 D4 PASSED + wiring merged) |
+| Operational (9) | CTO · COO · CFO · Sales · Content · Product · Legal · CMO · **Web3** |
+| Planned (1) | Support |
+| Registry / servers | 12 modules · 11 opencode servers (10 enabled) |
 | กติกาเหล็ก | **1 MCP = 1 แผนก** (ADR-041) · branch protection require Tests+Config Lint · Sellbird = AGPL (ideas only) · test knob (`*_NOW`) ห้ามใช้ prod · Sales/pre-send = advisory ไม่ส่ง |
-| ถัดไป | **Support หรือ Web3** (เลือก 1) — เริ่ม D1 → D4 → wiring · หรือ SOL experiment เมื่อ trigger ครบ |
+| ถัดไป | **Support** (planned ตัวสุดท้าย) หรือ SOL experiment เมื่อ trigger ครบ · MKX-T รอ Owner เลือกโหมด A/B/C |
 | SOL trigger | ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน |
 
 **คำสั่งเริ่มงาน:**
@@ -39,8 +39,8 @@ python scripts/verify-<dept>.py              # ตามแผนกที่ท
 
 **สถานะ: ไม่มีงานค้างจากดีไซน์เดิม** — ทุกข้อที่ค้างไว้ปิดแล้ว
 
-- `origin/main` = **`29c195e`** (CMO D4 PASSED + wiring merged)
-- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `29c195e` สะอาด · `brain/auto` @ `29c195e`
+- `origin/main` = **`c6ec8ac`** (Web3 D4 PASSED + wiring merged)
+- worktree หลัก = `chore/main-baseline` (merged `origin/main`) · `curious-nebula` = `main` @ `c6ec8ac` สะอาด · `brain/auto` @ `c6ec8ac`
 - merge วันนี้: #57 `84d510b` · #58 `c42675c` · #59 `c43ff02` · #60 `b954009` · #61 `82b0dcd` · #62 `10dfbd4` · #63 `69c1fef` · #64 `79402b2` · #65 `b6c896e` · #66 `c2ce7c1`
 
 ### ปิดแล้ว (2026-11-30)
@@ -197,7 +197,13 @@ require `Tests + Coverage Gate` + `Config Lint (skills / agents / permissions)`
 · operational **8** · planned **2** · 11 modules · 10 servers · live `cmo` tool: ok/8 specialists/restart_required false
 · full suite **1700 passed** · F1 (วันที่ UTC) แก้ด้วย post-sign note
 
-**ถัดไป:** เลือก **Support** หรือ **Web3** เริ่ม D1 → D4 → wiring (หรือ SOL experiment เมื่อ trigger ครบ)
+**Web3 D4 + wiring ปิดแล้ว (PR #99, `c6ec8ac`):** D3 55/55 · mutation 15/15 · checker 6 รอบ
+· เจอ secret-persistence จริง (review log เขียน key) + formatting/whitespace/separator bypass → แก้จน PASS
+· D4 runbook + Reality Checker blind: 9/10 exit 0 + 1 refusal ตามดีไซน์ · operational **9** · planned **1**
+· D4 findings ค้าง (ไม่บล็อก): F1 D2 harness เขียนทับ tracked evidence · F2 verifier ไม่เทียบ tool/detail · F5 report ต้อง force-add
+· full suite **1741 passed**
+
+**ถัดไป:** **Support** (planned ตัวสุดท้าย) หรือ SOL experiment เมื่อ trigger ครบ · MKX-T (`/data/projects/mkx-t`) รอ Owner เลือก A/B/C
 
 **SOL experiment trigger:** ✅ CFO D4 · ⏳ 7 วันไม่มี P0 · ⏳ ledger ตรง 1 เดือน
 

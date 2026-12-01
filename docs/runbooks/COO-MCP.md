@@ -27,7 +27,7 @@ COO MCP เป็น **Control Layer (L3)** — เจ้าของกฎ hand
   ```
 - **busd**: harness (D2/D3) เปิด busd ชั่วคราวเอง (DB + bus root ใน `/tmp/opencode`) — **ไม่ต้องมี service รันอยู่**
 - ถ้าใช้ MCP ผ่าน client ปกติ ต้องมี busd ที่ `127.0.0.1:8099` (หรือตั้ง `SOLOCORP_BUS_URL`)
-- API key: dev default `sk-solocorp-admin-local-dev-001` (busd ใช้ค่าเดียวกัน); production ตั้ง `SOLOCORP_API_KEY`
+- API key: ไม่มีค่า default ในโค้ดแล้ว — busd/COO ใช้ `SOLOCORP_API_KEY` หรือ `SOLOCORP_ADMIN_KEY` ถ้าไม่ตั้ง จะ generate ที่ `<data root>/secret/admin.key` (0600) ให้เอง
 
 ## 3. Install / verify (4 commands)
 

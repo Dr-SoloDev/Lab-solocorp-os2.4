@@ -9,12 +9,19 @@ REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_DIR"
 
 export PYTHONPATH="${REPO_DIR}${PYTHONPATH:+:$PYTHONPATH}"
-export SOLOCORP_API_KEY="${SOLOCORP_API_KEY:-sk-solocorp-admin-local-dev-001}"
 
 PY="${REPO_DIR}/.venv/bin/python"
 if [[ ! -x "$PY" ]]; then
   echo "❌ Missing .venv — create with: python3 -m venv .venv && .venv/bin/pip install -r requirements-api.txt"
   exit 1
+fi
+
+# Admin key: env first, else the per-install key generated on first run
+# (solocorp_secrets -> <data root>/secret/admin.key, 0600). No compiled default.
+if [[ -z "${SOLOCORP_API_KEY:-}" ]]; then
+  SOLOCORP_API_KEY="$("$PY" -c 'from solocorp_secrets import admin_key; print(admin_key())')"
+  export SOLOCORP_API_KEY
+  echo "🔑 admin key: generated/loaded under the data root (secret/admin.key)"
 fi
 
 is_up() {

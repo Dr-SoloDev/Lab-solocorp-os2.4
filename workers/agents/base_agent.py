@@ -12,6 +12,9 @@ from typing import Any, Optional
 log = logging.getLogger(__name__)
 
 
+from solocorp_secrets import admin_key
+
+
 class BaseAgent:
     """Base class สำหรับ Agent Workers ทั้งหมด
 
@@ -33,8 +36,10 @@ class BaseAgent:
         self.name = name
         self.profile_path = Path(profile_path)
         self.bus_url = bus_url.rstrip("/")
-        self.api_key = api_key or os.environ.get(
-            "SOLOCORP_API_KEY", "sk-solocorp-admin-local-dev-001"
+        self.api_key = (
+            api_key
+            or os.environ.get("SOLOCORP_API_KEY")
+            or admin_key()
         )
         self.soul: dict[str, Any] = {}
         self._load_profile()

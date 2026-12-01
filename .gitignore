@@ -53,6 +53,10 @@ config/.module-registry.json.lock
 # Anything written by an atomic save uses ".<name>.<random>.tmp" beside it.
 config/provider.credentials.json
 **/provider.credentials.json
+
+# Per-install admin key (generated on first run; never source).
+# Checkout dev mode uses <repo>/secret/, installed mode uses the data root.
+/secret/
 config/.provider.json.*.tmp
 config/.provider.credentials.json.*.tmp
 

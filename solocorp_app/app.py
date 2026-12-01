@@ -505,7 +505,12 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             if isinstance(task, dict) and "brief" in task:
                 task = dict(task)
                 task["brief"] = redact_brief_for_api(task.get("brief"))
-            return JSONResponse(task, status_code=200)
+            payload = dict(task) if isinstance(task, dict) else {}
+            # Additive: the verified artifact detail and the provider turn are
+            # part of the answer, not an implementation detail.
+            payload["artifacts"] = turn.get("artifacts") or []
+            payload["provider"] = turn.get("provider")
+            return JSONResponse(payload, status_code=200)
         return _render(
             request,
             "chat.html",

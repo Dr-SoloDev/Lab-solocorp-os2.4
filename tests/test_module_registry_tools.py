@@ -9,7 +9,7 @@ import pytest
 
 from axis_mcp.module_registry import ModuleRegistry
 
-ADMIN_KEY = "sk-solocorp-admin-local-dev-001"
+ADMIN_KEY = "sk-solocorp-admin-test-suite-0001"
 
 
 @pytest.fixture()

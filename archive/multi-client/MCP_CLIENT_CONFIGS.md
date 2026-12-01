@@ -83,7 +83,7 @@ enabled = true
 
 [mcp_servers.solocorp.env]
 PYTHONPATH = "/path/to/Lab-solocorp-os2.4"
-SOLOCORP_API_KEY = "${SOLOCORP_API_KEY:-sk-solocorp-admin-local-dev-001}"
+SOLOCORP_API_KEY = "${SOLOCORP_API_KEY:?set from secret/admin.key (retired dev key removed 2026-12-02)}"
 ```
 
 Verify:

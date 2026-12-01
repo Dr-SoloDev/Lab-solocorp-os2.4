@@ -34,11 +34,17 @@
         <td class="mono">{{ task.created_at | short_ts }}</td>
         <td class="mono">{{ task.completed_at | short_ts }}</td>
         <td class="mono">
-          {% if task.artifact_refs %}
-            {% for ref in task.artifact_refs %}<div>{{ ref }}</div>{% endfor %}
-          {% elif task.result_ref %}
-            {{ task.result_ref }}
-          {% else %}—{% endif %}
+          {% if task.artifacts %}
+            {% for artifact in task.artifacts %}
+            <div>{{ artifact.path }}</div>
+            <div class="muted">sha256 {{ artifact.sha256[:16] }}…</div>
+            {% endfor %}
+          {% elif task.artifact_refs %}
+            <div class="muted">legacy (no artifact on disk)</div>
+            {% for ref in task.artifact_refs %}<div class="muted">{{ ref }}</div>{% endfor %}
+          {% else %}
+            <span class="muted">no artifact</span>
+          {% endif %}
         </td>
       </tr>
       {% if task.error_detail %}

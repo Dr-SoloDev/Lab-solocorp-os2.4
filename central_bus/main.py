@@ -93,9 +93,17 @@ app.add_middleware(
 )
 
 # ── API Key Authentication Middleware ──────────────────────────────────
-_ADMIN_KEY = os.environ.get(
-    "SOLOCORP_API_KEY", "sk-solocorp-admin-local-dev-001"
-)
+def _admin_key() -> str:
+    """Operator key first, else the per-install generated key.
+
+    No credential is compiled into the bus: ``SOLOCORP_API_KEY`` /
+    ``SOLOCORP_ADMIN_KEY`` or ``<data root>/secret/admin.key`` (created mode
+    0600 on first use) — see :mod:`solocorp_secrets`.
+    """
+
+    from solocorp_secrets import admin_key
+
+    return admin_key()
 
 
 @app.middleware("http")
@@ -115,7 +123,7 @@ async def api_key_auth(request: Request, call_next):
             api_key = auth[len("Bearer "):].strip()
             log.warning("compat Bearer auth used on %s — migrate to X-API-Key",
                         request.url.path)
-    if api_key == _ADMIN_KEY:
+    if api_key and api_key == _admin_key():
         # Admin is a deliberate superuser; handoff endpoints record it as such.
         request.state.agent_id = "admin"
         request.state.key_scope = "admin"

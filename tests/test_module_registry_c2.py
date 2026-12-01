@@ -637,6 +637,11 @@ def _sandbox(tmp_path: Path) -> tuple[Path, dict[str, str]]:
         # sandbox first so axis_mcp comes from the copy, repo root second so
         # shared modules (solocorp_skills, solocorp_lock) remain importable.
         "PYTHONPATH": os.pathsep.join([str(sandbox), str(ROOT)]),
+        # The copy is not a source checkout (no pyproject.toml beside it), so
+        # the package resolves its data root from the environment. Pin it to
+        # the test's tmp dir: without this an isolated run would write into the
+        # real XDG data home (~/.local/share/solocorp).
+        "SOLOCORP_DATA_DIR": str(tmp_path / "data"),
         "SOLOCORP_BUS_ROOT": str(tmp_path / "bus"),
         "SOLOCORP_TASKS_ROOT": str(tmp_path / "tasks"),
         "SOLOCORP_QA_RESULTS_ROOT": str(tmp_path / "qa_results"),
@@ -689,7 +694,7 @@ def test_department_tool_seeds_only_its_own_module(tmp_path: Path) -> None:
     payload = json.loads(result.stdout.strip().splitlines()[-1])
     assert payload == {"valid": True, "modules": ["content-creator"]}
 
-    saved = _read(sandbox / "config" / "module-registry.json")
+    saved = _read(tmp_path / "data" / "config" / "module-registry.json")
     assert set(saved) == {"content-creator", "_meta"}
     assert saved["_meta"]["schema_version"] == SCHEMA_VERSION
 

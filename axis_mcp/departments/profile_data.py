@@ -16,13 +16,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..runtime_freshness import freshness
+from .. import paths
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 PROFILES_DIR = ROOT / "profiles"
 INDEX_PATH = PROFILES_DIR / "INDEX.md"
-REGISTRY_PATH = ROOT / "config" / "module-registry.json"
-BUS_ROOT = ROOT / "central_bus"
+# Runtime files follow the data root, so an installed package reads the same
+# registry/state the app wrote instead of a stale copy inside site-packages.
+REGISTRY_PATH = paths.config_dir() / "module-registry.json"
+BUS_ROOT = paths.central_bus_dir()
 
 # ``| `06-product` | **Product** | [โปรดัค](06-product/SOUL.md) | Feature Roadmap | Active |``
 _HEAD_ROW = re.compile(
@@ -137,7 +140,16 @@ def head_soul(directory: Path) -> Path | None:
 
 
 def list_departments() -> list[dict[str, Any]]:
-    """Every directory under ``profiles/`` that has a head SOUL, enriched."""
+    """Every directory under ``profiles/`` that has a head SOUL, enriched.
+
+    An installed package ships no ``profiles/`` tree (org identity files are
+    repo material, not wheel payload). Returning an empty roster is the honest
+    answer there: the caller gets "no departments" instead of a crash, and the
+    module keeps its other tools usable.
+    """
+
+    if not PROFILES_DIR.is_dir():
+        return []
 
     by_id = {row["id"]: row for row in index_rows()}
     departments: list[dict[str, Any]] = []

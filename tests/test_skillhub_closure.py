@@ -27,7 +27,7 @@ import httpx
 # ── Config ──────────────────────────────────────────────────────────────────
 
 BASE_URL = "http://127.0.0.1:8099"
-API_KEY = "sk-solocorp-admin-local-dev-001"
+API_KEY = "sk-solocorp-admin-test-suite-0001"
 HEADERS = {"X-API-Key": API_KEY, "Content-Type": "application/json"}
 
 SKILL_PATHS = [

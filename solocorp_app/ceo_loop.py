@@ -7,6 +7,7 @@ no Concat/ffmpeg, no FastAPI, no busd. Only stdlib. All I/O lives in
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
@@ -29,7 +30,43 @@ TOOL_TIMEOUTS: dict[str, float] = {
     "tools/list": 5.0,
 }
 
-_GENERIC_CAPABILITIES = frozenset({"tools", "resources"})
+#: The one Content tool that produces a file artifact. Routing uses this name
+#: explicitly: the old capability scan fell back to ``content_department_info``
+#: (a status tool), which "completed" a task without producing anything.
+DRAFT_TOOL = "create_content_draft"
+
+DEFAULT_AUDIENCE = "general business audience"
+MAX_TITLE_CHARS = 80
+
+# Keyword → content_type. Order matters: social markers first (a social post
+# mentioning "article" is still a social post).
+_CONTENT_TYPE_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (
+        "social_post",
+        (
+            "social post",
+            "linkedin",
+            "facebook",
+            "instagram",
+            "tiktok",
+            "tweet",
+            "thread",
+            "caption",
+            "โพสต์",
+            "แคปชัน",
+            "ทวีต",
+        ),
+    ),
+    (
+        "newsletter",
+        ("newsletter", "email campaign", "อีเมล", "จดหมายข่าว"),
+    ),
+)
+
+_AUDIENCE_PATTERNS = (
+    re.compile(r"(?:สำหรับ|ให้กับ|ถึง)\s*([^\n.,;]{1,80})"),
+    re.compile(r"\bfor\s+([^\n.,;]{1,80})", re.IGNORECASE),
+)
 
 
 def validate_brief(brief: Any) -> str:
@@ -118,15 +155,74 @@ def timeout_for_tool(tool_name: str, budget_remaining: float | None = None) -> f
     return min(ceiling, remaining)
 
 
+def derive_draft_args(brief: str) -> dict[str, Any]:
+    """Derive ``create_content_draft`` arguments from a free-text brief.
+
+    Deterministic and pure (no model call): the brief is the topic, its first
+    line is the title, the audience comes from an explicit ``สำหรับ/for``
+    phrase when present, and the content type from keywords. Nothing here
+    guesses silently about what the user asked for — every derivation is
+    reported in ``route_reason``.
+    """
+
+    text = brief.strip() if isinstance(brief, str) else ""
+    first_line = text.splitlines()[0].strip() if text else ""
+    title = (first_line or "Content draft")[:MAX_TITLE_CHARS]
+
+    low = text.lower()
+    content_type = "article"
+    for kind, markers in _CONTENT_TYPE_RULES:
+        if any(marker in low for marker in markers):
+            content_type = kind
+            break
+
+    audience = DEFAULT_AUDIENCE
+    for pattern in _AUDIENCE_PATTERNS:
+        match = pattern.search(text)
+        if match:
+            candidate = match.group(1).strip()
+            if candidate:
+                audience = candidate[:80]
+                break
+
+    return {
+        "title": title,
+        "topic": text,
+        "target_audience": audience,
+        "content_type": content_type,
+        "campaign_id": "",
+    }
+
+
+def no_artifact_error(module_id: str, tool_name: str) -> dict[str, str]:
+    """The fail-closed error for "tool returned no file we can verify"."""
+
+    return {
+        "code": "NO_ARTIFACT",
+        "message": (
+            f"{module_id}/{tool_name} returned no artifact file; "
+            "the task is not complete"
+        )[:200],
+        "hint": (
+            "ตรวจว่า content-creator เปิดอยู่และ tool คืน path ของไฟล์จริง; "
+            "ถ้าเป็น status tool ให้ route ไป create_content_draft"
+        ),
+    }
+
+
 def route_brief(
     brief: str, modules_view: list[dict[str, Any]]
 ) -> tuple[str, str, dict[str, Any], str]:
-    """Deterministic Phase 2 route: single candidate ``content-creator``.
+    """Deterministic content route: ``content-creator`` → ``create_content_draft``.
 
-    Pure (no I/O): reads only ``modules_view`` (``runtime.modules()``).
-    Never reroutes silently (R4): when content-creator is not usable the
-    caller still gets ``content-creator`` back with a ``no enabled...``
-    reason so the turn ends as ``failed`` with a hint, not a silent hop.
+    Pure (no I/O): reads only ``modules_view`` (``runtime.modules()``). The tool
+    is fixed, not chosen from declared capabilities: a capability list says
+    *what a module offers*, not *which tool produces the artifact*, and using it
+    as a router is what made the chat complete tasks without a file.
+
+    Never reroutes silently (R4): when content-creator is not usable the caller
+    still gets ``content-creator`` back with a ``no enabled...`` reason so the
+    turn ends as ``failed`` with a hint, not a silent hop.
     """
 
     trimmed = brief.strip() if isinstance(brief, str) else ""
@@ -136,21 +232,7 @@ def route_brief(
             entry = module
             break
 
-    tool_name = "content_department_info"
-    if entry is not None:
-        capabilities = entry.get("capabilities")
-        if isinstance(capabilities, list):
-            candidates = [
-                cap
-                for cap in capabilities
-                if isinstance(cap, str)
-                and cap.strip()
-                and cap not in _GENERIC_CAPABILITIES
-            ]
-            if candidates:
-                tool_name = candidates[0]
-
-    args: dict[str, Any] = {"brief": trimmed}
+    args = derive_draft_args(trimmed)
 
     if entry is None:
         reason = "no enabled department available; content-creator is missing"
@@ -162,7 +244,8 @@ def route_brief(
             reason = "no enabled department available; content-creator is error"
         elif observation in ("connected", "connecting", None):
             reason = (
-                "Phase2 single-candidate route: brief asks for content work; "
+                "Phase2 content route: brief → create_content_draft "
+                f"(content_type={args['content_type']}, scaffold + human review); "
                 "content-creator is the only enabled department"
             )
         else:
@@ -171,7 +254,90 @@ def route_brief(
 
     if len(reason) > 500:
         reason = reason[:500]
-    return ("content-creator", tool_name, args, reason)
+    return ("content-creator", DRAFT_TOOL, args, reason)
+
+
+def tool_payload(result: Any) -> dict[str, Any]:
+    """Unwrap a tool result into the JSON document the tool returned.
+
+    FastMCP wraps a string-returning tool as ``{"result": "<json text>"}``.
+    A dict may also arrive directly (older servers, tests), and an error may be
+    reported *inside* the payload as ``{"status": "error", ...}`` rather than
+    as an MCP ``isError`` — the caller must treat that as a failure.
+    """
+
+    if not isinstance(result, dict):
+        return {}
+    inner = result.get("result")
+    if isinstance(inner, str):
+        try:
+            decoded = json.loads(inner)
+        except json.JSONDecodeError:
+            return result
+        return decoded if isinstance(decoded, dict) else result
+    return result
+
+
+def payload_error(result: Any) -> str | None:
+    """Return a human-readable error when the tool reported one, else None."""
+
+    payload = tool_payload(result)
+    if not payload:
+        return None
+    status = payload.get("status")
+    if isinstance(status, str) and status.lower() == "error":
+        message = payload.get("message") or payload.get("error") or "tool error"
+        return str(message)[:300]
+    if payload.get("isError") is True:
+        return str(payload.get("message") or "tool error")[:300]
+    return None
+
+
+def artifact_candidates(result: Any) -> list[str]:
+    """Path-like strings a tool returned, in priority order (no verification).
+
+    Verification (exists on disk, sha256) is I/O and belongs to the runtime —
+    this helper only reads the payload so the rule "completed needs a verified
+    artifact" can be unit-tested with plain dicts.
+    """
+
+    payload = tool_payload(result)
+    if not payload:
+        return []
+
+    candidates: list[str] = []
+
+    def _add(value: Any) -> None:
+        if isinstance(value, str) and value.strip():
+            candidates.append(value.strip())
+
+    for key in ("path", "artifact", "filename", "manifest", "result_ref"):
+        _add(payload.get(key))
+
+    for key in ("artifacts", "assets", "outputs"):
+        value = payload.get(key)
+        if isinstance(value, list):
+            for item in value:
+                if isinstance(item, str):
+                    _add(item)
+                elif isinstance(item, dict):
+                    for nested_key in ("path", "artifact", "filename"):
+                        _add(item.get(nested_key))
+
+    # De-duplicate, keep order.
+    seen: set[str] = set()
+    unique: list[str] = []
+    for candidate in candidates:
+        if candidate not in seen:
+            seen.add(candidate)
+            unique.append(candidate)
+    return unique
+
+
+def artifact_refs_from_result(result: Any) -> list[str]:
+    """Deprecated shim: path candidates only, still unverified."""
+
+    return artifact_candidates(result)
 
 
 def artifact_refs_from_result(result: Any) -> list[str]:
@@ -301,12 +467,19 @@ __all__ = [
     "BRIEF_PREVIEW_CHARS",
     "BRIEF_SECRET_HINT",
     "CEO_TURN_BUDGET_S",
+    "DEFAULT_AUDIENCE",
+    "DRAFT_TOOL",
     "TOOL_TIMEOUTS",
+    "artifact_candidates",
     "artifact_refs_from_result",
     "contains_possible_secret",
+    "derive_draft_args",
     "map_error",
+    "no_artifact_error",
+    "payload_error",
     "redact_brief_for_api",
     "route_brief",
     "timeout_for_tool",
+    "tool_payload",
     "validate_brief",
 ]
