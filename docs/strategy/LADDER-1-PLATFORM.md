@@ -81,6 +81,43 @@
 
 > ข้อสรุป: **บันไดขั้นแรกห่างแค่ 4 ข้อนี้** ไม่ใช่ทั้งระบบ
 
+### 3.1 ระยะห่างที่วัดได้จริง (ตรวจโค้ด 2026-12-01)
+
+| # | สิ่งที่เจอ | หลักฐาน | ระดับ |
+|:-:|:--|:--|:--:|
+| **P1** | **ไม่มี packaging เลย** — ไม่มี `pyproject.toml` / `setup.py` จึง `pip install` ไม่ได้ | `ls pyproject.toml setup.py` → ไม่มี | 🔴 |
+| **P2** | **registry hardcode `.venv/bin/python3`** — โมดูลทั้ง 12 ตัวผูกกับ venv ของ repo | `config/module-registry.json` → `[".venv/bin/python3", "-m", "axis_mcp.…"]` | 🔴 |
+| **P3** | **runtime path บางส่วนเป็น repo-relative** — `bus/` แก้ได้ด้วย `SOLOCORP_BUS_DIR` แต่ content artifacts ยังอยู่ใต้ repo | `solocorp_app/live.py:36` | 🟠 |
+| **P4** | **ไม่มี onboarding doc** — ไม่มี README ใน `solocorp_app/` | ไม่มีไฟล์ | 🟠 |
+
+**ข่าวดี:** provider credential แก้ถูกแล้ว — `config/provider.json` (ไม่มีความลับ, track ได้) +
+`config/provider.credentials.json` (0600, gitignored) + env override → **E2 ผ่านเชิงดีไซน์อยู่แล้ว**
+ผู้ใช้ใส่ key ของตัวเองผ่าน `/settings/provider` ได้
+
+### 3.2 รูปร่างการแก้ (bounded ไม่ใช่ months)
+
+```
+1. pyproject.toml + console_scripts: solocorp = solocorp_app.__main__:main
+2. registry: token "python": "self" → sys.executable  (แทน .venv/bin/python3)
+3. data root: ~/.local/share/solocorp/ (XDG) สำหรับ bus/ + content artifacts
+4. QUICKSTART.md: 3 คำสั่ง (install → solocorp → ใส่ key)
+```
+
+> ประมาณการ: **2–4 วันทำงานโฟกัส** + tests ไม่ใช่เดือน
+> ต้องมี independent check ทุกข้อ (D2+) ตาม `rules/06-certification.md`
+
+### 3.3 ปรับนิยาม E3 ให้เบาลง (สำคัญต่อ E1)
+
+**E1 ควรใช้ Content *draft* task ไม่ใช่ render** — เพราะ render ลาก Piper + FFmpeg เข้ามาในเครื่องคนนอก
+(ติดตั้งหนัก, บน Windows ยาก, และมีค่าใช้จ่าย)
+
+| ใช้ใน Rung 1 | ไม่ใช้ใน Rung 1 |
+|:--|:--|
+| `create_script` / draft artifact → ไฟล์ .md/.json จริง | `render_campaign_media_local`, Concat, `generate_image` |
+| path ครบ: brief → route → task → tool → file | เสียง/วิดีโอ/จ่ายเงิน |
+
+→ ติดตั้งเบา (~50 MB) · เร็ว · ไม่มีค่าใช้จ่าย · ยังพิสูจน์ path จริงครบ
+
 ---
 
 ## 4. Legal trigger table — จุดที่ "ต้องจด" (Legal ต้องยืนยัน)
