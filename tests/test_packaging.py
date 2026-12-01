@@ -57,18 +57,74 @@ def test_packages_cover_app_mcp_and_skills() -> None:
     assert "axis_mcp.central_bus*" in find["exclude"]
 
 
-def test_repo_root_lock_helper_is_declared_as_a_py_module() -> None:
+def test_repo_root_helper_modules_are_declared() -> None:
+    """Every root-level module shipped code imports must be in the wheel.
+
+    ``solocorp_secrets`` was missing from ``py-modules`` once: the wheel built
+    fine and only failed at runtime the first time an admin key was resolved.
+    """
+
     modules = _pyproject()["tool"]["setuptools"]["py-modules"]
-    assert "solocorp_lock" in modules
-    assert (REPO_ROOT / "solocorp_lock.py").is_file()
+    for helper in ("solocorp_lock", "solocorp_secrets"):
+        assert helper in modules, helper
+        assert (REPO_ROOT / f"{helper}.py").is_file(), helper
+
+
+def test_root_helpers_referenced_by_shipped_code_are_declared() -> None:
+    import re
+
+    modules = set(_pyproject()["tool"]["setuptools"]["py-modules"])
+    referenced = set()
+    for package in ("axis_mcp", "solocorp_app", "solocorp_skills"):
+        for path in (REPO_ROOT / package).rglob("*.py"):
+            if "__pycache__" in path.parts:
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            referenced.update(
+                re.findall(r"^from (solocorp_[a-z_]+) import", text, re.MULTILINE)
+            )
+    missing = sorted(referenced - modules)
+    assert missing == [], f"root modules imported by shipped code but not packaged: {missing}"
 
 
 def test_runtime_dependencies_cover_a_clean_install() -> None:
-    deps = "\n".join(_pyproject()["project"]["dependencies"]).lower()
+    deps = _pyproject()["project"]["dependencies"]
+    joined = "\n".join(deps).lower()
     for requirement in ("fastapi", "uvicorn", "jinja2", "mcp", "python-dotenv"):
-        assert requirement in deps, requirement
-    # mcp 2.x changes the tool manager API this build depends on.
-    assert "mcp>=1.28.1,<2.0.0" in deps
+        assert requirement in joined, requirement
+
+
+def test_runtime_dependencies_are_pinned_to_the_verified_stack() -> None:
+    """F4: the wheel must install exactly what the suite ran on.
+
+    Exact pins (``==``) for the stack that decides behaviour — FastAPI,
+    starlette, mcp, pydantic, uvicorn — so a clean install cannot resolve a
+    newer version that was never tested.
+    """
+
+    deps = _pyproject()["project"]["dependencies"]
+    expected = {
+        "fastapi": "0.139.0",
+        "starlette": "1.3.1",
+        "mcp": "1.28.1",
+        "pydantic": "2.13.4",
+    }
+    pinned = {}
+    for requirement in deps:
+        name, _, version = requirement.partition("==")
+        if version:
+            pinned[name.split("[")[0].lower()] = version
+    for name, version in expected.items():
+        assert pinned.get(name) == version, (name, pinned.get(name))
+    assert any(dep.startswith("uvicorn[standard]==") for dep in deps)
+
+
+def test_ci_requirements_pin_the_same_reviewed_versions() -> None:
+    """CI installs requirements.txt; the wheel installs pyproject. They agree."""
+
+    requirements = (REPO_ROOT / "central_bus" / "requirements.txt").read_text()
+    for expected in ("fastapi==0.139.0", "starlette==1.3.1", "mcp==1.28.1"):
+        assert expected in requirements, expected
 
 
 def test_python_version_floor_is_declared() -> None:

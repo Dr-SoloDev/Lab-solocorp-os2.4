@@ -24,7 +24,7 @@ from central_bus.config import settings
 from central_bus.db import ensure_db, reset_db_for_testing
 from central_bus.main import app
 
-ADMIN = "sk-solocorp-admin-local-dev-001"
+ADMIN = "sk-solocorp-admin-test-suite-0001"
 BASE = "http://testserver"
 
 

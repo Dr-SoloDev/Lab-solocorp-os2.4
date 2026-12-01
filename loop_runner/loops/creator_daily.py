@@ -40,8 +40,10 @@ from solocorp_skills.programs.x_kickstart import (  # noqa: E402
     clip_checklist_md,
 )
 
+from solocorp_secrets import admin_key
+
 BUS_URL = os.environ.get("SOLOCORP_BUS_URL", "http://127.0.0.1:8099")
-API_KEY = os.environ.get("SOLOCORP_API_KEY", "sk-solocorp-admin-local-dev-001")
+API_KEY = os.environ.get("SOLOCORP_API_KEY") or admin_key()
 INBOX = Path(__file__).parent.parent.parent / "scripts" / "inbox.py"
 OUT_ROOT = Path(__file__).parent.parent.parent / "bus" / "media" / "creator"
 

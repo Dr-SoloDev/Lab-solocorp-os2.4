@@ -114,3 +114,29 @@ def test_draft_command_reports_failure_without_traceback(
     assert exit_code == 1
     assert "solocorp draft failed" in captured.err
     assert "Traceback" not in captured.err
+
+
+def test_draft_command_writes_a_task_record(monkeypatch, tmp_path: Path, capsys) -> None:
+    """F1: the CLI must run the tracked path, not a bare tool call."""
+
+    import json
+
+    data_root = tmp_path / "data"
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(data_root))
+    monkeypatch.delenv("SOLOCORP_TASKS_ROOT", raising=False)
+
+    assert draft_command(
+        ["--title", "Tracked", "--topic", "task record", "--audience", "operators"]
+    ) == 0
+    payload = json.loads(capsys.readouterr().out)
+
+    task_files = list((data_root / "central_bus" / "content" / "tasks").glob("task-*.json"))
+    assert len(task_files) == 1
+    task = json.loads(task_files[0].read_text(encoding="utf-8"))
+
+    assert task["task_id"] == payload["task_id"]
+    assert task["status"] == "completed"
+    assert task["route_reason"]
+    assert task["artifact_refs"] == [payload["artifact"]]
+    assert task["artifacts"][0]["sha256"] == payload["sha256"]
+    assert Path(payload["artifact"]).is_file()

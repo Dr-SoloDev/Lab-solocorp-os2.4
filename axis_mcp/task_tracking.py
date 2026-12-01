@@ -91,6 +91,7 @@ class TaskTracker:
             "started_at": None,
             "completed_at": None,
             "result_ref": artifacts[0] if artifacts else None,
+            "artifacts": [],
             "error": None,
             "error_detail": None,
             "app_version": app_version,
@@ -145,9 +146,15 @@ class TaskTracker:
         error_detail: str | dict[str, Any] | None = None,
         *,
         artifact_refs: list[str] | None = None,
+        artifacts: list[dict[str, Any]] | None = None,
         error: dict[str, Any] | None = None,
     ) -> dict[str, Any] | None:
-        """Update task status and optional result/error."""
+        """Update task status and optional result/error.
+
+        ``artifacts`` is the verified detail list (``path`` + ``sha256`` +
+        ``bytes``) the app writes when it has proven the files exist. It is
+        additive: older readers keep using ``artifact_refs``.
+        """
 
         if status not in VALID_STATUSES:
             raise ValueError(
@@ -182,6 +189,8 @@ class TaskTracker:
             record["result_ref"] = result_ref
             if artifact_refs is None:
                 record["artifact_refs"] = [result_ref] if result_ref else []
+        if artifacts is not None:
+            record["artifacts"] = list(artifacts)
         if error is not None:
             record["error"] = error
             record["error_detail"] = (
@@ -226,6 +235,8 @@ def _normalize_record(record: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(artifacts, list):
         result_ref = normalized.get("result_ref")
         normalized["artifact_refs"] = [result_ref] if result_ref else []
+    if not isinstance(normalized.get("artifacts"), list):
+        normalized["artifacts"] = []
     if "route_reason" not in normalized:
         normalized["route_reason"] = None
     if "app_version" not in normalized:

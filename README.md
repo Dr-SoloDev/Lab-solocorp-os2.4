@@ -308,7 +308,7 @@ Do not upgrade these to "done":
 - **Concat render proof:** handshake verified 2026-11-07 but `render_campaign_with_concat` has never been run on this host — no render proof. Local-media renders do not need Concat.
 - **Degraded publication:** **NO-GO** pending architect D1 waiver + a real degraded render on a throwaway campaign.
 - **App-shell certification:** independent D3/D4 not passed. Department certifications are tracked separately in [`profiles/CERTIFICATION-REGISTRY.md`](profiles/CERTIFICATION-REGISTRY.md) (`content-creator`, `product`, `legal` D3; `axis-status` D4).
-- **Real Content module E2E:** the app-level tracked task path is implemented and tested with a fake MCP client; a real provider + real Content MCP end-to-end run is still pending. See [`docs/STATUS.md`](docs/STATUS.md).
+- **Real Content module E2E:** the tracked task path now runs a real Content MCP subprocess, verifies the artifact on disk (sha256) before `completed`, and calls an OpenAI-compatible provider endpoint (tested against a local stub; artifact required, model reply shown not stored). A run against a real vendor account + independent D4 check is still pending. See [`docs/STATUS.md`](docs/STATUS.md).
 
 ---
 

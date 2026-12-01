@@ -54,7 +54,8 @@ solocorp
 เปิด `http://127.0.0.1:8766`
 
 - bind **loopback เท่านั้น** (`127.0.0.1`, `localhost`, `::1`) — host อื่นถูกปฏิเสธ ไม่ใช่แค่เตือน
-- พอร์ตไม่ว่าง → exit code 2 พร้อมข้อความ (ไม่เปลี่ยนพอร์ตเองเงียบ ๆ)
+- พอร์ตไม่ว่าง → exit code **2** พร้อมข้อความ (ไม่เปลี่ยนพอร์ตเองเงียบ ๆ)
+- สั่ง bind host ที่ไม่ใช่ loopback → exit code **3** `refusing to bind`
 - เปลี่ยนพอร์ต: `solocorp --port 8767` หรือ `SOLOCORP_APP_PORT=8767`
 
 ตรวจเร็ว ๆ:
@@ -84,9 +85,11 @@ curl -s http://127.0.0.1:8766/api/modules | head -c 300                  # JSON
 - หน้า Settings แสดงแค่ 4 ตัวท้ายของ key (ไม่เคยแสดง key เต็ม)
 - สถานะจะเปลี่ยนเป็น `configured`
 
-> **ตรงไปตรงมา:** รอบนี้ยังไม่มี turn ใดในแอปที่เอา key ไปเรียกโมเดลจริง
-> (Phase 2) — การ save แค่เก็บ choice + credential ไว้ให้ turn ถัดไป
-> ไม่ได้ส่ง key ออกเน็ตเวิร์กตอน save
+> **ตอนนี้ key ถูกใช้จริงแล้ว:** ทุก turn ของ CEO Chat จะเรียก
+> `<base_url>/chat/completions` (OpenAI-compatible) ด้วย key ของคุณ
+> → ข้อความที่โมเดลตอบจะแสดงในหน้าแชต · ถ้าไม่ตั้ง key งานยังสร้างไฟล์ draft ได้
+> แต่จะขึ้นสถานะ `unconfigured` และไม่มีข้อความจากโมเดล
+> · `http://` ใช้ได้เฉพาะ loopback (กัน key หลุดแบบ plain text)
 
 ---
 
@@ -103,21 +106,34 @@ solocorp draft \
 
 ```json
 {
-  "status": "created",
+  "status": "completed",
+  "task_id": "task-1a2b3c4d5e6f",
   "module": "content-creator",
   "filename": "สรุปบริการของเรา-1-หน้า_20261201T170153360344Z.md",
   "bytes": 2344,
   "data_root": "/home/<you>/.local/share/solocorp",
   "human_review_required": true,
   "artifact": "/home/<you>/.local/share/solocorp/central_bus/content/<filename>.md",
-  "sha256": "b8f6a66e…"
+  "sha256": "b8f6a66e…",
+  "provider": {"state": "unconfigured", "provider": null, "model": null, "usage": null}
 }
 ```
 
 - ไฟล์จริงอยู่ใต้ data dir ของคุณ พร้อม SHA-256 ให้ตรวจซ้ำได้
-- ไม่เรียกโมเดล · ไม่เผยแพร่ · ไฟล์เป็น scaffold + provenance และติดธง
+- **มี task record จริง** (`central_bus/content/tasks/<task_id>.json`) — CLI เดิน
+  เส้นเดียวกับ `POST /chat` (route → provider → Content MCP → ตรวจไฟล์ → task)
+- `completed` ได้เฉพาะเมื่อไฟล์มีอยู่จริงบนดิสก์; ถ้า tool ไม่คืนไฟล์ task จะเป็น
+  `failed` พร้อม code `NO_ARTIFACT` (ไม่มีการรายงานเท็จ)
+- ไม่เผยแพร่ · ไฟล์เป็น scaffold + provenance + brand context และติดธง
   `human_review_required`
 - `--type social_post` หรือ `--type newsletter` ได้ด้วย
+
+### งานแรกผ่านหน้าแชต (ทางเลือก)
+
+เปิด `http://127.0.0.1:8766/chat` พิมพ์ brief เช่น
+"เขียนโพสต์ LinkedIn เรื่อง Rung 1 packaging 3 ประโยค" แล้วกด Send
+→ ได้ task record + ไฟล์ draft + (ถ้าตั้ง provider) ข้อความจากโมเดลในแชต
+โดยข้อความจากโมเดล **แสดงอย่างเดียว ยังไม่ถูกบันทึกเป็น artifact**
 
 **สิ่งที่คำสั่งนี้พิสูจน์:** registry → module host → spawn โมดูลด้วย Python
 ของ environment ที่ติดตั้ง → เรียก tool ของ Content MCP → เขียนไฟล์ใต้ data dir
@@ -145,8 +161,8 @@ ps -eo pid,args | grep "axis_mcp.departments.content_mcp" | grep -v grep
 | # | ข้อจำกัด | ความหมาย |
 |:-:|:--|:--|
 | 1 | **loopback only, ไม่มี login** | เปิดให้เครื่องอื่นใน network ไม่ได้ และไม่ควรทำ |
-| 2 | **หน้า CEO Chat ยังไม่สร้างไฟล์** | route Phase 2 เรียก tool `content_department_info` (ไม่ใช่ `create_content_draft`) → task จบเป็น `completed` แต่ artifact เป็นเพียง ref ของ department info ไม่มีไฟล์ผลลัพธ์ ใช้ `solocorp draft` (§4) แทน |
-| 3 | **provider ที่ save ไว้ยังไม่ถูกเรียกใช้** | ยังไม่มี turn ที่ต่อ LLM จริง (Phase 2) |
+| 2 | **ข้อความจากโมเดลไม่ถูกเก็บเป็นไฟล์** | โมเดลตอบในแชต แต่ draft artifact เป็น scaffold (โครง + brand context) ไม่ใช่ข้อความที่โมเดลเขียน — ต้องมีคนเติม/รีวิวก่อนใช้ |
+| 3 | **ไม่มี cost estimate ก่อนรัน** | หน้าแชตบอกว่า "มีค่าใช้จ่ายตาม provider" แต่ไม่คำนวณเป็นตัวเลข เพราะราคาแล้วแต่ provider; token usage (ถ้า provider คืนมา) แสดงหลังรันและบันทึกที่ `central_bus/content/llm-usage.jsonl` |
 | 4 | **โมดูลที่ต้องใช้ข้อมูลองค์กร** | `product` · `legal` · `cfo` · `sales` · `cmo` · `web3` · `departments` อ่านโฟลเดอร์ `profiles/`, `finance/`, `sales/`, `web3/`, `legal_vault/`, `docs/` ของ repo — ติดตั้งแบบ wheel จะไม่พบข้อมูลเหล่านี้และรายงาน missing data (ไม่เดาตัวเลข) |
 | 5 | **ไม่มี render วิดีโอ/เสียง** | ไม่มี Piper/FFmpeg/Concat ใน Rung 1 · `generate_image` / `generate_voiceover` ต้องมี key ของ provider ปลายทางและยังไม่ถูกทดสอบบนเครื่องสะอาด |
 | 6 | **web3 อ่านอย่างเดียว** | ตรวจ address/approval แบบ offline ไม่ sign ไม่ broadcast ไม่มี seed phrase |
@@ -166,8 +182,11 @@ ps -eo pid,args | grep "axis_mcp.departments.content_mcp" | grep -v grep
 │   ├── module-registry.json             # โมดูลที่เปิด/ปิด (command[0] = "self")
 │   ├── provider.json                    # provider/model ที่เลือก (ไม่มีความลับ)
 │   └── provider.credentials.json        # key (0600, ไม่มีใน git)
+├── secret/
+│   └── admin.key                        # admin key ของ installation นี้ (0600, สร้างอัตโนมัติ)
 ├── central_bus/
 │   ├── content/                         # artifact ทุกชิ้น + task record
+│   ├── content/llm-usage.jsonl          # token/cost ที่ provider คืนมา (best effort)
 │   └── module-registry.state.json       # สถานะ connected/error (derived)
 └── bus/
     └── queue/                           # คิวงาน (ถ้ามี)
@@ -183,6 +202,7 @@ ps -eo pid,args | grep "axis_mcp.departments.content_mcp" | grep -v grep
 | `SOLOCORP_BUS_DIR` | เปลี่ยนเฉพาะ queue root (เดิมมีอยู่แล้ว) |
 | `SOLOCORP_BUS_ROOT` | เปลี่ยนเฉพาะ artifact root (เดิมมีอยู่แล้ว) |
 | `SOLOCORP_CONFIG_DIR` | เปลี่ยนเฉพาะ config root |
+| `SOLOCORP_ADMIN_KEY` / `SOLOCORP_API_KEY` | admin key ของ bus (ไม่ต้องมีก็ได้ — ถ้าไม่ตั้ง ระบบ generate ให้ที่ `secret/admin.key`) |
 | `XDG_DATA_HOME` | เปลี่ยนฐานของ default data dir |
 | `SOLOCORP_APP_PORT` / `SOLOCORP_APP_HOST` | พอร์ต/host ของแอป (host ยังถูกจำกัดที่ loopback) |
 

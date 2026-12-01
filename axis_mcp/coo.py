@@ -33,8 +33,6 @@ from .bus_store import as_json
 from .runtime_freshness import freshness
 
 DEFAULT_BUS_URL = "http://127.0.0.1:8099"
-# Same local development key busd falls back to; production must set the env.
-DEFAULT_DEV_KEY = "sk-solocorp-admin-local-dev-001"
 
 mcp = FastMCP(
     "coo",
@@ -53,7 +51,11 @@ def _bus_url() -> str:
 
 
 def _api_key() -> str:
-    return os.environ.get("SOLOCORP_API_KEY", DEFAULT_DEV_KEY)
+    # Operator env wins; otherwise the per-install generated key is used. No
+    # credential is compiled into the server (see solocorp_secrets).
+    from solocorp_secrets import admin_key
+
+    return os.environ.get("SOLOCORP_API_KEY") or admin_key()
 
 
 def _request(

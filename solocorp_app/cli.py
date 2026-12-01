@@ -1,14 +1,16 @@
-"""``solocorp`` command line — one server, one real first task.
+"""``solocorp`` command line — one server, one tracked first task.
 
 ``solocorp`` with no subcommand runs the app server (unchanged). The ``draft``
 subcommand exists for Rung 1: a person who just installed the package needs one
 task that finishes with a real file on disk, without learning MCP or Python.
-It uses the exact runtime path the app uses — registry → module host → stdio
-subprocess → Content MCP tool — so a success here also proves the installed
-module wiring works on that machine.
 
-It never publishes anything and never calls a model: the Content draft is a
-scaffold file plus provenance, marked ``human_review_required``.
+It runs the **same** path the app runs — registry → module host → stdio
+subprocess → Content MCP tool → verified artifact — and writes a task record
+(dept/module/brief/route_reason/artifact path/sha256) exactly like ``POST
+/chat``. A CLI success is therefore the same evidence as an app success.
+
+It never publishes and never calls a model unless a provider is configured
+(and even then the reply is only displayed/logged, never published).
 """
 
 from __future__ import annotations
@@ -30,7 +32,7 @@ def _draft_parser() -> argparse.ArgumentParser:
         prog="solocorp draft",
         description=(
             "Create one Content draft artifact through the Content MCP module "
-            "(writes a real file, never publishes)."
+            "(writes a real file and a task record; never publishes)."
         ),
     )
     parser.add_argument("--title", required=True, help="draft title")
@@ -52,51 +54,6 @@ def _draft_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _payload(result: Any) -> dict[str, Any]:
-    """Unwrap an MCP tool result into the JSON document the tool returned.
-
-    FastMCP returns ``{"result": "<json text>"}`` for a tool that returns a
-    string. Older/other servers may answer with the document directly, so both
-    shapes are accepted.
-    """
-
-    if isinstance(result, dict):
-        inner = result.get("result")
-        if isinstance(inner, str):
-            try:
-                decoded = json.loads(inner)
-            except json.JSONDecodeError:
-                return result
-            if isinstance(decoded, dict):
-                return decoded
-        return result
-    return {}
-
-
-def _artifact_path(result: dict[str, Any]) -> Path | None:
-    """Resolve the tool's relative path to a real file on this machine.
-
-    ``bus_store`` reports a path relative to the repo root in a checkout and
-    relative to the bus root when the data root lives elsewhere, so both
-    anchors are tried before giving up.
-    """
-
-    raw = result.get("path")
-    if not isinstance(raw, str) or not raw:
-        return None
-    candidate = Path(raw)
-    if candidate.is_absolute():
-        return candidate if candidate.is_file() else None
-
-    from axis_mcp import paths
-
-    for anchor in (paths.data_root(), paths.central_bus_dir()):
-        resolved = (anchor / raw).resolve()
-        if resolved.is_file():
-            return resolved
-    return None
-
-
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -105,18 +62,31 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _brief(args: argparse.Namespace) -> str:
+    return f"{args.title}\n\n{args.topic}\n\nกลุ่มเป้าหมาย: {args.audience}"
+
+
 def draft_command(argv: Sequence[str] | None = None) -> int:
-    """Run one real Content draft; return a process exit code."""
+    """Run one tracked Content draft; return a process exit code."""
 
     args = _draft_parser().parse_args(list(argv) if argv is not None else None)
 
     from axis_mcp import paths
     from axis_mcp.module_host import ModuleHost
     from axis_mcp.module_registry import ModuleRegistry
+    from axis_mcp.task_tracking import TaskTracker
+
+    from .provider import ProviderStore
+    from .runtime import AppRuntime
 
     registry = ModuleRegistry()
-    host = ModuleHost(registry)
-    tool_args = {
+    runtime = AppRuntime(
+        registry=registry,
+        host=ModuleHost(registry),
+        provider=ProviderStore(),
+        tracker=TaskTracker(),
+    )
+    draft_args = {
         "title": args.title,
         "topic": args.topic,
         "target_audience": args.audience,
@@ -124,9 +94,10 @@ def draft_command(argv: Sequence[str] | None = None) -> int:
         "campaign_id": args.campaign,
     }
     try:
-        result = host.call_tool(
-            CONTENT_MODULE, DRAFT_TOOL, tool_args, timeout=DRAFT_TIMEOUT_S
-        )
+        turn = runtime.run_ceo_turn(_brief(args), draft_args=draft_args)
+    except ValueError as exc:
+        print(f"solocorp draft failed: {exc}", file=sys.stderr)
+        return 1
     except Exception as exc:  # noqa: BLE001 - one clear message, not a traceback
         detail = f"{type(exc).__name__}: {exc}"[:800]
         print(f"solocorp draft failed: {detail}", file=sys.stderr)
@@ -137,32 +108,41 @@ def draft_command(argv: Sequence[str] | None = None) -> int:
         )
         return 1
     finally:
-        host.close_all()
+        runtime.close()
 
-    if not isinstance(result, dict):
+    task = turn.get("task") or {}
+    artifacts = turn.get("artifacts") or []
+    provider = turn.get("provider") or {}
+
+    if task.get("status") != "completed" or not artifacts:
+        error = turn.get("error") or task.get("error") or {}
         print(
-            f"solocorp draft failed: unexpected tool result: {result!r}"[:800],
+            "solocorp draft failed: "
+            f"{error.get('code', 'NO_ARTIFACT')} — {error.get('message', 'no artifact')}",
             file=sys.stderr,
         )
+        if error.get("hint"):
+            print(f"hint: {error['hint']}", file=sys.stderr)
         return 1
 
-    payload = _payload(result)
-    path = _artifact_path(payload)
+    artifact = Path(artifacts[0]["path"])
     summary: dict[str, Any] = {
-        "status": payload.get("status", "created"),
+        "status": task.get("status"),
+        "task_id": task.get("task_id"),
         "tool": DRAFT_TOOL,
         "module": CONTENT_MODULE,
-        "filename": payload.get("filename"),
-        "bytes": payload.get("bytes"),
+        "filename": artifact.name,
+        "bytes": artifacts[0].get("bytes"),
         "data_root": str(paths.data_root()),
-        "human_review_required": payload.get("human_review_required", True),
+        "human_review_required": True,
+        "artifact": str(artifact),
+        "sha256": artifacts[0].get("sha256") or _sha256(artifact),
+        "provider": {
+            "state": provider.get("state"),
+            "provider": provider.get("provider"),
+            "model": provider.get("model"),
+            "usage": provider.get("usage"),
+        },
     }
-    if path is not None:
-        summary["artifact"] = str(path)
-        summary["sha256"] = _sha256(path)
-    else:
-        summary["artifact"] = payload.get("path")
-        summary["warning"] = "artifact path could not be resolved on this machine"
-
     print(json.dumps(summary, ensure_ascii=False, indent=2))
-    return 0 if path is not None else 1
+    return 0

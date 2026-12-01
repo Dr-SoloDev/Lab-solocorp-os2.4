@@ -126,6 +126,21 @@ def run(host: str, port: int, sock: socket.socket | None = None) -> int:
     return 0
 
 
+def _ensure_local_admin_key() -> None:
+    """Create the per-install admin key on first run (hint goes to stderr).
+
+    The product ships no credential; the bus and the MCP auth layer resolve this
+    file. Failure to persist (read-only data root) is not fatal for the app.
+    """
+
+    try:
+        from solocorp_secrets import admin_key
+
+        admin_key()
+    except OSError:  # pragma: no cover - read-only data root
+        pass
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Entry point for ``solocorp`` and ``python -m solocorp_app``.
 
@@ -150,6 +165,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"SoloCorp App cannot start: {exc}", file=sys.stderr)
         return EXIT_BAD_CONFIG
 
+    _ensure_local_admin_key()
     return run(host, port, sock)
 
 

@@ -526,3 +526,12 @@ code,
     width: 100%;
   }
 }
+
+.reply-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  margin: 0;
+}

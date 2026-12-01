@@ -375,7 +375,7 @@ def test_content_server_contract_and_resource():
 
 
 def test_content_task_tools_cannot_read_or_update_other_departments(tmp_path, monkeypatch):
-    monkeypatch.setenv("SOLOCORP_API_KEY", "sk-solocorp-admin-local-dev-001")
+    monkeypatch.setenv("SOLOCORP_API_KEY", "sk-solocorp-admin-test-suite-0001")
     tracker = TaskTracker(tmp_path / "tasks")
     monkeypatch.setattr(content_mcp, "_task_tracker", tracker)
     content_task = tracker.create("content", "content-creator", "private content brief")
@@ -1802,7 +1802,7 @@ def test_task_tools_require_team_scope_without_key(monkeypatch):
 def test_task_tools_accept_team_key_and_registry_status_stays_public(
     tmp_path, monkeypatch
 ):
-    monkeypatch.setenv("SOLOCORP_API_KEY", "sk-solocorp-admin-local-dev-001")
+    monkeypatch.setenv("SOLOCORP_API_KEY", "sk-solocorp-admin-test-suite-0001")
     tracker = TaskTracker(tmp_path / "tasks")
     monkeypatch.setattr(content_mcp, "_task_tracker", tracker)
 
