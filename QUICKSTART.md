@@ -128,6 +128,33 @@ solocorp draft \
   `human_review_required`
 - `--type social_post` หรือ `--type newsletter` ได้ด้วย
 
+### ดูต้นทุนโดยประมาณก่อนรัน (E7)
+
+```bash
+solocorp draft --title "…" --topic "…" --audience "…" --estimate
+# ≈ $0.000640 (in ~100 / out ~800 tokens) · openai/gpt-4o-mini
+# (ประมาณการเท่านั้น — ไม่ได้รันงาน ไม่ได้เรียก provider)
+```
+
+- ราคาอยู่ใน `config/model-prices.json` (ต่อ 1M tokens, USD) — model ที่ไม่อยู่ในตาราง
+  จะขึ้น **`unknown`** ไม่เดาตัวเลข
+- input tokens ≈ จำนวนตัวอักษร / 4, output ≈ 800 tokens (heuristic ที่ประกาศไว้)
+- ไม่ตั้ง provider → `unconfigured` (ไม่ crash, ยังสร้าง draft ได้)
+- ไม่ใส่ `--estimate` ก็ได้: CLI พิมพ์บรรทัดประมาณการก่อนรัน (stderr) ให้เห็นก่อนจ่าย
+- หลังรัน: ถ้า provider คืน usage จะบันทึกที่ `central_bus/content/llm-usage.jsonl`
+  พร้อม estimate เพื่อเทียบกันได้
+
+### เก็บหลักฐานที่คนอื่นตรวจซ้ำได้ (E6)
+
+```bash
+solocorp evidence --task task-1a2b3c4d5e6f --out ./evidence-task-1a2b3c4d5e6f
+cd ./evidence-task-1a2b3c4d5e6f && bash verify.sh    # exit 0 = ครบ/ตรง
+```
+
+ได้ `MANIFEST.md` (commit + provider + วิธี replay), `task.json` (record ดิบ),
+`artifact/<ไฟล์>` (สำเนา), `usage.json` (estimate vs actual), `SHA256SUMS`, `verify.sh`
+— task ที่ไม่มีไฟล์จริงจะถูกปฏิเสธ (`EVIDENCE_NO_ARTIFACT`) ไม่สร้าง bundle หลอก
+
 ### งานแรกผ่านหน้าแชต (ทางเลือก)
 
 เปิด `http://127.0.0.1:8766/chat` พิมพ์ brief เช่น
@@ -162,7 +189,7 @@ ps -eo pid,args | grep "axis_mcp.departments.content_mcp" | grep -v grep
 |:-:|:--|:--|
 | 1 | **loopback only, ไม่มี login** | เปิดให้เครื่องอื่นใน network ไม่ได้ และไม่ควรทำ |
 | 2 | **ข้อความจากโมเดลไม่ถูกเก็บเป็นไฟล์** | โมเดลตอบในแชต แต่ draft artifact เป็น scaffold (โครง + brand context) ไม่ใช่ข้อความที่โมเดลเขียน — ต้องมีคนเติม/รีวิวก่อนใช้ |
-| 3 | **ไม่มี cost estimate ก่อนรัน** | หน้าแชตบอกว่า "มีค่าใช้จ่ายตาม provider" แต่ไม่คำนวณเป็นตัวเลข เพราะราคาแล้วแต่ provider; token usage (ถ้า provider คืนมา) แสดงหลังรันและบันทึกที่ `central_bus/content/llm-usage.jsonl` |
+| 3 | **estimate เป็น heuristic ไม่ใช่ใบเสร็จ** | input ≈ ตัวอักษร/4, output ≈ 800 tokens; ราคา list price จาก `config/model-prices.json` (อาจ stale) — model ที่ไม่รู้จักขึ้น `unknown`; ตัวเลขจริงดูจาก usage ที่ provider คืน |
 | 4 | **โมดูลที่ต้องใช้ข้อมูลองค์กร** | `product` · `legal` · `cfo` · `sales` · `cmo` · `web3` · `departments` อ่านโฟลเดอร์ `profiles/`, `finance/`, `sales/`, `web3/`, `legal_vault/`, `docs/` ของ repo — ติดตั้งแบบ wheel จะไม่พบข้อมูลเหล่านี้และรายงาน missing data (ไม่เดาตัวเลข) |
 | 5 | **ไม่มี render วิดีโอ/เสียง** | ไม่มี Piper/FFmpeg/Concat ใน Rung 1 · `generate_image` / `generate_voiceover` ต้องมี key ของ provider ปลายทางและยังไม่ถูกทดสอบบนเครื่องสะอาด |
 | 6 | **web3 อ่านอย่างเดียว** | ตรวจ address/approval แบบ offline ไม่ sign ไม่ broadcast ไม่มี seed phrase |

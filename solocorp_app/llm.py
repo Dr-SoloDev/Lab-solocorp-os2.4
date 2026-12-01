@@ -162,9 +162,18 @@ class ProviderClient:
         return self.store.status()
 
     def complete(
-        self, brief: str, *, remaining_budget: float | None = None
+        self,
+        brief: str,
+        *,
+        remaining_budget: float | None = None,
+        estimate: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Run one completion. Never raises; always returns the same shape."""
+        """Run one completion. Never raises; always returns the same shape.
+
+        ``estimate`` is the pre-run estimate produced by :mod:`solocorp_app.cost`;
+        it is echoed in the result and in the usage log so estimate and actual
+        usage can be compared afterwards.
+        """
 
         started = time.perf_counter()
         settings, errors = self.store.read()
@@ -175,6 +184,7 @@ class ProviderClient:
                 "; ".join(errors)[:300],
                 "เปิด /settings แล้วบันทึก provider ใหม่",
                 started,
+                estimate=estimate,
             )
         if settings is None:
             return self._result(
@@ -187,6 +197,7 @@ class ProviderClient:
                     "hint": "เปิด /settings → Provider ใส่ provider, model และ API key",
                 },
                 started=started,
+                estimate=estimate,
             )
 
         credential = self.store.credential(settings)
@@ -207,6 +218,7 @@ class ProviderClient:
                     ),
                 },
                 started=started,
+                estimate=estimate,
             )
 
         try:
@@ -218,6 +230,7 @@ class ProviderClient:
                 str(exc),
                 "แก้ base_url ใน /settings แล้วลองใหม่",
                 started,
+                estimate=estimate,
             )
 
         timeout = self.timeout
@@ -251,7 +264,7 @@ class ProviderClient:
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 raw = response.read(1_000_000)
         except urllib.error.HTTPError as exc:
-            return self._http_error(settings, exc, started)
+            return self._http_error(settings, exc, started, estimate=estimate)
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             return self._failed(
                 settings,
@@ -259,6 +272,7 @@ class ProviderClient:
                 f"provider could not be reached: {type(exc).__name__}",
                 "ตรวจ base_url และการเชื่อมต่อ แล้วลองใหม่",
                 started,
+                estimate=estimate,
             )
 
         try:
@@ -270,6 +284,7 @@ class ProviderClient:
                 "provider returned a non-JSON response",
                 "ตรวจว่า base_url เป็น OpenAI-compatible endpoint",
                 started,
+                estimate=estimate,
             )
 
         text = _text_from_response(document)
@@ -282,6 +297,7 @@ class ProviderClient:
                 "ตรวจ model id และ base_url แล้วลองใหม่",
                 started,
                 usage=usage,
+                estimate=estimate,
             )
 
         result = self._result(
@@ -291,6 +307,7 @@ class ProviderClient:
             error=None,
             started=started,
             usage=usage,
+            estimate=estimate,
         )
         record_usage(
             {
@@ -300,6 +317,7 @@ class ProviderClient:
                 "model": settings.model,
                 "usage": usage,
                 "cost_usd": (usage or {}).get("cost_usd"),
+                "estimate": estimate,
                 "duration_ms": result["duration_ms"],
             }
         )
@@ -312,6 +330,8 @@ class ProviderClient:
         settings: ProviderSettings,
         exc: urllib.error.HTTPError,
         started: float,
+        *,
+        estimate: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         status = getattr(exc, "code", 0)
         detail = ""
@@ -326,6 +346,7 @@ class ProviderClient:
                 f"provider rejected the credential (HTTP {status})",
                 "ตรวจ API key ที่ /settings — key นี้ใช้ไม่ได้หรือหมดอายุ",
                 started,
+                estimate=estimate,
             )
         if status == 404:
             return self._failed(
@@ -334,6 +355,7 @@ class ProviderClient:
                 "provider returned 404 (endpoint or model not found)",
                 "ตรวจ base_url และ model id ใน /settings",
                 started,
+                estimate=estimate,
             )
         if status == 429:
             return self._failed(
@@ -342,6 +364,7 @@ class ProviderClient:
                 "provider rate limit (HTTP 429)",
                 "รอสักครู่แล้วลองใหม่ หรือเปลี่ยน model",
                 started,
+                estimate=estimate,
             )
         message = f"provider error (HTTP {status})"
         if detail.strip():
@@ -352,6 +375,7 @@ class ProviderClient:
             message,
             "ดู log ของ provider และตรวจ model/base_url",
             started,
+            estimate=estimate,
         )
 
     def _failed(
@@ -363,6 +387,7 @@ class ProviderClient:
         started: float,
         *,
         usage: dict[str, Any] | None = None,
+        estimate: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         result = self._result(
             STATE_FAILED,
@@ -371,6 +396,7 @@ class ProviderClient:
             error={"code": code, "message": message[:300], "hint": hint},
             started=started,
             usage=usage,
+            estimate=estimate,
         )
         record_usage(
             {
@@ -380,6 +406,7 @@ class ProviderClient:
                 "model": settings.model if settings else None,
                 "error": code,
                 "duration_ms": result["duration_ms"],
+                "estimate": estimate,
             }
         )
         return result
@@ -393,6 +420,7 @@ class ProviderClient:
         error: dict[str, Any] | None,
         started: float,
         usage: dict[str, Any] | None = None,
+        estimate: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         return {
             "state": state,
@@ -401,6 +429,7 @@ class ProviderClient:
             "text": text,
             "error": error,
             "usage": usage,
+            "estimate": estimate,
             "duration_ms": round((time.perf_counter() - started) * 1000, 1),
         }
 

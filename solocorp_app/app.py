@@ -25,6 +25,7 @@ from starlette.responses import Response
 
 from . import APP_VERSION
 from .ceo_loop import redact_brief_for_api
+from .cost import estimate_from_store
 from .live import live_status
 from .provider import ProviderError
 from .runtime import AppRuntime, UnknownModuleError
@@ -394,6 +395,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 "modules": modules,
                 "counts": runtime.counts(),
                 "provider": runtime.provider.status(),
+                "estimate": estimate_from_store(runtime.provider, ""),
                 "turn": None,
                 "brief": "",
                 "chat_error": None,
@@ -438,6 +440,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                     "modules": runtime.modules(),
                     "counts": runtime.counts(),
                     "provider": runtime.provider.status(),
+                    "estimate": estimate_from_store(runtime.provider, ""),
                     "turn": {
                         "task": None,
                         "route_reason": None,
@@ -467,6 +470,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                     "modules": runtime.modules(),
                     "counts": runtime.counts(),
                     "provider": runtime.provider.status(),
+                    "estimate": estimate_from_store(runtime.provider, ""),
                     "turn": {
                         "task": None,
                         "route_reason": None,
@@ -492,6 +496,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                     "modules": runtime.modules(),
                     "counts": runtime.counts(),
                     "provider": runtime.provider.status(),
+                    "estimate": estimate_from_store(runtime.provider, ""),
                     "turn": None,
                     "brief": redact_brief_for_api(trimmed),
                     "chat_error": "cannot write task record",
@@ -510,6 +515,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             # part of the answer, not an implementation detail.
             payload["artifacts"] = turn.get("artifacts") or []
             payload["provider"] = turn.get("provider")
+            payload["estimate"] = (turn.get("provider") or {}).get("estimate")
             return JSONResponse(payload, status_code=200)
         return _render(
             request,
@@ -519,6 +525,10 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 "modules": runtime.modules(),
                 "counts": runtime.counts(),
                 "provider": runtime.provider.status(),
+                "estimate": (
+                    (turn.get("provider") or {}).get("estimate")
+                    or estimate_from_store(runtime.provider, "")
+                ),
                 "turn": turn,
                 "brief": redact_brief_for_api(trimmed),
                 "chat_error": None,
@@ -573,6 +583,37 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
     async def check_all_modules(request: Request):
         runtime.check_all()
         return _redirect("/modules?notice=module-checked")
+
+    @reads.post("/api/chat/estimate", include_in_schema=False)
+    async def api_chat_estimate(request: Request) -> JSONResponse:
+        """Pre-run cost estimate for a brief (E7). Read-only, no provider call."""
+
+        content_type = request.headers.get("content-type", "")
+        brief: Any = ""
+        if "application/json" in content_type:
+            try:
+                document = await request.json()
+            except Exception:  # noqa: BLE001 - malformed body is a 400
+                return JSONResponse(
+                    {"error": {"code": "BRIEF_INVALID", "message": "invalid JSON body"}},
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                )
+            if isinstance(document, dict):
+                brief = document.get("brief", "")
+        else:
+            form = await request.form()
+            brief = form.get("brief", "")
+        if not isinstance(brief, str):
+            return JSONResponse(
+                {"error": {"code": "BRIEF_INVALID", "message": "brief must be text"}},
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(brief.strip()) > 2000:
+            return JSONResponse(
+                {"error": {"code": "BRIEF_INVALID", "message": "brief must be 1-2000 characters"}},
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        return JSONResponse(estimate_from_store(runtime.provider, brief.strip()))
 
     @reads.get("/api/modules", include_in_schema=False)
     def api_modules() -> JSONResponse:

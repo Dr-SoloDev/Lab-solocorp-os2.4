@@ -51,6 +51,11 @@ def _draft_parser() -> argparse.ArgumentParser:
         default="",
         help="optional campaign id to group versions under",
     )
+    parser.add_argument(
+        "--estimate",
+        action="store_true",
+        help="print the pre-run cost estimate and exit without running",
+    )
     return parser
 
 
@@ -76,8 +81,17 @@ def draft_command(argv: Sequence[str] | None = None) -> int:
     from axis_mcp.module_registry import ModuleRegistry
     from axis_mcp.task_tracking import TaskTracker
 
+    from .cost import estimate_from_store
     from .provider import ProviderStore
     from .runtime import AppRuntime
+
+    brief = _brief(args)
+
+    if args.estimate:
+        estimate = estimate_from_store(ProviderStore(), brief)
+        print(estimate.get("formatted", "≈ unknown"))
+        print("(ประมาณการเท่านั้น — ไม่ได้รันงาน ไม่ได้เรียก provider)")
+        return 0
 
     registry = ModuleRegistry()
     runtime = AppRuntime(
@@ -94,7 +108,13 @@ def draft_command(argv: Sequence[str] | None = None) -> int:
         "campaign_id": args.campaign,
     }
     try:
-        turn = runtime.run_ceo_turn(_brief(args), draft_args=draft_args)
+        pre_estimate = estimate_from_store(runtime.provider, brief)
+        print(
+            f"estimate: {pre_estimate.get('formatted', '≈ unknown')} "
+            "(ประมาณการก่อนรัน)",
+            file=sys.stderr,
+        )
+        turn = runtime.run_ceo_turn(brief, draft_args=draft_args)
     except ValueError as exc:
         print(f"solocorp draft failed: {exc}", file=sys.stderr)
         return 1
@@ -142,7 +162,41 @@ def draft_command(argv: Sequence[str] | None = None) -> int:
             "provider": provider.get("provider"),
             "model": provider.get("model"),
             "usage": provider.get("usage"),
+            "estimate": provider.get("estimate"),
         },
     }
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _evidence_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="solocorp evidence",
+        description=(
+            "Build a reproducible evidence bundle for one completed task "
+            "(manifest, task record, artifact copy, hashes, verify.sh)."
+        ),
+    )
+    parser.add_argument("--task", required=True, help="task id (task-<12 hex>)")
+    parser.add_argument("--out", required=True, help="output directory for the bundle")
+    return parser
+
+
+def evidence_command(argv: Sequence[str] | None = None) -> int:
+    """Create an evidence bundle; return a process exit code."""
+
+    args = _evidence_parser().parse_args(list(argv) if argv is not None else None)
+
+    from .evidence import EvidenceError, build_bundle
+
+    try:
+        summary = build_bundle(args.task, args.out)
+    except EvidenceError as exc:
+        print(f"solocorp evidence failed: {exc.code} — {exc}", file=sys.stderr)
+        return 1
+    except OSError as exc:
+        print(f"solocorp evidence failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0

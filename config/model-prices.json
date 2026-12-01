@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "currency": "USD",
+  "unit": "per_million_tokens",
+  "updated_at": "2026-12-02T00:00:00Z",
+  "output_tokens_default": 800,
+  "notes": [
+    "Prices are per 1,000,000 tokens, list price, before any provider discount.",
+    "Only models listed here are priced. An unknown provider/model returns 'unknown' — never a guess.",
+    "Verify at the provider before relying on an estimate; this table can go stale."
+  ],
+  "models": {
+    "openai/gpt-4o-mini": {
+      "input_per_mtok": 0.15,
+      "output_per_mtok": 0.6,
+      "source": "https://platform.openai.com/docs/pricing"
+    },
+    "openai/gpt-4o": {
+      "input_per_mtok": 2.5,
+      "output_per_mtok": 10.0,
+      "source": "https://platform.openai.com/docs/pricing"
+    },
+    "openai/gpt-4.1": {
+      "input_per_mtok": 2.0,
+      "output_per_mtok": 8.0,
+      "source": "https://platform.openai.com/docs/pricing"
+    },
+    "openai/gpt-4.1-mini": {
+      "input_per_mtok": 0.4,
+      "output_per_mtok": 1.6,
+      "source": "https://platform.openai.com/docs/pricing"
+    },
+    "openai/gpt-4.1-nano": {
+      "input_per_mtok": 0.1,
+      "output_per_mtok": 0.4,
+      "source": "https://platform.openai.com/docs/pricing"
+    },
+    "opencode/deepseek-v4.1-flash-free": {
+      "input_per_mtok": 0.0,
+      "output_per_mtok": 0.0,
+      "source": "subscription free tier (no per-token charge on this plan)",
+      "note": "Free tier: estimate is $0. Confirm your plan at the provider."
+    }
+  }
+}
