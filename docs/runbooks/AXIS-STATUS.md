@@ -156,6 +156,11 @@ Critical `down`/`unknown` -> overall `down/red` ทันที (score ยัง
 - Secrets: key อยู่ใน `X-API-Key` header เท่านั้น; output/warnings/JSON ถูก scrub;
   ห้าม print key; มี canary test ใน D2/D3
 - Loopback only: `127.0.0.1:8099`, `127.0.0.1:19988`; ไม่มี external network
+  - ตรวจซ้ำได้: `ss -ltn | grep -E '8099|19988'` ต้องขึ้น `127.0.0.1:<port>` ไม่ใช่ `0.0.0.0:<port>`
+  - `browse` เปลี่ยน bind ได้ด้วย `browse set hostname 0.0.0.0` (ใช้ตอน `install --remote`
+    จับคู่ browser จากเครื่องอื่น) แล้ว **ไม่ reset เอง** → คืนด้วย
+    `browse set hostname 127.0.0.1 && browse restart` (เคสจริง 2026-12-01: relay
+    เปิดบน LAN/Tailscale อยู่ 24 วันโดยไม่มีใครเห็น เพราะ probe ยังตอบ ok)
 - Never gates approvals/publish; status เป็นข้อมูลเท่านั้น
 - Restart MCP เฉพาะ `scripts/restart-mcp.sh` ตามขั้นตอน; อย่า kill เอง
 
