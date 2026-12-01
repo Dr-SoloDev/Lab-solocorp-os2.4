@@ -118,6 +118,24 @@
 
 → ติดตั้งเบา (~50 MB) · เร็ว · ไม่มีค่าใช้จ่าย · ยังพิสูจน์ path จริงครบ
 
+### 3.4 สถานะ E1–E7 (2026-12-02)
+
+| # | เกณฑ์ | สถานะ | หลักฐาน |
+|:-:|:--|:--:|:--|
+| E1 | คนนอกติดตั้งเอง | 🔴 **ยังไม่ปิด** | ยังไม่มีคนนอกจริงลอง |
+| E2 | provider ของตัวเอง | 🟢 | env > ไฟล์ 0600 · unconfigured = 0 HTTP call · stub เห็น key ผู้ใช้ |
+| E3 | งานจบครบ path | 🟢 | task → ไฟล์จริง + sha256 · ไม่มีไฟล์ = `failed NO_ARTIFACT` |
+| E4 | ไม่มี fake | 🟢 | ปิด placeholder ref · provider HTTP จริง (stub-tested) |
+| E5 | < 30 นาที | 🟢 | 27.6 วิ (E1 จะวัดของจริงอีกครั้ง) |
+| E6 | หลักฐาน | 🟢 | `solocorp evidence` + `verify.sh` · tamper 7 แบบจับได้หมด |
+| E7 | ต้นทุนก่อนรัน | 🟢 | `≈ $0.000481` · model ไม่รู้จัก = `unknown` · strace 0 network |
+
+**ปิดแล้ว:** packaging/install (`pyproject` + `solocorp`), CI เขียว, dev key ออกจาก wheel
+**เหลือ:** E1 — ต้องมีมนุษย์ 1 คนที่ไม่ใช่ Owner → ใช้ [`../rung1/OUTSIDER-KIT.md`](../rung1/OUTSIDER-KIT.md)
+
+> ข้อจำกัดที่ยังจริง: provider พิสูจน์ด้วย stub (ยังไม่มี real-vendor E2E) · Windows/macOS ยังไม่ทดสอบ
+> · bundle ยัง unsigned (anchor = commit ที่บันทึกใน MANIFEST)
+
 ---
 
 ## 4. Legal trigger table — จุดที่ "ต้องจด" (Legal ต้องยืนยัน)
