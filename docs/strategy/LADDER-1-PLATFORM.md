@@ -132,6 +132,7 @@
 
 **ปิดแล้ว:** packaging/install (`pyproject` + `solocorp`), CI เขียว, dev key ออกจาก wheel
 **เหลือ:** E1 — ต้องมีมนุษย์ 1 คนที่ไม่ใช่ Owner → ใช้ [`../rung1/OUTSIDER-KIT.md`](../rung1/OUTSIDER-KIT.md)
+· เกณฑ์ตัดสินคนนอก (6 ข้อห้าม · ชั้น A/B · unaided ≤1 ครั้ง) อยู่ที่ [`../rung1/E1-OUTSIDER-CRITERIA.md`](../rung1/E1-OUTSIDER-CRITERIA.md)
 
 > ข้อจำกัดที่ยังจริง: provider พิสูจน์ด้วย stub (ยังไม่มี real-vendor E2E) · Windows/macOS ยังไม่ทดสอบ
 > · bundle ยัง unsigned (anchor = commit ที่บันทึกใน MANIFEST)
