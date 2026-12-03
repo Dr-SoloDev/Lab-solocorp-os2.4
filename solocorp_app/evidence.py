@@ -253,11 +253,14 @@ def build_bundle(
 
     usage = _usage_summary(task_document if isinstance(task_document, dict) else record)
     (out / "usage.json").write_text(
-        json.dumps(usage, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(usage, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
 
     verify_path = out / "verify.sh"
-    verify_path.write_text(VERIFY_SCRIPT, encoding="utf-8")
+    # LF, always: bash on Windows refuses a script with CRLF line endings.
+    verify_path.write_text(VERIFY_SCRIPT, encoding="utf-8", newline="\n")
     try:
         os.chmod(verify_path, 0o755)
     except OSError:  # pragma: no cover - filesystem without POSIX modes
@@ -273,7 +276,7 @@ def build_bundle(
 
     commit = _git_commit(repo_root or _repo_root())
     manifest = _manifest_markdown(task_id, task_document, copied, usage, commit, hashes)
-    (out / "MANIFEST.md").write_text(manifest, encoding="utf-8")
+    (out / "MANIFEST.md").write_text(manifest, encoding="utf-8", newline="\n")
 
     # SHA256SUMS covers the payload + task + usage + manifest (not itself, not verify.sh).
     sums: list[str] = []
@@ -281,7 +284,9 @@ def build_bundle(
         c["file"] for c in copied
     ]:
         sums.append(f"{_sha256(out / name)}  {name}")
-    (out / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="utf-8")
+    (out / "SHA256SUMS").write_text(
+        "\n".join(sums) + "\n", encoding="utf-8", newline="\n"
+    )
 
     return {
         "task_id": task_id,

@@ -43,6 +43,36 @@ jobs:
       - name: Validate opencode config (strict)
         run: python3 scripts/validate-opencode-config.py
 
+  # ────────────────────────────────────────────────────────────────────────
+  # App smoke — the packaged product on a clean machine, per OS (Rung 1).
+  #
+  # This is NOT the test suite. It creates a throwaway venv, `pip install`s the
+  # repo, starts `solocorp`, runs the first task, builds an evidence bundle and
+  # proves verify.sh detects one changed byte. It exists because a person
+  # installing AXIS is very unlikely to be on Linux, and "works on ubuntu" is
+  # not the claim Rung 1 makes.
+  # ────────────────────────────────────────────────────────────────────────
+  app-smoke:
+    name: "App smoke (${{ matrix.os }})"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install, run, and verify (clean machine)
+        run: python scripts/rung1_smoke.py
+
   test-and-coverage:
     name: "Tests + Coverage Gate"
     runs-on: ubuntu-latest

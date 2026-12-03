@@ -389,3 +389,22 @@ def test_real_provider_bundle_has_no_stub_warning(tmp_path: Path) -> None:
     assert "LOCAL STUB" not in manifest
     assert "provider_mode: `real`" in manifest
     assert _verify(out).returncode == 0
+
+
+def test_bundle_text_files_are_lf_only(tmp_path: Path, monkeypatch, capsys) -> None:
+    """Windows must not turn the bundle into a CRLF bash script.
+
+    ``Path.write_text`` translates newlines on Windows; a CRLF ``verify.sh``
+    fails in bash and a CRLF ``SHA256SUMS`` confuses checksum tools. The bundle
+    is written with an explicit ``newline="\n"`` for all text files.
+    """
+
+    task_id, _ = _real_task(tmp_path, monkeypatch)
+    capsys.readouterr()
+    out = tmp_path / "bundle"
+    build_bundle(task_id, out)
+
+    for name in ("MANIFEST.md", "SHA256SUMS", "verify.sh", "usage.json"):
+        payload = (out / name).read_bytes()
+        assert b"\r\n" not in payload, f"{name} contains CRLF"
+    assert (out / "verify.sh").read_bytes().startswith(b"#!/usr/bin/env bash\n")
