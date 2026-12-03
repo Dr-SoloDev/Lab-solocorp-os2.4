@@ -8,7 +8,8 @@ machine with nothing but Python 3.12:
 1. create a throwaway venv and ``pip install`` this repo into it
 2. start ``solocorp`` on a free loopback port and check ``/``, ``/api/modules``
    (12 modules) and ``/settings``
-3. ``solocorp draft --estimate`` returns a price or ``unknown`` and runs nothing
+3. the installed price table is present; ``solocorp draft --estimate`` returns a
+   price for a known model, ``unknown`` for an unlisted one, and runs nothing
 4. ``solocorp draft`` produces a real artifact + sha256 + task record
 5. ``solocorp evidence`` builds a bundle and ``verify.sh`` exits 0
 6. flip one byte → ``verify.sh`` exits 1
@@ -36,6 +37,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 IS_WINDOWS = os.name == "nt"
@@ -49,6 +51,108 @@ EVIDENCE_TIMEOUT_S = 120
 VERIFY_TIMEOUT_S = 60
 
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0) if IS_WINDOWS else 0
+
+
+#: The registry ships 12 modules; the smoke checks the list and the claimed
+#: count independently so a lying ``counts.total`` cannot pass.
+EXPECTED_MODULE_COUNT = 12
+REQUIRED_MODULES = ("content-creator", "cfo", "legal", "cto")
+#: A model that must exist in config/model-prices.json (the bundle ships it).
+KNOWN_MODEL = "openai/gpt-4o-mini"
+KNOWN_MODEL_ID = ("openai", "gpt-4o-mini")
+UNKNOWN_MODEL = "mystery-model-9"
+
+
+def validate_modules_payload(payload: Any) -> list[str]:
+    """Return every problem with ``/api/modules``; empty list means valid."""
+
+    if not isinstance(payload, dict):
+        return ["/api/modules payload is not an object"]
+    listed = payload.get("modules")
+    counts = payload.get("counts")
+    if not isinstance(listed, list):
+        return ["/api/modules 'modules' is not a list"]
+    errors: list[str] = []
+    if len(listed) != EXPECTED_MODULE_COUNT:
+        errors.append(
+            f"'modules' has {len(listed)} entries, expected {EXPECTED_MODULE_COUNT}"
+        )
+    total = counts.get("total") if isinstance(counts, dict) else None
+    if total != EXPECTED_MODULE_COUNT:
+        errors.append(
+            f"'counts.total' is {total!r}, expected {EXPECTED_MODULE_COUNT}"
+        )
+    ids = {
+        entry.get("id")
+        for entry in listed
+        if isinstance(entry, dict) and isinstance(entry.get("id"), str)
+    }
+    missing = [module for module in REQUIRED_MODULES if module not in ids]
+    if missing:
+        errors.append(f"missing required modules: {missing}")
+    return errors
+
+
+def validate_price_table(info: Any) -> list[str]:
+    """The wheel must ship the price table with the known model in it."""
+
+    if not isinstance(info, dict):
+        return ["price-table probe returned no object"]
+    errors: list[str] = []
+    if not info.get("exists"):
+        errors.append(f"price table missing from the installed package: {info.get('path')}")
+    if not info.get("has_model"):
+        errors.append(f"price table has no entry for {KNOWN_MODEL}")
+    models = info.get("models")
+    if not isinstance(models, int) or models <= 0:
+        errors.append(f"price table has {models!r} models")
+    return errors
+
+
+def validate_known_estimate(text: str) -> list[str]:
+    """A known model must produce a price, never ``unknown``."""
+
+    errors: list[str] = []
+    if "≈ $" not in text:
+        errors.append(f"known model produced no price: {text.strip()!r}")
+    if "unknown" in text.lower():
+        errors.append(f"known model was reported as unknown: {text.strip()!r}")
+    return errors
+
+
+def validate_unknown_estimate(text: str) -> list[str]:
+    """An unlisted model must be reported as ``unknown`` with no price."""
+
+    errors: list[str] = []
+    if "unknown" not in text.lower():
+        errors.append(f"unlisted model was not reported as unknown: {text.strip()!r}")
+    if "≈ $" in text:
+        errors.append(f"unlisted model produced a price: {text.strip()!r}")
+    return errors
+
+
+def write_provider(
+    config_dir: Path, *, model: str, base_url: str | None = None
+) -> Path:
+    """Write a provider choice (no credential) and return its path."""
+
+    config_dir.mkdir(parents=True, exist_ok=True)
+    path = config_dir / "provider.json"
+    path.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "provider": "openai",
+                "model": model,
+                "api_key_ref": "SOLOCORP_PROVIDER_API_KEY",
+                "base_url": base_url or f"http://127.0.0.1:{free_port()}/v1",
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return path
 
 
 def log(step: str, message: str) -> None:
@@ -135,6 +239,22 @@ def http_status(url: str, timeout: float = 2.0) -> tuple[int, bytes]:
         return 0, b""
 
 
+def check_modules_endpoint(base_url: str) -> dict[str, Any]:
+    """GET /api/modules and refuse a payload that lies about its own contents."""
+
+    status, body = http_status(base_url + "/api/modules")
+    if status != 200:
+        fail("2/8", f"GET /api/modules returned {status}")
+    try:
+        payload = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        fail("2/8", f"/api/modules is not JSON: {exc}")
+    errors = validate_modules_payload(payload)
+    if errors:
+        fail("2/8", "; ".join(errors))
+    return payload
+
+
 def wait_for_server(
     base_url: str, process: subprocess.Popen[str], timeout_s: int
 ) -> None:
@@ -176,6 +296,10 @@ def child_env(data_dir: Path) -> dict[str, str]:
     env["PYTHONIOENCODING"] = "utf-8"
     env.pop("SOLOCORP_API_KEY", None)
     env.pop("SOLOCORP_ADMIN_KEY", None)
+    # The point of the smoke is the *installed* package: never let a repo
+    # PYTHONPATH shadow site-packages (this also keeps the probe honest).
+    env.pop("PYTHONPATH", None)
+    env.pop("PYTHONHOME", None)
     return env
 
 
@@ -242,86 +366,100 @@ def main() -> int:
         status, body = http_status(base_url + "/")
         if status != 200:
             fail("2/8", f"GET / returned {status}")
-        status, body = http_status(base_url + "/api/modules")
-        if status != 200:
-            fail("2/8", f"GET /api/modules returned {status}")
-        try:
-            modules = json.loads(body.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            fail("2/8", f"/api/modules is not JSON: {exc}")
-        count = (
-            modules.get("counts", {}).get("total")
-            if isinstance(modules, dict)
-            else None
-        )
-        if count != 12:
-            fail("2/8", f"/api/modules reported {count!r} modules, expected 12")
+        check_modules_endpoint(base_url)
         status, _ = http_status(base_url + "/settings")
         if status != 200:
             fail("2/8", f"GET /settings returned {status}")
-        log("2/8", f"server OK · 12 modules · / and /settings 200")
+        log("2/8", f"server OK · 12 modules listed and counted · / and /settings 200")
 
         stop_process(server)
         server = None
         log("2/8", "server stopped cleanly")
 
-        # ── 3. provider config + estimate dry-run ──────────────────────────
-        config = data_dir / "config"
-        config.mkdir(parents=True, exist_ok=True)
-        (config / "provider.json").write_text(
-            json.dumps(
-                {
-                    "schema_version": 1,
-                    "provider": "openai",
-                    "model": "gpt-4o-mini",
-                    "api_key_ref": "SOLOCORP_PROVIDER_API_KEY",
-                    "base_url": f"http://127.0.0.1:{free_port()}/v1",
-                },
-                indent=2,
-            )
-            + "\n",
-            encoding="utf-8",
+        # ── 3. installed price table + estimate dry-runs ───────────────────
+        log("3/8", "checking the price table shipped in the wheel")
+        probe_code = (
+            "import json\n"
+            "from solocorp_app.cost import prices_path\n"
+            "p = prices_path()\n"
+            "d = json.loads(p.read_text(encoding='utf-8')) if p.is_file() else {}\n"
+            "models = d.get('models') or {}\n"
+            "print(json.dumps({'path': str(p), 'exists': p.is_file(), "
+            "'models': len(models), 'has_model': '"
+            + KNOWN_MODEL
+            + "' in models}))\n"
         )
+        probe = run(
+            [str(python), "-c", probe_code],
+            cwd=workspace,
+            env=env,
+            timeout=60,
+            step="price-table",
+        )
+        try:
+            table_info = json.loads(probe.stdout.strip().splitlines()[-1])
+        except (IndexError, json.JSONDecodeError) as exc:
+            fail("3/8", f"price-table probe returned no JSON: {exc}", detail=probe.stdout)
+        table_errors = validate_price_table(table_info)
+        if table_errors:
+            fail("3/8", "; ".join(table_errors))
+        log("3/8", f"price table OK · {table_info.get('models')} models · {KNOWN_MODEL}")
+
+        config = data_dir / "config"
+        write_provider(config, model="gpt-4o-mini")
         credentials = config / "provider.credentials.json"
         credentials.write_text(
             json.dumps({"SOLOCORP_PROVIDER_API_KEY": "sk-smoke-placeholder-0001"}),
             encoding="utf-8",
         )
 
-        log("3/8", "solocorp draft --estimate (must not run the task)")
-        estimate = run(
-            [
-                str(solocorp),
-                "draft",
-                "--title",
-                "Smoke estimate",
-                "--topic",
-                "cross-platform estimate",
-                "--audience",
-                "operators",
-                "--estimate",
-            ],
-            env=env,
-            timeout=DRAFT_TIMEOUT_S,
-            step="estimate",
-        )
-        estimate_text = estimate.stdout
-        if "≈ $" not in estimate_text and "unknown" not in estimate_text:
-            fail(
-                "3/8",
-                f"estimate printed neither a price nor 'unknown': {estimate_text!r}",
+        def estimate_dry_run(label: str) -> str:
+            result = run(
+                [
+                    str(solocorp),
+                    "draft",
+                    "--title",
+                    label,
+                    "--topic",
+                    "cross-platform estimate",
+                    "--audience",
+                    "operators",
+                    "--estimate",
+                ],
+                env=env,
+                timeout=DRAFT_TIMEOUT_S,
+                step="estimate",
             )
-        if "did not run" not in estimate_text and "ไม่ได้รันงาน" not in estimate_text:
-            fail(
-                "3/8",
-                f"estimate output does not say the task was skipped: {estimate_text!r}",
-            )
+            text = result.stdout
+            if "did not run" not in text and "ไม่ได้รันงาน" not in text:
+                fail(
+                    "3/8",
+                    f"estimate output does not say the task was skipped: {text!r}",
+                )
+            return text
+
+        log("3/8", f"draft --estimate with a known model ({KNOWN_MODEL})")
+        known_text = estimate_dry_run("Smoke estimate known")
+        known_errors = validate_known_estimate(known_text)
+        if known_errors:
+            fail("3/8", "; ".join(known_errors))
+        log("3/8", "known model priced · no task created")
+
+        log("3/8", f"draft --estimate with an unlisted model ({UNKNOWN_MODEL})")
+        write_provider(config, model=UNKNOWN_MODEL)
+        unknown_text = estimate_dry_run("Smoke estimate unknown")
+        unknown_errors = validate_unknown_estimate(unknown_text)
+        if unknown_errors:
+            fail("3/8", "; ".join(unknown_errors))
+        log("3/8", "unknown model reported as unknown · no task created")
+
         tasks_dir = data_dir / "central_bus" / "content" / "tasks"
         if tasks_dir.exists() and any(tasks_dir.glob("task-*.json")):
             fail("3/8", "estimate dry-run created a task record")
-        log("3/8", "estimate OK · no task created")
 
-        # No credential → the real draft must not call out to any provider.
+        # Restore the known model, then drop the credential so the real draft
+        # below never calls out to a provider.
+        write_provider(config, model="gpt-4o-mini")
         credentials.unlink()
 
         # ── 4. first real task ─────────────────────────────────────────────

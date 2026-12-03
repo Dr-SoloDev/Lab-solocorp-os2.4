@@ -249,7 +249,9 @@ def build_bundle(
     except (OSError, json.JSONDecodeError):
         raw_text = json.dumps(record, ensure_ascii=False, indent=2)
         task_document = record
-    (out / "task.json").write_text(raw_text, encoding="utf-8")
+    # LF-only like every other text file in the bundle: read_text() normalises
+    # a CRLF record from Windows, and newline="\n" prevents writing it back.
+    (out / "task.json").write_text(raw_text, encoding="utf-8", newline="\n")
 
     usage = _usage_summary(task_document if isinstance(task_document, dict) else record)
     (out / "usage.json").write_text(
