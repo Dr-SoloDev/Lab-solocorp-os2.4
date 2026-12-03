@@ -389,3 +389,60 @@ def test_real_provider_bundle_has_no_stub_warning(tmp_path: Path) -> None:
     assert "LOCAL STUB" not in manifest
     assert "provider_mode: `real`" in manifest
     assert _verify(out).returncode == 0
+
+
+BUNDLE_TEXT_FILES = frozenset(
+    {"MANIFEST.md", "SHA256SUMS", "verify.sh", "usage.json", "task.json"}
+)
+
+
+def _assert_bundle_text_is_lf(bundle: Path) -> None:
+    """Every non-artifact file must be LF-only; artifacts are copied verbatim.
+
+    Artifacts may be binary (images) or foreign text, so they are exempt — but
+    a file that is neither a known text file nor under ``artifact/`` means the
+    bundle grew an unexpected file and the check fails loudly.
+    """
+
+    for path in sorted(bundle.rglob("*")):
+        if not path.is_file():
+            continue
+        relative = path.relative_to(bundle)
+        if relative.parts[0] == "artifact":
+            continue
+        assert relative.as_posix() in BUNDLE_TEXT_FILES, f"unexpected bundle file: {relative}"
+        assert b"\r\n" not in path.read_bytes(), f"{relative} contains CRLF"
+
+
+def test_bundle_text_files_are_lf_only(tmp_path: Path, monkeypatch, capsys) -> None:
+    """Windows must not turn the bundle into CRLF files.
+
+    ``Path.write_text`` translates newlines on Windows; a CRLF ``verify.sh``
+    fails in bash, a CRLF ``SHA256SUMS`` confuses checksum tools, and a CRLF
+    ``task.json`` would make the bundle format OS-dependent. Every text file is
+    written with an explicit ``newline="\n"``.
+    """
+
+    task_id, _ = _real_task(tmp_path, monkeypatch)
+    capsys.readouterr()
+    out = tmp_path / "bundle"
+    build_bundle(task_id, out)
+
+    _assert_bundle_text_is_lf(out)
+    assert (out / "verify.sh").read_bytes().startswith(b"#!/usr/bin/env bash\n")
+    assert b"\r\n" not in (out / "task.json").read_bytes()
+
+
+def test_lf_checker_catches_a_crlf_task_json(tmp_path: Path, monkeypatch, capsys) -> None:
+    """Negative control: the LF checker must actually fail on a CRLF file."""
+
+    task_id, _ = _real_task(tmp_path, monkeypatch)
+    capsys.readouterr()
+    out = tmp_path / "bundle"
+    build_bundle(task_id, out)
+
+    task_path = out / "task.json"
+    task_path.write_bytes(task_path.read_bytes().replace(b"\n", b"\r\n"))
+
+    with pytest.raises(AssertionError, match="task.json contains CRLF"):
+        _assert_bundle_text_is_lf(out)

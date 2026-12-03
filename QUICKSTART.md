@@ -198,7 +198,7 @@ ps -eo pid,args | grep "axis_mcp.departments.content_mcp" | grep -v grep
 | 6 | **web3 อ่านอย่างเดียว** | ตรวจ address/approval แบบ offline ไม่ sign ไม่ broadcast ไม่มี seed phrase |
 | 7 | **ไม่มี account / ไม่มี telemetry** | ไม่มี phone-home, ไม่มี license server ในรอบนี้ |
 | 8 | **ภาษาไทยในชื่อไฟล์** | ไฟล์จัดเก็บตามชื่อที่ slug แล้ว (ภาษาไทยได้) — บน filesystem ที่ normalize ต่างกัน ชื่ออาจเพี้ยน ให้ยึด `sha256` เป็นตัวอ้างอิง |
-| 9 | **ทดสอบบน Linux เท่านั้น** | การติดตั้ง/รันผ่านการทดสอบบน Linux (Python 3.12) — Windows/macOS ยังไม่ทดสอบ แม้โค้ดจะมี branch สำหรับ Windows |
+| 9 | **Windows/macOS: ผ่าน smoke แล้ว แต่ยังไม่ครบทุกเส้น** | CI `app-smoke` รัน 3 OS (ubuntu/windows/macos) ทุก push: venv → `pip install .` → `solocorp` → `/api/modules`=12 → estimate → draft → evidence → tamper (2026-12-03 ผ่านทั้ง 3) · ข้อจำกัด Windows: `verify.sh` ต้องมี **bash** (Git for Windows) — smoke จะ fail พร้อมคำแนะนำถ้าไม่มี · ยังไม่มี independent human run บน Windows/macOS (E1) |
 
 ---
 
@@ -262,6 +262,7 @@ rm -r ~/.local/share/solocorp
 | `refusing to bind 0.0.0.0` | ตั้ง host นอก loopback — ไม่อนุญาตโดยดีไซน์ |
 | `solocorp: command not found` | `pipx ensurepath` แล้วเปิด shell ใหม่ |
 | `solocorp draft failed: module content-creator is disabled` | เปิดใน `Modules` หรือแก้ `module-registry.json` (`"status": "enabled"`) |
+| Windows: `bash: command not found` ตอน `verify.sh` | ติดตั้ง **Git for Windows** (มาพร้อม bash) หรือใช้ PowerShell + `git bash -lc 'bash verify.sh'`; `solocorp evidence` เองไม่ต้องใช้ bash |
 | `No module named axis_mcp` ตอน spawn | รันผ่าน `solocorp` (console script) ไม่ใช่ `python -c` จาก cwd อื่น |
 | อยากเห็น log | `SOLOCORP_APP_LOG_LEVEL=debug solocorp` |
 
