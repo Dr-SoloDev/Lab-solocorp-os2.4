@@ -124,10 +124,12 @@
       const mcpLabel = document.getElementById('sbStatusLabel');
       const count = document.getElementById('sbStatusCount');
       const names = document.getElementById('sbStatusNames');
-      if (dot) dot.className = 'dot-' + data.status_tone;
-      if (mcpLabel) mcpLabel.textContent = data.mcp_label;
-      if (count) count.textContent = data.counts.connected + '/' + data.counts.total;
-      if (names) names.textContent = data.connected_names.length ? data.connected_names.join(' · ') : 'ยังไม่มี MCP เชื่อมต่อ';
+      if (dot) dot.className = 'dot-' + data.mcp.tone;
+      if (mcpLabel) mcpLabel.textContent = data.mcp.label;
+      if (count) count.textContent = data.mcp.count;
+      if (names) names.textContent = data.mcp.names.length ? data.mcp.names.join(' · ') : 'ยังไม่มี MCP เชื่อมต่อ';
+      const summary = document.querySelector('[data-card="mcp"] .summary-value');
+      if (summary) summary.textContent = data.mcp.count;
 
       setInspect('registry', data.registry_ok ? 'valid' : 'invalid', data.registry_ok ? 'ok' : 'bad');
       setInspect('modules', String(data.counts.total), 'ok');

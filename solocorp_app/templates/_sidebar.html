@@ -23,8 +23,8 @@
       {% endfor %}
     </nav>
     <div class="sb-status" aria-live="polite">
-      <div class="sb-status-top"><span class="dot-{{ shell.status_tone }}" id="sbStatusDot"></span><b id="sbStatusLabel">{{ shell.mcp_label }}</b><span id="sbStatusCount">{{ shell.counts.connected }}/{{ shell.counts.total }}</span></div>
-      <p id="sbStatusNames">{% if shell.connected_names %}{{ shell.connected_names|join(' · ') }}{% else %}ยังไม่มี MCP เชื่อมต่อ{% endif %}</p>
+      <div class="sb-status-top"><span class="dot-{{ shell.mcp.tone }}" id="sbStatusDot"></span><b id="sbStatusLabel">{{ shell.mcp.label }}</b><span id="sbStatusCount">{{ shell.mcp.count }}</span></div>
+      <p id="sbStatusNames">{% if shell.mcp.names %}{{ shell.mcp.names|join(' · ') }}{% else %}ยังไม่มี MCP เชื่อมต่อ{% endif %}</p>
       <a class="sb-status-btn" href="/modules">จัดการ MCP</a>
     </div>
   </div>
