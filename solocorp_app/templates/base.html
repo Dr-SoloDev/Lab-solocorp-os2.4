@@ -26,7 +26,13 @@
           <button class="icon-btn" id="mobileSidebar" title="ย่อ/ขยายแถบด้านข้าง" aria-label="ย่อ/ขยายแถบด้านข้าง">
             <svg class="ico"><use href="#i-sidebar"/></svg>
           </button>
-          <div class="crumb"><b>{{ shell.page_label }}</b></div>
+          <div class="crumb">
+            {% if active_page == "home" %}
+            <b>หน้าแรก</b>
+            {% else %}
+            <a href="/">หน้าแรก</a><span>/</span><b>{{ shell.page_label }}</b>
+            {% endif %}
+          </div>
           <span class="spacer"></span>
           <span class="status-pill status-pill--{{ shell.status_tone }}" id="homeStatusPill" role="status" aria-live="polite"><i></i><span id="homeStatusLabel">{{ shell.status_label }}</span></span>
           {% if panel_enabled %}

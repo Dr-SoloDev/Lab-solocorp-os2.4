@@ -40,7 +40,7 @@
       {% for group in shell.task_groups %}
         <div class="group-label">{{ group.label }}</div>
         {% for task in group.tasks %}
-          <a class="history-item{% if ns.first %} active{% endif %}" href="/tasks" title="{{ task.task_id }} · {{ task.status }}">{{ task.label }}</a>
+          <a class="history-item{% if ns.first %} active{% endif %}" href="/tasks#task-{{ task.task_id }}" title="{{ task.task_id }} · {{ task.status }}">{{ task.label[:32] }}{% if task.label|length > 32 %}…{% endif %}</a>
           {% set ns.first = false %}
         {% endfor %}
       {% else %}

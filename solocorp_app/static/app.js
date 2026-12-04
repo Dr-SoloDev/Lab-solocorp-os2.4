@@ -287,6 +287,15 @@
     app.classList.remove("sb-open");
   });
 
+  // ---- history search (sidebar exists on every page) --------------------
+  var historySearch = document.getElementById("historySearch");
+  historySearch?.addEventListener("input", function () {
+    var q = historySearch.value.trim().toLowerCase();
+    document.querySelectorAll(".history-item").forEach(function (item) {
+      item.hidden = Boolean(q) && !item.textContent.toLowerCase().includes(q);
+    });
+  });
+
   // ---- right panel toggle (only pages that render a panel) --------------
   var panelButtons = [
     document.getElementById("panelBtn"),
