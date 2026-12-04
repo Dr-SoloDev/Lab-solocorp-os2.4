@@ -1,12 +1,32 @@
 # AXIS 2.4 — Agent Quickstart (Powered by SoloCorp OS Architecture)
 
-SoloCorp OS is an **organizational OS for AI agents and a modular MCP product**. The current repo contains docs-as-code (`profiles/*/SOUL.md`, `rules/`, `sop/`), the Central Bus service, the legacy Core MCP, independent department MCP adapters, and the local-first app shell in `solocorp_app`. The approved product target is a local-first SoloCorp App with one CEO experience, a module registry, and a task queue. The app shell/home UI/registry/provider/app-level tracked task path are implemented; real Content module E2E and independent app-shell certification are still pending. Product direction and MVP scope live in [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md); current facts live in [`docs/STATUS.md`](docs/STATUS.md). Authoritative roster: `profiles/INDEX.md`. Auto-loaded behavior context: `opencode.jsonc` → `instructions` (`CLAUDE.md` + `rules/INDEX.md`).
+SoloCorp OS is an **organizational OS for AI agents and a modular MCP product**. The current repo contains docs-as-code (`profiles/*/SOUL.md`, `rules/`, `sop/`), the Central Bus service, the legacy Core MCP, independent department MCP adapters, and the local-first app shell in `solocorp_app`. The approved product target is a local-first SoloCorp App with one CEO experience, a module registry, and a task queue. The app shell/home UI/registry/provider/app-level tracked task path are implemented; the real Content MCP path is verified with **one real vendor** (2026-12-04); independent app-shell certification and the external-user test (E1) are still pending. Product direction and MVP scope live in [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md); current facts live in [`docs/STATUS.md`](docs/STATUS.md). Authoritative roster: `profiles/INDEX.md`. Auto-loaded behavior context: `opencode.jsonc` → `instructions` (`CLAUDE.md` + `rules/INDEX.md`).
 
 ## Start here
 
 ```
 @rules/INDEX.md   ← 30-sec behavior map (6 files: receive, work, session, safety, env, certification)
 ```
+
+## Rung 1 — current milestone (2026-12-02 →)
+
+**เป้าหมาย:** คนที่ไม่ใช่ Owner ติดตั้งเอง ใส่ key เอง สั่งงาน 1 งาน ได้ไฟล์จริง โดยเราไม่แตะเครื่องเขา
+
+```bash
+pipx install ./solocorp-0.1.0-py3-none-any.whl     # หรือจาก Releases
+solocorp                                            # → http://127.0.0.1:8766
+solocorp draft --title "…" --topic "…" --audience "…"   # ไฟล์จริง + sha256
+```
+
+| เอกสาร | ใช้ทำอะไร |
+|:--|:--|
+| [`docs/rung1/OUTSIDER-KIT.md`](docs/rung1/OUTSIDER-KIT.md) | ชุดส่งมอบให้ผู้ใช้ภายนอก (ไม่มีศัพท์เทคนิค) |
+| [`docs/rung1/E1-OUTSIDER-CRITERIA.md`](docs/rung1/E1-OUTSIDER-CRITERIA.md) | เกณฑ์ตัดสิน "คนนอก" (D1–D6 · ชั้น A/B · unaided ≤1) |
+| [`docs/rung1/OWNER-WALKTHROUGH.html`](docs/rung1/OWNER-WALKTHROUGH.html) | คู่มือ 12 checkpoints (เปิดในเบราว์เซอร์) |
+| [`docs/rung1/FINDINGS-2026-12-04.md`](docs/rung1/FINDINGS-2026-12-04.md) | 13 findings จากการติดตั้งจริงของ Owner |
+
+**สถานะ:** E2–E7 🟢 · **E1 🔴 (ยังไม่มีมนุษย์ภายนอกทดสอบ)** · Windows/macOS ผ่าน CI smoke ทุก push
+**ข้อจำกัดที่ยังจริง:** vendor ที่ทดสอบ 1 ราย · gateway ที่มีแต่ `/responses` ใช้ไม่ได้ · evidence bundle ยัง unsigned
 
 ## Current Product Direction — Owner-approved (2026-11-01)
 
