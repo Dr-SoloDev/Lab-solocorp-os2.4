@@ -64,6 +64,9 @@ sha256sum solocorp-0.1.0-py3-none-any.whl
 ---
 
 ### C3 — ติดตั้ง
+> ⚠️ **ห้ามแตกไฟล์ `.whl`** — ส่งไฟล์ให้ `pipx` ตรง ๆ (แตกเอง = ไม่มี deps, ไม่มีคำสั่ง `solocorp`)
+> ต้องมีอินเทอร์เน็ตตอนติดตั้ง (pip ดึง dependencies จาก PyPI)
+
 ```bash
 pipx install ./solocorp-0.1.0-py3-none-any.whl
 which solocorp

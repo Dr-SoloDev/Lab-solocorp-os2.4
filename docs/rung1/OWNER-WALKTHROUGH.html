@@ -215,6 +215,8 @@ content_mcp  cfo_mcp   legal_mcp …   (12 modules)
   <div class="cp" data-cp="c3">
     <label class="cp-head"><input type="checkbox"><span class="cp-id">C3</span><span class="cp-title">ติดตั้ง</span></label>
     <div class="cp-body">
+      <div class="warnbox"><b>ห้ามแตกไฟล์ .whl</b> — ข้างในเป็น zip จริง แต่ต้องส่งไฟล์ให้ pipx ตรง ๆ
+        ถ้าแตกเองจะไม่มี dependencies และไม่มีคำสั่ง <code>solocorp</code> · ต้องมีอินเทอร์เน็ตตอนติดตั้ง (pip ดึง deps จาก PyPI)</div>
       <div class="cmd"><button class="copy">คัดลอก</button><pre>pipx install ./solocorp-0.1.0-py3-none-any.whl
 which solocorp</pre></div>
       <div class="expect"><b>ควรเห็น:</b> <code>~/.local/bin/solocorp</code></div>
