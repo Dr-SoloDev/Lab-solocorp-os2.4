@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AXIS Rung 1 — Owner Walkthrough</title>
+<style>
+  :root{
+    --ink:#0f172a; --muted:#5b6577; --line:#e3e8ef; --bg:#fbfcfe; --card:#ffffff;
+    --accent:#2f5cf6; --accent-soft:#eaf0ff; --ok:#0f9d58; --warn:#b45309; --bad:#b91c1c;
+    --code-bg:#0f172a; --code-ink:#e8eefc; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Thai","Sarabun",
+      "Helvetica Neue",Arial,sans-serif;
+    font-size:17px; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 20px 80px; display:grid; gap:32px;
+        grid-template-columns:250px minmax(0,1fr); align-items:start}
+  @media (max-width:960px){ .wrap{grid-template-columns:1fr} .toc{position:static !important; display:none} }
+
+  /* header */
+  header{grid-column:1/-1; padding:44px 0 8px; border-bottom:1px solid var(--line)}
+  .kicker{font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700}
+  h1{font-size:clamp(26px,4vw,40px); line-height:1.25; margin:8px 0 6px; letter-spacing:-.02em}
+  .sub{color:var(--muted); margin:0 0 20px; font-size:17px}
+  .meta{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px}
+  .pill{background:var(--accent-soft); color:#1e3fb9; border-radius:999px; padding:4px 12px; font-size:13px; font-weight:600}
+  .pill.grey{background:#f1f4f9; color:#475569}
+
+  /* progress */
+  .progress-box{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px 18px; margin-bottom:26px; display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+  .bar{flex:1; min-width:180px; height:10px; background:#eef2f7; border-radius:999px; overflow:hidden}
+  .bar > i{display:block; height:100%; width:0%; background:linear-gradient(90deg,#2f5cf6,#22b8a0);
+    border-radius:999px; transition:width .25s ease}
+  .count{font-variant-numeric:tabular-nums; font-weight:700; color:var(--accent)}
+  .reset{border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:9px;
+    padding:6px 12px; font:inherit; font-size:13px; cursor:pointer}
+  .reset:hover{border-color:#c7d2e5; color:var(--ink)}
+
+  /* toc */
+  .toc{position:sticky; top:20px; font-size:14px}
+  .toc h4{margin:0 0 8px; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:#8b95a7}
+  .toc a{display:block; padding:6px 10px; border-radius:8px; color:#3c4759; text-decoration:none}
+  .toc a:hover{background:#eef2f9; color:var(--ink)}
+  .toc a.on{background:var(--accent-soft); color:#1e3fb9; font-weight:600}
+
+  /* sections */
+  section{margin:0 0 46px; scroll-margin-top:20px}
+  h2{font-size:clamp(21px,2.4vw,27px); margin:0 0 6px; letter-spacing:-.01em}
+  h2 .n{color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px}
+  .lead{color:var(--muted); margin:0 0 18px}
+
+  /* concepts */
+  .grid{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}
+  .concept{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px}
+  .concept b{display:block; font-size:16px; margin-bottom:4px}
+  .concept code{background:#eef2f9; padding:1px 6px; border-radius:6px; font-size:13px}
+  .concept p{margin:0; color:var(--muted); font-size:15px; line-height:1.6}
+
+  /* checkpoint card */
+  .cp{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+      margin:0 0 16px; overflow:hidden; transition:border-color .15s, box-shadow .15s}
+  .cp:hover{border-color:#cfd9ea}
+  .cp.done{border-color:#bfe6cd; box-shadow:inset 4px 0 0 var(--ok)}
+  .cp-head{display:flex; align-items:center; gap:12px; padding:14px 18px; cursor:pointer}
+  .cp-head input{width:20px; height:20px; accent-color:var(--ok); cursor:pointer; flex:none}
+  .cp-id{font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums; min-width:38px}
+  .cp-title{font-weight:650; flex:1}
+  .cp-body{padding:0 18px 18px 62px}
+  @media (max-width:600px){ .cp-body{padding-left:18px} }
+
+  .cmd{position:relative; margin:10px 0}
+  pre{background:var(--code-bg); color:var(--code-ink); padding:14px 16px; border-radius:11px;
+      overflow:auto; font-size:14px; line-height:1.65; margin:0;
+      font-family:"SFMono-Regular",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace}
+  pre .c{color:#8aa0c9}
+  .copy{position:absolute; top:8px; right:8px; background:rgba(255,255,255,.12); color:#dbe6ff;
+        border:0; border-radius:7px; padding:4px 9px; font-size:12px; cursor:pointer; opacity:0; transition:.15s}
+  .cmd:hover .copy{opacity:1}
+  .copy.done{background:#1f9d55; color:#fff; opacity:1}
+
+  .expect{background:#f3fbf6; border:1px solid #cceedd; border-radius:10px; padding:10px 14px; margin:12px 0}
+  .expect b{color:#0b7a44}
+  .proves{background:#f6f8fd; border-left:3px solid var(--accent); border-radius:8px;
+          padding:8px 14px; margin:10px 0; font-size:15px}
+  .proves b{color:#1e3fb9}
+  .fails{color:var(--bad); font-size:14.5px; margin:8px 0 0}
+  .note{color:var(--muted); font-size:14.5px}
+
+  /* table */
+  table{width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line);
+        border-radius:var(--radius); overflow:hidden; font-size:15.5px}
+  th,td{padding:11px 14px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+  th{background:#f5f8fd; font-size:13px; letter-spacing:.03em; text-transform:uppercase; color:#5b6577}
+  tr:last-child td{border-bottom:0}
+
+  /* quiz */
+  details{background:var(--card); border:1px solid var(--line); border-radius:11px; padding:0; margin:0 0 10px}
+  summary{padding:13px 16px; cursor:pointer; font-weight:600; list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary:before{content:"▸"; color:var(--accent); margin-right:9px; display:inline-block; transition:.15s}
+  details[open] summary:before{transform:rotate(90deg)}
+  .answer{padding:0 18px 16px 34px; color:#22543d; background:#f4fbf7; margin:0 -1px -1px;
+          border-radius:0 0 11px 11px; font-size:15.5px}
+
+  a{color:var(--accent)}
+  .filelist{font-size:15px}
+  .filelist code{background:#eef2f9; padding:1px 6px; border-radius:6px; font-size:13.5px}
+
+  footer{grid-column:1/-1; border-top:1px solid var(--line); padding-top:18px; color:var(--muted); font-size:14px}
+  .warnbox{background:#fff8ec; border:1px solid #f5deb5; border-radius:12px; padding:14px 16px; margin:14px 0}
+  .warnbox b{color:var(--warn)}
+  .okbox{background:#f2fbf6; border:1px solid #c6ecd6; border-radius:12px; padding:14px 16px; margin:14px 0}
+  .okbox b{color:var(--ok)}
+  kbd{background:#eef2f9; border:1px solid #d9e1ee; border-bottom-width:2px; border-radius:6px;
+      padding:1px 6px; font-size:13px; font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">AXIS · Rung 1</div>
+  <h1>Owner Walkthrough — ติดตั้ง AXIS ด้วยตัวเอง</h1>
+  <p class="sub">เดินเส้นทางเดียวกับคนนอก แต่มีคำอธิบายทุกจุด · เป้าหมายคือเข้าใจ 75–80% ไม่ใช่แค่รันผ่าน</p>
+  <div class="meta">
+    <span class="pill">35–45 นาที</span>
+    <span class="pill">12 checkpoints</span>
+    <span class="pill grey">ไม่นับเป็น E1 (Owner ติด D1)</span>
+    <span class="pill grey">wheel sha256 f62b5e5d…</span>
+  </div>
+
+  <div class="progress-box">
+    <div class="bar"><i id="bar"></i></div>
+    <div class="count"><span id="done">0</span> / 12</div>
+    <button class="reset" id="reset">เริ่มใหม่</button>
+  </div>
+</header>
+
+<nav class="toc">
+  <h4>สารบัญ</h4>
+  <a href="#concepts">0 · หกคำที่ต้องเข้าใจ</a>
+  <a href="#map">1 · แผนที่ระบบ</a>
+  <a href="#checkpoints">2 · 12 checkpoints</a>
+  <a href="#summary">3 · สรุปว่าพิสูจน์อะไร</a>
+  <a href="#quiz">4 · ทดสอบความเข้าใจ</a>
+  <a href="#deep">5 · อ่านต่อ</a>
+</nav>
+
+<main>
+
+<!-- 0 -->
+<section id="concepts">
+  <h2><span class="n">0</span>หกคำที่ต้องเข้าใจก่อน</h2>
+  <p class="lead">อ่าน 2 นาที — ถ้าเข้าใจ 6 คำนี้ ที่เหลือคือการลงมือ</p>
+  <div class="grid">
+    <div class="concept"><b>wheel (<code>.whl</code>)</b><p>ไฟล์ zip ที่บรรจุโค้ด Python ที่ build แล้ว — ไฟล์เดียวจบ ไม่ต้องมี repo นี่คือสิ่งที่ส่งให้คนนอก</p></div>
+    <div class="concept"><b>pipx</b><p>ติดตั้งแอป Python ลง venv แยก + สร้างคำสั่ง <code>solocorp</code> ใน PATH ถอนสะอาด ไม่ปน Python ของระบบ</p></div>
+    <div class="concept"><b>app</b><p>เซิร์ฟเวอร์ FastAPI ที่ bind <code>127.0.0.1</code> เท่านั้น เปิดในเบราว์เซอร์ ไม่มี cloud ไม่มี account</p></div>
+    <div class="concept"><b>module</b><p>MCP server (stdio) ที่แอป <b>spawn เป็น process ลูก</b> — “แผนก” ทั้ง 12 คือ process ที่แอปสร้าง ไม่ใช่ของ OpenCode</p></div>
+    <div class="concept"><b>data dir</b><p><code>~/.local/share/solocorp/</code> — ไฟล์งาน task และ config runtime ข้อมูลอยู่ที่นี่ ไม่ใช่ใน repo</p></div>
+    <div class="concept"><b>provider vs credential</b><p><code>provider.json</code> = เลือกอะไร (track ได้) · <code>provider.credentials.json</code> = key (0600, ไม่ track) แยก “การตั้งค่า” จาก “ความลับ”</p></div>
+  </div>
+</section>
+
+<!-- 1 -->
+<section id="map">
+  <h2><span class="n">1</span>แผนที่ระบบ</h2>
+  <p class="lead">เส้นทางทั้งหมดตั้งแต่นิ้วคุณถึงไฟล์งาน</p>
+  <pre>คุณ  →  เบราว์เซอร์ http://127.0.0.1:8766
+              │
+        [solocorp app]            ← ติดตั้งจาก wheel, รันใน pipx venv
+              │ spawn ด้วย sys.executable ของ venv นั้น
+   ┌──────────┼──────────┐
+content_mcp  cfo_mcp   legal_mcp …   (12 modules)
+   │
+   └─ เขียนไฟล์ → ~/.local/share/solocorp/central_bus/content/
+              │
+        [llm.py] ── HTTP ──→ ผู้ให้บริการโมเดล (key ของคุณ)</pre>
+  <div class="okbox"><b>จำไว้:</b> ไม่มี OpenCode ในเส้นทางนี้ — OpenCode ถูกใช้เฉพาะหน้า <code>/live</code> (อ่าน session) ซึ่งไม่บังคับ</div>
+</section>
+
+<!-- 2 -->
+<section id="checkpoints">
+  <h2><span class="n">2</span>12 Checkpoints</h2>
+  <p class="lead">ทำตามลำดับ · ติ๊กเมื่อผ่าน · ทุกจุดบอกว่ามันพิสูจน์อะไร</p>
+
+  <!-- C1 -->
+  <div class="cp" data-cp="c1">
+    <label class="cp-head"><input type="checkbox"><span class="cp-id">C1</span><span class="cp-title">Python พร้อม</span></label>
+    <div class="cp-body">
+      <div class="cmd"><button class="copy">คัดลอก</button><pre>python3 --version</pre></div>
+      <div class="expect"><b>ควรเห็น:</b> <code>Python 3.10</code> ขึ้นไป</div>
+      <div class="proves"><b>พิสูจน์:</b> เวอร์ชันขั้นต่ำ</div>
+    </div>
+  </div>
+
+  <!-- C2 -->
+  <div class="cp" data-cp="c2">
+    <label class="cp-head"><input type="checkbox"><span class="cp-id">C2</span><span class="cp-title">ตรวจไฟล์ก่อนติดตั้ง (trust boundary)</span></label>
+    <div class="cp-body">
+      <div class="cmd"><button class="copy">คัดลอก</button><pre>sha256sum solocorp-0.1.0-py3-none-any.whl</pre></div>
+      <div class="expect"><b>ต้องได้:</b> <code>f62b5e5d63b7b145864a57a3b281007fe24e984e74cf8f3dd963cdaab470ff6b</code></div>
+      <div class="proves"><b>พิสูจน์:</b> ไฟล์ไม่ถูกแก้ระหว่างทาง — นี่คือจุดที่คุณเริ่ม “เชื่อ” ได้</div>
+      <div class="fails">ถ้าไม่ตรง → หยุดทันที อย่าติดตั้ง</div>
+    </div>
+  </div>
+
+  <!-- C3 -->
+  <div class="cp" data-cp="c3">
+    <label class="cp-head"><input type="checkbox"><span class="cp-id">C3</span><span class="cp-title">ติดตั้ง</span></label>
+    <div class="cp-body">
+      <div class="cmd"><button class="copy">คัดลอก</button><pre>pipx install ./solocorp-0.1.0-py3-none-any.whl
+which solocorp</pre></div>
+      <div class="expect"><b>ควรเห็น:</b> <code>~/.local/bin/solocorp</code></div>
+      <div class="proves"><b>พิสูจน์:</b> ได้คำสั่งเดียว ไม่ต้อง activate venv</div>
+      <p class="note">อยากเห็นข้างใน: <code>pipx list | grep -A3 solocorp</code></p>
+    </div>
+  </div>
+
+  <!-- C4 -->
+  <div class="cp" data-cp="c4">
+    <label class="cp-head"><input type="checkbox"><span class="cp-id">C4</span><span class="cp-title">เปิดแอป — และพิสูจน์ว่า loopback เท่านั้น</span></label>
+    <div class="cp-body">
+      <div class="cmd"><button class="copy">คัดลอก</button><pre>solocorp
+# SoloCorp App on http://127.0.0.1:8766  (loopback only)</pre></div>
+      <div class="cmd"><button class="copy">คัดลอก</button><pre># terminal ที่ 2
+ss -ltn | grep 8766
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8766/</pre></div>
+      <div class="expect"><b>ควรเห็น:</b> <code>127.0.0.1:8766</code> (ไม่ใช่ <code>0.0.0.0</code>) และ <code>200</code></div>
+      <div class="proves"><b>พิสูจน์:</b> security — คนอื่นในวงเน็ตเวิร์กเข้าไม่ได้</div>
+    </div>
+  </div>
+
+  <!-- C5 -->
+  <div class="cp" data-cp="c5">
+    <label class="cp-head"><input type="checkbox"><span class="cp-id">C5</span><span class="cp-title">เห็น 12 โมดูล + ดูว่าเป็น process ลูกของแอป</span></label>
+    <div class="cp-body">
+      <div class="cmd"><button class="copy">คัดลอก</button><pre># เปิด http://127.0.0.1:8766/modules  → เห็น 12 โมดูล
+
+# terminal ที่ 2
+ps -eo pid,args | grep axis_mcp | grep -v grep | head -3</pre></div>
+      <div class="expect"><b>ต้องเห็น:</b> interpreter เป็น venv ของ pipx เช่น<br><code>~/.local/share/pipx/venvs/solocorp/bin/python</code></div>
+      <div class="proves"><b>พิสูจน์:</b> module host ทำงาน และ <b>ไม่ผูกกับ repo</b></div>
+      <div class="fails">ถ้าเห็น <code>&lt;repo&gt;/.venv/bin/python3</code> → ผิด (bug ที่แก้ไปแล้ว)</div>
+    </div>
+  </div>
+
+  <!-- C6 -->
+  <div class="cp" data-cp="c6">
+    <label class="cp-head"><input type="checkbox"><span class="cp-id">C6</span><span class="cp-title">ไฟล์งานแรก (ยังไม่ต้องใช้ key)</span></label>
+    <div class="cp-body">
+      <div class="cmd"><button class="copy">คัดลอก</button><pre>solocorp draft --title "ทดสอบ" --topic "ทำไมทีมเล็กต้องมีระบบ" --audience "เจ้าของธุรกิจ"</pre></div>
+      <div class="expect"><b>ควรเห็น JSON:</b><br><code>"status":"completed"</code> · <code>"task_id":"task-…"</code> · <code>"artifact":"…/central_bus/content/….md"</code> · <code>"sha256":"…"</code></div>
+      <div class="cmd"><button class="copy">คัดลอก</button><pre>cat "&lt;artifact path&gt;"
+sha256sum "&lt;artifact path&gt;"      # ต้องตรงกับ sha256 ใน JSON</pre></div>
+      <div class="proves"><b>พิสูจน์:</b> path ครบ brief → task → module tool → ไฟล์จริง</div>
+    </div>
+  </div>
+
+  <!-- C7 -->
+  <div class="cp" data-cp="c7">
+    <label class="cp-head"><input type="checkbox"><span class="cp-id">C7</span><span class="cp-title">ดู data dir</span></label>
+    <div class="cp-body">
+      <div class="cmd"><button class="copy">คัดลอก</button><pre>find ~/.local/share/solocorp -maxdepth 3 -type f | head -20</pre></div>
+      <div class="expect"><b>ควรเห็น:</b> <code>central_bus/content/<ชื่อ>.md</code> และ <code>central_bus/content/tasks/task-….json</code></div>
+      <div class="proves"><b>พิสูจน์:</b> ข้อมูลไม่อยู่ใน repo — สำคัญตอนถอน/uninstall</div>
+    </div>
+  </div>
+
+  <!-- C8 -->
+  <div class="cp" data-cp="c8">
+    <label class="cp-head"><input type="checkbox"><span class="cp-id">C8</span><span class="cp-title">ต้นทุนก่อนรัน</span></label>
+    <div class="cp-body">
+      <div class="cmd"><button class="copy">คัดลอก</button><pre>solocorp draft --title x --topic y --audience z --estimate</pre></div>
+      <div class="expect"><b>ควรเห็น:</b> <code>≈ $0.0006</code> (ถ้าตั้ง provider) หรือ <code>≈ unconfigured</code> (ถ้ายังไม่ตั้ง)</div>
+      <div class="proves"><b>พิสูจน์:</b> บอกต้นทุนก่อนใช้เงิน และไม่เรียก provider</div>
+      <p class="note">รุ่นที่ไม่อยู่ในตาราง → ต้องขึ้น <code>unknown</code> ไม่ใช่เดาตัวเลข</p>
+    </div>
+  </div>
+
+  <!-- C9 -->
+  <div class="cp" data-cp="c9">
+    <label class="cp-head"><input type="checkbox"><span class="cp-id">C9</span><span class="cp-title">ใส่ key ของตัวเอง + ตรวจสิทธิ์ไฟล์</span></label>
+    <div class="cp-body">
+      <p class="note">เปิด <code>http://127.0.0.1:8766/settings</code> → provider / model / API key → Save → กลับไปหน้าแชต พิมพ์บรีฟสั้น ๆ</p>
+      <div class="cmd"><button class="copy">คัดลอก</button><pre>ls -l ~/.local/share/solocorp/config/</pre></div>
+      <div class="expect"><b>ต้องเห็น:</b> <code>provider.json</code> (ไม่มีความลับ) · <code>provider.credentials.json</code> <b>-rw-------</b> (0600)</div>
+      <div class="proves"><b>พิสูจน์:</b> key ของคุณอยู่ในเครื่องคุณ คนอื่นอ่านไม่ได้</div>
+      <div class="fails">ถ้า credentials อ่านได้โดยคนอื่น → หยุด รายงาน</div>
+    </div>
+  </div>
+
+  <!-- C10 -->
+  <div class="cp" data-cp="c10">
+    <label class="cp-head"><input type="checkbox"><span class="cp-id">C10</span><span class="cp-title">หลักฐานที่ตรวจซ้ำได้ + ลองแก้เอง</span></label>
+    <div class="cp-body">
+      <div class="cmd"><button class="copy">คัดลอก</button><pre>solocorp evidence --task task-xxxxxxxxxxxx --out ./my-evidence
+ls -la ./my-evidence
+bash ./my-evidence/verify.sh; echo "exit=$?"</pre></div>
+      <div class="expect"><b>ควรเห็น:</b> 6 ไฟล์ (MANIFEST, task.json, artifact/, SHA256SUMS, usage.json, verify.sh) และ <code>exit=0</code></div>
+      <div class="cmd"><button class="copy">คัดลอก</button><pre>printf 'x' >> ./my-evidence/artifact/*.md
+bash ./my-evidence/verify.sh; echo "exit=$?"     # ต้องเป็น 1</pre></div>
+      <div class="proves"><b>พิสูจน์:</b> หลักฐานถูกแก้แล้วรู้ — นี่คือความหมายของ “ตรวจซ้ำได้”</div>
+    </div>
+  </div>
+
+  <!-- C11 -->
+  <div class="cp" data-cp="c11">
+    <label class="cp-head"><input type="checkbox"><span class="cp-id">C11</span><span class="cp-title">ถอนการติดตั้ง</span></label>
+    <div class="cp-body">
+      <div class="cmd"><button class="copy">คัดลอก</button><pre>pipx uninstall solocorp
+which solocorp || echo "ถอนแล้ว"
+du -sh ~/.local/share/solocorp/</pre></div>
+      <div class="expect"><b>ควรเห็น:</b> คำสั่งหายไป แต่ <b>data dir ยังอยู่</b> (โดยดีไซน์)</div>
+      <div class="proves"><b>พิสูจน์:</b> ถอนสะอาด และข้อมูลของคุณไม่ถูกลบโดยไม่ถาม</div>
+    </div>
+  </div>
+
+  <!-- C12 -->
+  <div class="cp" data-cp="c12">
+    <label class="cp-head"><input type="checkbox"><span class="cp-id">C12</span><span class="cp-title">ติดตั้งซ้ำจากเครื่องสะอาด</span></label>
+    <div class="cp-body">
+      <div class="cmd"><button class="copy">คัดลอก</button><pre>rm -rf ~/.local/share/solocorp      # ระวัง: งานทดสอบเก่าหาย
+pipx install ./solocorp-0.1.0-py3-none-any.whl
+solocorp</pre></div>
+      <div class="proves"><b>พิสูจน์:</b> reproducibility — เครื่องสะอาดใช้งานได้ใน ~2 นาที</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="summary">
+  <h2><span class="n">3</span>ขั้นไหนพิสูจน์อะไร</h2>
+  <p class="lead">ใช้ตารางนี้เวลาเจอปัญหา — จะรู้ทันทีว่าอะไรเสีย</p>
+  <table>
+    <thead><tr><th>Checkpoint</th><th>พิสูจน์</th><th>ถ้าพัง = อะไรเสีย</th></tr></thead>
+    <tbody>
+      <tr><td>C1</td><td>Python พร้อม</td><td>prerequisite</td></tr>
+      <tr><td>C2</td><td>ไฟล์ไม่ถูกแก้</td><td>trust boundary</td></tr>
+      <tr><td>C3</td><td>ติดตั้งได้</td><td>packaging</td></tr>
+      <tr><td>C4</td><td>loopback only</td><td>security</td></tr>
+      <tr><td>C5</td><td>module host</td><td>runtime / relocation</td></tr>
+      <tr><td>C6</td><td>ไฟล์จริง</td><td><b>product core</b></td></tr>
+      <tr><td>C7</td><td>data dir</td><td>isolation</td></tr>
+      <tr><td>C8</td><td>ต้นทุนก่อนรัน</td><td>E7</td></tr>
+      <tr><td>C9</td><td>key ของผู้ใช้</td><td>E2</td></tr>
+      <tr><td>C10</td><td>หลักฐาน</td><td>E6</td></tr>
+      <tr><td>C11</td><td>ถอนสะอาด</td><td>ops</td></tr>
+      <tr><td>C12</td><td>ทำซ้ำได้</td><td>reproducibility</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 4 -->
+<section id="quiz">
+  <h2><span class="n">4</span>ทดสอบความเข้าใจ</h2>
+  <p class="lead">ตอบเองก่อน แล้วค่อยกดดูเฉลย · ตอบได้ 4/5 = 75–80%</p>
+
+  <details><summary>1. <code>solocorp</code> ใช้ Python ตัวไหน — ของระบบ หรือของ pipx venv?</summary>
+    <div class="answer">ของ <b>pipx venv</b> — คำสั่งใน PATH เป็น shim ไปยัง <code>~/.local/share/pipx/venvs/solocorp/bin/python</code> ไม่แตะ Python ของระบบ</div>
+  </details>
+
+  <details><summary>2. ถ้าลบ <code>~/.local/share/solocorp/</code> จะเกิดอะไรกับงานที่ทำไว้?</summary>
+    <div class="answer">หายทั้งหมด — รวม task records, artifacts และ provider config. <code>pipx uninstall</code> ไม่ลบให้ เพราะถือว่าเป็นข้อมูลของคุณ</div>
+  </details>
+
+  <details><summary>3. <code>provider.json</code> ต่างจาก <code>provider.credentials.json</code> อย่างไร</summary>
+    <div class="answer">ตัวแรก = “เลือกอะไร” (provider/model) เป็น config ที่เปิดอ่านได้ · ตัวหลัง = “ความลับ” เขียนด้วย mode 0600 และ gitignore · env var ชนะไฟล์ทั้งคู่</div>
+  </details>
+
+  <details><summary>4. <code>verify.sh</code> จับอะไรได้ และ <b>จับอะไรไม่ได้</b></summary>
+    <div class="answer">จับ: แก้ไฟล์ 1 byte · แก้ task.json · ลบ SHA256SUMS · แก้ MANIFEST · <b>เพิ่มไฟล์ปลอม</b> · แก้ verify.sh · (<code>UNEXPECTED_FILE</code>)<br><br>ไม่จับ: คนที่เขียน <b>ทุกไฟล์ใหม่ให้สอดคล้องกันทั้งชุด</b> เพราะ bundle ยัง unsigned — anchor ภายนอกคือ commit ที่บันทึกไว้</div>
+  </details>
+
+  <details><summary>5. ถ้าไม่อยากให้แอปเห็นไฟล์ทั้งเครื่อง ต้องดูตรงไหน?</summary>
+    <div class="answer">permission ของ module — Rung 1 <b>ยังไม่มี sandbox</b>: module ที่ spawn ขึ้นมามีสิทธิ์เท่าผู้ใช้ที่รันแอป. เป็นข้อจำกัดที่ต้องเขียนไว้ตรง ๆ ไม่ใช่ซ่อน</div>
+  </details>
+</section>
+
+<!-- 5 -->
+<section id="deep">
+  <h2><span class="n">5</span>อ่านต่อ — ไฟล์ต้นทาง</h2>
+  <table class="filelist">
+    <thead><tr><th>เรื่อง</th><th>ไฟล์</th></tr></thead>
+    <tbody>
+      <tr><td>path / data root</td><td><code>axis_mcp/paths.py</code></td></tr>
+      <tr><td>module spawn</td><td><code>axis_mcp/module_host.py</code></td></tr>
+      <tr><td>provider / credential</td><td><code>solocorp_app/provider.py</code></td></tr>
+      <tr><td>เรียก LLM</td><td><code>solocorp_app/llm.py</code></td></tr>
+      <tr><td>ต้นทุน</td><td><code>solocorp_app/cost.py</code> + <code>config/model-prices.json</code></td></tr>
+      <tr><td>หลักฐาน</td><td><code>solocorp_app/evidence.py</code></td></tr>
+      <tr><td>CLI</td><td><code>solocorp_app/cli.py</code></td></tr>
+      <tr><td>ข้อจำกัดที่ยอมรับ</td><td><code>QUICKSTART.md</code> §6</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warnbox"><b>หลังทำเสร็จ — สิ่งที่ผมอยากได้กลับ:</b>
+    <ol style="margin:8px 0 0">
+      <li>checkpoint ไหนที่ “ไม่ตรงกับที่เอกสารบอก”</li>
+      <li>checkpoint ไหนที่ต้องเดาเอง</li>
+      <li>ครบ 5 ข้อในหัวข้อ 4 ไหม</li>
+    </ol>
+    <p style="margin:8px 0 0">จุดที่พี่สะดุด คือจุดที่คนนอกจะสะดุด — แต่เขาไม่มีผมให้ถาม</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  AXIS · Rung 1 · Owner Walkthrough · 2026-12-04 ·
+  ทุกคำสั่งทดสอบจาก wheel <code>solocorp-0.1.0</code> (sha256 <code>f62b5e5d…</code>) บน venv สะอาด ·
+  เอกสารนี้ไม่นับเป็น E1
+</footer>
+</div>
+
+<script>
+(function(){
+  var KEY='axis-rung1-walkthrough-v1';
+  var boxes=[].slice.call(document.querySelectorAll('[data-cp]'));
+  var store={};
+  try{ store=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ store={}; }
+
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
+  function paint(){
+    var n=0;
+    boxes.forEach(function(el){
+      var on=!!store[el.dataset.cp];
+      el.classList.toggle('done', on);
+      var cb=el.querySelector('input[type=checkbox]');
+      if(cb) cb.checked=on;
+      if(on) n++;
+    });
+    document.getElementById('done').textContent=n;
+    document.getElementById('bar').style.width=(n/boxes.length*100)+'%';
+  }
+
+  boxes.forEach(function(el){
+    var cb=el.querySelector('input[type=checkbox]');
+    cb.addEventListener('change', function(){
+      store[el.dataset.cp]=cb.checked; save(); paint();
+    });
+  });
+
+  document.getElementById('reset').addEventListener('click', function(){
+    store={}; save(); paint(); window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  // copy buttons
+  document.addEventListener('click', function(e){
+    var b=e.target.closest('.copy'); if(!b) return;
+    var code=b.parentElement.querySelector('code') || b.parentElement.querySelector('pre');
+    var text=(code.innerText||code.textContent||'').trim();
+    var done=function(){ b.textContent='คัดลอกแล้ว ✓'; b.classList.add('done');
+      setTimeout(function(){ b.textContent='คัดลอก'; b.classList.remove('done'); },1400); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(text,done); });
+    } else { fallback(text,done); }
+  });
+  function fallback(text, done){
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed';
+    ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  // toc highlight
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  var secs=links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function onScroll(){
+    var y=window.scrollY+120, idx=0;
+    secs.forEach(function(s,i){ if(s && s.offsetTop<=y) idx=i; });
+    links.forEach(function(a,i){ a.classList.toggle('on', i===idx); });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll(); paint();
+})();
+</script>
+</body>
+</html>
