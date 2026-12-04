@@ -535,3 +535,34 @@ code,
   line-height: 1.55;
   margin: 0;
 }
+
+/* Tools page (Phase B): server-rendered catalog + client-side filter. */
+[hidden] {
+  display: none !important;
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tool-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-soft);
+  padding: 8px 10px;
+  min-width: 0;
+}
+
+.tool-name {
+  color: var(--text);
+  font-size: 12.5px;
+  word-break: break-word;
+}
+
+.tool-desc {
+  margin-top: 3px;
+  word-break: break-word;
+}

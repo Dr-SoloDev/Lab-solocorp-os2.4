@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Tools{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Tools</h1>
+  <p class="lede">
+    รายการ tool ย่อยจากทุก MCP ที่ <em>connected</em> — ดึง <code>tools/list</code>
+    จาก connection จริงของแอป (ไม่เปิด process ใหม่) รวมเป็น catalog เดียว ค้นหาได้ทันที
+  </p>
+</section>
+
+<section class="toolbar">
+  <div class="chips">
+    <span class="chip">{{ counts.total }} modules</span>
+    <span class="chip chip--ok">{{ counts.connected }} connected</span>
+    <span class="chip" id="tools-total" data-tools-total>{{ tool_total }} tools</span>
+  </div>
+  <input
+    id="tools-search"
+    class="input"
+    type="search"
+    placeholder="ค้นหา tool — ชื่อหรือคำอธิบาย"
+    aria-label="ค้นหา tool"
+    autocomplete="off"
+  />
+</section>
+
+{% if not catalog %}
+<div class="card">
+  <p><strong>ยังไม่มี MCP ที่เชื่อมต่อ</strong></p>
+  <p class="muted">
+    เปิด MCP ที่หน้า <a href="/modules">Modules</a> ก่อน — Tools จะแสดง tool list
+    อัตโนมัติเมื่อ MCP มีสถานะ <code>connected</code>
+  </p>
+  <p class="card-actions"><a class="btn btn--primary" href="/modules">ไปที่ Modules</a></p>
+</div>
+{% else %}
+<p class="muted small">
+  แหล่งข้อมูล: <code>GET /api/tools</code> · เฉพาะ module ที่ <code>connected</code>
+  · แต่ละ module แยก fail-open (ตัวที่ล้มไม่ซ่อนตัวอื่น)
+</p>
+
+<section id="tools-grid" class="module-grid">
+  {% for module in catalog %}
+  <article class="card" data-tool-module="{{ module.id }}">
+    <header class="module-head">
+      <div>
+        <h2 class="card-title">{{ module.name }}</h2>
+        <p class="mono muted">{{ module.id }}</p>
+      </div>
+      <span class="status status--{{ module.status_text }}">{{ module.status_text }}</span>
+    </header>
+    {% if module.error %}
+    <p class="error-detail">{{ module.error }}</p>
+    {% elif module.tools %}
+    <div class="tool-grid">
+      {% for tool in module.tools %}
+      <div class="tool-card" data-tool-name="{{ tool.name }}" data-tool-desc="{{ tool.description }}">
+        <div class="tool-name mono">{{ tool.name }}</div>
+        <div class="tool-desc muted small">{{ tool.description }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted small">MCP นี้ยังไม่มี tool</p>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+
+<p class="muted small" id="tools-filter-note" hidden></p>
+{% endif %}
+{% endblock %}

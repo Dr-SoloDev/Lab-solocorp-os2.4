@@ -10,7 +10,10 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
+import shutil
 import socket
+import subprocess
 import sys
 from typing import Mapping, Sequence
 
@@ -73,6 +76,47 @@ def resolve_binding(
     return host, port
 
 
+def _find_pid_holding_port(port: int) -> str | None:
+    """Best-effort PID listening on *port* (for the orphan warning).
+
+    Tries ``lsof`` then ``ss``. A missing tool, timeout or unparseable output
+    returns ``None`` — the caller still fails with the generic "port busy"
+    message. The current process is never reported (a busy bind means some
+    *other* process holds the port).
+    """
+
+    me = str(os.getpid())
+    if shutil.which("lsof"):
+        try:
+            completed = subprocess.run(
+                ["lsof", "-i", f":{port}", "-sTCP:LISTEN", "-t"],
+                capture_output=True,
+                text=True,
+                timeout=2.0,
+            )
+            if completed.returncode == 0:
+                for line in completed.stdout.strip().splitlines():
+                    pid = line.strip()
+                    if pid.isdigit() and pid != me:
+                        return pid
+        except (OSError, subprocess.SubprocessError):
+            pass
+    if shutil.which("ss"):
+        try:
+            completed = subprocess.run(
+                ["ss", "-lptn", f"sport = :{port}"],
+                capture_output=True,
+                text=True,
+                timeout=2.0,
+            )
+            match = re.search(r"pid=(\d+)", completed.stdout)
+            if match and match.group(1) != me:
+                return match.group(1)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return None
+
+
 def bind_socket(host: str, port: int) -> socket.socket:
     """Bind a listening socket now, so a busy port fails before app startup."""
 
@@ -88,6 +132,14 @@ def bind_socket(host: str, port: int) -> socket.socket:
         sock.bind((host, port))
     except OSError as exc:
         sock.close()
+        pid = _find_pid_holding_port(port)
+        if pid:
+            raise PortUnavailableError(
+                f"cannot bind {host}:{port} ({exc.strerror or exc}). "
+                f"Port {port} is held by PID {pid} — likely an orphan from an "
+                f"earlier run or a pipx uninstall. Stop it (kill {pid}) or set "
+                "SOLOCORP_APP_PORT to a free port."
+            ) from exc
         raise PortUnavailableError(
             f"cannot bind {host}:{port} ({exc.strerror or exc}). "
             "Stop the process using that port or set SOLOCORP_APP_PORT to a free port."

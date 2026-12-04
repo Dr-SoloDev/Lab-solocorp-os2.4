@@ -125,6 +125,70 @@ class AppRuntime:
             "error": sum(1 for module in modules if module["observation"] == "error"),
         }
 
+    def tools_catalog(self) -> list[dict[str, Any]]:
+        """List ``tools/list`` per connected MCP — fail-open per module.
+
+        Read-only: only modules the registry already reports as ``connected``
+        are asked, on their existing host connection (never a new process).
+        One failing MCP never hides the others; the response carries only
+        ``id, name, status_text, tools[{name, description}], error`` so no
+        command, key or brief can leak.
+        """
+
+        out: list[dict[str, Any]] = []
+        for module in self.modules():
+            if module.get("observation") != "connected":
+                continue
+            module_id = str(module.get("id") or "")
+            name = str(module.get("name") or module_id)
+            status_text = str(module.get("status_text") or "connected")
+            try:
+                client = self.host.get_client(module_id)
+                if client is None:
+                    raise RuntimeError("module not connected")
+                response = client.request("tools/list", {}, timeout=5.0)
+                tools = response.get("tools") if isinstance(response, dict) else None
+                if not isinstance(tools, list):
+                    raise ValueError(
+                        "MCP server returned an invalid tools/list response"
+                    )
+                normalized: list[dict[str, str]] = []
+                for entry in tools:
+                    if not isinstance(entry, dict):
+                        continue
+                    tool_name = entry.get("name")
+                    if not isinstance(tool_name, str) or not tool_name.strip():
+                        continue
+                    description = entry.get("description")
+                    normalized.append(
+                        {
+                            "name": tool_name,
+                            "description": description
+                            if isinstance(description, str)
+                            else "",
+                        }
+                    )
+                out.append(
+                    {
+                        "id": module_id,
+                        "name": name,
+                        "status_text": status_text,
+                        "tools": normalized,
+                        "error": None,
+                    }
+                )
+            except Exception as exc:  # noqa: BLE001 - per-module fail-open
+                out.append(
+                    {
+                        "id": module_id,
+                        "name": name,
+                        "status_text": status_text,
+                        "tools": [],
+                        "error": f"{type(exc).__name__}: {exc}"[:200],
+                    }
+                )
+        return out
+
     def registry_health(self) -> dict[str, Any]:
         """Registry validity + derived-state warnings, without touching modules."""
 

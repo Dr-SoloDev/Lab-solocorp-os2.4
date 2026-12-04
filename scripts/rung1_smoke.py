@@ -370,7 +370,19 @@ def main() -> int:
         status, _ = http_status(base_url + "/settings")
         if status != 200:
             fail("2/8", f"GET /settings returned {status}")
-        log("2/8", f"server OK · 12 modules listed and counted · / and /settings 200")
+        status, body = http_status(base_url + "/tools")
+        if status != 200:
+            fail("2/8", f"GET /tools returned {status}")
+        status, body = http_status(base_url + "/api/tools")
+        if status != 200:
+            fail("2/8", f"GET /api/tools returned {status}")
+        try:
+            catalog = json.loads(body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            fail("2/8", f"/api/tools is not JSON: {exc}")
+        if not isinstance(catalog, dict) or not isinstance(catalog.get("modules"), list):
+            fail("2/8", "/api/tools has no 'modules' list")
+        log("2/8", "server OK · 12 modules · / /settings /tools /api/tools 200")
 
         stop_process(server)
         server = None
