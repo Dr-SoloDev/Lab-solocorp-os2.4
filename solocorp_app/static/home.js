@@ -120,14 +120,6 @@
       if (pill) pill.className = 'status-pill status-pill--' + data.status_tone;
       if (label) label.textContent = data.status_label;
 
-      const dot = document.getElementById('sbStatusDot');
-      const mcpLabel = document.getElementById('sbStatusLabel');
-      const count = document.getElementById('sbStatusCount');
-      const names = document.getElementById('sbStatusNames');
-      if (dot) dot.className = 'dot-' + data.mcp.tone;
-      if (mcpLabel) mcpLabel.textContent = data.mcp.label;
-      if (count) count.textContent = data.mcp.count;
-      if (names) names.textContent = data.mcp.names.length ? data.mcp.names.join(' · ') : 'ยังไม่มี MCP เชื่อมต่อ';
       const summary = document.querySelector('[data-card="mcp"] .summary-value');
       if (summary) summary.textContent = data.mcp.count;
 

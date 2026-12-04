@@ -2,7 +2,7 @@
 
 Contract (AXIS-HOME-DESIGN-v1 §1/§2/§6):
 
-* five tabs — Home · Chat · MCP · Tools · Settings — sourced from ``NAV_ITEMS``;
+* four tabs — Home · Chat · MCP · Settings — sourced from ``NAV_ITEMS``;
 * exactly one ``aria-current="page"`` on the matching page (and /tasks, which is
   not a tab, has none);
 * the bar is markup + CSS only: no inline ``<script>``;
@@ -90,12 +90,11 @@ def client(tmp_path: Path, monkeypatch):
 
 def test_mobile_tabs_are_sourced_from_nav_items() -> None:
     keys = [item["key"] for item in MOBILE_TABS]
-    assert keys == ["home", "chat", "modules", "tools", "settings"]
+    assert keys == ["home", "chat", "modules", "settings"]
     assert [item["href"] for item in MOBILE_TABS] == [
         "/",
         "/chat",
         "/modules",
-        "/tools",
         "/settings",
     ]
 
@@ -106,7 +105,6 @@ def test_mobile_tabs_are_sourced_from_nav_items() -> None:
         ("/", "/"),
         ("/chat", "/chat"),
         ("/modules", "/modules"),
-        ("/tools", "/tools"),
         ("/settings", "/settings"),
     ],
 )
@@ -121,27 +119,27 @@ def test_each_tab_page_marks_exactly_its_own_tab(client, path, href) -> None:
 
 
 def test_tasks_page_has_no_active_tab(client) -> None:
-    """Task History is not one of the five mobile tabs."""
+    """Task History is not one of the four mobile tabs."""
 
     parser = _tabs(client.get("/tasks").text)
-    assert len(parser.tabs) == 5
+    assert len(parser.tabs) == 4
     assert [tab for tab in parser.tabs if tab["aria_current"]] == []
 
 
-def test_markup_has_five_tabs_with_icon_and_label(client) -> None:
+def test_markup_has_four_tabs_with_icon_and_label(client) -> None:
     html = client.get("/").text
     parser = _tabs(html)
 
-    assert len(parser.tabs) == 5
+    assert len(parser.tabs) == 4
     for tab in parser.tabs:
-        assert tab["href"] in {"/", "/chat", "/modules", "/tools", "/settings"}
+        assert tab["href"] in {"/", "/chat", "/modules", "/settings"}
     labels = re.findall(r'<span class="mobile-tab__label">([^<]+)</span>', html)
-    assert labels == ["Home", "Chat", "MCP", "Tools", "Settings"]
-    assert html.count('class="mobile-tab__icon"') == 5
+    assert labels == ["Home", "Chat", "MCP", "Settings"]
+    assert html.count('class="mobile-tab__icon"') == 4
 
 
 def test_pages_have_no_inline_script(client) -> None:
-    for path in ("/", "/chat", "/modules", "/tasks", "/settings", "/tools"):
+    for path in ("/", "/chat", "/modules", "/tasks", "/settings"):
         html = client.get(path).text
         assert "<script>" not in html, path
         # only self-hosted files are allowed

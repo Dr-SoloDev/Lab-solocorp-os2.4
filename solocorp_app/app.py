@@ -59,15 +59,14 @@ NAV_ITEMS = (
     {"key": "home", "href": "/", "label": "Home"},
     {"key": "chat", "href": "/chat", "label": "CEO Chat", "mobile_label": "Chat"},
     {"key": "modules", "href": "/modules", "label": "Modules", "mobile_label": "MCP"},
-    {"key": "tools", "href": "/tools", "label": "Tools"},
     {"key": "tasks", "href": "/tasks", "label": "Task History"},
     {"key": "live", "href": "/live", "label": "Live"},
     {"key": "settings", "href": "/settings", "label": "Settings"},
 )
 
-#: M1 (AXIS-HOME-DESIGN-v1 §1): the five bottom tabs, selected from NAV_ITEMS so
+#: M1 (AXIS-HOME-DESIGN-v1 §1): the four bottom tabs, selected from NAV_ITEMS so
 #: hrefs/labels have one source. ``mobile_label`` shortens a label for mobile.
-MOBILE_TAB_KEYS = ("home", "chat", "modules", "tools", "settings")
+MOBILE_TAB_KEYS = ("home", "chat", "modules", "settings")
 MOBILE_TABS = tuple(item for item in NAV_ITEMS if item["key"] in MOBILE_TAB_KEYS)
 
 #: Breadcrumb label per page (sidebar/topbar shell, mockup wording).
@@ -75,19 +74,17 @@ PAGE_LABELS: dict[str, str] = {
     "home": "หน้าแรก",
     "chat": "แชท",
     "modules": "MCP",
-    "tools": "Tools",
     "tasks": "งาน",
     "live": "Live",
     "settings": "ตั้งค่า",
 }
 
-#: Sidebar navigation — flat 7 features (P1b-2), each a real full page. Labels
+#: Sidebar navigation — flat 6 features (P1e), each a real full page. Labels
 #: follow the mockup wording; order is the Owner-approved feature order.
 SIDEBAR_LABELS: dict[str, str] = {
     "home": "หน้าแรก",
     "chat": "แชท",
     "modules": "MCP",
-    "tools": "Tools",
     "tasks": "งาน",
     "live": "Live",
     "settings": "ตั้งค่า",
@@ -797,6 +794,14 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
 
     @reads.get("/modules", include_in_schema=False)
     def modules_page(request: Request):
+        try:
+            catalog = runtime.tools_catalog()
+            tool_total: int | None = sum(
+                len(module.get("tools") or []) for module in catalog
+            )
+        except Exception:  # noqa: BLE001 - the hub still renders modules
+            catalog = []
+            tool_total = None
         return _render(
             request,
             "modules.html",
@@ -805,6 +810,8 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 "modules": runtime.modules(),
                 "counts": runtime.counts(),
                 "registry": runtime.registry_health(),
+                "catalog": catalog,
+                "tool_total": tool_total,
             },
         )
 
@@ -1040,25 +1047,11 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
 
     # ------------------------------------------------------------- settings
 
-    @reads.get("/tools", include_in_schema=False)
-    def tools_page(request: Request):
-        try:
-            catalog = runtime.tools_catalog()
-        except Exception:  # noqa: BLE001 - the page must render even if a module hangs
-            catalog = []
-        return _render(
-            request,
-            "tools.html",
-            active_page="tools",
-            extra={
-                "catalog": catalog,
-                "tool_total": sum(
-                    len(module.get("tools") or []) for module in catalog
-                ),
-                "modules": runtime.modules(),
-                "counts": runtime.counts(),
-            },
-        )
+    @reads.api_route("/tools", methods=["GET", "HEAD"], include_in_schema=False)
+    def tools_redirect():
+        """Tools moved into the MCP hub; keep old links working."""
+
+        return RedirectResponse(url="/modules#tools", status_code=302)
 
     @reads.get("/settings", include_in_schema=False)
     def settings_page(request: Request, notice: str | None = None):

@@ -1,4 +1,4 @@
-"""Tools catalog (Phase B): ``GET /api/tools`` + ``GET /tools``.
+"""Tools catalog (Phase B): ``GET /api/tools`` + the MCP hub Tools tab.
 
 Contract: ``{"modules": [{"id","name","status_text",
 "tools":[{"name","description"}],"error"}]}``
@@ -173,12 +173,12 @@ def test_api_tools_survives_a_client_exception(tmp_path: Path) -> None:
     assert modules["cto"]["error"]
 
 
-def test_tools_page_renders_the_catalog_server_side(tmp_path: Path) -> None:
+def test_tools_tab_renders_the_catalog_server_side(tmp_path: Path) -> None:
     runtime, _, host = _runtime(tmp_path)
     host.connect("content-creator")
 
     with _client(runtime) as client:
-        response = client.get("/tools")
+        response = client.get("/modules")
 
     assert response.status_code == 200
     html = response.text
@@ -186,26 +186,38 @@ def test_tools_page_renders_the_catalog_server_side(tmp_path: Path) -> None:
     assert "beta_tool" in html
     assert 'id="tools-search"' in html
     assert "data-tool-name" in html
-    # CSP: the page must not carry an inline script (app.js is self-hosted).
+    assert 'id="tools"' in html and 'id="modules"' in html
+    assert 'href="#tools"' in html
+    # CSP: the hub must not carry an inline script (app.js is self-hosted).
     assert "<script>" not in html
     assert "/static/app.js" in html
 
 
-def test_tools_page_empty_state_links_to_modules(tmp_path: Path) -> None:
+def test_tools_tab_empty_state_links_to_modules_anchor(tmp_path: Path) -> None:
     runtime, _, _ = _runtime(tmp_path)
     with _client(runtime) as client:
-        html = client.get("/tools").text
+        html = client.get("/modules").text
 
     assert "ยังไม่มี MCP ที่เชื่อมต่อ" in html
-    assert 'href="/modules"' in html
+    assert 'href="#modules"' in html
 
 
-def test_tools_nav_link_is_present(tmp_path: Path) -> None:
-    """The shared base nav carries Tools (home has its own untouched shell)."""
+def test_tools_moved_from_nav_to_the_sidebar_hub_button(tmp_path: Path) -> None:
+    """P1e: Tools is no longer a nav page — the sidebar button opens the hub."""
 
     runtime, _, _ = _runtime(tmp_path)
     with _client(runtime) as client:
         html = client.get("/chat").text
 
-    assert 'href="/tools"' in html
-    assert ">Tools<" in html
+    assert 'href="/tools"' not in html
+    assert 'class="sb-tools-link" href="/modules#tools">MCP tools</a>' in html
+    assert ">Tools<" not in html
+
+
+def test_tools_route_redirects_to_the_hub_anchor(tmp_path: Path) -> None:
+    runtime, _, _ = _runtime(tmp_path)
+    with _client(runtime) as client:
+        response = client.get("/tools", follow_redirects=False)
+
+    assert response.status_code == 302
+    assert response.headers["location"] == "/modules#tools"

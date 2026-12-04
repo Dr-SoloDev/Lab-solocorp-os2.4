@@ -95,7 +95,7 @@ def _block(css: str, selector: str) -> str:
 
 
 def test_pages_default_to_light_theme(client) -> None:
-    for path in ("/", "/chat", "/modules", "/tasks", "/settings", "/tools"):
+    for path in ("/", "/chat", "/modules", "/tasks", "/settings"):
         html = client.get(path).text
         assert re.search(r'<html lang="th" data-theme="light">', html), path
 
@@ -190,7 +190,7 @@ def test_brand_is_axis_everywhere(client) -> None:
     assert "<title>Home — AXIS</title>" in home
     assert "Local workspace" in home
 
-    for path in ("/chat", "/modules", "/tools", "/settings"):
+    for path in ("/chat", "/modules", "/settings"):
         html = client.get(path).text
         assert "— AXIS</title>" in html, path
         # P1b-1: the brand lives in the shared sidebar (mark + name)

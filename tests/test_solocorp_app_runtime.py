@@ -124,7 +124,7 @@ def read_config(shell) -> dict:
     [
         ("/", "สวัสดีครับ Owner"),
         ("/chat", "CEO Chat"),
-        ("/modules", "Modules"),
+        ("/modules", "MCP hub"),
         ("/tasks", "Task History"),
         ("/settings", "Configure provider"),
     ],

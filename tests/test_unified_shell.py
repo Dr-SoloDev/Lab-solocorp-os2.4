@@ -30,7 +30,6 @@ PAGES = (
     ("/modules", "modules"),
     ("/tasks", "tasks"),
     ("/settings", "settings"),
-    ("/tools", "tools"),
     ("/live", "live"),
 )
 
@@ -81,6 +80,7 @@ def test_every_page_has_one_sidebar_and_topbar(client) -> None:
         assert 'id="collapseBtn"' in html, path
         assert 'id="themeBtn"' in html, path
         assert 'id="historySearch"' in html, path
+        assert 'class="sb-tools-link" href="/modules#tools"' in html, path
         assert 'class="crumb"' in html, path
         assert 'class="mobile-header"' in html, path
 
@@ -104,7 +104,6 @@ def test_sidebar_active_state_matches_page(client) -> None:
             "modules": "/modules",
             "tasks": "/tasks",
             "settings": "/settings",
-            "tools": "/tools",
             "live": "/live",
         }[key]
         assert href == {expected}, path
@@ -117,7 +116,6 @@ def test_sidebar_lists_the_nav_items_once(client) -> None:
         "/",
         "/chat",
         "/modules",
-        "/tools",
         "/tasks",
         "/live",
         "/settings",
@@ -128,7 +126,7 @@ def test_right_panel_only_on_home(client) -> None:
     home = client.get("/").text
     assert 'id="rightpanel"' in home
     assert 'id="panelBtn"' in home
-    for path in ("/chat", "/modules", "/tasks", "/settings", "/tools", "/live"):
+    for path in ("/chat", "/modules", "/tasks", "/settings", "/live"):
         html = client.get(path).text
         assert 'id="rightpanel"' not in html, path
         assert 'id="panelBtn"' not in html, path

@@ -17,16 +17,12 @@
     <nav class="nav" aria-label="หลัก">
       {% for item in sidebar_nav %}
       <a class="nav-item{% if item.key == active_page %} active{% endif %}" href="{{ item.href }}" title="{{ item.label }}"{% if item.key == active_page %} aria-current="page"{% endif %}>
-        <svg class="ico"><use href="#i-{{ {'home': 'home', 'chat': 'chat', 'live': 'live', 'modules': 'grid', 'tools': 'wrench', 'tasks': 'task', 'settings': 'settings'}[item.key] }}"/></svg>
+        <svg class="ico"><use href="#i-{{ {'home': 'home', 'chat': 'chat', 'live': 'live', 'modules': 'grid', 'tasks': 'task', 'settings': 'settings'}[item.key] }}"/></svg>
         <span class="label">{{ item.label }}</span>
       </a>
       {% endfor %}
     </nav>
-    <div class="sb-status" aria-live="polite">
-      <div class="sb-status-top"><span class="dot-{{ shell.mcp.tone }}" id="sbStatusDot"></span><b id="sbStatusLabel">{{ shell.mcp.label }}</b><span id="sbStatusCount">{{ shell.mcp.count }}</span></div>
-      <p id="sbStatusNames">{% if shell.mcp.names %}{{ shell.mcp.names|join(' · ') }}{% else %}ยังไม่มี MCP เชื่อมต่อ{% endif %}</p>
-      <a class="sb-status-btn" href="/modules">จัดการ MCP</a>
-    </div>
+    <a class="sb-tools-link" href="/modules#tools">MCP tools</a>
   </div>
 
   <div class="sb-bottom">
