@@ -58,10 +58,10 @@ def _endpoint_preview(provider: str, base_url: str) -> str | None:
 NAV_ITEMS = (
     {"key": "home", "href": "/", "label": "Home"},
     {"key": "chat", "href": "/chat", "label": "CEO Chat", "mobile_label": "Chat"},
-    {"key": "live", "href": "/live", "label": "Live"},
     {"key": "modules", "href": "/modules", "label": "Modules", "mobile_label": "MCP"},
     {"key": "tools", "href": "/tools", "label": "Tools"},
     {"key": "tasks", "href": "/tasks", "label": "Task History"},
+    {"key": "live", "href": "/live", "label": "Live"},
     {"key": "settings", "href": "/settings", "label": "Settings"},
 )
 
@@ -72,13 +72,13 @@ MOBILE_TABS = tuple(item for item in NAV_ITEMS if item["key"] in MOBILE_TAB_KEYS
 
 #: Breadcrumb label per page (sidebar/topbar shell, mockup wording).
 PAGE_LABELS: dict[str, str] = {
-    "home": "หน้าแรก / แชท",
+    "home": "หน้าแรก",
     "chat": "แชท",
     "modules": "MCP",
     "tools": "Tools",
     "tasks": "งาน",
-    "settings": "ตั้งค่า",
     "live": "Live",
+    "settings": "ตั้งค่า",
 }
 
 #: Sidebar navigation — mockup labels, real routes. Live stays reachable from
@@ -439,15 +439,20 @@ def _shell_context(runtime: AppRuntime | None) -> dict[str, Any]:
             str(module.get("name") or module.get("id"))
             for module in modules
             if module.get("observation") == "connected"
-        ]
+        ][:4]
     except Exception:  # noqa: BLE001 - shell must never break a page
         counts = {"total": 0, "connected": 0, "error": 0}
         tone, label, mcp_label = "warn", "—", "MCP"
         connected_names = []
     try:
-        task_groups = _task_groups(runtime.tasks())
+        groups = _task_groups(runtime.tasks())
     except Exception:  # noqa: BLE001
-        task_groups = []
+        groups = []
+    # Sidebar groups per Owner: วันนี้ · เมื่อวาน · 7 วันก่อน (older tasks stay
+    # on /tasks, not in the sidebar).
+    task_groups = [
+        group for group in groups if group["label"] in {"วันนี้", "เมื่อวาน", "7 วันก่อน"}
+    ]
     return {
         "status_tone": tone,
         "status_label": label,

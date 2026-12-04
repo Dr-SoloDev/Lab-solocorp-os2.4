@@ -26,7 +26,7 @@
     </thead>
     <tbody>
       {% for task in tasks %}
-      <tr>
+      <tr id="task-{{ task.task_id }}">
         <td class="mono">{{ task.task_id }}</td>
         <td>{{ task.dept or '—' }}</td>
         <td>{{ task.module or '—' }}</td>

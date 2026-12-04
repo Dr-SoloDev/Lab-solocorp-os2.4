@@ -116,10 +116,10 @@ def test_sidebar_lists_the_nav_items_once(client) -> None:
     assert [item["href"] for item in nav] == [
         "/",
         "/chat",
-        "/live",
         "/modules",
         "/tools",
         "/tasks",
+        "/live",
         "/settings",
     ]
 

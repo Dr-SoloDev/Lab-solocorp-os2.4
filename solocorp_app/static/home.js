@@ -51,15 +51,6 @@
     });
   });
 
-  // Client-side filter for the real task history.
-  const historySearch = document.getElementById('historySearch');
-  historySearch?.addEventListener('input', () => {
-    const q = historySearch.value.trim().toLowerCase();
-    document.querySelectorAll('.history-item').forEach((item) => {
-      item.hidden = Boolean(q) && !item.textContent.toLowerCase().includes(q);
-    });
-  });
-
 
   // ---------- Phase 3: read-only terminal status ----------
   async function loadTerminal() {
