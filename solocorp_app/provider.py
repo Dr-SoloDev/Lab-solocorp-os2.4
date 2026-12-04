@@ -67,6 +67,27 @@ ENDPOINT_SUFFIXES = (
 
 LOOPBACK_HOSTNAMES = frozenset({"127.0.0.1", "localhost", "::1"})
 
+#: F07: one-click base URLs for the providers we can name. Values are API
+#: roots (the app appends /chat/completions); "Custom" stays empty. MAXPLUS is
+#: the endpoint verified in the 2026-12-04 real-vendor E2E.
+PROVIDER_PRESETS: tuple[dict[str, str], ...] = (
+    {
+        "id": "openai",
+        "label": "OpenAI",
+        "base_url": "https://api.openai.com/v1",
+    },
+    {
+        "id": "openrouter",
+        "label": "OpenRouter",
+        "base_url": "https://openrouter.ai/api/v1",
+    },
+    {
+        "id": "maxplus",
+        "label": "MAXPLUS",
+        "base_url": "https://api.maxplus-ai.cc/chinese-ai/v1",
+    },
+)
+
 
 def is_loopback_host(host: str | None) -> bool:
     """True for a loopback hostname/IP (used by both save and call time)."""

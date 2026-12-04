@@ -97,10 +97,25 @@
     </label>
 
     <label class="field">
+      <span class="field-label">Base URL preset <span class="muted">(เลือกก่อน)</span></span>
+      <select class="input" id="preset-select" aria-label="Base URL preset">
+        <option value="">— เลือก preset —</option>
+        {% for preset in provider_presets %}
+        <option value="{{ preset.id }}" data-base-url="{{ preset.base_url }}">{{ preset.label }} — {{ preset.base_url }}</option>
+        {% endfor %}
+        <option value="custom" data-base-url="">Custom — พิมพ์เอง</option>
+      </select>
+      <span class="field-hint">
+        เลือก preset แล้ว base_url จะถูกเติมให้ · เลือก Custom เพื่อพิมพ์เอง
+      </span>
+    </label>
+
+    <label class="field">
       <span class="field-label">Base URL <span class="muted">(optional)</span></span>
       <input
         class="input"
         type="url"
+        id="base_url_input"
         name="base_url"
         value="{{ form.base_url or provider.base_url or '' }}"
         placeholder="https://api.example.com/v1"

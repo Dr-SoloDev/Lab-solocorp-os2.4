@@ -48,6 +48,16 @@ class ModuleHost:
             raise ModuleHostError(f"module {module_id} not found in registry")
         return config
 
+    def get_client(self, module_id: str) -> Any | None:
+        """Return the live stdio client for *module_id* if it exists.
+
+        Read-only accessor for surfaces that must reuse an existing connection
+        and never start a new process (e.g. ``GET /api/tools``).
+        """
+
+        with self._guard:
+            return self._connections.get(module_id)
+
     def _connection(self, module_id: str) -> Any | None:
         with self._guard:
             return self._connections.get(module_id)

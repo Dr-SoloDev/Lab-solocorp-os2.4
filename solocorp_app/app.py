@@ -27,7 +27,7 @@ from . import APP_VERSION
 from .ceo_loop import redact_brief_for_api
 from .cost import estimate_from_store
 from .live import live_status
-from .provider import ProviderError
+from .provider import PROVIDER_PRESETS, ProviderError
 from .runtime import AppRuntime, UnknownModuleError
 from .security import (
     CSRF_COOKIE,
@@ -60,6 +60,7 @@ NAV_ITEMS = (
     {"key": "chat", "href": "/chat", "label": "CEO Chat"},
     {"key": "live", "href": "/live", "label": "Live"},
     {"key": "modules", "href": "/modules", "label": "Modules"},
+    {"key": "tools", "href": "/tools", "label": "Tools"},
     {"key": "tasks", "href": "/tasks", "label": "Task History"},
     {"key": "settings", "href": "/settings", "label": "Settings"},
 )
@@ -105,6 +106,9 @@ NOTICES: dict[str, dict[str, str]] = {
 }
 
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+# F07: presets are rendered server-side; the (CSP-safe) static JS only
+# copies a preset's data-base-url into the input.
+templates.env.globals["provider_presets"] = PROVIDER_PRESETS
 
 
 def _short_ts(value: Any) -> str:
@@ -636,6 +640,52 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             }
         )
 
+    @reads.get("/api/tools", include_in_schema=False)
+    def api_tools() -> JSONResponse:
+        """Read-only Tools catalog (``GET /api/tools``).
+
+        Calls ``tools/list`` on existing connections only. Fail-open per
+        module, and the payload is allowlisted so command/key/brief cannot
+        leak. Contract: ``{"modules": [{"id","name","status_text",
+        "tools":[{"name","description"}],"error"}]}``.
+        """
+
+        try:
+            catalog = runtime.tools_catalog()
+        except Exception as exc:  # noqa: BLE001 - never 500 the poller
+            return JSONResponse(
+                {"modules": [], "error": f"{type(exc).__name__}: {exc}"[:200]}
+            )
+        safe: list[dict[str, Any]] = []
+        for entry in catalog:
+            tools = entry.get("tools") if isinstance(entry.get("tools"), list) else []
+            clean: list[dict[str, str]] = []
+            for tool in tools:
+                if not isinstance(tool, dict):
+                    continue
+                name = tool.get("name")
+                if not isinstance(name, str) or not name:
+                    continue
+                description = tool.get("description")
+                clean.append(
+                    {
+                        "name": name,
+                        "description": description
+                        if isinstance(description, str)
+                        else "",
+                    }
+                )
+            safe.append(
+                {
+                    "id": entry.get("id"),
+                    "name": entry.get("name"),
+                    "status_text": entry.get("status_text"),
+                    "tools": clean,
+                    "error": entry.get("error"),
+                }
+            )
+        return JSONResponse({"modules": safe})
+
     @reads.get("/api/home/summary", include_in_schema=False)
     def api_home_summary() -> JSONResponse:
         context = _home_context(runtime)
@@ -742,6 +792,26 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         )
 
     # ------------------------------------------------------------- settings
+
+    @reads.get("/tools", include_in_schema=False)
+    def tools_page(request: Request):
+        try:
+            catalog = runtime.tools_catalog()
+        except Exception:  # noqa: BLE001 - the page must render even if a module hangs
+            catalog = []
+        return _render(
+            request,
+            "tools.html",
+            active_page="tools",
+            extra={
+                "catalog": catalog,
+                "tool_total": sum(
+                    len(module.get("tools") or []) for module in catalog
+                ),
+                "modules": runtime.modules(),
+                "counts": runtime.counts(),
+            },
+        )
 
     @reads.get("/settings", include_in_schema=False)
     def settings_page(request: Request, notice: str | None = None):
