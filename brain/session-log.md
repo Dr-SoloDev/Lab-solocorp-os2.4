@@ -1489,3 +1489,43 @@ State tracking files: 0
 - CCP-01: blocked — รอ parent/student written approval + signed CLA/confidentiality
 
 ---
+
+## Session Addendum — 2026-12-04 (Rung 1 walkthrough + rename)
+
+### ทำอะไร
+
+- Owner เดิน `OWNER-WALKTHROUGH` ครบ **12 checkpoints** บนเครื่องจริง (wheel จาก Release, provider จริง)
+- **Real-vendor E2E ผ่าน**: `maxplus.ai / deepseek-v4-flash` · task `task-aa841b18c04a` · 174 tokens
+  · evidence `bus/evidence/2026-12-04/real-vendor-e2e/EVIDENCE.md`
+- Repo เปลี่ยนชื่อ **`Lab-solocorp-os2.4` → `Dr-SoloDev/axis-framework`** + Release `v0.1.0-rung1` (wheel + SHA256SUMS)
+- README: ขั้นตอนติดตั้งขึ้นบนสุด (ก่อน Prerequisite ที่ผูกกับ OpenCode)
+- แก้ 3 P1 + 1 P2 จาก walkthrough (C5, base_url validation, provider error URL, `provider.json` 0600)
+
+### Merged to main (2026-12-04)
+
+| PR | เรื่อง | Merge |
+|:--|:--|:--|
+| #109 | ขั้นตอนติดตั้งจาก `.whl` + ลำดับที่ทดสอบจริง | `9f65fe8` |
+| #110 | Owner walkthrough (12 checkpoints) | `030d73a` |
+| #111 | walkthrough เวอร์ชัน HTML | `92a6c72` |
+| #112 | เตือน "ห้ามแตกไฟล์ .whl" | `cc72d80` |
+| #113 | README: ติดตั้งอยู่บนสุด | `9c848b2` |
+| #114 | rename เป็น `axis-framework` + Release v0.1.0-rung1 | `c488f6d` |
+| #115 | P1 fixes (C5, base_url, provider error) | `0daf987` |
+
+- `main` = **`0daf987`** · suite **1925 passed** · CI 3 OS เขียว
+
+### Lessons
+
+- **`| tail` กลืน exit code** — วัดผลต้องไม่ผ่าน pipe (`rules/06-certification.md` §7)
+- **`grep axis_mcp` ชนกับ OpenCode** — เครื่องที่มีทั้งสองอย่างต้องยึด PID จาก port (`--ppid`) เท่านั้น
+- **settings ที่ไม่ถูกบันทึก** ทำให้ผู้ใช้ไล่ผิดที่ — ต้องแสดง endpoint ที่จะเรียกและ error ที่มี URL
+- **uninstall ตอนรันอยู่** ทิ้ง orphan process ถือ port → ต้องเตือนให้ Ctrl+C ก่อน
+
+### ยังไม่ทำ (ไม่ overclaim)
+
+- **E1** — ยังไม่มีมนุษย์ภายนอกติดตั้งเอง (Owner ติด D1 จึงไม่นับ)
+- F04 guard ในโค้ด · F06 ชื่อไฟล์ไทย · F09 test ทิ้ง artifact · F10 build anchor · F11 `/responses` gateway
+- provider ที่ทดสอบ 1 ราย · independent app-shell D3/D4
+
+---
