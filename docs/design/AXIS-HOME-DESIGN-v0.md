@@ -98,7 +98,7 @@
 |:--|:--|
 | Header | AXIS mark + “Local workspace” + collapse chevron |
 | Search | “ค้นหา MCP, งาน, ประวัติ...” + `⌘K` |
-| Navigation | แชท · MCP (แคตตาล็อก) · MCP ของฉัน (เปิด/ปิด) · งาน · อื่น ๆ |
+| Navigation | **รายการแบน 7 ฟีเจอร์** (Owner, 2026-12-05): หน้าแรก · แชท · MCP · Tools · งาน · Live · ตั้งค่า · ทุกอันเปิด **หน้าเต็ม** · ห้าม nested / “อื่น ๆ” |
 | MCP status | “MCP พร้อมใช้งาน 4/5” + list + “จัดการ MCP” |
 | History (80% of lower) | “วันนี้ / เมื่อวาน / 7 วันก่อน” + items |
 | Settings (20% of lower) | Theme toggle · Settings · Owner profile |
@@ -152,6 +152,10 @@
 
 ## 10. Implementation status
 
+> **2026-12-05 — PC UI shipped:** light theme default + dark toggle · sidebar บนทุกหน้า (280↔72) ·
+> 7 ฟีเจอร์แบน · MCP card `connected/enabled` · history 3 กลุ่ม · breadcrumb
+> → ดู [`docs/checkpoints/2026-12-05-pc-ui.md`](../checkpoints/2026-12-05-pc-ui.md)
+
 - [x] **Phase 1:** static `/` home route in `solocorp_app` using this layout. Implemented on `feat/axis-home-v0`.
 - [x] `/chat`, `/modules`, `/tasks`, `/settings` remain available; sidebar links navigate to them.
 - [x] **Phase 2:** real modules/health/counts, provider state, registry validity, task history grouped by date, history search, right-panel output/files/inspect.
@@ -161,9 +165,15 @@
 - [ ] Embedded browser iframe — needs a CSP/`X-Frame-Options` security decision.
 - [ ] Drawer focus trap / inert background; optional keyboard shortcuts.
 
-## 11. Open decisions
+## 11. Decisions (resolved 2026-12-05)
 
-- `/` vs `/home` as the canonical route.
-- Right panel default open or closed.
-- History empty state vs demo items in the first integrated version.
-- Search behavior (static vs real).
+| # | Decision | Outcome |
+|:-:|:--|:--|
+| 1 | `/` vs `/home` | **`/`** คือ Home (ตามที่ implement) |
+| 2 | Right panel default | **เปิด** บน Home (desktop) · ปิดบน mobile ≤720 |
+| 3 | History empty state | แสดง **"ยังไม่มีประวัติงาน"** · ไม่มี demo items |
+| 4 | Search behavior | ค้นหาจริง (กรอง list) · ยังไม่ซ่อนหัวกลุ่มว่าง |
+| 5 | Navigation structure | **รายการแบน 7 ฟีเจอร์** · ทุกอันเปิดหน้าเต็ม |
+| 6 | Theme default | **light** · dark เลือกได้ |
+
+**Open (ยังไม่ตัดสิน):** embedded browser iframe (CSP) · keyboard shortcuts
