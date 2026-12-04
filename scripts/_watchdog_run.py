@@ -27,8 +27,10 @@ from central_bus.monitor_watchdog import (
 sys.stdout = TimestampedWriter(sys.stdout)
 from central_bus.watchdog_triage import format_report, run_triage
 
+from solocorp_secrets import admin_key
+
 BUS_URL = os.environ.get("SOLOCORP_BUS_URL", "http://127.0.0.1:8099")
-API_KEY = os.environ.get("SOLOCORP_API_KEY", "sk-solocorp-admin-local-dev-001")
+API_KEY = os.environ.get("SOLOCORP_API_KEY") or admin_key()
 
 # ── Auto-triage mode (Wave 3) ─────────────────────────────────────────
 # Owner rollout plan: ดู report ก่อน 1 สัปดาห์ → รอบนี้ default = report-only

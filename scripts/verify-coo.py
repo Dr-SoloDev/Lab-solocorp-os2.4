@@ -43,7 +43,9 @@ sys.path.insert(0, str(ROOT))
 from axis_mcp.departments.mcp_stdio import MCPStdioClient, MCPStdioError  # noqa: E402
 
 PYTHON = sys.executable
-ADMIN_KEY = "sk-solocorp-admin-local-dev-001"
+from solocorp_secrets import admin_key
+
+ADMIN_KEY = os.environ.get("SOLOCORP_API_KEY") or admin_key()
 
 
 def _free_port() -> int:

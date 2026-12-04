@@ -14,8 +14,10 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from workers.llm_provider import think
 
+from solocorp_secrets import admin_key
+
 BUS_URL = os.environ.get("SOLOCORP_BUS_URL", "http://127.0.0.1:8099")
-API_KEY = os.environ.get("SOLOCORP_API_KEY", "sk-solocorp-admin-local-dev-001")
+API_KEY = os.environ.get("SOLOCORP_API_KEY") or admin_key()
 
 
 def _fetch_facts() -> list[dict]:

@@ -1,0 +1,202 @@
+"""``solocorp`` command line — one server, one tracked first task.
+
+``solocorp`` with no subcommand runs the app server (unchanged). The ``draft``
+subcommand exists for Rung 1: a person who just installed the package needs one
+task that finishes with a real file on disk, without learning MCP or Python.
+
+It runs the **same** path the app runs — registry → module host → stdio
+subprocess → Content MCP tool → verified artifact — and writes a task record
+(dept/module/brief/route_reason/artifact path/sha256) exactly like ``POST
+/chat``. A CLI success is therefore the same evidence as an app success.
+
+It never publishes and never calls a model unless a provider is configured
+(and even then the reply is only displayed/logged, never published).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+from typing import Any, Sequence
+
+DRAFT_TIMEOUT_S = 120.0
+DRAFT_TOOL = "create_content_draft"
+CONTENT_MODULE = "content-creator"
+
+
+def _draft_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="solocorp draft",
+        description=(
+            "Create one Content draft artifact through the Content MCP module "
+            "(writes a real file and a task record; never publishes)."
+        ),
+    )
+    parser.add_argument("--title", required=True, help="draft title")
+    parser.add_argument("--topic", required=True, help="what the draft is about")
+    parser.add_argument(
+        "--audience", required=True, help="who the draft is written for"
+    )
+    parser.add_argument(
+        "--type",
+        default="article",
+        choices=("article", "social_post", "newsletter"),
+        help="content type (default: article)",
+    )
+    parser.add_argument(
+        "--campaign",
+        default="",
+        help="optional campaign id to group versions under",
+    )
+    parser.add_argument(
+        "--estimate",
+        action="store_true",
+        help="print the pre-run cost estimate and exit without running",
+    )
+    return parser
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _brief(args: argparse.Namespace) -> str:
+    return f"{args.title}\n\n{args.topic}\n\nกลุ่มเป้าหมาย: {args.audience}"
+
+
+def draft_command(argv: Sequence[str] | None = None) -> int:
+    """Run one tracked Content draft; return a process exit code."""
+
+    args = _draft_parser().parse_args(list(argv) if argv is not None else None)
+
+    from axis_mcp import paths
+    from axis_mcp.module_host import ModuleHost
+    from axis_mcp.module_registry import ModuleRegistry
+    from axis_mcp.task_tracking import TaskTracker
+
+    from .cost import estimate_from_store
+    from .provider import ProviderStore
+    from .runtime import AppRuntime
+
+    brief = _brief(args)
+
+    if args.estimate:
+        estimate = estimate_from_store(ProviderStore(), brief)
+        print(estimate.get("formatted", "≈ unknown"))
+        print("(ประมาณการเท่านั้น — ไม่ได้รันงาน ไม่ได้เรียก provider)")
+        return 0
+
+    registry = ModuleRegistry()
+    runtime = AppRuntime(
+        registry=registry,
+        host=ModuleHost(registry),
+        provider=ProviderStore(),
+        tracker=TaskTracker(),
+    )
+    draft_args = {
+        "title": args.title,
+        "topic": args.topic,
+        "target_audience": args.audience,
+        "content_type": args.type,
+        "campaign_id": args.campaign,
+    }
+    try:
+        pre_estimate = estimate_from_store(runtime.provider, brief)
+        print(
+            f"estimate: {pre_estimate.get('formatted', '≈ unknown')} "
+            "(ประมาณการก่อนรัน)",
+            file=sys.stderr,
+        )
+        turn = runtime.run_ceo_turn(brief, draft_args=draft_args)
+    except ValueError as exc:
+        print(f"solocorp draft failed: {exc}", file=sys.stderr)
+        return 1
+    except Exception as exc:  # noqa: BLE001 - one clear message, not a traceback
+        detail = f"{type(exc).__name__}: {exc}"[:800]
+        print(f"solocorp draft failed: {detail}", file=sys.stderr)
+        print(
+            "hint: run `solocorp` and check Modules → content-creator, or set "
+            "SOLOCORP_DATA_DIR to a writable directory.",
+            file=sys.stderr,
+        )
+        return 1
+    finally:
+        runtime.close()
+
+    task = turn.get("task") or {}
+    artifacts = turn.get("artifacts") or []
+    provider = turn.get("provider") or {}
+
+    if task.get("status") != "completed" or not artifacts:
+        error = turn.get("error") or task.get("error") or {}
+        print(
+            "solocorp draft failed: "
+            f"{error.get('code', 'NO_ARTIFACT')} — {error.get('message', 'no artifact')}",
+            file=sys.stderr,
+        )
+        if error.get("hint"):
+            print(f"hint: {error['hint']}", file=sys.stderr)
+        return 1
+
+    artifact = Path(artifacts[0]["path"])
+    summary: dict[str, Any] = {
+        "status": task.get("status"),
+        "task_id": task.get("task_id"),
+        "tool": DRAFT_TOOL,
+        "module": CONTENT_MODULE,
+        "filename": artifact.name,
+        "bytes": artifacts[0].get("bytes"),
+        "data_root": str(paths.data_root()),
+        "human_review_required": True,
+        "artifact": str(artifact),
+        "sha256": artifacts[0].get("sha256") or _sha256(artifact),
+        "provider": {
+            "state": provider.get("state"),
+            "provider": provider.get("provider"),
+            "model": provider.get("model"),
+            "usage": provider.get("usage"),
+            "estimate": provider.get("estimate"),
+        },
+    }
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _evidence_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="solocorp evidence",
+        description=(
+            "Build a reproducible evidence bundle for one completed task "
+            "(manifest, task record, artifact copy, hashes, verify.sh)."
+        ),
+    )
+    parser.add_argument("--task", required=True, help="task id (task-<12 hex>)")
+    parser.add_argument("--out", required=True, help="output directory for the bundle")
+    return parser
+
+
+def evidence_command(argv: Sequence[str] | None = None) -> int:
+    """Create an evidence bundle; return a process exit code."""
+
+    args = _evidence_parser().parse_args(list(argv) if argv is not None else None)
+
+    from .evidence import EvidenceError, build_bundle
+
+    try:
+        summary = build_bundle(args.task, args.out)
+    except EvidenceError as exc:
+        print(f"solocorp evidence failed: {exc.code} — {exc}", file=sys.stderr)
+        return 1
+    except OSError as exc:
+        print(f"solocorp evidence failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return 0

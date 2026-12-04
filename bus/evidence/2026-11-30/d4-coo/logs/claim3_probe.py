@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 from axis_mcp.departments.mcp_stdio import MCPStdioClient  # noqa: E402
 
 PYTHON = sys.executable
-ADMIN_KEY = "sk-solocorp-admin-local-dev-001"
+ADMIN_KEY = "<redacted-retired-dev-key>"
 
 
 def free_port() -> int:

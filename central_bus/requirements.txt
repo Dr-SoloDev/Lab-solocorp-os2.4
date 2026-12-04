@@ -4,7 +4,7 @@
 fastapi==0.139.0
 uvicorn[standard]>=0.31.1
 pydantic>=2.11.0
-starlette>=1.10.0               # Fix #9 follow-up: fastapi 0.139 requires starlette>=0.46 (was <0.39 → ResolutionImpossible). Code uses modern lifespan (no on_startup) — verified compatible.
+starlette==1.3.1                # Pinned to the verified stack (fastapi 0.139 requires starlette>=0.46; 1.3.1 passed the full suite).
 pydantic_settings>=2.0.0        # For central_bus.config.BaseSettings
 aiosqlite>=0.21.0,<0.23.0       # Pinned: 0.20 vs 0.21+ ต่างกันตรงโครงสร้าง Thread
                              #   (0.21+ ห่อ _thread / 0.20 สืบทอด Thread ตรง)
@@ -17,7 +17,7 @@ tzdata>=2024.1; sys_platform == "win32"  # Windows ไม่มี system tz dat
 tomli-w>=1.0.0                  # govctl_cli/api/routes/governance.py (เขียน ADR เป็น TOML)
 typer>=0.12.0                   # govctl_cli/adr.py, govctl_cli/ao_cmd.py (CLI)
 rich>=13.0.0                    # govctl_cli/dashboard/dashboard.py
-mcp>=1.28.1,<2.0.0             # axis_mcp/server.py, legal_vault/mcp_server/server.py
+mcp==1.28.1                    # axis_mcp/server.py, legal_vault/mcp_server/server.py
                              # ⚠️ ห้ามปล่อย 2.x — API ของ _tool_manager เปลี่ยน → test_web_reader fail
                              #   และ MCP server ค้างไม่ปิด process → CI hang ตอนจบ run
 PyYAML>=6.0                     # routing.yaml / config.yaml loading
@@ -31,6 +31,9 @@ httpx>=0.27.1
 pytest>=8.0
 pytest-cov>=5.0
 pytest-asyncio>=0.23.0          # Required: asyncio_mode=auto (root pytest.ini) + pytest_asyncio fixtures
+pillow==11.3.0                  # tests/test_thai_shaping_raqm.py — Thai shaping guard imports PIL at
+                                # module scope. Test-only: the product image path does not import PIL.
+                                # manylinux wheels bundle raqm/harfbuzz/fribidi, so the guard runs in CI.
 
 # ── Optional / heavy (ไม่ติดตั้งใน CI — ต้องใช้เฉพาะงานเฉพาะทาง) ──
 # torch>=2.0.0                 # scripts/voice_clone.py — โมเดลเสียง (หลักฐาน: ต้องมี GPU)

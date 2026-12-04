@@ -50,6 +50,7 @@ from typing import Any
 
 from solocorp_lock import LOCK_EX, LOCK_UN, flock
 
+from . import paths
 from .module_registry_schema import (
     PERSISTENT_STATUSES,
     RUNTIME_STATUSES,
@@ -64,32 +65,51 @@ from .module_registry_schema import (
     validate_state,
 )
 
-ROOT = Path(__file__).resolve().parent.parent
+# Spawn cwd for module processes. A checkout keeps the repo root (unchanged
+# developer behaviour); an installed package uses the directory that holds the
+# package, which always exists and needs no write access.
+ROOT = paths.CANDIDATE_ROOT
 
-# Tracked config — belongs in git.
-DEFAULT_CONFIG_PATH = ROOT / "config" / "module-registry.json"
+# Interpreter token: ``command[0] == "self"`` resolves to ``sys.executable`` at
+# read time. Registries are shared between machines with different interpreter
+# locations, so the config names the *contract* ("the interpreter running the
+# app") instead of a path that only exists on one host.
+SELF_PYTHON_TOKEN = "self"
 
-# Runtime observation — never in git.
-DEFAULT_STATE_PATH = ROOT / "central_bus" / "module-registry.state.json"
+# Config — what the operator chose. Tracked in a checkout (``config/``), written
+# under the data root when the package is installed.
+DEFAULT_CONFIG_PATH = paths.config_dir() / "module-registry.json"
+
+# Runtime observation — never in git, always under the data root.
+DEFAULT_STATE_PATH = paths.central_bus_dir() / "module-registry.state.json"
 
 # Backwards-compatible alias: the registry file used before the split.
-LEGACY_REGISTRY_PATH = ROOT / "central_bus" / "content" / "module-registry.json"
+LEGACY_REGISTRY_PATH = paths.central_bus_dir() / "content" / "module-registry.json"
 
 
 def portable_command(command: Any) -> Any:
     """Return ``command`` using a Python interpreter that exists here.
 
-    A registry is shared between Linux and Windows checkouts, so a stored
-    ``.venv/bin/python3`` cannot be spawned on Windows (and ``.venv\\Scripts``
-    cannot be spawned on Linux). Only the interpreter is rewritten — to the
-    interpreter running this process — and only when the configured path does
-    not exist locally. Every other argument is preserved.
+    Two cases are resolved, and only the interpreter is ever rewritten — every
+    other argument is preserved:
+
+    * ``command[0] == "self"`` (the shipped default) — always resolved to
+      ``sys.executable``. This is the contract an installed package needs: the
+      module must run under the same interpreter as the app that spawned it,
+      whichever venv or pipx environment that happens to be.
+    * A stored interpreter path (``.venv/bin/python3``) — rewritten only when
+      the configured path does not exist locally. A registry is shared between
+      Linux and Windows checkouts, so a path from another host must not become
+      FileNotFoundError; an absolute path that *does* exist is respected as the
+      operator configured it (backward compatible).
     """
 
     if not isinstance(command, list) or not command:
         return command
 
     first = str(command[0])
+    if first == SELF_PYTHON_TOKEN:
+        return [sys.executable, *map(str, command[1:])]
     normalized = first.replace("\\", "/")
     python_like = normalized in {
         "python",
@@ -123,7 +143,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
     "solocorp": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.server"],
+        "command": ["self", "-m", "axis_mcp.server"],
         "name": "Core MCP — Organization & Routing",
         "version": "0.1.0",
         "capabilities": ["tools", "resources"],
@@ -135,7 +155,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
     "central-bus": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.bus_mcp"],
+        "command": ["self", "-m", "axis_mcp.bus_mcp"],
         "name": "Central Bus — Storage & Queue",
         "version": "0.1.0",
         "capabilities": ["tools"],
@@ -147,7 +167,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
     "content-creator": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.content_mcp"],
+        "command": ["self", "-m", "axis_mcp.departments.content_mcp"],
         "name": "Content Creator",
         "version": "0.1.0",
         "capabilities": ["tools", "resources"],
@@ -161,7 +181,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
     "product": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.product_mcp"],
+        "command": ["self", "-m", "axis_mcp.departments.product_mcp"],
         "name": "Product",
         "version": "0.1.0",
         "capabilities": ["tools"],
@@ -173,7 +193,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
     "legal": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.legal_mcp"],
+        "command": ["self", "-m", "axis_mcp.departments.legal_mcp"],
         "name": "Legal",
         "version": "0.1.0",
         "capabilities": ["tools"],
@@ -185,7 +205,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
     "cto": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.cto.server"],
+        "command": ["self", "-m", "axis_mcp.cto.server"],
         "name": "CTO — Architect + Engineering + QA",
         "version": "0.1.0",
         "capabilities": ["tools"],
@@ -200,7 +220,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
     "coo": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.coo"],
+        "command": ["self", "-m", "axis_mcp.coo"],
         "name": "COO — L3 gatekeeper",
         "version": "0.1.0",
         "capabilities": ["tools"],
@@ -215,7 +235,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
     "cfo": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.cfo_mcp"],
+        "command": ["self", "-m", "axis_mcp.departments.cfo_mcp"],
         "name": "CFO — finance",
         "version": "0.1.0",
         "capabilities": ["tools"],
@@ -230,7 +250,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
     "sales": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.sales_mcp"],
+        "command": ["self", "-m", "axis_mcp.departments.sales_mcp"],
         "name": "Sales",
         "version": "0.1.0",
         "capabilities": ["tools"],
@@ -245,7 +265,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
     "cmo": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.cmo_mcp"],
+        "command": ["self", "-m", "axis_mcp.departments.cmo_mcp"],
         "name": "CMO",
         "version": "0.1.0",
         "capabilities": ["tools"],
@@ -261,7 +281,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
     "web3": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.web3_mcp"],
+        "command": ["self", "-m", "axis_mcp.departments.web3_mcp"],
         "name": "Web3",
         "version": "0.1.0",
         "capabilities": ["tools"],
@@ -278,7 +298,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
         "status": "enabled",
         "transport": "stdio",
         "command": [
-            ".venv/bin/python3",
+            "self",
             "-m",
             "axis_mcp.departments.department_mcp",
         ],
@@ -376,8 +396,16 @@ class ModuleRegistry:
         *,
         seed_module_ids: Iterable[str] | None = None,
     ) -> None:
-        self.path = Path(registry_path) if registry_path else DEFAULT_CONFIG_PATH
-        self.state_path = Path(state_path) if state_path else DEFAULT_STATE_PATH
+        self.path = (
+            Path(registry_path)
+            if registry_path
+            else paths.config_dir() / "module-registry.json"
+        )
+        self.state_path = (
+            Path(state_path)
+            if state_path
+            else paths.central_bus_dir() / "module-registry.state.json"
+        )
         self.seed_module_ids = (
             tuple(seed_module_ids) if seed_module_ids is not None else None
         )
@@ -993,6 +1021,7 @@ class ModuleRegistry:
                 command,
                 cwd=str(ROOT),
                 startup_timeout=timeout,
+                env=paths.child_env(),
             )
             # Call list_tools as a lightweight connectivity check
             client.request("tools/list", {}, timeout=timeout)

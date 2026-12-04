@@ -51,13 +51,37 @@ class FakeClient:
         self._state.setdefault("calls", []).append((name, arguments, timeout))
         mode = self._state.get("call_mode", "ok")
         if mode == "ok":
-            return {"filename": "content/ceo-loop-test.md"}
+            # Mimic FastMCP: a string-returning tool arrives as
+            # {"result": "<json>"} and the payload carries a real file path.
+            artifact = Path(self._state["artifact_dir"]) / "ceo-loop-test.md"
+            artifact.parent.mkdir(parents=True, exist_ok=True)
+            artifact.write_text("# draft\n\nbody\n", encoding="utf-8")
+            payload = {
+                "status": "created",
+                "filename": artifact.name,
+                "path": f"content/{artifact.name}",
+                "bytes": artifact.stat().st_size,
+                "human_review_required": True,
+            }
+            return {"result": json.dumps(payload)}
         if mode == "timeout":
             raise MCPStdioError("MCP request timed out: tools/call")
         if mode == "tool_error":
             raise MCPStdioError("tool failed detail boom")
         if mode == "generic":
             return {"name": name, "arguments": arguments}
+        if mode == "payload_error":
+            return {
+                "result": json.dumps(
+                    {"status": "error", "message": "content engine refused the draft"}
+                )
+            }
+        if mode == "outside_data_root":
+            return {
+                "result": json.dumps(
+                    {"status": "created", "path": "/etc/hostname"}
+                )
+            }
         raise AssertionError(f"unknown call_mode: {mode}")
 
     def close(self) -> None:
@@ -65,8 +89,12 @@ class FakeClient:
 
 
 @pytest.fixture
-def shell(tmp_path: Path):
-    state: dict = {"call_mode": "ok"}
+def shell(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    data_root = tmp_path / "data"
+    artifact_dir = data_root / "central_bus" / "content"
+    artifact_dir.mkdir(parents=True)
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(data_root))
+    state: dict = {"call_mode": "ok", "artifact_dir": artifact_dir}
     registry = ModuleRegistry(
         registry_path=tmp_path / "config" / "module-registry.json",
         state_path=tmp_path / "state" / "module-registry.state.json",
@@ -98,6 +126,8 @@ def shell(tmp_path: Path):
             client=client,
             runtime=runtime,
             registry=registry,
+            data_root=data_root,
+            artifact_dir=artifact_dir,
             host=host,
             provider=provider,
             tracker=tracker,
@@ -284,6 +314,9 @@ def test_legacy_task_file_readable_without_rewrite(shell):
 
     html = shell.client.get("/tasks").text
     assert legacy_id in html
+    # S4: a completed task with no verified artifact must be labelled, never
+    # presented as a fresh result (history itself is not rewritten).
+    assert "legacy (no artifact on disk)" in html
     assert "content/old.md" in html
 
     assert hashlib.sha256(path.read_bytes()).hexdigest() == digest_before
@@ -318,8 +351,11 @@ def test_no_pending_leak_and_pure_router_contract():
     ]
     module_id, tool, args, reason = route_brief("ทำสคริปต์", modules)
     assert module_id == "content-creator"
-    assert tool
-    assert args["brief"] == "ทำสคริปต์"
+    assert tool == "create_content_draft"
+    assert args["topic"] == "ทำสคริปต์"
+    assert args["title"]
+    assert args["target_audience"]
+    assert "create_content_draft" in reason
     assert reason and len(reason) <= 500
 
     err = map_error(ModuleHostError("module content-creator is disabled"))
@@ -435,3 +471,97 @@ def test_p2_08_long_brief_preview_and_secret_hint():
 
     # validate_brief behavior unchanged (length only)
     assert validate_brief("  hello  ") == "hello"
+
+
+# 9. fail-closed artifact rule (Rung 1 F1) ---------------------------------
+
+
+def test_no_artifact_tool_fails_closed(shell):
+    """A successful tool call with no file must never be ``completed``."""
+
+    shell.state["call_mode"] = "generic"
+
+    turn = shell.runtime.run_ceo_turn("เขียนบทความเรื่อง packaging")
+
+    assert turn["task"]["status"] == "failed"
+    assert turn["error"]["code"] == "NO_ARTIFACT"
+    assert turn["task"]["artifact_refs"] == []
+    assert turn["task"]["result_ref"] is None
+    assert turn["artifacts"] == []
+    assert "no artifact" in turn["error"]["message"]
+
+
+def test_payload_level_error_is_failed(shell):
+    """A tool that reports ``status: error`` inside its JSON is a failure."""
+
+    shell.state["call_mode"] = "payload_error"
+
+    turn = shell.runtime.run_ceo_turn("เขียนบทความ")
+
+    assert turn["task"]["status"] == "failed"
+    assert "refused the draft" in turn["error"]["message"]
+
+
+def test_completed_task_records_real_file_and_sha256(shell):
+    import hashlib
+
+    turn = shell.runtime.run_ceo_turn("เขียนโพสต์ LinkedIn เรื่อง Rung 1")
+
+    assert turn["task"]["status"] == "completed"
+    assert turn["artifacts"], "completed task must carry verified artifacts"
+    artifact = turn["artifacts"][0]
+    path = Path(artifact["path"])
+
+    assert path.is_file()
+    assert path.is_relative_to(shell.data_root)
+    assert artifact["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert artifact["bytes"] == path.stat().st_size
+    assert turn["task"]["artifact_refs"] == [str(path)]
+    assert turn["task"]["artifacts"] == turn["artifacts"]
+
+
+def test_artifact_outside_data_root_is_rejected(shell):
+    """A module cannot turn an arbitrary host file into an artifact."""
+
+    shell.state["call_mode"] = "outside_data_root"
+
+    turn = shell.runtime.run_ceo_turn("เขียนบทความ")
+
+    assert turn["task"]["status"] == "failed"
+    assert turn["error"]["code"] == "NO_ARTIFACT"
+
+
+def test_every_completed_task_ref_resolves_to_a_file(shell):
+    """Invariant: no completed task may carry an unresolvable ref."""
+
+    shell.runtime.run_ceo_turn("brief แรก")
+    shell.runtime.run_ceo_turn("brief ที่สอง")
+
+    completed = [t for t in shell.runtime.tasks() if t["status"] == "completed"]
+    assert len(completed) == 2
+    for task in completed:
+        assert task["artifact_refs"]
+        for ref in task["artifact_refs"]:
+            assert Path(ref).is_file(), ref
+            assert task["artifacts"][0]["sha256"]
+
+
+def test_route_derives_social_post_and_audience():
+    modules = [
+        {
+            "id": "content-creator",
+            "enabled": True,
+            "observation": "connected",
+            "capabilities": ["tools", "resources"],
+        }
+    ]
+
+    _, tool, args, _ = route_brief(
+        "เขียนโพสต์ LinkedIn เรื่อง AXIS สำหรับเจ้าของธุรกิจขนาดเล็ก", modules
+    )
+
+    assert tool == "create_content_draft"
+    assert args["content_type"] == "social_post"
+    assert "เจ้าของธุรกิจ" in args["target_audience"]
+    assert args["topic"].startswith("เขียนโพสต์")
+    assert args["title"]

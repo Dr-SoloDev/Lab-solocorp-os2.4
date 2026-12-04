@@ -98,7 +98,10 @@ with open('central_bus/main.py', 'w') as f:
 print('  ✅ Fix applied')
 "
         }
-        export SOLOCORP_API_KEY="${SOLOCORP_API_KEY:-sk-solocorp-admin-local-dev-001}"
+        # No compiled default: env, else the generated per-install key.
+        if [[ -z "${SOLOCORP_API_KEY:-}" ]]; then
+          export SOLOCORP_API_KEY="$($PYTHON -c 'from solocorp_secrets import admin_key; print(admin_key())')"
+        fi
         nohup $PYTHON -m uvicorn central_bus.main:app \
           --host 127.0.0.1 --port 8099 > /tmp/central_bus.log 2>&1 &
         echo "  Bus PID: $!"

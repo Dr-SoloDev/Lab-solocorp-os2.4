@@ -227,7 +227,7 @@
     "codex_agents": 80,
     "opencode_agents": 21,
     "deployed": true,
-    "api_key": "sk-solocorp-admin-local-dev-001 (admin scope)",
+    "api_key": "<redacted 2026-12-02 — retired dev key (401)>",
     "cross_platform_mcp": {
       "opencode": "opencode.json",
       "claude": ".claude/settings.json",

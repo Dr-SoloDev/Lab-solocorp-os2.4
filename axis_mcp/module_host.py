@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import module_registry
+from . import paths
 from .departments.mcp_stdio import MCPStdioClient, MCPStdioError
 from .module_registry import ModuleRegistry
 
@@ -91,6 +92,11 @@ class ModuleHost:
                     command,
                     cwd=self.cwd,
                     startup_timeout=self.startup_timeout,
+                    # Pin the resolved data root so parent and child agree even
+                    # when SOLOCORP_DATA_DIR was relative, or when the module
+                    # runs with a different cwd (modules spawn from the package
+                    # directory, the app from wherever the user started it).
+                    env=paths.child_env(),
                 )
                 response = client.request(
                     "tools/list", {}, timeout=self.request_timeout

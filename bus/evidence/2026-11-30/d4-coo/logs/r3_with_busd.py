@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path("/tmp/opencode/coo-d4-check")
 SNIPPET = Path("/tmp/opencode/coo-d4-check-logs/r3-snippet.sh")
 PYTHON = sys.executable
-ADMIN_KEY = "sk-solocorp-admin-local-dev-001"
+ADMIN_KEY = "<redacted-retired-dev-key>"
 
 
 def free_port() -> int:

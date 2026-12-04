@@ -268,7 +268,7 @@
     "codex_agents": 86,
     "opencode_agents": 21,
     "deployed": true,
-    "api_key": "sk-solocorp-admin-local-dev-001 (admin scope)",
+    "api_key": "<removed 2026-12-02 — ไม่เก็บ credential ใน memory; ใช้ solocorp_secrets / SOLOCORP_API_KEY>",
     "cross_platform_mcp": {
       "opencode": "opencode.json",
       "claude": ".claude/settings.json",

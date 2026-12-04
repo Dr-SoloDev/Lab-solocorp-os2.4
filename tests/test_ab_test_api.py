@@ -28,7 +28,7 @@ VALID_DEPTS = (
 )
 
 client = TestClient(app)
-client.headers.setdefault("X-API-Key", "sk-solocorp-admin-local-dev-001")
+client.headers.setdefault("X-API-Key", "sk-solocorp-admin-test-suite-0001")
 
 
 @pytest.fixture(autouse=True)

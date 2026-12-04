@@ -35,7 +35,12 @@ __all__ = [
 
 ROOT = Path(__file__).resolve().parent.parent
 BUS_URL = os.environ.get("SOLOCORP_BUS_URL", "http://127.0.0.1:8099")
-API_KEY = os.environ.get("SOLOCORP_API_KEY", "sk-solocorp-admin-local-dev-001")
+def _api_key() -> str:
+    """Operator env first, else the per-install generated admin key."""
+
+    from solocorp_secrets import admin_key
+
+    return os.environ.get("SOLOCORP_API_KEY") or admin_key()
 
 FACT_PREFIX = "creator."
 
@@ -199,7 +204,7 @@ def upsert_profile(profile: CreatorProfile, bus_url: Optional[str] = None,
     req = urllib.request.Request(
         f"{bus_url or BUS_URL}/v1/facts",
         data=body,
-        headers={"X-API-Key": api_key or API_KEY, "Content-Type": "application/json"},
+        headers={"X-API-Key": api_key or _api_key(), "Content-Type": "application/json"},
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=15) as resp:
@@ -211,7 +216,7 @@ def load_profile(slug: str, bus_url: Optional[str] = None,
     """ดึง profile จากคลังความรู้"""
     key = f"{FACT_PREFIX}{slug}.profile"
     url = f"{bus_url or BUS_URL}/v1/facts?prefix={key}"
-    req = urllib.request.Request(url, headers={"X-API-Key": api_key or API_KEY})
+    req = urllib.request.Request(url, headers={"X-API-Key": api_key or _api_key()})
     with urllib.request.urlopen(req, timeout=15) as resp:
         data = json.loads(resp.read())
     facts = data.get("facts", [])

@@ -314,7 +314,7 @@ class TestFactsEndpoint:
         from fastapi.testclient import TestClient
         from central_bus.main import app
         client = TestClient(app)
-        client.headers.setdefault("X-API-Key", "sk-solocorp-admin-local-dev-001")
+        client.headers.setdefault("X-API-Key", "sk-solocorp-admin-test-suite-0001")
         r = client.post("/v1/facts", json={"value": "x"})
         assert r.status_code == 400
         assert r.json()["error"]["code"] == "VALIDATION_ERROR"
@@ -331,7 +331,7 @@ class TestFactsEndpoint:
         from fastapi.testclient import TestClient
         from central_bus.main import app
         client = TestClient(app)
-        client.headers.setdefault("X-API-Key", "sk-solocorp-admin-local-dev-001")
+        client.headers.setdefault("X-API-Key", "sk-solocorp-admin-test-suite-0001")
         key = "test.news.unit"
         r = client.post("/v1/facts", json={
             "key": key,

@@ -194,7 +194,7 @@ def test_endpoints_create_list_and_ack(workspace, monkeypatch) -> None:
     settings.db_path = ":memory:"
     asyncio.run(ensure_db())
     client = TestClient(app)
-    client.headers.setdefault("X-API-Key", "sk-solocorp-admin-local-dev-001")
+    client.headers.setdefault("X-API-Key", "sk-solocorp-admin-test-suite-0001")
     try:
         policy = client.get("/v1/handoff/policy")
         assert policy.status_code == 200 and policy.json()["contract"] == "handoff/1"
