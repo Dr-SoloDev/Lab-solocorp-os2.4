@@ -28,15 +28,15 @@
     height: calc(56px + env(safe-area-inset-bottom, 0px));
     padding-bottom: env(safe-area-inset-bottom, 0px);
     /* solid fallback first; blur only where supported */
-    background: #0d1117;
-    border-top: 1px solid var(--line, #263141);
+    background: var(--bg);
+    border-top: 1px solid var(--line);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
 
-  @supports (background: color-mix(in srgb, #000 50%, transparent)) {
+  @supports (background: color-mix(in srgb, white 50%, transparent)) {
     .mobile-tabs {
-      background: color-mix(in srgb, var(--bg, #0d1117) 92%, transparent);
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
     }
   }
 
@@ -50,7 +50,7 @@
     justify-content: center;
     gap: 2px;
     padding: 6px 4px;
-    color: var(--muted, #93a1b3);
+    color: var(--muted);
     text-decoration: none;
     font-size: 11px;
     line-height: 1.25;
@@ -77,11 +77,11 @@
 
   .mobile-tab.is-active,
   .mobile-tab[aria-current="page"] {
-    color: var(--accent, #4da3ff);
+    color: var(--accent);
   }
 
   .mobile-tab:focus-visible {
-    outline: 2px solid var(--accent, #4da3ff);
+    outline: 2px solid var(--accent);
     outline-offset: -3px;
     border-radius: 8px;
   }
@@ -92,8 +92,8 @@
     align-items: center;
     gap: 10px;
     padding: 10px 14px;
-    background: var(--bg, #0d1117);
-    border-bottom: 1px solid var(--line, #263141);
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
   }
 
   .mh-brand {
@@ -110,8 +110,8 @@
     display: grid;
     place-items: center;
     border-radius: 12px;
-    background: linear-gradient(135deg, var(--accent, #4da3ff), var(--accent-2, #86efac));
-    color: var(--accent-ink, #062c3a);
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: var(--accent-ink);
     font-size: 18px;
     font-weight: 800;
   }
@@ -130,7 +130,7 @@
 
   .mh-text small {
     font-size: 13px;
-    color: var(--muted, #93a1b3);
+    color: var(--muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -143,10 +143,10 @@
     gap: 6px;
     max-width: 46vw;
     padding: 6px 10px;
-    border: 1px solid var(--line, #263141);
+    border: 1px solid var(--line);
     border-radius: 999px;
-    background: var(--panel, var(--bg-card, #171e28));
-    color: var(--muted, #93a1b3);
+    background: var(--panel);
+    color: var(--muted);
     font-size: 12px;
     white-space: nowrap;
     overflow: hidden;
@@ -162,15 +162,15 @@
     height: 7px;
     flex: 0 0 7px;
     border-radius: 50%;
-    background: var(--ok, #46c17f);
+    background: var(--ok);
   }
 
   .mh-status--warn i {
-    background: var(--warn, #e3b341);
+    background: var(--warn);
   }
 
   .mh-status--bad i {
-    background: var(--bad, #f06a6a);
+    background: var(--bad);
   }
 
   .mh-panel {
@@ -199,9 +199,9 @@
     gap: 10px;
     min-width: 0;
     padding: 12px;
-    border: 1px solid var(--line, #263141);
+    border: 1px solid var(--line);
     border-radius: 14px;
-    background: var(--panel, var(--bg-card, #171e28));
+    background: var(--panel);
   }
 
   .summary-icon {
@@ -211,8 +211,8 @@
     display: grid;
     place-items: center;
     border-radius: 10px;
-    background: var(--panel-2, var(--bg-soft, #141a22));
-    color: var(--accent, #4da3ff);
+    background: var(--panel-2);
+    color: var(--accent);
   }
 
   .summary-icon .ico {
@@ -228,7 +228,7 @@
 
   .summary-label {
     font-size: 13px;
-    color: var(--muted, #93a1b3);
+    color: var(--muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

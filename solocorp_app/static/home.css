@@ -87,7 +87,7 @@
   .app.rp-closed .resizer-right { display: none; }
   .sprite { position: absolute; }
   .sb-backdrop { display: none; }
-  .term-muted { color: #6b7280; }
+  .term-muted { color: var(--faint); }
   .browser-sub { font-size: 10px; }
   .resizer {
     position: relative;
@@ -166,7 +166,7 @@
   .brand-mark {
     width: 30px; height: 30px; border-radius: 9px;
     font-size: 14px;
-    box-shadow: 0 6px 18px rgba(125,211,252,.18);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 18%, transparent);
   }
   .brand-text { min-width: 0; line-height: 1.1; }
   .brand-text b { display: block; font-size: 14px; letter-spacing: .02em; }
@@ -468,7 +468,7 @@
     width: 54px; height: 54px; border-radius: 16px;
     margin: 0 auto 16px;
     font-size: 22px;
-    box-shadow: 0 14px 34px rgba(125,211,252,.20);
+    box-shadow: 0 14px 34px color-mix(in srgb, var(--accent) 20%, transparent);
   }
   .hero h1 {
     margin: 0 0 7px;
@@ -522,7 +522,7 @@
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: var(--accent-ink);
     display: grid; place-items: center;
-    box-shadow: 0 5px 16px rgba(125,211,252,.22);
+    box-shadow: 0 5px 16px color-mix(in srgb, var(--accent) 22%, transparent);
   }
   .send-btn:hover { filter: brightness(1.03); transform: translateY(-1px); }
   .suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 15px; }
@@ -697,14 +697,14 @@
   }
   .browser-links a:hover { background: var(--hover); color: var(--text); }
   .term {
-    background: #050607;
+    background: var(--bg);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 11px 12px;
     font-family: "JetBrains Mono", ui-monospace, monospace;
     font-size: 11px;
     line-height: 1.7;
-    color: #c9d1d9;
+    color: var(--text);
     overflow: auto;
   }
   .term .cmd { color: var(--accent); }

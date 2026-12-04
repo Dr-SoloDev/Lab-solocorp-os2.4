@@ -87,19 +87,24 @@
   const themeBtn = document.getElementById('themeBtn');
   const themeLabel = document.getElementById('themeLabel');
   const themeIcon = document.getElementById('themeIcon');
-  const savedTheme = localStorage.getItem('axis.home.theme');
-  if (savedTheme === 'light' || savedTheme === 'dark') {
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    themeLabel.textContent = savedTheme === 'light' ? 'โหมดมืด' : 'โหมดสว่าง';
-    themeIcon.querySelector('use').setAttribute('href', savedTheme === 'light' ? '#i-moon' : '#i-sun');
-  }
+  // P1a: one storage key (axis-theme) shared by every page; theme.js already
+  // applied the stored value before paint, so read the live attribute here.
+  const applyThemeUi = () => {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeLabel.textContent = dark ? 'โหมดสว่าง' : 'โหมดมืด';
+    themeIcon.querySelector('use').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+  };
+  applyThemeUi();
   themeBtn.addEventListener('click', () => {
     const html = document.documentElement;
     const toLight = html.getAttribute('data-theme') === 'dark';
     html.setAttribute('data-theme', toLight ? 'light' : 'dark');
-    themeLabel.textContent = toLight ? 'โหมดมืด' : 'โหมดสว่าง';
-    themeIcon.querySelector('use').setAttribute('href', toLight ? '#i-moon' : '#i-sun');
-    localStorage.setItem('axis.home.theme', toLight ? 'light' : 'dark');
+    try {
+      localStorage.setItem('axis-theme', toLight ? 'light' : 'dark');
+    } catch (error) {
+      /* storage disabled: the choice still applies for this page */
+    }
+    applyThemeUi();
   });
 
   // Home composer: submit the brief to the existing CEO chat route.
