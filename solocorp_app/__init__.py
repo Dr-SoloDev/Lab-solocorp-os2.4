@@ -1,4 +1,4 @@
-"""SoloCorp App — local-first web shell (PRD Phase 1 shell + Phase 2 task path).
+"""AXIS App — local-first web shell (PRD Phase 1 shell + Phase 2 task path).
 
 Single process: FastAPI serves the server-rendered UI, the app API and owns the
 MCP module connections. Design baseline is

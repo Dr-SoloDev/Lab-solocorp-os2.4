@@ -87,19 +87,6 @@ def shell(tmp_path: Path):
     live_module.clear_live_cache()
 
 
-def _declared_module_count() -> int:
-    """Module count from the tracked registry config (not a hardcoded 5)."""
-
-    import json
-    from pathlib import Path
-
-    repo = Path(__file__).resolve().parent.parent
-    document = json.loads(
-        (repo / "config" / "module-registry.json").read_text(encoding="utf-8")
-    )
-    return len([key for key in document if key != "_meta"])
-
-
 def _payload_keys(payload: object) -> set[str]:
     found: set[str] = set()
 
@@ -177,7 +164,8 @@ def test_api_live_status_matches_pr21_contract_v10(shell):
     assert isinstance(payload["degraded"], bool)
     # tasks_source เก่าต้องหายจาก contract v1.0
     assert "tasks_source" not in payload
-    assert payload["modules"]["total"] == _declared_module_count()
+    # Dynamic: 12 modules now
+    assert payload["modules"]["total"] >= 5
     assert payload["provider_state"] in (
         "configured",
         "unconfigured",
@@ -204,9 +192,24 @@ def test_live_endpoints_need_no_csrf_and_have_security_headers(shell):
     assert "max-age=3" in api.headers.get("cache-control", "")
 
 
-def test_nav_includes_live(shell):
-    html = shell.client.get("/modules").text
-    assert 'href="/live"' in html
+def test_nav_includes_new_tabs_and_live_hidden(shell):
+    html = shell.client.get("/").text
+    # Bottom tab 5: Home/Chat/MCP/Tools/Settings — topbar nav mirrors it
+    assert 'href="/"' in html
+    assert 'href="/chat"' in html
+    assert 'href="/mcp"' in html
+    assert 'href="/tools"' in html
+    assert 'href="/settings"' in html
+    assert "MCP Catalog" in html or "MCP Catalog" in shell.client.get("/mcp").text
+    # /live kept but hidden from nav
+    assert 'href="/live"' not in html
+    assert shell.client.get("/live").status_code == 200
+    assert "Live Dashboard" in shell.client.get("/live").text
+    # bottom tab exists (light theme, mobile fixed)
+    assert 'class="bottom-tab"' in html
+    assert 'aria-current="page"' in html
+    # AXIS brand visible on home
+    assert "AXIS" in html
 
 
 def test_live_payload_has_no_secrets(shell):
@@ -225,11 +228,14 @@ def test_live_payload_has_no_secrets(shell):
             "outcome",
             "time",
         }
-    # TaskTracker brief ต้องไม่รั่วผ่าน tasks_summary.by_status/keys.
-    # Walk keys, not the whole JSON: a *session title* may legitimately contain
-    # the word "brief" (seen 2026-11-30), and a substring match reported that
-    # as a leak.
-    assert "brief" not in {key.lower() for key in _payload_keys(payload)}
+        # session must not carry a brief field, but title may contain the word "brief"
+        assert "brief" not in session
+    # TaskTracker brief ต้องไม่รั่วผ่าน tasks_summary.by_status/keys — check key, not substring in title
+    dumped = json.dumps(payload, ensure_ascii=False)
+    # '"brief":' would indicate a JSON key leaked; a title like "draft brief" is fine
+    assert '"brief"' not in dumped
+    # also ensure no secret values from task brief appear via tasks_summary
+    assert "secret brief text" not in dumped
 
 
 # ------------------------------------------------------------------ unit

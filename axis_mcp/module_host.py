@@ -48,6 +48,17 @@ class ModuleHost:
             raise ModuleHostError(f"module {module_id} not found in registry")
         return config
 
+    def get_client(self, module_id: str) -> Any | None:
+        """Return the live stdio client for *module_id* if it exists.
+
+        Phase B ``GET /api/tools`` reuses the existing connection only —
+        it must never start a new process. Exposing a read-only accessor
+        keeps the runtime from reaching into ``_connections`` directly.
+        """
+
+        with self._guard:
+            return self._connections.get(module_id)
+
     def _connection(self, module_id: str) -> Any | None:
         with self._guard:
             return self._connections.get(module_id)
@@ -103,7 +114,9 @@ class ModuleHost:
                 )
                 tools = response.get("tools")
                 if not isinstance(tools, list):
-                    raise MCPStdioError("MCP server returned an invalid tools/list response")
+                    raise MCPStdioError(
+                        "MCP server returned an invalid tools/list response"
+                    )
                 elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
                 with self._guard:
                     self._connections[module_id] = client
@@ -170,12 +183,12 @@ class ModuleHost:
     def _probe(self, module_id: str, client: Any) -> dict[str, Any]:
         started = time.perf_counter()
         try:
-            response = client.request(
-                "tools/list", {}, timeout=self.request_timeout
-            )
+            response = client.request("tools/list", {}, timeout=self.request_timeout)
             tools = response.get("tools")
             if not isinstance(tools, list):
-                raise MCPStdioError("MCP server returned an invalid tools/list response")
+                raise MCPStdioError(
+                    "MCP server returned an invalid tools/list response"
+                )
         except Exception as exc:
             elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
             with self._guard:

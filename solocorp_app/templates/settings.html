@@ -97,10 +97,23 @@
     </label>
 
     <label class="field">
+      <span class="field-label">Base URL preset <span class="muted">(เลือกก่อน)</span></span>
+      <select class="input" id="preset-select">
+        <option value="">— เลือก preset —</option>
+        <option value="openai">OpenAI — https://api.openai.com/v1</option>
+        <option value="openrouter">OpenRouter — https://openrouter.ai/api/v1</option>
+        <option value="maxplus">MAXPLUS — https://api.maxplus.ai/v1</option>
+        <option value="custom">Custom — พิมพ์เอง</option>
+      </select>
+      <span class="field-hint">เลือก preset แล้ว base_url จะถูกเติมอัตโนมัติ — เลือก Custom เพื่อพิมพ์เอง</span>
+    </label>
+
+    <label class="field">
       <span class="field-label">Base URL <span class="muted">(optional)</span></span>
       <input
         class="input"
         type="url"
+        id="base_url_input"
         name="base_url"
         value="{{ form.base_url or provider.base_url or '' }}"
         placeholder="https://api.example.com/v1"
@@ -115,6 +128,37 @@
       <span class="field-hint mono">จะเรียก: {{ form.preview }}</span>
       {% endif %}
     </label>
+    <script>
+      (function () {
+        var preset = document.getElementById("preset-select");
+        var base = document.getElementById("base_url_input");
+        if (!preset || !base) return;
+        var map = {
+          openai: "https://api.openai.com/v1",
+          openrouter: "https://openrouter.ai/api/v1",
+          maxplus: "https://api.maxplus.ai/v1",
+          custom: ""
+        };
+        function apply() {
+          var v = preset.value;
+          if (v && v !== "custom") {
+            base.value = map[v] || "";
+          } else if (v === "custom") {
+            base.value = "";
+            base.focus();
+          }
+        }
+        preset.addEventListener("change", apply);
+        var cur = (base.value || "").trim();
+        for (var k in map) {
+          if (map[k] && cur === map[k]) {
+            preset.value = k;
+            break;
+          }
+        }
+        if (!preset.value && cur) preset.value = "custom";
+      })();
+    </script>
 
     <label class="field">
       <span class="field-label">API key</span>

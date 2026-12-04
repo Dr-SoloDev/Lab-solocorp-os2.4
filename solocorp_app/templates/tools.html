@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Tools{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Tools</h1>
+  <p class="lede">
+    รายการ tool ย่อยจากทุก MCP ที่เปิดอยู่ — ดึง <code>tools/list</code> จริงจาก MCP ที่ <em>connected</em>
+    รวมเป็น catalog เดียว ค้นหาได้ทันทีโดยไม่ต้องเปิดทีละ MCP
+  </p>
+</section>
+
+<section class="toolbar">
+  <div class="counts">
+    <span class="chip" data-count="total">{{ counts.total }} modules</span>
+    <span class="chip chip--ok" data-count="enabled">{{ counts.enabled }} enabled</span>
+    <span class="chip chip--ok" data-count="connected">{{ counts.connected }} connected</span>
+    <span class="chip" id="tools-total" data-tools-total>— tools</span>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+    <input id="tools-search" class="input" type="search" placeholder="ค้นหา tool — ชื่อหรือคำอธิบาย" aria-label="ค้นหา tool" style="min-width:240px; max-width:360px;" autocomplete="off" />
+    <button type="button" id="tools-refresh" class="btn btn--ghost">Refresh</button>
+  </div>
+</section>
+
+<div id="tools-empty" class="card" hidden>
+  <p><strong>ยังไม่มี MCP ที่เปิด — ไปที่ MCP</strong></p>
+  <p class="muted">เปิด MCP ที่ <a href="/mcp">MCP Catalog</a> ก่อน — Tools จะเห็น tool list อัตโนมัติเมื่อ MCP พร้อม</p>
+  <p class="card-actions"><a class="btn btn--primary" href="/mcp">ไปเปิด MCP</a></p>
+</div>
+
+<div id="tools-error" class="notice notice--error" role="alert" hidden></div>
+
+<section id="tools-grid" class="module-grid" aria-live="polite"></section>
+
+<p class="muted small" style="margin-top:12px;">ดึงจาก <code>GET /api/tools</code> ทุก 5 วินาที — แต่ละ MCP ที่ <code>connected</code> จะถูกเรียก <code>tools/list</code> แบบ fail-open (ตัวที่ล้มไม่ซ่อนตัวอื่น)</p>
+
+<script>
+(function () {
+  "use strict";
+  var grid = document.getElementById("tools-grid");
+  var empty = document.getElementById("tools-empty");
+  var errBox = document.getElementById("tools-error");
+  var totalChip = document.getElementById("tools-total");
+  var search = document.getElementById("tools-search");
+  var refreshBtn = document.getElementById("tools-refresh");
+  if (!grid || !totalChip) return;
+
+  var POLL_MS = 5000;
+  var lastData = [];
+  var filterText = "";
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function trunc(s, n) {
+    s = String(s || "");
+    return s.length > n ? s.slice(0, n) + "…" : s;
+  }
+
+  function render(modules) {
+    lastData = modules || [];
+    var total = 0;
+    var html = "";
+    var q = filterText.trim().toLowerCase();
+    modules.forEach(function (mod) {
+      var tools = Array.isArray(mod.tools) ? mod.tools : [];
+      total += tools.length;
+      // client-side filter: keep module if any tool matches, or if no query
+      var visibleTools = tools;
+      if (q) {
+        visibleTools = tools.filter(function (t) {
+          var name = String(t.name || "").toLowerCase();
+          var desc = String(t.description || "").toLowerCase();
+          return name.indexOf(q) !== -1 || desc.indexOf(q) !== -1;
+        });
+        // if filter hides all tools in this module, skip the card
+        if (visibleTools.length === 0) return;
+      }
+      html += '<article class="card" data-module="' + esc(mod.id) + '">';
+      html += '<header class="module-head"><div>';
+      html += '<h2 class="card-title">' + esc(mod.name || mod.id) + '</h2>';
+      html += '<p class="mono muted">' + esc(mod.id) + '</p>';
+      html += '</div>';
+      html += '<span class="status status--' + esc(mod.status_text || "connected") + '">' + esc(mod.status_text || "connected") + '</span>';
+      html += '</header>';
+      if (mod.error) {
+        html += '<p class="error-detail">' + esc(mod.error) + '</p>';
+      }
+      if (!visibleTools.length) {
+        if (tools.length === 0 && !mod.error) {
+          html += '<p class="muted small" style="margin-top:10px;">MCP นี้ยังไม่มี tool</p>';
+        } else if (q) {
+          // filtered out - already skipped above, but keep fallback
+        }
+      } else {
+        html += '<div class="tool-grid">';
+        visibleTools.forEach(function (t) {
+          var full = String(t.description || "");
+          var short = trunc(full, 120);
+          html += '<div class="tool-card">';
+          html += '<div class="tool-name mono">' + esc(t.name) + '</div>';
+          html += '<div class="tool-desc muted small" title="' + esc(full) + '">' + esc(short) + '</div>';
+          html += '</div>';
+        });
+        html += '</div>';
+        html += '<p class="muted small" style="margin-top:8px;">' + visibleTools.length + ' tool' + (visibleTools.length === 1 ? '' : 's') + (q ? ' (filtered)' : '') + '</p>';
+      }
+      html += '</article>';
+    });
+    grid.innerHTML = html;
+    // total chip: show sum before filter, plus hint when filtered
+    var totalLabel = total + ' tool' + (total === 1 ? '' : 's');
+    if (q && modules.length) {
+      var visibleCount = 0;
+      modules.forEach(function (m) {
+        var tools = Array.isArray(m.tools) ? m.tools : [];
+        tools.forEach(function (t) {
+          var name = String(t.name || "").toLowerCase();
+          var desc = String(t.description || "").toLowerCase();
+          if (name.indexOf(q) !== -1 || desc.indexOf(q) !== -1) visibleCount++;
+        });
+      });
+      totalLabel += ' · ' + visibleCount + ' matched';
+    }
+    totalChip.textContent = totalLabel;
+    totalChip.setAttribute('data-tools-total', String(total));
+    // empty state: no connected modules at all
+    if (!modules.length) {
+      empty.hidden = false;
+      grid.hidden = true;
+    } else {
+      empty.hidden = true;
+      grid.hidden = false;
+      // if filter hides everything, show a muted hint inside grid
+      if (q && grid.innerHTML.trim() === "") {
+        grid.innerHTML = '<div class="card muted">ไม่พบ tool ที่ตรงกับ “' + esc(filterText.trim()) + '”</div>';
+        grid.hidden = false;
+      }
+    }
+  }
+
+  function fetchTools() {
+    if (refreshBtn) refreshBtn.disabled = true;
+    fetch("/api/tools", { headers: { Accept: "application/json" } })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        return resp.json();
+      })
+      .then(function (payload) {
+        if (errBox) { errBox.hidden = true; errBox.textContent = ""; }
+        var modules = (payload && Array.isArray(payload.modules)) ? payload.modules : [];
+        render(modules);
+      })
+      .catch(function (err) {
+        if (errBox) {
+          errBox.textContent = "โหลด Tools ไม่สำเร็จ: " + (err && err.message ? err.message : String(err));
+          errBox.hidden = false;
+        }
+      })
+      .finally(function () {
+        if (refreshBtn) refreshBtn.disabled = false;
+      });
+  }
+
+  if (search) {
+    search.addEventListener("input", function (e) {
+      filterText = e.target.value || "";
+      render(lastData);
+    });
+  }
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", fetchTools);
+  }
+  fetchTools();
+  window.setInterval(function () {
+    if (document.visibilityState === "hidden") return;
+    fetchTools();
+  }, POLL_MS);
+})();
+</script>
+{% endblock %}

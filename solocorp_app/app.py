@@ -1,4 +1,4 @@
-"""FastAPI application for the local SoloCorp App shell (Phase 1).
+"""FastAPI application for the local AXIS shell (Phase 1).
 
 Pages: CEO chat (placeholder), Modules, Task history, Settings.
 Mutations: enable/disable a module, health check, save provider settings.
@@ -10,7 +10,10 @@ POST + redirect + GET, so a reload never re-submits a toggle.
 
 from __future__ import annotations
 
+import os
 import re
+import shutil
+import subprocess
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -51,16 +54,18 @@ def _endpoint_preview(provider: str, base_url: str) -> str | None:
     from .llm import preview_endpoint
 
     try:
-        return preview_endpoint((provider or "").strip().lower(), (base_url or "").strip() or None)
+        return preview_endpoint(
+            (provider or "").strip().lower(), (base_url or "").strip() or None
+        )
     except Exception:  # noqa: BLE001 - a preview must not break the page
         return None
 
+
 NAV_ITEMS = (
     {"key": "home", "href": "/", "label": "Home"},
-    {"key": "chat", "href": "/chat", "label": "CEO Chat"},
-    {"key": "live", "href": "/live", "label": "Live"},
-    {"key": "modules", "href": "/modules", "label": "Modules"},
-    {"key": "tasks", "href": "/tasks", "label": "Task History"},
+    {"key": "chat", "href": "/chat", "label": "Chat"},
+    {"key": "mcp", "href": "/mcp", "label": "MCP Catalog"},
+    {"key": "tools", "href": "/tools", "label": "Tools"},
     {"key": "settings", "href": "/settings", "label": "Settings"},
 )
 
@@ -133,7 +138,7 @@ class LoopbackBoundary(BaseHTTPMiddleware):
             return JSONResponse(
                 {
                     "detail": (
-                        "SoloCorp App only answers loopback Host headers "
+                        "AXIS only answers loopback Host headers "
                         "(127.0.0.1, localhost, ::1)."
                     )
                 },
@@ -195,7 +200,7 @@ def create_app(
                 app_runtime.close()
 
     app = FastAPI(
-        title="SoloCorp App",
+        title="AXIS",
         version=APP_VERSION,
         docs_url=None,
         redoc_url=None,
@@ -245,6 +250,47 @@ def _task_view(task: dict[str, Any]) -> dict[str, Any]:
         "artifact_refs": list(task.get("artifact_refs") or []),
         "error_detail": task.get("error_detail"),
     }
+
+
+def _orphan_pid_for_port(port: int) -> str | None:
+    """Best-effort orphan PID holding *port* (health chip warning).
+
+    Mirrors ``solocorp_app.__main__._find_pid_holding_port`` but lives in the
+    app process so ``live_status``/``_home_context`` can surface a warning
+    without starting a new server. Returns ``None`` when no orphan is found
+    or the holder is this process itself.
+    """
+
+    me = str(os.getpid())
+    if shutil.which("lsof"):
+        try:
+            proc = subprocess.run(
+                ["lsof", "-i", f":{port}", "-sTCP:LISTEN", "-t"],
+                capture_output=True,
+                text=True,
+                timeout=1.0,
+            )
+            if proc.returncode == 0:
+                for line in proc.stdout.strip().splitlines():
+                    pid = line.strip()
+                    if pid.isdigit() and pid != me:
+                        return pid
+        except Exception:
+            pass
+    if shutil.which("ss"):
+        try:
+            proc = subprocess.run(
+                ["ss", "-lptn", f"sport = :{port}"],
+                capture_output=True,
+                text=True,
+                timeout=1.0,
+            )
+            m = re.search(r"pid=(\d+)", proc.stdout)
+            if m and m.group(1) != me:
+                return m.group(1)
+        except Exception:
+            pass
+    return None
 
 
 def _home_context(runtime: AppRuntime) -> dict[str, Any]:
@@ -322,6 +368,23 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
     else:
         mcp_label = "MCP พร้อมใช้งาน"
 
+    # F04 orphan guard: surface warning on health chip when another PID holds the app port
+    orphan_pid: str | None = None
+    orphan_warning: str | None = None
+    try:
+        env_port = int(os.environ.get("SOLOCORP_APP_PORT", "8766"))
+    except ValueError:
+        env_port = 8766
+    try:
+        orphan_pid = _orphan_pid_for_port(env_port)
+    except Exception:
+        orphan_pid = None
+    if orphan_pid:
+        orphan_warning = f"port {env_port} ถูกถือโดย PID {orphan_pid} — อาจเป็น orphan หลัง pipx uninstall"
+        if status_tone != "bad":
+            status_tone = "warn"
+        status_label = f"{status_label} · {orphan_warning}"
+
     latest_task = _task_view(tasks[0]) if tasks else None
     pending_count = sum(
         1
@@ -345,6 +408,8 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
             "pending_count": pending_count,
             "provider_state": provider_state,
             "registry_ok": bool(registry.get("valid")),
+            "orphan_pid": orphan_pid,
+            "orphan_warning": orphan_warning,
         },
     }
 
@@ -388,11 +453,24 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
 
     @reads.get("/", include_in_schema=False)
     def index(request: Request):
+        ctx = _home_context(runtime)
+        # Provide both the new `_home_context` shape and the legacy Phase-A
+        # keys (status/tasks) so either template version renders. This keeps
+        # the Phase-A light hero and the newer sidebar template working during
+        # the rebrand transition.
+        payload = live_status(runtime)
+        extra = dict(ctx)
+        extra.update(
+            {
+                "status": payload,
+                "tasks": runtime.tasks()[:3],
+            }
+        )
         return _render(
             request,
             "home.html",
             active_page="home",
-            extra=_home_context(runtime),
+            extra=extra,
         )
 
     @reads.get("/chat", include_in_schema=False)
@@ -553,7 +631,20 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         return _render(
             request,
             "modules.html",
-            active_page="modules",
+            active_page="mcp",
+            extra={
+                "modules": runtime.modules(),
+                "counts": runtime.counts(),
+                "registry": runtime.registry_health(),
+            },
+        )
+
+    @reads.get("/mcp", include_in_schema=False)
+    def mcp_page(request: Request):
+        return _render(
+            request,
+            "modules.html",
+            active_page="mcp",
             extra={
                 "modules": runtime.modules(),
                 "counts": runtime.counts(),
@@ -595,6 +686,37 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         runtime.check_all()
         return _redirect("/modules?notice=module-checked")
 
+    @writes.post("/mcp/{module_id}/toggle", include_in_schema=False)
+    async def toggle_module_mcp(request: Request, module_id: str):
+        try:
+            _module_id_or_error(module_id)
+        except UnknownModuleError:
+            return _redirect("/mcp?notice=module-unknown")
+        current = runtime.registry.module_config(module_id)
+        if current is None:
+            return _redirect("/mcp?notice=module-unknown")
+        enable = current.get("status") != "enabled"
+        try:
+            runtime.set_enabled(module_id, enable)
+        except (UnknownModuleError, ProviderError, OSError, ValueError):
+            return _redirect("/mcp?notice=module-failed")
+        code = "module-enabled" if enable else "module-disabled"
+        return _redirect(f"/mcp?notice={code}&module={module_id}")
+
+    @writes.post("/mcp/{module_id}/check", include_in_schema=False)
+    async def check_module_mcp(request: Request, module_id: str):
+        try:
+            _module_id_or_error(module_id)
+            runtime.check_health(module_id)
+        except (UnknownModuleError, ValueError, OSError):
+            return _redirect("/mcp?notice=module-failed")
+        return _redirect(f"/mcp?notice=module-checked&module={module_id}")
+
+    @writes.post("/mcp/check-all", include_in_schema=False)
+    async def check_all_modules_mcp(request: Request):
+        runtime.check_all()
+        return _redirect("/mcp?notice=module-checked")
+
     @reads.post("/api/chat/estimate", include_in_schema=False)
     async def api_chat_estimate(request: Request) -> JSONResponse:
         """Pre-run cost estimate for a brief (E7). Read-only, no provider call."""
@@ -606,7 +728,12 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 document = await request.json()
             except Exception:  # noqa: BLE001 - malformed body is a 400
                 return JSONResponse(
-                    {"error": {"code": "BRIEF_INVALID", "message": "invalid JSON body"}},
+                    {
+                        "error": {
+                            "code": "BRIEF_INVALID",
+                            "message": "invalid JSON body",
+                        }
+                    },
                     status_code=status.HTTP_400_BAD_REQUEST,
                 )
             if isinstance(document, dict):
@@ -621,7 +748,12 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             )
         if len(brief.strip()) > 2000:
             return JSONResponse(
-                {"error": {"code": "BRIEF_INVALID", "message": "brief must be 1-2000 characters"}},
+                {
+                    "error": {
+                        "code": "BRIEF_INVALID",
+                        "message": "brief must be 1-2000 characters",
+                    }
+                },
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
         return JSONResponse(estimate_from_store(runtime.provider, brief.strip()))
@@ -635,6 +767,52 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 "registry": runtime.registry_health(),
             }
         )
+
+    @reads.get("/api/tools", include_in_schema=False)
+    def api_tools() -> JSONResponse:
+        """Read-only Tools catalog — ``GET /api/tools`` (Phase B B1).
+
+        Loops ``runtime.modules()`` where ``observation == "connected"`` and
+        asks the existing host client for ``tools/list`` with ``timeout=5.0``.
+        Per-module ``try/except`` keeps one failing MCP from hiding the rest
+        (fail-open). Never creates a new connection, never leaks
+        ``command / api_key / brief`` — only ``id, name, status_text,
+        tools[{name,description}], error`` leaves the process.
+
+        Contract: ``{"modules": [{"id","name","status_text",
+        "tools":[{"name","description"}],"error"}]}``
+        """
+
+        try:
+            modules = runtime.tools_catalog()
+        except Exception as exc:  # noqa: BLE001 - never 500 the poller
+            return JSONResponse(
+                {"modules": [], "error": f"{type(exc).__name__}: {exc}"[:200]}
+            )
+        safe: list[dict[str, Any]] = []
+        for entry in modules:
+            tools = entry.get("tools") if isinstance(entry.get("tools"), list) else []
+            clean_tools: list[dict[str, str]] = []
+            for tool in tools:  # type: ignore[union-attr]
+                if not isinstance(tool, dict):
+                    continue
+                name = tool.get("name")
+                if not isinstance(name, str) or not name:
+                    continue
+                desc = tool.get("description")
+                if not isinstance(desc, str):
+                    desc = ""
+                clean_tools.append({"name": name, "description": desc})
+            safe.append(
+                {
+                    "id": entry.get("id"),
+                    "name": entry.get("name"),
+                    "status_text": entry.get("status_text"),
+                    "tools": clean_tools,
+                    "error": entry.get("error"),
+                }
+            )
+        return JSONResponse({"modules": safe})
 
     @reads.get("/api/home/summary", include_in_schema=False)
     def api_home_summary() -> JSONResponse:
@@ -739,6 +917,18 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             "tasks.html",
             active_page="tasks",
             extra={"tasks": tasks, "task_count": len(tasks)},
+        )
+
+    @reads.get("/tools", include_in_schema=False)
+    def tools_page(request: Request):
+        return _render(
+            request,
+            "tools.html",
+            active_page="tools",
+            extra={
+                "modules": runtime.modules(),
+                "counts": runtime.counts(),
+            },
         )
 
     # ------------------------------------------------------------- settings

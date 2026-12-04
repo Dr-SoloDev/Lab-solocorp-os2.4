@@ -125,6 +125,95 @@ class AppRuntime:
             "error": sum(1 for module in modules if module["observation"] == "error"),
         }
 
+    def tools_catalog(self) -> list[dict[str, Any]]:
+        """List ``tools/list`` per connected MCP — fail-open per module.
+
+        Read-only: loops :meth:`modules` where ``observation == "connected"``
+        and asks the existing :class:`ModuleHost` connection for
+        ``tools/list`` (``timeout=5.0``). Reuses the same
+        ``client.request("tools/list")`` that :meth:`ModuleHost.connect`
+        and :meth:`ModuleHost.health` use (``module_host.py:96,168``).
+
+        * Never creates a new connection — an unknown ``connected`` entry is
+          treated as an error and not retried here (the health poller owns
+          reconnection).
+        * Per-module ``try/except`` — one failing MCP never hides the others.
+        * If the MCP replies with ``tools`` not a list, it is an error
+          (``module_host.py:98-101,171-173``).
+        * Only ``id, name, status_text, tools[{name,description}], error``
+          leave this method — never ``command, api_key, brief``.
+        """
+
+        out: list[dict[str, Any]] = []
+        for module in self.modules():
+            if module.get("observation") != "connected":
+                continue
+            module_id = str(module.get("id") or "")
+            name = str(module.get("name") or module_id)
+            status_text = str(module.get("status_text") or "connected")
+            try:
+                client: Any | None = None
+                # Prefer a public accessor if the host exposes one; fall back
+                # to the private ``_connection`` used by the host itself.
+                if hasattr(self.host, "get_client"):
+                    try:
+                        client = self.host.get_client(module_id)  # type: ignore[attr-defined]
+                    except Exception:
+                        client = None
+                if client is None and hasattr(self.host, "_connection"):
+                    try:
+                        client = self.host._connection(module_id)  # type: ignore[attr-defined]
+                    except Exception:
+                        client = None
+                if client is None:
+                    # Last resort: read the host's connection dict directly
+                    # (used by the test ``FakeHost``).
+                    try:
+                        with self.host._guard:  # type: ignore[attr-defined]
+                            client = self.host._connections.get(module_id)  # type: ignore[attr-defined]
+                    except Exception:
+                        client = None
+                if client is None:
+                    raise RuntimeError("module not connected")
+                response = client.request("tools/list", {}, timeout=5.0)
+                tools = response.get("tools") if isinstance(response, dict) else None
+                if not isinstance(tools, list):
+                    raise ValueError(
+                        "MCP server returned an invalid tools/list response"
+                    )
+                normalized: list[dict[str, str]] = []
+                for entry in tools:
+                    if not isinstance(entry, dict):
+                        continue
+                    tool_name = entry.get("name")
+                    if not isinstance(tool_name, str) or not tool_name.strip():
+                        continue
+                    desc = entry.get("description")
+                    if not isinstance(desc, str):
+                        desc = ""
+                    normalized.append({"name": tool_name, "description": desc})
+                out.append(
+                    {
+                        "id": module_id,
+                        "name": name,
+                        "status_text": status_text,
+                        "tools": normalized,
+                        "error": None,
+                    }
+                )
+            except Exception as exc:  # noqa: BLE001 - per-module fail-open
+                detail = f"{type(exc).__name__}: {exc}"[:200]
+                out.append(
+                    {
+                        "id": module_id,
+                        "name": name,
+                        "status_text": status_text,
+                        "tools": [],
+                        "error": detail,
+                    }
+                )
+        return out
+
     def registry_health(self) -> dict[str, Any]:
         """Registry validity + derived-state warnings, without touching modules."""
 

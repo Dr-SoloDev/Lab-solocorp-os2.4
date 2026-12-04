@@ -10,7 +10,10 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
+import shutil
 import socket
+import subprocess
 import sys
 from typing import Mapping, Sequence
 
@@ -41,7 +44,7 @@ def resolve_binding(
     env = os.environ if env is None else env
     parser = argparse.ArgumentParser(
         prog="python -m solocorp_app",
-        description="Run the local SoloCorp App shell (loopback only).",
+        description="Run the local AXIS shell (loopback only).",
     )
     parser.add_argument(
         "--host",
@@ -73,6 +76,50 @@ def resolve_binding(
     return host, port
 
 
+def _find_pid_holding_port(port: int) -> str | None:
+    """Best-effort PID holding *port* (for orphan warning).
+
+    Tries ``lsof`` then ``ss`` — the two tools available on most Linux
+    hosts. A missing tool or parse failure returns ``None`` (the caller
+    still shows a generic "port busy" message). ``ps --ppid`` is not
+    needed here: we only need the PID of the listener, not its parent.
+    The current process PID is never returned as orphan.
+    """
+
+    me = str(os.getpid())
+    # lsof -i :PORT -sTCP:LISTEN -t  → one PID per line
+    if shutil.which("lsof"):
+        try:
+            proc = subprocess.run(
+                ["lsof", "-i", f":{port}", "-sTCP:LISTEN", "-t"],
+                capture_output=True,
+                text=True,
+                timeout=1.0,
+            )
+            if proc.returncode == 0:
+                for line in proc.stdout.strip().splitlines():
+                    pid = line.strip()
+                    if pid.isdigit() and pid != me:
+                        return pid
+        except Exception:
+            pass
+    # ss -lptn 'sport = :PORT'  → "users:(("... pid=123 ,fd=...))"
+    if shutil.which("ss"):
+        try:
+            proc = subprocess.run(
+                ["ss", "-lptn", f"sport = :{port}"],
+                capture_output=True,
+                text=True,
+                timeout=1.0,
+            )
+            m = re.search(r"pid=(\d+)", proc.stdout)
+            if m and m.group(1) != me:
+                return m.group(1)
+        except Exception:
+            pass
+    return None
+
+
 def bind_socket(host: str, port: int) -> socket.socket:
     """Bind a listening socket now, so a busy port fails before app startup."""
 
@@ -88,6 +135,13 @@ def bind_socket(host: str, port: int) -> socket.socket:
         sock.bind((host, port))
     except OSError as exc:
         sock.close()
+        pid = _find_pid_holding_port(port)
+        if pid:
+            raise PortUnavailableError(
+                f"cannot bind {host}:{port} ({exc.strerror or exc}). "
+                f"มี process เก่า PID {pid} ถือ port {port} อยู่ — ปิดก่อน (kill {pid} หรือ pipx uninstall แล้ว kill) "
+                f"หรือตั้ง SOLOCORP_APP_PORT เป็น port อื่น."
+            ) from exc
         raise PortUnavailableError(
             f"cannot bind {host}:{port} ({exc.strerror or exc}). "
             "Stop the process using that port or set SOLOCORP_APP_PORT to a free port."
@@ -113,7 +167,7 @@ def run(host: str, port: int, sock: socket.socket | None = None) -> int:
         lifespan="on",
     )
     server = uvicorn.Server(config)
-    print(f"SoloCorp App on http://{host}:{port}  (loopback only)", flush=True)
+    print(f"AXIS on http://{host}:{port}  (loopback only)", flush=True)
     try:
         server.run(sockets=[listener])
     except KeyboardInterrupt:  # pragma: no cover - interactive interrupt
@@ -164,10 +218,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         host, port = resolve_binding(argv=args)
         sock = bind_socket(host, port)
     except PortUnavailableError as exc:
-        print(f"SoloCorp App cannot start: {exc}", file=sys.stderr)
+        print(f"AXIS cannot start: {exc}", file=sys.stderr)
         return EXIT_PORT_UNAVAILABLE
     except ValueError as exc:
-        print(f"SoloCorp App cannot start: {exc}", file=sys.stderr)
+        print(f"AXIS cannot start: {exc}", file=sys.stderr)
         return EXIT_BAD_CONFIG
 
     _ensure_local_admin_key()

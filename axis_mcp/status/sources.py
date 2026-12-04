@@ -622,7 +622,13 @@ def probe_browse() -> dict[str, Any]:
             if isinstance(data, dict):
                 relay = data.get("relay") if isinstance(data.get("relay"), dict) else {}
                 setup = data.get("setup") if isinstance(data.get("setup"), dict) else {}
-                running = bool(relay.get("running"))
+                # browse 0.3.0 no longer emits `running`; presence of pid/startedAt/instanceId means running
+                running = bool(
+                    relay.get("running")
+                    or relay.get("pid")
+                    or relay.get("startedAt")
+                    or relay.get("instanceId")
+                )
                 endpoint = relay.get("endpoint") or BROWSE_ENDPOINT
                 paired = _browse_paired(data)
                 detail.update(
