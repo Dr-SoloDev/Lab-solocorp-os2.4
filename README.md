@@ -45,12 +45,12 @@
 This repository is a **pre-release**. **v2.4.0 is the product-pack line** (CFO, Legal, Content Creator). It is not a claim that the operating system is finished.
 
 **Status:**
-[![version](https://img.shields.io/badge/packs-v2.4.0--pre--release-%23FF6B35?style=flat-square)](https://github.com/Dr-SoloDev/Lab-solocorp-os2.4/releases/tag/v2.4.0-pre)
-[![status](https://img.shields.io/badge/system-pre--release-%23FF6B35?style=flat-square)](https://github.com/Dr-SoloDev/Lab-solocorp-os2.4/releases)
+[![version](https://img.shields.io/badge/packs-v2.4.0--pre--release-%23FF6B35?style=flat-square)](https://github.com/Dr-SoloDev/axis-framework/releases/tag/v2.4.0-pre)
+[![status](https://img.shields.io/badge/system-pre--release-%23FF6B35?style=flat-square)](https://github.com/Dr-SoloDev/axis-framework/releases)
 [![license](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
 > **License:** [MIT](LICENSE) — use, modify, and sell copies freely. Keep the copyright notice.
-> ⭐ If this helped you, **star the repo** and share your team in [Discussions](https://github.com/Dr-SoloDev/Lab-solocorp-os2.4/discussions).
+> ⭐ If this helped you, **star the repo** and share your team in [Discussions](https://github.com/Dr-SoloDev/axis-framework/discussions).
 
 > **Current product direction (2026-11-29):** build a local-first SoloCorp App with one CEO experience, optional department MCPs, a module registry, and a task queue. Department MCPs remain independently usable from external MCP clients (PRD FR-07). The **app shell, home UI, module registry, provider settings and app-level tracked task path are implemented** in `solocorp_app`; the real Content module end-to-end run and independent app-shell certification are still pending. The app remains pre-release, not a delivered MVP. Source of truth: [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md) · current facts: [`docs/STATUS.md`](docs/STATUS.md).
 
@@ -61,12 +61,15 @@ This repository is a **pre-release**. **v2.4.0 is the product-pack line** (CFO, 
 **ต้องมี:** Python **3.10+** · `pipx` · อินเทอร์เน็ตตอนติดตั้ง
 **ไม่ต้องมี:** OpenCode · repo · Docker · GPU · account
 
+**[⬇ ดาวน์โหลด wheel (Releases)](https://github.com/Dr-SoloDev/axis-framework/releases/tag/v0.1.0-rung1)** — `solocorp-0.1.0-py3-none-any.whl` + `SHA256SUMS`
+
 ```bash
 # A) จาก repo (ถ้ามี checkout)
 pipx install .
 solocorp                      # → http://127.0.0.1:8766  (loopback only)
 
-# B) จากไฟล์ wheel (สำหรับผู้ใช้ภายนอก — ไม่ต้องมี repo)
+# B) จากไฟล์ wheel ที่ดาวน์โหลดมา (ไม่ต้องมี repo)
+sha256sum solocorp-0.1.0-py3-none-any.whl    # เทียบกับ SHA256SUMS
 pipx install ./solocorp-0.1.0-py3-none-any.whl
 ```
 
@@ -113,8 +116,8 @@ solocorp draft --title "ทดสอบ" --topic "ทำไมทีมเล็
 ## Try it
 
 ```bash
-git clone https://github.com/Dr-SoloDev/Lab-solocorp-os2.4.git
-cd Lab-solocorp-os2.4
+git clone https://github.com/Dr-SoloDev/axis-framework.git
+cd axis-framework
 source .venv/bin/activate && export PYTHONPATH=.
 
 # Start the CEO session (config default: axis-ceo; ceo-turbo alias available)
