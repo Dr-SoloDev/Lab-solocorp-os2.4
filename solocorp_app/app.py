@@ -81,15 +81,15 @@ PAGE_LABELS: dict[str, str] = {
     "settings": "ตั้งค่า",
 }
 
-#: Sidebar navigation — mockup labels, real routes. Live stays reachable from
-#: the right-panel links; the sidebar mirrors the mockup's five groups + Tools.
+#: Sidebar navigation — flat 7 features (P1b-2), each a real full page. Labels
+#: follow the mockup wording; order is the Owner-approved feature order.
 SIDEBAR_LABELS: dict[str, str] = {
     "home": "หน้าแรก",
     "chat": "แชท",
-    "live": "Live",
     "modules": "MCP",
     "tools": "Tools",
     "tasks": "งาน",
+    "live": "Live",
     "settings": "ตั้งค่า",
 }
 SIDEBAR_ITEMS = tuple(
