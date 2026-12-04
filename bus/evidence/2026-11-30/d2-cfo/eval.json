@@ -1,0 +1,98 @@
+{
+  "check_count": 12,
+  "checks": [
+    {
+      "check": "tools_advertised",
+      "detail": [
+        "cfo_budget_status",
+        "cfo_llm_cost",
+        "cfo_monthly_report",
+        "cfo_runway",
+        "cfo_spend_request",
+        "cfo_subscriptions"
+      ],
+      "ok": true
+    },
+    {
+      "check": "budget_status_numbers",
+      "detail": {
+        "budget_usd": 100.0,
+        "burn_pct": 30.0,
+        "dept": "cto",
+        "remaining_usd": 70.0,
+        "spent_usd": 30.0,
+        "state": "ok"
+      },
+      "ok": true
+    },
+    {
+      "check": "unknown_department_refused",
+      "detail": "unknown_department",
+      "ok": true
+    },
+    {
+      "check": "spend_request_approves",
+      "detail": "approve",
+      "ok": true
+    },
+    {
+      "check": "spend_request_vetoes",
+      "detail": "budget_exceeded",
+      "ok": true
+    },
+    {
+      "check": "zero_budget_vetoes",
+      "detail": "no_budget_allocated",
+      "ok": true
+    },
+    {
+      "check": "invalid_amount_refused",
+      "detail": "invalid_amount",
+      "ok": true
+    },
+    {
+      "check": "llm_cost_window",
+      "detail": {
+        "cost": 0.5,
+        "entries": 2
+      },
+      "ok": true
+    },
+    {
+      "check": "subscriptions_normalised",
+      "detail": {
+        "dupes": [
+          "A"
+        ],
+        "monthly": 40.0
+      },
+      "ok": true
+    },
+    {
+      "check": "runway_computes",
+      "detail": 10.3,
+      "ok": true
+    },
+    {
+      "check": "monthly_report_totals",
+      "detail": {
+        "budget_usd": 200.0,
+        "spent_usd": 50.0,
+        "variance_usd": 150.0
+      },
+      "ok": true
+    },
+    {
+      "check": "missing_budget_reported",
+      "detail": "missing_data",
+      "ok": true
+    }
+  ],
+  "failed": [],
+  "generated_at": "2026-11-30T14:57:36.589668+00:00",
+  "passed": true,
+  "repo_head": "c3132e3",
+  "schema_version": 1,
+  "stamp": "20261130T145735Z",
+  "workdir": "/tmp/opencode/cfo-d2-adccxf3z"
+}

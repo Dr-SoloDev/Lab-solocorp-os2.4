@@ -41,6 +41,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from central_bus import __version__ as BUS_VERSION
+from central_bus import handoffs as handoff_service
 from central_bus.aar import AARGenerator
 from central_bus.api_compliance import router as compliance_router
 from central_bus.api_keys import validate_key, hash_key, extract_agent_from_key
@@ -92,9 +93,17 @@ app.add_middleware(
 )
 
 # ── API Key Authentication Middleware ──────────────────────────────────
-_ADMIN_KEY = os.environ.get(
-    "SOLOCORP_API_KEY", "sk-solocorp-admin-local-dev-001"
-)
+def _admin_key() -> str:
+    """Operator key first, else the per-install generated key.
+
+    No credential is compiled into the bus: ``SOLOCORP_API_KEY`` /
+    ``SOLOCORP_ADMIN_KEY`` or ``<data root>/secret/admin.key`` (created mode
+    0600 on first use) — see :mod:`solocorp_secrets`.
+    """
+
+    from solocorp_secrets import admin_key
+
+    return admin_key()
 
 
 @app.middleware("http")
@@ -114,7 +123,11 @@ async def api_key_auth(request: Request, call_next):
             api_key = auth[len("Bearer "):].strip()
             log.warning("compat Bearer auth used on %s — migrate to X-API-Key",
                         request.url.path)
-    if api_key == _ADMIN_KEY:
+    if api_key and api_key == _admin_key():
+        # Admin is a deliberate superuser; handoff endpoints record it as such.
+        request.state.agent_id = "admin"
+        request.state.key_scope = "admin"
+        request.state.department_id = None
         return await call_next(request)
     if api_key:
         try:
@@ -123,6 +136,7 @@ async def api_key_auth(request: Request, call_next):
             if key_data:
                 request.state.agent_id = key_data["agent_id"]
                 request.state.key_scope = key_data["scope"]
+                request.state.department_id = key_data["department_id"]
                 return await call_next(request)
         except Exception:
             pass
@@ -329,6 +343,154 @@ async def list_ceo_alerts(acknowledged: str = "all", limit: int = 50):
     params.append(max(1, min(int(limit), 500)))
     rows = await services["db"].fetch_all(sql, tuple(params))
     return {"count": len(rows), "alerts": [dict(r) for r in rows]}
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# Handoff contract (ADR-041 / COO control layer, B1b)
+#   The COO owns these rules; busd enforces them so a COO outage cannot stop
+#   cross-department work (docs/plans/COO-BUS-DESIGN-v0.1.md §2.5).
+# ═══════════════════════════════════════════════════════════════════════
+
+
+def _handoff_actor(request: Request) -> dict[str, Any]:
+    """Who is calling? Admin, a department, or the COO control key."""
+
+    return {
+        "scope": getattr(request.state, "key_scope", "admin"),
+        "agent_id": getattr(request.state, "agent_id", "admin"),
+        "department_id": getattr(request.state, "department_id", None),
+    }
+
+
+@app.get("/v1/handoff/policy")
+async def handoff_policy():
+    """The rules currently enforced: operational departments, SLA, limits."""
+    return handoff_service.policy()
+
+
+@app.post("/v1/handoff")
+async def create_handoff(request: Request):
+    """Validate a handoff envelope and deliver it to the recipient's channel.
+
+    Body: ``from_dept, to_dept, work_item, artifacts[], deadline, priority,
+    trace_id, note``. Artifact **paths only** — the envelope is capped at 8 KB.
+    """
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse(status_code=400, content=_error_response(
+            code="VALIDATION_ERROR", message="Request body must be valid JSON",
+            detail={"reason": "invalid JSON"},
+            request_id=request.headers.get("X-Request-Id", ""),
+        ))
+
+    services = await _get_services()
+    try:
+        result = await handoff_service.create_handoff(
+            services["db"], payload, _handoff_actor(request)
+        )
+    except handoff_service.HandoffError as exc:
+        return JSONResponse(status_code=exc.status_code, content=_error_response(
+            code=exc.code.upper(), message=exc.message, detail={"field": exc.code},
+            request_id=request.headers.get("X-Request-Id", ""),
+        ))
+    return result
+
+
+@app.get("/v1/handoff")
+async def list_handoffs(
+    request: Request, dept: str | None = None, status: str | None = None, limit: int = 50
+):
+    """List handoffs; a department key only sees its own mailbox."""
+    services = await _get_services()
+    try:
+        items = await handoff_service.list_handoffs(
+            services["db"], dept=dept, status=status, limit=limit,
+            actor=_handoff_actor(request),
+        )
+    except handoff_service.HandoffError as exc:
+        return JSONResponse(status_code=exc.status_code, content=_error_response(
+            code=exc.code.upper(), message=exc.message, detail={}, request_id="",
+        ))
+    return {"count": len(items), "handoffs": items}
+
+
+@app.get("/v1/handoff/sla/report")
+async def handoff_sla(request: Request):
+    """Pending handoffs with age and overdue flag (control/admin only)."""
+    services = await _get_services()
+    try:
+        return await handoff_service.sla_report(
+            services["db"], actor=_handoff_actor(request)
+        )
+    except handoff_service.HandoffError as exc:
+        return JSONResponse(status_code=exc.status_code, content=_error_response(
+            code=exc.code.upper(), message=exc.message, detail={}, request_id="",
+        ))
+
+
+@app.get("/v1/handoff/{handoff_id}")
+async def get_handoff(handoff_id: str, request: Request):
+    services = await _get_services()
+    try:
+        return await handoff_service.get_handoff(
+            services["db"], handoff_id, actor=_handoff_actor(request)
+        )
+    except handoff_service.HandoffError as exc:
+        return JSONResponse(status_code=exc.status_code, content=_error_response(
+            code=exc.code.upper(), message=exc.message, detail={"id": handoff_id},
+            request_id="",
+        ))
+
+
+@app.post("/v1/handoff/{handoff_id}/ack")
+async def ack_handoff(handoff_id: str, request: Request):
+    """Recipient acknowledges: accepted | rejected | done (with an optional note)."""
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = {}
+    services = await _get_services()
+    try:
+        return await handoff_service.ack_handoff(
+            services["db"],
+            handoff_id,
+            str(payload.get("status", "")).strip(),
+            str(payload.get("note", ""))[:400],
+            str(payload.get("agent_id", ""))[:80],
+            actor=_handoff_actor(request),
+        )
+    except handoff_service.HandoffError as exc:
+        return JSONResponse(status_code=exc.status_code, content=_error_response(
+            code=exc.code.upper(), message=exc.message, detail={"id": handoff_id},
+            request_id=request.headers.get("X-Request-Id", ""),
+        ))
+
+
+@app.post("/v1/escalations")
+async def create_escalation(request: Request):
+    """Record an escalation for the CEO (used by COO when a handoff is overdue)."""
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse(status_code=400, content=_error_response(
+            code="VALIDATION_ERROR", message="Request body must be valid JSON",
+            detail={"reason": "invalid JSON"}, request_id="",
+        ))
+    services = await _get_services()
+    try:
+        actor = _handoff_actor(request)
+        return await handoff_service.create_escalation(
+            services["db"],
+            source=str(actor.get("department_id") or payload.get("source", "coo"))[:80],
+            title=str(payload.get("title", "")),
+            detail=str(payload.get("detail", "")),
+            severity=str(payload.get("severity", "warning")),
+        )
+    except handoff_service.HandoffError as exc:
+        return JSONResponse(status_code=exc.status_code, content=_error_response(
+            code=exc.code.upper(), message=exc.message, detail={}, request_id="",
+        ))
 
 
 # ══════════════════════════════════════════════════════════════════════

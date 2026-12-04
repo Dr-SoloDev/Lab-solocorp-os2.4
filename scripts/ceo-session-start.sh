@@ -67,9 +67,16 @@ fi
 # ── 5. Central Bus ────────────────────────────────────────────────────
 echo "📡 [5/6] Central Bus Status..."
 if curl -s http://127.0.0.1:8099/v1/health >/dev/null 2>&1; then
+    if [[ -z "${SOLOCORP_API_KEY:-}" ]]; then
+        SOLOCORP_API_KEY="$($PYTHON -c 'from solocorp_secrets import admin_key; print(admin_key())')" || {
+            echo "  ❌ cannot resolve admin key — run: solocorp (generates secret/admin.key)" >&2
+            exit 1
+        }
+        export SOLOCORP_API_KEY
+    fi
     $PYTHON -c "
-import json, urllib.request
-H = {'Content-Type': 'application/json', 'X-API-Key': 'sk-solocorp-admin-local-dev-001'}
+import json, os, urllib.request
+H = {'Content-Type': 'application/json', 'X-API-Key': os.environ['SOLOCORP_API_KEY']}
 try:
     r = urllib.request.urlopen('http://127.0.0.1:8099/v1/health', timeout=3)
     d = json.loads(r.read())
@@ -78,8 +85,9 @@ try:
 except Exception as e:
     print(f'  ⚠️ {e}')
 "
-else:
+else
     echo "  ⚠️ Central Bus not running — start with: bash scripts/bootstrap-ceo.sh --bus-only"
+fi
 
 # ── 6. Summary ────────────────────────────────────────────────────────
 echo ""

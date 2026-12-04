@@ -1,0 +1,55 @@
+original sha256 c53641895689066c958b7d9ac30b02bbfd883d2637cd2e171af1bd6ba2e112d8
+{
+  "id": "MH",
+  "defect": "state is no longer single-line (separator can forge the brief)",
+  "mutated_sha256": "22e46f0742b40ac315509a68bec3a58c9a92e43dad6df2c0027a053feb58dd00",
+  "exit_code": 1,
+  "red_cases": [
+    "R13",
+    "R14",
+    "X1"
+  ],
+  "green_count": 49,
+  "restored_sha256": "c53641895689066c958b7d9ac30b02bbfd883d2637cd2e171af1bd6ba2e112d8",
+  "restored_ok": true,
+  "stderr": ""
+}
+{
+  "id": "MI",
+  "defect": "brand voice.attributes is interpolated without the single-line check",
+  "mutated_sha256": "89416ad6108b215dd0dd07b3a36172c567fe718ff4049b742f42e9c06be8f0bd",
+  "exit_code": 1,
+  "red_cases": [
+    "R15",
+    "X1"
+  ],
+  "green_count": 50,
+  "restored_sha256": "c53641895689066c958b7d9ac30b02bbfd883d2637cd2e171af1bd6ba2e112d8",
+  "restored_ok": true,
+  "stderr": ""
+}
+{
+  "id": "MJ",
+  "defect": "brand voice.avoid is interpolated without the single-line check (coverage probe)",
+  "mutated_sha256": "ee0c51ef75698332ddc26094fae040efdf039a097de6f1def293096cfeb0faed",
+  "exit_code": 0,
+  "red_cases": [],
+  "green_count": 52,
+  "restored_sha256": "c53641895689066c958b7d9ac30b02bbfd883d2637cd2e171af1bd6ba2e112d8",
+  "restored_ok": true,
+  "stderr": ""
+}
+{
+  "id": "MK",
+  "defect": "experiment containment uses unresolved startswith (symlink escapes)",
+  "mutated_sha256": "629a67b92c5e9c628f323fe3fcda17b15c51c7483803a0975e719dc51a4ebd8f",
+  "exit_code": 1,
+  "red_cases": [
+    "E7"
+  ],
+  "green_count": 51,
+  "restored_sha256": "c53641895689066c958b7d9ac30b02bbfd883d2637cd2e171af1bd6ba2e112d8",
+  "restored_ok": true,
+  "stderr": ""
+}
+final sha256 c53641895689066c958b7d9ac30b02bbfd883d2637cd2e171af1bd6ba2e112d8 restored=True

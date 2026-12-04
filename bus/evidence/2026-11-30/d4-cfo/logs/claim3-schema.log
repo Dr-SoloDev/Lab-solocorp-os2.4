@@ -1,0 +1,46 @@
+init: {'name': 'cfo', 'version': '1.28.1'}
+{
+  "name": "cfo_spend_request",
+  "description": "Check a spend against the budget \u2014 approve or veto, with the numbers.",
+  "inputSchema": {
+    "properties": {
+      "dept": {
+        "title": "Dept",
+        "type": "string"
+      },
+      "amount_usd": {
+        "title": "Amount Usd",
+        "type": "number"
+      },
+      "category": {
+        "title": "Category",
+        "type": "string"
+      },
+      "reason": {
+        "default": "",
+        "title": "Reason",
+        "type": "string"
+      }
+    },
+    "required": [
+      "dept",
+      "amount_usd",
+      "category"
+    ],
+    "title": "cfo_spend_requestArguments",
+    "type": "object"
+  },
+  "outputSchema": {
+    "properties": {
+      "result": {
+        "title": "Result",
+        "type": "string"
+      }
+    },
+    "required": [
+      "result"
+    ],
+    "title": "cfo_spend_requestOutput",
+    "type": "object"
+  }
+}

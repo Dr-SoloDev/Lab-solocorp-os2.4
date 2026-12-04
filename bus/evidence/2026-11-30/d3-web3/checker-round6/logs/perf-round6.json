@@ -1,0 +1,68 @@
+[
+  {
+    "case": "subject_b58_40",
+    "elapsed_ms": 1165.5,
+    "error": null,
+    "timed_out": false
+  },
+  {
+    "case": "subject_b58_80",
+    "elapsed_ms": 1196.6,
+    "error": null,
+    "timed_out": false
+  },
+  {
+    "case": "subject_b58_100",
+    "elapsed_ms": 1077.3,
+    "error": "secret_refused",
+    "timed_out": false
+  },
+  {
+    "case": "subject_b58_120",
+    "elapsed_ms": 1075.3,
+    "error": "secret_refused",
+    "timed_out": false
+  },
+  {
+    "case": "subject_b58_150",
+    "elapsed_ms": 1098.8,
+    "error": "secret_refused",
+    "timed_out": false
+  },
+  {
+    "case": "subject_b58_200",
+    "elapsed_ms": 1122.8,
+    "error": "secret_refused",
+    "timed_out": false
+  },
+  {
+    "case": "note_b58_100",
+    "elapsed_ms": 1164.0,
+    "error": "secret_refused",
+    "timed_out": false
+  },
+  {
+    "case": "note_b58_200",
+    "elapsed_ms": 1080.0,
+    "error": "secret_refused",
+    "timed_out": false
+  },
+  {
+    "case": "note_b58_300",
+    "elapsed_ms": 1143.0,
+    "error": "secret_refused",
+    "timed_out": false
+  },
+  {
+    "case": "note_b58_500",
+    "elapsed_ms": 1076.8,
+    "error": "secret_refused",
+    "timed_out": false
+  },
+  {
+    "case": "subject_prose_200",
+    "elapsed_ms": 1008.7,
+    "error": null,
+    "timed_out": false
+  }
+]

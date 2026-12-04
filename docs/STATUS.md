@@ -1,0 +1,116 @@
+# SoloCorp OS — Current State (2026-11-30)
+
+**Scope:** single source of truth for the facts that README, ARCHITECTURE, AGENTS and the PRD link to.
+**Snapshot:** docs branch based on `origin/main` at `b6c896e` (PR #65 merged).
+**Runtime ops:** see §5 (brain loop pin, model-health cadence, retired worker cron).
+**Regenerate inventory:** `python3 scripts/report-doc-counts.py`
+
+---
+
+## 1. What is implemented
+
+| Area | Status | Evidence |
+|:--|:--|:--|
+| Local app shell / home UI | **Implemented** | `solocorp_app/`; `/`, `/chat`, `/modules`, `/tasks`, `/settings`, `/live` |
+| Provider configuration | **Implemented** | `solocorp_app/provider.py`, `/settings/provider`; `tests/test_solocorp_app_provider.py` |
+| Module registry UI (health, enable/disable) | **Implemented** | `/modules`, `/api/modules`; `tests/test_solocorp_app_runtime.py` |
+| Tracked CEO task path | **Implemented at app level** | `solocorp_app/runtime.py::run_ceo_turn`; `tests/test_solocorp_app_ceo_loop.py` (fake MCP client) |
+| Home UI Phase 1–3 | **Implemented** | `docs/design/AXIS-HOME-DESIGN-v0.md`, `solocorp_app/templates/home.html` |
+| Read-only status terminal / local page launcher / live refresh | **Implemented** | `/api/home/summary`, `/api/home/terminal`; `home.js` |
+| Real Content module end-to-end run | **Verified (app path + CLI, 1 real vendor)** | real Content MCP tool (`create_content_draft`) + real provider `maxplus.ai / deepseek-v4-flash`; UI task `task-aa841b18c04a` → artifact + sha256 + 174 tokens · evidence `bus/evidence/2026-12-04/real-vendor-e2e/EVIDENCE.md` |
+| Installable package (Rung 1) | **Implemented** | `pyproject.toml` + `solocorp` console script; clean-venv `pip install .` verified; `QUICKSTART.md` |
+| Cost estimate before running (E7) | **Implemented** | `solocorp_app/cost.py`, `config/model-prices.json`; unknown model = `unknown`, no HTTP call |
+| Evidence bundle + verify (E6) | **Implemented** | `solocorp evidence --task <id>` → MANIFEST/task/artifact/SHA256SUMS/usage/`verify.sh`; tamper 7 ways → exit 1 |
+| Rung 1 external-user test (E1) | **Not passed** | no outside user yet; kit in `docs/rung1/OUTSIDER-KIT.md` |
+| Independent app-shell certification | **Not passed** | department certifications are tracked separately in `profiles/CERTIFICATION-REGISTRY.md` |
+
+> “Tracked task path implemented at app level” means: brief → route → task record → module tool call → terminal status. It does **not** mean the Content Creator module has been certified end-to-end on this host.
+
+## 2. Inventory (tracked tree + `opencode.jsonc`)
+
+| Item | Count |
+|:--|:--:|
+| Profile directories | **21** (incl. `02-coo`, `cto`) |
+| Canonical skills (`skills/@axis/**/SKILL.md`) | **25** |
+| OpenCode agent files (`.opencode/agents/*.md`) | **87** |
+| Config agents (`opencode.jsonc` → `agents`) | **24** (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) |
+| MCP servers (`opencode.jsonc` → `mcp.servers`) | **11** (10 enabled, `stealth-browser` disabled) |
+| Registry modules (`config/module-registry.json`) | **12** (9 department + 3 platform/bridge; `engineering`/`qa` retired — ADR-041) |
+| **Operational departments** (own MCP, per ADR-041) | **9** — CTO · Content · Product · Legal · COO · CFO · Sales · CMO · Web3 |
+| Planned departments (profile only, no MCP) | **1** — Support |
+| Profile classification | **21/21** in `config/departments.json` (operational / function / planned / support) |
+| Pipeline commands (`opencode.jsonc` → `commands`) | **13** |
+
+**Org model source of truth:** [`config/departments.json`](../config/departments.json) + [`ADR-041`](../decisions/ADR-041-one-mcp-one-department.md).
+A "department" means it owns an MCP; profiles without one are functions, planned work, or support layers.
+`profiles/INDEX.md` describes this map — it must not define a second count.
+
+Canonical config is **`opencode.jsonc` only**. `opencode.json` is retired; historical ADRs may still mention it.
+
+## 3. Certification snapshot
+
+- `content-creator-sek` — D1 + D2 + D3
+- `product-produck` — D1 + D2 + D3
+- `legal-tulya` — D1 + D2 + D3
+- `cto` MCP — D2 (2026-11-30: 15/15 runtime checks via
+  `scripts/verify-runtime-proof.py --cto`; calls recorded in `cto.db:tool_calls`,
+  real pytest run + evidence sha256). D3 not claimed.
+- `departments` MCP — D2 (2026-11-30: 21/21 departments answered over stdio via
+  `scripts/verify-runtime-proof.py --departments`). D3 not claimed.
+- `coo` MCP — D1–D4 (2026-11-30: 27/27 D3, runbook replayed by `Reality Checker`;
+  rules enforced by busd, 13/13 D2).
+- `cfo` MCP — D1–D4 (2026-11-30: 25/25 D3, runbook replayed by `Reality Checker`;
+  read-only finance contract, 12/12 D2).
+- `sales` MCP — D1–D4 (2026-11-30: 31/31 D3, runbook replayed by `Reality Checker`;
+  advisory pre-send gate, append-only activity, 16/16 D2).
+- `cmo` MCP — D1–D4 (2026-11-30: 52/52 D3, 8/8 mutation, runbook replayed by
+  `Reality Checker` 10/10; marketing contract, never produces media or sends).
+- `web3` MCP — D1–D4 (2026-11-30: 55/55 D3, 15/15 mutation, six checker rounds,
+  runbook replayed by `Reality Checker` 9/10 + 1 designed refusal; offline review,
+  never signs or broadcasts).
+- `axis-status MCP` — D1–D4
+- App shell — D3 not passed (operational runs, not independent D3/D4)
+
+Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTRY.md). Do not describe a department as D3/D4 unless the registry says so.
+
+## 4. Explicitly NOT done
+
+- Provider coverage beyond the one tested vendor (`maxplus.ai`); gateways that only expose `/responses` are unsupported (the app calls `/chat/completions`).
+- Independent D3/D4 certification of the real-vendor app path (operational run only).
+- CTO MCP **build** tools (`engineering_build_backend/frontend`, `engineering_code_review`)
+  do not build or review anything: they return `not_implemented` with the real route.
+  Only `engineering_register_artifact` (hashes an existing file) and `qa_*` are real.
+- Independent app-shell D3/D4 certification.
+- Concat render proof (`render_campaign_with_concat` has never run on this host).
+- Degraded publication (NO-GO pending a D1 waiver + real degraded render).
+- Full MVP delivery; hosted multi-user service, billing, all departments, full autonomous worker pool.
+
+## 5. Runtime ops (2026-11-30)
+
+| Ops | State | Where |
+|:--|:--|:--|
+| Brain loop target | dedicated worktree `~/.opencode/worktrees/brain-auto`, branch `brain/auto` | crontab `SOLOCORP_REPO` + `SOLOCORP_BRAIN_BRANCH=brain/auto` |
+| Brain → main | automated by `brain_merge` (2h, L4); conflict / rejected push / drift = FAIL | `loop_runner/loops/brain_merge.py` |
+| Model health (names) | every 5 min via watchdog; "cannot check" = FAIL (not OK) | `scripts/_watchdog_run.py` → `audit_models` |
+| Model health (real) | monthly real verification (5 LLM calls) | cron `0 9 1 * *` → `logs/model-health-verify.log` |
+| Handoff contract | enforced by `busd` (`/v1/handoff`) — restart the user unit after changing `central_bus/handoffs.py` | `systemctl --user restart solocorp-bus` |
+| Handoff auth | dept keys scoped: send as self · read own mailbox · ack only as recipient · SLA control/admin | `scripts/generate-dept-keys.py` · `central_bus/tests/test_handoff_auth.py` |
+| Agent worker cron | **disabled** (4,429 runs with 0 tasks vs 1 run with work); queue is served by `pipeline_executor` | re-enable by uncommenting the crontab line (backup: `~/.opencode/crontab-before-levelbc-20261130.txt`) |
+| Restarting MCPs | `scripts/restart-mcp.sh --yes` kills generations, but the **host marks them failed and does not reconnect by itself**; reconnect each server via `opencode api post "/api/experimental/mcp/<server>/connect?location[directory]=$PWD"` | 2026-11-30: after a kill, `axis-status`/`cto`/`departments`/`central-bus`/`content-creator` all showed `failed: MCP server process exited` until reconnected |
+
+## 6. Verify
+
+```bash
+python3 scripts/report-doc-counts.py
+python -m pytest tests/test_solocorp_app_runtime.py tests/test_solocorp_app_boundary.py tests/test_solocorp_app_ceo_loop.py -q
+python3 scripts/check-model-health.py              # name check (fast)
+python3 scripts/check-model-health.py --verify-all # real inference (5 calls)
+python -m solocorp_app --port 8766   # open http://127.0.0.1:8766/
+```
+
+## 7. Related
+
+- Product direction / MVP scope: [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md)
+- Home design: [`docs/design/AXIS-HOME-DESIGN-v0.md`](design/AXIS-HOME-DESIGN-v0.md)
+- Runtime plan: [`docs/plans/SOLOCORP-APP-LOCAL-RUNTIME-DESIGN-v0.1.md`](plans/SOLOCORP-APP-LOCAL-RUNTIME-DESIGN-v0.1.md)
+- Certification registry: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTRY.md)

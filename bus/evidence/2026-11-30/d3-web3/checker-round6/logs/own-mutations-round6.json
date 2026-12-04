@@ -1,0 +1,104 @@
+{
+  "baseline_sha256": "46b69036f491892a518ebe9670f3a45a6c8c274b5ec2ed167dc78e168b71a466",
+  "final_sha256": "46b69036f491892a518ebe9670f3a45a6c8c274b5ec2ed167dc78e168b71a466",
+  "mutations": [
+    {
+      "defect": "density window capped at 64 characters",
+      "expect_flip": [
+        "L13"
+      ],
+      "failed_cases": {
+        "L10": "FAIL",
+        "L11": "FAIL",
+        "L13": "FAIL",
+        "L7": "FAIL",
+        "L9": "FAIL",
+        "X1": "FAIL"
+      },
+      "id": "S1",
+      "observed": {
+        "L13": "FAIL"
+      },
+      "restored": true
+    },
+    {
+      "defect": "hex window allows no non-hex characters",
+      "expect_flip": [
+        "L9",
+        "L13"
+      ],
+      "failed_cases": {
+        "L10": "FAIL",
+        "L11": "FAIL",
+        "L13": "FAIL",
+        "X1": "FAIL"
+      },
+      "id": "S2",
+      "observed": {
+        "L13": "FAIL",
+        "L9": "PASS"
+      },
+      "restored": true
+    },
+    {
+      "defect": "base58 window allows no non-base58 characters",
+      "expect_flip": [
+        "L10",
+        "L13"
+      ],
+      "failed_cases": {
+        "L10": "FAIL",
+        "L11": "FAIL",
+        "L13": "FAIL",
+        "X1": "FAIL"
+      },
+      "id": "S3",
+      "observed": {
+        "L10": "FAIL",
+        "L13": "FAIL"
+      },
+      "restored": true
+    },
+    {
+      "defect": "base58 window forbids any whitespace",
+      "expect_flip": [
+        "L11",
+        "L13"
+      ],
+      "failed_cases": {
+        "L11": "FAIL",
+        "L13": "FAIL",
+        "X1": "FAIL"
+      },
+      "id": "S4",
+      "observed": {
+        "L11": "FAIL",
+        "L13": "FAIL"
+      },
+      "restored": true
+    },
+    {
+      "defect": "density window starts at 100 characters instead of 64",
+      "expect_flip": [
+        "A7"
+      ],
+      "failed_cases": {
+        "A7": "FAIL",
+        "L10": "FAIL",
+        "L11": "FAIL",
+        "L13": "FAIL",
+        "L7": "FAIL",
+        "L8": "FAIL",
+        "L9": "FAIL",
+        "T10": "FAIL",
+        "X1": "FAIL"
+      },
+      "id": "S5",
+      "observed": {
+        "A7": "FAIL"
+      },
+      "restored": true
+    }
+  ],
+  "restored": true
+}

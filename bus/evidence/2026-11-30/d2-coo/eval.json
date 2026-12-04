@@ -1,0 +1,146 @@
+{
+  "bus_url": "http://127.0.0.1:46191",
+  "check_count": 13,
+  "checks": [
+    {
+      "check": "tools_advertised",
+      "detail": [
+        "coo_ack",
+        "coo_bus_policy",
+        "coo_daily_digest",
+        "coo_dispatch_handoff",
+        "coo_escalate",
+        "coo_inbox",
+        "coo_sla_report"
+      ],
+      "ok": true
+    },
+    {
+      "check": "policy_operational_set",
+      "detail": {
+        "actual": [
+          "content-creator",
+          "coo",
+          "cto",
+          "legal",
+          "product"
+        ],
+        "expected": [
+          "content-creator",
+          "coo",
+          "cto",
+          "legal",
+          "product"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "check": "dispatch_delivers",
+      "detail": {
+        "envelope": "/tmp/opencode/coo-d2-84o670bh/central_bus/product/handoff-ho-cf2f332a237540b0.json",
+        "id": "ho-cf2f332a237540b0"
+      },
+      "ok": true
+    },
+    {
+      "check": "planned_department_refused",
+      "detail": {
+        "error": {
+          "code": "NOT_OPERATIONAL",
+          "detail": {
+            "field": "not_operational"
+          },
+          "message": "to_dept 'cfo' is not an operational department (ADR-041; operational: content-creator, coo, cto, legal, product)",
+          "request_id": "4a29261e-8ae8-4db5-9ec8-5f84aba50bed"
+        },
+        "http_status": 422,
+        "status": "error"
+      },
+      "ok": true
+    },
+    {
+      "check": "self_handoff_refused",
+      "detail": {
+        "error": {
+          "code": "SELF_HANDOFF",
+          "detail": {
+            "field": "self_handoff"
+          },
+          "message": "from_dept and to_dept must differ",
+          "request_id": "6198ea9e-3f3c-4b0f-9844-07b6c19e8024"
+        },
+        "http_status": 422,
+        "status": "error"
+      },
+      "ok": true
+    },
+    {
+      "check": "missing_work_item_refused",
+      "detail": {
+        "error": {
+          "code": "MISSING_WORK_ITEM",
+          "detail": {
+            "field": "missing_work_item"
+          },
+          "message": "work_item is required",
+          "request_id": "18494ed4-0d9b-4c57-8a1d-83ecf9ab0df0"
+        },
+        "http_status": 422,
+        "status": "error"
+      },
+      "ok": true
+    },
+    {
+      "check": "inbox_sees_the_handoff",
+      "detail": 1,
+      "ok": true
+    },
+    {
+      "check": "ack_accepts_once",
+      "detail": "accepted",
+      "ok": true
+    },
+    {
+      "check": "double_ack_conflicts",
+      "detail": 409,
+      "ok": true
+    },
+    {
+      "check": "sla_marks_overdue",
+      "detail": {
+        "overdue": 1,
+        "pending": 1
+      },
+      "ok": true
+    },
+    {
+      "check": "escalation_recorded",
+      "detail": "esc-09dca69e5bfd",
+      "ok": true
+    },
+    {
+      "check": "digest_reflects_reality",
+      "detail": {
+        "oldest_age_hours": 0.0,
+        "overdue": 1,
+        "pending": 1,
+        "sla_hours": 24
+      },
+      "ok": true
+    },
+    {
+      "check": "busd_still_healthy",
+      "detail": "http://127.0.0.1:46191",
+      "ok": true
+    }
+  ],
+  "duration_seconds": null,
+  "failed": [],
+  "generated_at": "2026-11-30T10:19:39.721866+00:00",
+  "passed": true,
+  "repo_head": "ac81d21",
+  "schema_version": 1,
+  "stamp": "20261130T101937Z",
+  "workdir": "/tmp/opencode/coo-d2-84o670bh"
+}

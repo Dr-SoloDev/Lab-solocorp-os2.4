@@ -1,9 +1,9 @@
 # Lab-solocorp-os2.4 — Architecture Overview
 
-> **ขอบเขตและสถานะ:** เอกสารนี้อธิบายโครงสร้าง organization/agent และ Central Bus ที่มีอยู่ ส่วน product architecture เป้าหมายของ local-first SoloCorp App, CEO session, MCP registry และ task workflow ให้ยึด [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md). การประสาน Head-to-Head ภายในแผนกยังใช้ได้; การรับ brief จากมนุษย์และ route งานใน App เป็นอีก flow หนึ่ง. Primary product direction = PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0 (local-first SoloCorp App, MVP = 1 CEO + department MCPs + registry + task queue; app shell/registry/provider flow still **NOT IMPLEMENTED**). Content Creator Pack Phase 1–3 evidence and Concat host status (enabled + handshake verified 2026-11-07, render not yet proven): see §Content Creator Pack below + [`decisions/ADR-032-concat-host-2026-11-07.md`](../decisions/ADR-032-concat-host-2026-11-07.md) (amended). Counts source of truth: README §What is actually in the tree (verified 2026-11-07: 20 profile dirs, 21 agent files) — §Department Profiles counts below (2026-09-27) are historical.
+> **ขอบเขตและสถานะ:** เอกสารนี้อธิบายโครงสร้าง organization/agent และ Central Bus ที่มีอยู่ ส่วน product architecture เป้าหมายของ local-first SoloCorp App, CEO session, MCP registry และ task workflow ให้ยึด [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md). การประสาน Head-to-Head ภายในแผนกยังใช้ได้; การรับ brief จากมนุษย์และ route งานใน App ถูก implement ใน `solocorp_app` แล้ว (shell/home UI/registry/provider/app-level tracked task path). Primary product direction = PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0 (local-first SoloCorp App, MVP = 1 CEO + department MCPs + registry + task queue). **สถานะปัจจุบัน 2026-11-29:** app shell/UI/registry/provider/app-level tracked task path implemented; real Content module E2E + independent app-shell certification ยัง pending — ดู [`docs/STATUS.md`](STATUS.md). Content Creator Pack Phase 1–3 evidence and Concat host status (enabled + handshake verified 2026-11-07, render not yet proven): see §Content Creator Pack below + [`decisions/ADR-032-concat-host-2026-11-07.md`](../decisions/ADR-032-concat-host-2026-11-07.md) (amended). Counts source of truth: [`docs/STATUS.md`](STATUS.md) / `python3 scripts/report-doc-counts.py` (21 profile dirs, 87 agent files at 2026-11-29) — §Department Profiles counts below (2026-09-27) are historical.
 
 > System Architecture for SoloCorp OS
-> Designed: 2026-06-26 | Last Updated: 2026-11-07 | Version: 2.4
+> Designed: 2026-06-26 | Last Updated: 2026-11-29 | Version: 2.4
 
 ---
 
@@ -13,10 +13,10 @@
 2. [Three Pillars of Department Head Design](#three-pillars-of-department-head-design)
 3. [Two-Tier Architecture](#two-tier-architecture)
 4. [Hierarchy & Chain of Command](#hierarchy--chain-of-command)
-5. [Department Profiles (19)](#department-profiles)
+5. [Department Profiles (historical 19; current roster 21)](#department-profiles)
 6. [Specialist Sub-Agents (62+)](#specialist-sub-agents)
 7. [Communication Protocols](#communication-protocols)
-8. [Loop Runner](#loop-runner) (4 Loops)
+8. [Loop Runner](#loop-runner) (8 Loops)
 9. [Agent Worker Service](#agent-worker-service)
 10. [LLM Provider](#llm-provider)
 11. [Open Design Integration](#open-design-integration) (Deprecated)
@@ -218,6 +218,8 @@ It flows autonomously through the Central Bus — Heads never pass files.
 ---
 
 ## Department Profiles
+
+> **Historical table (2026-09-27):** 19 departments charted. Current roster: **21 profile directories**, including `02-coo` and `cto`; see [`profiles/INDEX.md`](../profiles/INDEX.md) and [`docs/STATUS.md`](STATUS.md).
 
 ### C-Level (01-04)
 
@@ -487,13 +489,14 @@ without human intervention.
   └── loops/
       ├── daily_brief.py         L1 — CEO morning report (finance+brain)
       ├── subscription_audit.py  L4 — CFO monthly subscription scan
-      ├── brain_auto_commit.py   L4 — Auto-commit brain/memory files
+      ├── brain_auto_commit.py   L4 — Commit brain files → brain/auto
+      ├── brain_merge.py         L4 — Merge brain/auto → main + drift detector
       └── pipeline_executor.py   L4 — Pull queue → LLM execute → update status
 ```
 
 **Cron:** `*/30 * * * * cd /data/projects/Lab-solocorp-os2.4 && .venv/bin/python -m loop_runner.main >> logs/loop_runner_cron.log 2>&1` (installed 2026-09-27; was missing → scheduler silent 2026-08-26–09-27)
 
-**Loops (2026-09-28):** daily_brief (20h) · subscription_audit (30d) · brain_auto_commit (1h) · pipeline_executor (30m) · **media_daily (date-gate ≥06:00, ≤2 segs/day, approved-only)** — fires Flow generations via `workers/flowkit_bridge.py` (dormant until Pro Day-1), logs `bus/media/credits.md`, alerts inbox `__human__` on failure.
+**Loops (2026-11-30):** daily_brief (20h) · subscription_audit (30d) · brain_auto_commit (1h, pinned to `brain/auto`) · **brain_merge (2h — merges `brain/auto` → `main`; conflict/drift = FAIL)** · pipeline_executor (30m) · **media_daily (date-gate ≥06:00, ≤2 segs/day, approved-only)** — fires Flow generations via `workers/flowkit_bridge.py` (dormant until Pro Day-1), logs `bus/media/credits.md`, alerts inbox `__human__` on failure.
 
 **Reliability (2026-09-27):** `main.py` has fcntl single-flight lock (overlapping runs SKIP) + `--dry-run` flag. Loops fetch Bus via `X-API-Key` header with JSON body `{"agent_id":…, "keys":["*"]}` and normalize fact shape `{key,value}` → `{id,content}` (fail-open). busd accepts `X-API-Key` primary + legacy `Authorization: Bearer` compat until 2026-10-04.
 
@@ -513,6 +516,12 @@ without human intervention.
 The Agent Worker Service (`workers/agent_worker_service.py`) is the runtime
 engine that activates agents. It polls the Central Bus queue, routes tasks
 to the correct agent worker, executes the task, and reports results back.
+
+> **Status 2026-11-30 (Model health Level C):** the every-5-minutes cron is
+> **disabled**. Evidence: 4,429 runs reported `processed 0 task(s)` versus one
+> run with work, and the queue is also served by `loop_runner.pipeline_executor`.
+> The script is unchanged; re-enable by uncommenting the crontab line (backup:
+> `~/.opencode/crontab-before-levelbc-20261130.txt`).
 
 ```
   1. Poll ───→ Central Bus queue (/v1/context) ───→ 2. Route to Agent
@@ -630,7 +639,7 @@ operational.
 
 **Local-only renderer (Phase 1 + 3, proven on this host):** `render_campaign_media_local` — Piper (`th_TH-tsync2-medium`, CC BY-NC-SA 3.0 non-commercial, internal draft only) + FFmpeg CLI direct (provider `ffmpeg-cli`, `execution_mode: local_ffmpeg_cli`; ffmpeg-skill bridge stores plan only, never executes). Supports 6×15s (90s) or 10×10s (100s); per-step `steps` 5/5 with timestamps (`input_validation`, `piper_tts`, `synthetic_visuals`, `ffmpeg_assembly`, `output_audit`), opt-in fallback (`tts_fallback`/`visual_fallback`, default `abort`, any use → `degraded: true` + failing gate check), non-blocking exclusive lock (second caller fails immediately). See [`docs/runbooks/CONTENT-LOCAL-MEDIA-RENDER.md`](runbooks/CONTENT-LOCAL-MEDIA-RENDER.md) Phase 3 Features.
 
-**Concat path — enabled + handshake verified, render NOT proven (2026-11-07):** History: Concat 0.2.8 AppImage exists on this host but the FUSE mount is denied (`fusermount3 Operation not permitted`, exit 127), which blocked the original launch. Per [`decisions/ADR-032-concat-host-2026-11-07.md`](../decisions/ADR-032-concat-host-2026-11-07.md) **as amended 2026-11-07**, the `--appimage-extract` path succeeded instead: `squashfs-root` (362M) at `/home/drsolodev/.opencode/concat/`, `AppRun` = concat 0.2.8, `concat` MCP `enabled` in `opencode.json`, and the MCP handshake was verified on 2026-11-07 (tools respond; `project_list()` → `[]`). **Still NOT proven: `render_campaign_with_concat` has never been run on this host** — no render proof; if the handshake fails, the fallback is Option 1 disable. **Do not claim Concat rendering works on this host today.** Local-media renders do not need Concat. See also [`docs/MEDIA-TOOLKIT.md`](MEDIA-TOOLKIT.md) (Concat wording updated 2026-11-07).
+**Concat path — enabled + handshake verified, render NOT proven (2026-11-07):** History: Concat 0.2.8 AppImage exists on this host but the FUSE mount is denied (`fusermount3 Operation not permitted`, exit 127), which blocked the original launch. Per [`decisions/ADR-032-concat-host-2026-11-07.md`](../decisions/ADR-032-concat-host-2026-11-07.md) **as amended 2026-11-07**, the `--appimage-extract` path succeeded instead: `squashfs-root` (362M) at `/home/drsolodev/.opencode/concat/`, `AppRun` = concat 0.2.8, `concat` MCP `enabled` in `opencode.jsonc`, and the MCP handshake was verified on 2026-11-07 (tools respond; `project_list()` → `[]`). **Still NOT proven: `render_campaign_with_concat` has never been run on this host** — no render proof; if the handshake fails, the fallback is Option 1 disable. **Do not claim Concat rendering works on this host today.** Local-media renders do not need Concat. See also [`docs/MEDIA-TOOLKIT.md`](MEDIA-TOOLKIT.md) (Concat wording updated 2026-11-07).
 
 **Phase 1–3 evidence (frozen campaigns, 2026-11-07 — do not touch):**
 
@@ -644,7 +653,7 @@ All three: 1080×1920 30fps 90s H.264/AAC 48kHz, −16.0 LUFS, `gate_passed: fal
 
 - Degraded publication: **NO-GO** pending architect D1 waiver + real degraded render on throwaway campaign (Phase 3 completion record; degraded render can never present as clean pass).
 - Concat render proof: MCP handshake is verified (2026-11-07) but `render_campaign_with_concat` has never been run on this host — no render proof; fallback if the handshake fails is Option 1 disable.
-- Certification: D3 not passed (operational E2E runs, not independent D3/D4); SoloCorp App shell/registry/provider flow not implemented (PRD Phase 1 gate open).
+- Certification: app-shell D3/D4 not passed (operational E2E runs, not independent D3/D4); department certifications are tracked in `profiles/CERTIFICATION-REGISTRY.md` (`content-creator`, `product`, `legal` D3; `axis-status` D4). The app shell/registry/provider/app-level tracked task path are implemented in `solocorp_app`; real Content module E2E is still pending. See `docs/STATUS.md`.
 
 ---
 
@@ -666,6 +675,8 @@ Decision Records (ADRs) in the `decisions/` directory:
 ## Sources & References
 
 - **Repository:** `Lab-solocorp-os2.4` (Private — Dr-SoloDev)
+- **App shell:** `solocorp_app/` — local-first UI, provider settings, module registry, app-level tracked task path
+- **Current status:** [`docs/STATUS.md`](STATUS.md) — facts, inventory, certification snapshot
 - **OpenCode Profiles:** `profiles/` — Department Heads + Specialist agents
 - **Worker Service:** `workers/agent_worker_service.py` — Queue-to-agent runtime
 - **LLM Provider:** `workers/llm_provider.py` — OpenCode run inference

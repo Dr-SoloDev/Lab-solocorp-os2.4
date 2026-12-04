@@ -1,0 +1,15 @@
+temp_busd workdir=/tmp/opencode/coo-d4-claim3-ceccuint url=http://127.0.0.1:45707
+temp busd healthy
+POLICY: {"ack_statuses": ["accepted", "done", "rejected"], "contract": "handoff/1", "max_envelope_bytes": 8192, "operational_departments": ["cto", "content-creator", "product", "legal"], "priorities": ["P0", "P1", "P2", "P3"], "rate_limit_per_hour": 30, "runtime": {"newer_source_count": 0, "newer_sources": [], "newest_source_at": "2026-11-30T09:59:35.329667+00:00", "process_started_at": "2026-11-30T10:02:45.660693+00:00", "reason": "no source file is newer than this process", "restart_required": false, "status": "current"}, "sla_hours": 24, "source": "config/departments.json", "status": "ok"}
+POLICY.contract = handoff/1
+POLICY.operational_departments = ['cto', 'content-creator', 'product', 'legal']
+
+--- CLAIM 3a: to_dept='cfo' (planned) ---
+RAW: {"error": {"code": "NOT_OPERATIONAL", "detail": {"field": "not_operational"}, "message": "to_dept 'cfo' is not an operational department (ADR-041; operational: content-creator, cto, legal, product)", "request_id": "65438761-baef-43eb-9f35-d69e37e73df5"}, "http_status": 422, "status": "error"}
+http_status = 422
+error.code = NOT_OPERATIONAL
+
+--- CLAIM 3b: from_dept == to_dept ('cto') ---
+RAW: {"error": {"code": "SELF_HANDOFF", "detail": {"field": "self_handoff"}, "message": "from_dept and to_dept must differ", "request_id": "396bde87-fb78-4e9c-b5df-51720442a62e"}, "http_status": 422, "status": "error"}
+http_status = 422
+error.code = SELF_HANDOFF

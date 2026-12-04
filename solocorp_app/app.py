@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,7 @@ from starlette.responses import Response
 
 from . import APP_VERSION
 from .ceo_loop import redact_brief_for_api
+from .cost import estimate_from_store
 from .live import live_status
 from .provider import ProviderError
 from .runtime import AppRuntime, UnknownModuleError
@@ -42,7 +44,19 @@ STATIC_DIR = PACKAGE_DIR / "static"
 
 MODULE_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
+
+def _endpoint_preview(provider: str, base_url: str) -> str | None:
+    """Best-effort "where will this call go" for the Settings form."""
+
+    from .llm import preview_endpoint
+
+    try:
+        return preview_endpoint((provider or "").strip().lower(), (base_url or "").strip() or None)
+    except Exception:  # noqa: BLE001 - a preview must not break the page
+        return None
+
 NAV_ITEMS = (
+    {"key": "home", "href": "/", "label": "Home"},
     {"key": "chat", "href": "/chat", "label": "CEO Chat"},
     {"key": "live", "href": "/live", "label": "Live"},
     {"key": "modules", "href": "/modules", "label": "Modules"},
@@ -216,6 +230,125 @@ def _notice(request: Request) -> dict[str, str] | None:
     return NOTICES.get(code)
 
 
+def _task_view(task: dict[str, Any]) -> dict[str, Any]:
+    task_id = str(task.get("task_id") or "")
+    kind = str(
+        task.get("task_type") or task.get("module") or task.get("dept") or "task"
+    )
+    when = str(task.get("completed_at") or task.get("created_at") or "")
+    return {
+        "task_id": task_id,
+        "label": f"{kind} · {task_id[-6:]}" if task_id else kind,
+        "status": str(task.get("status") or "unknown"),
+        "when": when,
+        "result_ref": task.get("result_ref"),
+        "artifact_refs": list(task.get("artifact_refs") or []),
+        "error_detail": task.get("error_detail"),
+    }
+
+
+def _home_context(runtime: AppRuntime) -> dict[str, Any]:
+    modules = runtime.modules()
+    counts = runtime.counts()
+    provider = runtime.provider.status()
+    registry = runtime.registry_health()
+    tasks = runtime.tasks()
+    tasks = sorted(
+        tasks,
+        key=lambda task: str(task.get("completed_at") or task.get("created_at") or ""),
+        reverse=True,
+    )
+
+    today = datetime.now().astimezone().date()
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for task in tasks[:60]:
+        view = _task_view(task)
+        try:
+            day = datetime.fromisoformat(view["when"]).astimezone().date()
+        except (TypeError, ValueError):
+            day = None
+        if day == today:
+            label = "วันนี้"
+        elif day == today - timedelta(days=1):
+            label = "เมื่อวาน"
+        elif day is not None and day >= today - timedelta(days=7):
+            label = "7 วันก่อน"
+        else:
+            label = "เก่ากว่า"
+        groups.setdefault(label, []).append(view)
+
+    order = ("วันนี้", "เมื่อวาน", "7 วันก่อน", "เก่ากว่า")
+    task_groups = [
+        {"label": label, "tasks": groups[label][:8]}
+        for label in order
+        if groups.get(label)
+    ]
+
+    artifacts: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for task in tasks[:30]:
+        refs = list(task.get("artifact_refs") or [])
+        if task.get("result_ref"):
+            refs.append(task["result_ref"])
+        for ref in refs:
+            path = str(ref)
+            if path and path not in seen:
+                seen.add(path)
+                artifacts.append({"path": path, "name": Path(path).name or path})
+    artifacts = artifacts[:6]
+
+    connected_names = [
+        str(module.get("name") or module.get("id"))
+        for module in modules
+        if module.get("observation") == "connected"
+    ]
+    provider_state = str(provider.get("state") or "unknown")
+
+    if not registry.get("valid"):
+        status_tone, status_label = "bad", "Registry ผิดพลาด"
+    elif counts["error"]:
+        status_tone, status_label = "warn", f"MCP ผิดพลาด {counts['error']}"
+    elif provider_state != "configured":
+        status_tone, status_label = "warn", "ยังไม่ตั้งค่า provider"
+    elif counts["connected"] == 0:
+        status_tone, status_label = "warn", "ยังไม่มี MCP เชื่อมต่อ"
+    else:
+        status_tone, status_label = "ok", "พร้อมใช้งาน"
+
+    if not registry.get("valid") or counts["error"]:
+        mcp_label = "MCP มีปัญหา"
+    elif counts["connected"] == 0:
+        mcp_label = "ยังไม่พร้อม"
+    else:
+        mcp_label = "MCP พร้อมใช้งาน"
+
+    latest_task = _task_view(tasks[0]) if tasks else None
+    pending_count = sum(
+        1
+        for task in tasks
+        if str(task.get("status") or "") in {"pending", "running", "routed"}
+    )
+    return {
+        "modules": modules,
+        "counts": counts,
+        "provider": provider,
+        "registry": registry,
+        "home": {
+            "status_tone": status_tone,
+            "status_label": status_label,
+            "mcp_label": mcp_label,
+            "connected_names": connected_names,
+            "task_groups": task_groups,
+            "latest_task": latest_task,
+            "artifacts": artifacts,
+            "task_count": len(tasks),
+            "pending_count": pending_count,
+            "provider_state": provider_state,
+            "registry_ok": bool(registry.get("valid")),
+        },
+    }
+
+
 def _render(
     request: Request,
     template: str,
@@ -254,8 +387,13 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
     # ------------------------------------------------------------- CEO chat
 
     @reads.get("/", include_in_schema=False)
-    def index() -> RedirectResponse:
-        return _redirect("/chat")
+    def index(request: Request):
+        return _render(
+            request,
+            "home.html",
+            active_page="home",
+            extra=_home_context(runtime),
+        )
 
     @reads.get("/chat", include_in_schema=False)
     def chat_page(request: Request):
@@ -268,6 +406,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 "modules": modules,
                 "counts": runtime.counts(),
                 "provider": runtime.provider.status(),
+                "estimate": estimate_from_store(runtime.provider, ""),
                 "turn": None,
                 "brief": "",
                 "chat_error": None,
@@ -312,6 +451,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                     "modules": runtime.modules(),
                     "counts": runtime.counts(),
                     "provider": runtime.provider.status(),
+                    "estimate": estimate_from_store(runtime.provider, ""),
                     "turn": {
                         "task": None,
                         "route_reason": None,
@@ -341,6 +481,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                     "modules": runtime.modules(),
                     "counts": runtime.counts(),
                     "provider": runtime.provider.status(),
+                    "estimate": estimate_from_store(runtime.provider, ""),
                     "turn": {
                         "task": None,
                         "route_reason": None,
@@ -366,6 +507,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                     "modules": runtime.modules(),
                     "counts": runtime.counts(),
                     "provider": runtime.provider.status(),
+                    "estimate": estimate_from_store(runtime.provider, ""),
                     "turn": None,
                     "brief": redact_brief_for_api(trimmed),
                     "chat_error": "cannot write task record",
@@ -379,7 +521,13 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             if isinstance(task, dict) and "brief" in task:
                 task = dict(task)
                 task["brief"] = redact_brief_for_api(task.get("brief"))
-            return JSONResponse(task, status_code=200)
+            payload = dict(task) if isinstance(task, dict) else {}
+            # Additive: the verified artifact detail and the provider turn are
+            # part of the answer, not an implementation detail.
+            payload["artifacts"] = turn.get("artifacts") or []
+            payload["provider"] = turn.get("provider")
+            payload["estimate"] = (turn.get("provider") or {}).get("estimate")
+            return JSONResponse(payload, status_code=200)
         return _render(
             request,
             "chat.html",
@@ -388,6 +536,10 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 "modules": runtime.modules(),
                 "counts": runtime.counts(),
                 "provider": runtime.provider.status(),
+                "estimate": (
+                    (turn.get("provider") or {}).get("estimate")
+                    or estimate_from_store(runtime.provider, "")
+                ),
                 "turn": turn,
                 "brief": redact_brief_for_api(trimmed),
                 "chat_error": None,
@@ -443,6 +595,37 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         runtime.check_all()
         return _redirect("/modules?notice=module-checked")
 
+    @reads.post("/api/chat/estimate", include_in_schema=False)
+    async def api_chat_estimate(request: Request) -> JSONResponse:
+        """Pre-run cost estimate for a brief (E7). Read-only, no provider call."""
+
+        content_type = request.headers.get("content-type", "")
+        brief: Any = ""
+        if "application/json" in content_type:
+            try:
+                document = await request.json()
+            except Exception:  # noqa: BLE001 - malformed body is a 400
+                return JSONResponse(
+                    {"error": {"code": "BRIEF_INVALID", "message": "invalid JSON body"}},
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                )
+            if isinstance(document, dict):
+                brief = document.get("brief", "")
+        else:
+            form = await request.form()
+            brief = form.get("brief", "")
+        if not isinstance(brief, str):
+            return JSONResponse(
+                {"error": {"code": "BRIEF_INVALID", "message": "brief must be text"}},
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(brief.strip()) > 2000:
+            return JSONResponse(
+                {"error": {"code": "BRIEF_INVALID", "message": "brief must be 1-2000 characters"}},
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+        return JSONResponse(estimate_from_store(runtime.provider, brief.strip()))
+
     @reads.get("/api/modules", include_in_schema=False)
     def api_modules() -> JSONResponse:
         return JSONResponse(
@@ -450,6 +633,73 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 "modules": runtime.modules(),
                 "counts": runtime.counts(),
                 "registry": runtime.registry_health(),
+            }
+        )
+
+    @reads.get("/api/home/summary", include_in_schema=False)
+    def api_home_summary() -> JSONResponse:
+        context = _home_context(runtime)
+        home = context["home"]
+        return JSONResponse(
+            {
+                "status_tone": home["status_tone"],
+                "status_label": home["status_label"],
+                "mcp_label": home["mcp_label"],
+                "connected_names": home["connected_names"],
+                "counts": context["counts"],
+                "provider_state": home["provider_state"],
+                "registry_ok": home["registry_ok"],
+                "task_count": home["task_count"],
+                "pending_count": home["pending_count"],
+                "latest_task": home["latest_task"],
+                "generated_at": datetime.now(timezone.utc).isoformat(
+                    timespec="seconds"
+                ),
+            }
+        )
+
+    @reads.get("/api/home/terminal", include_in_schema=False)
+    def api_home_terminal() -> JSONResponse:
+        context = _home_context(runtime)
+        home = context["home"]
+        counts = context["counts"]
+        provider = context["provider"]
+        lines = [
+            {"kind": "cmd", "text": "$ axis status --short"},
+            {"kind": "info", "text": f"app        {APP_VERSION}"},
+            {
+                "kind": "ok" if home["registry_ok"] else "bad",
+                "text": f"registry   {'valid' if home['registry_ok'] else 'invalid'}",
+            },
+            {
+                "kind": "ok" if counts["connected"] else "warn",
+                "text": (
+                    f"modules    {counts['total']} total · "
+                    f"{counts['connected']} connected · {counts['error']} error"
+                ),
+            },
+            {
+                "kind": "ok" if home["provider_state"] == "configured" else "warn",
+                "text": f"provider   {home['provider_state']}",
+            },
+            {
+                "kind": "ok" if not counts["error"] else "bad",
+                "text": (
+                    f"tasks      {home['task_count']} total · "
+                    f"{home['pending_count']} pending"
+                ),
+            },
+            {
+                "kind": "info",
+                "text": f"updated    {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+            },
+        ]
+        return JSONResponse(
+            {
+                "generated_at": datetime.now(timezone.utc).isoformat(
+                    timespec="seconds"
+                ),
+                "lines": lines,
             }
         )
 
@@ -501,7 +751,13 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             active_page="settings",
             extra={
                 "provider": runtime.provider.status(),
-                "form": {"errors": [], "provider": "", "model": "", "base_url": ""},
+                "form": {
+                    "errors": [],
+                    "provider": "",
+                    "model": "",
+                    "base_url": "",
+                    "preview": None,
+                },
             },
         )
 
@@ -513,6 +769,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         base_url = str(form.get("base_url", ""))
         api_key = str(form.get("api_key", ""))
         api_key_ref = str(form.get("api_key_ref", "") or "")
+        preview = _endpoint_preview(provider, base_url)
 
         try:
             runtime.provider.save(
@@ -535,6 +792,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                         "provider": provider,
                         "model": model,
                         "base_url": base_url,
+                        "preview": preview,
                     },
                 },
             )
@@ -551,6 +809,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                         "provider": provider,
                         "model": model,
                         "base_url": base_url,
+                        "preview": preview,
                     },
                 },
             )

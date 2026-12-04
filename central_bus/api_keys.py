@@ -22,7 +22,7 @@ log = logging.getLogger(__name__)
 # ── Constants ─────────────────────────────────────────────────────────
 
 KEY_PREFIX = "sk"
-SCOPES = {"admin", "dept", "readonly"}
+SCOPES = {"admin", "control", "dept", "readonly"}
 DEFAULT_SCOPE = "dept"
 KEY_BYTE_LENGTH = 16  # 16 bytes → 32 hex chars
 

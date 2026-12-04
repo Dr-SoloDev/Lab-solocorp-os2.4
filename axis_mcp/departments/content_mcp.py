@@ -545,6 +545,8 @@ def render_campaign_media_local(
     script_filename: str = "",
     tts_fallback: str = "",
     visual_fallback: str = "",
+    golden_video: str = "",
+    psnr_threshold_db: float = 40.0,
 ) -> str:
     """Render the latest 90-second synthetic storyboard locally; keep human approval required.
 
@@ -560,6 +562,10 @@ def render_campaign_media_local(
     substitute a solid 1080x1920 card per failed Three.js scene. Fallback
     renders complete as degraded and stay visibly flagged in the publish
     gate — never as a clean pass.
+
+    ``golden_video`` (P1) points at a reference MP4 for per-scene PSNR: every
+    scene's mid-frame must score at least ``psnr_threshold_db`` (default
+    40.0 dB) or the job fails. Concurrent renders queue in FIFO order.
     """
 
     try:
@@ -569,6 +575,8 @@ def render_campaign_media_local(
                 script_filename or None,
                 tts_fallback or None,
                 visual_fallback or None,
+                golden_video or None,
+                psnr_threshold_db,
             )
         )
     except (

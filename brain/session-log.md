@@ -1427,3 +1427,105 @@ State tracking files: 0
 - Runbook info notes A1–A7; NITs: CTO column types, codegraph index age, `_build_payload` still requires `id`
 
 ---
+
+## Session Auto-Summary — 2026-11-29 16:02 UTC
+
+### Git
+```
+517a8dd chore(brain): auto-commit 1 brain files
+69876af feat(config): register axis-status MCP (D1–D4 certified, read-only)
+67047a8 docs(axis-status): D4 runbook + independent sign-off (PASS)
+e5b9d74 docs(certification): update axis-status to D3 43/43 (contract v1.1)
+140da7d feat(axis-status): contract v1.1 — close L1/O1/null false-green (D3 43/43)
+172740e docs(certification): record axis-status D1–D3 (D3 35 PASS / 2 SKIP-NA)
+53d1f35 feat(axis-status): close D3 false-green paths + add 37-case D3
+```
+Uncommitted: 3 files
+
+### State
+Active dispatch files: 29
+State tracking files: 0
+
+### Pending
+- Repo clean @ a949834: CI เขียว, validator 20/20, CTO healthy — ไม่มีงานค้าง blocking
+- ถ้าจะต่อ: jsonc parity (patch ใน bus/evidence/misty-cabin-wip/) — เปิด issue ใหม่ ไม่ apply ตรง
+- เริ่มงาน: git log + bootstrap + manifest --check (ดู brain/NEXT.md)
+
+---
+
+## Session Addendum — 2026-11-29 16:13 UTC
+
+**ทำไมมี addendum:** block auto-summary ข้างบน (`2026-11-29 16:02 UTC`) ถูกสร้างจาก `feat/axis-status-c1` @ `517a8dd` จึงยังไม่รวมงาน UI/docs ที่ merge เข้า `main` ในวันเดียวกัน — บันทึกเพิ่มแบบ append-only เพื่อให้ประวัติครบ (ไม่แก้/ไม่ลบของเดิม)
+
+### Merged to main (วันนี้)
+
+| PR | เรื่อง | Merge commit |
+|:--|:--|:--|
+| #55 | AXIS Home v0 — Phase 1 layout, Phase 2 data wiring, Phase 3 read-only terminal + live refresh | `c3a8988` |
+| #56 | docs sync — `docs/STATUS.md` ใหม่ + README/ARCHITECTURE/AGENTS/PRD/runtime plan + `scripts/report-doc-counts.py` + in-app copy correction | `b7056dd` |
+
+- `origin/main` = **`b7056dd`** (merge 2026-11-29 15:49 UTC) — CI เขียวครบ: CodeQL · Config Lint · Analyze · Tests + Coverage Gate
+- PR #56 มี 3 commits: `ba71b50` (docs) → `1a0cfde` (in-app copy) → `50a4d8f` (tighten wording หลัง review ซ้ำก่อน merge)
+- App test suites (`test_solocorp_app_runtime/boundary/ceo_loop`): **81 passed**
+
+### Inventory ที่ยืนยันแล้ว (2026-11-29)
+
+21 profile dirs · 16 canonical skills · 87 OpenCode agent files · 24 config agents (3 primary: `axis-ceo`, `ceo-turbo`, `coo-kit`) · 5 MCP servers (4 enabled, `stealth-browser` disabled) · 13 commands · canonical config = `opencode.jsonc` (`opencode.json` retired)
+
+### Housekeeping
+
+- ลบ stale lock `config/.module-registry.json.lock` (0 byte, mtime 2026-11-23 14:04, ไม่มี process/lsof holder, untracked) — Owner อนุมัติ
+- ไม่แตะ: `M brain/learnt.md`, `?? out/` (mockups session ก่อน)
+
+### Lessons
+
+- Auto-summary ที่รันจาก worktree ที่ไม่ใช่ `main` จะขาดงานที่ merge ระหว่างวัน → ควรเช็ก `origin/main` ก่อนสรุปปิด session
+- `config/.module-registry.json.lock` ค้างได้ถ้า process ตายกลางทาง — ต้องเช็ก lsof/process ก่อนลบทุกครั้ง
+
+### ยังไม่ทำ (สถานะเดิม ไม่ overclaim)
+
+- Real Content module E2E (app-level task path test ด้วย fake MCP client) + independent app-shell D3/D4
+- Concat render proof + degraded publication
+- CCP-01: blocked — รอ parent/student written approval + signed CLA/confidentiality
+
+---
+
+## Session Addendum — 2026-12-04 (Rung 1 walkthrough + rename)
+
+### ทำอะไร
+
+- Owner เดิน `OWNER-WALKTHROUGH` ครบ **12 checkpoints** บนเครื่องจริง (wheel จาก Release, provider จริง)
+- **Real-vendor E2E ผ่าน**: `maxplus.ai / deepseek-v4-flash` · task `task-aa841b18c04a` · 174 tokens
+  · evidence `bus/evidence/2026-12-04/real-vendor-e2e/EVIDENCE.md`
+- Repo เปลี่ยนชื่อ **`Lab-solocorp-os2.4` → `Dr-SoloDev/axis-framework`** + Release `v0.1.0-rung1` (wheel + SHA256SUMS)
+- README: ขั้นตอนติดตั้งขึ้นบนสุด (ก่อน Prerequisite ที่ผูกกับ OpenCode)
+- แก้ 3 P1 + 1 P2 จาก walkthrough (C5, base_url validation, provider error URL, `provider.json` 0600)
+
+### Merged to main (2026-12-04)
+
+| PR | เรื่อง | Merge |
+|:--|:--|:--|
+| #109 | ขั้นตอนติดตั้งจาก `.whl` + ลำดับที่ทดสอบจริง | `9f65fe8` |
+| #110 | Owner walkthrough (12 checkpoints) | `030d73a` |
+| #111 | walkthrough เวอร์ชัน HTML | `92a6c72` |
+| #112 | เตือน "ห้ามแตกไฟล์ .whl" | `cc72d80` |
+| #113 | README: ติดตั้งอยู่บนสุด | `9c848b2` |
+| #114 | rename เป็น `axis-framework` + Release v0.1.0-rung1 | `c488f6d` |
+| #115 | P1 fixes (C5, base_url, provider error) | `0daf987` |
+
+- `main` = **`0daf987`** · suite **1925 passed** · CI 3 OS เขียว
+
+### Lessons
+
+- **`| tail` กลืน exit code** — วัดผลต้องไม่ผ่าน pipe (`rules/06-certification.md` §7)
+- **`grep axis_mcp` ชนกับ OpenCode** — เครื่องที่มีทั้งสองอย่างต้องยึด PID จาก port (`--ppid`) เท่านั้น
+- **settings ที่ไม่ถูกบันทึก** ทำให้ผู้ใช้ไล่ผิดที่ — ต้องแสดง endpoint ที่จะเรียกและ error ที่มี URL
+- **uninstall ตอนรันอยู่** ทิ้ง orphan process ถือ port → ต้องเตือนให้ Ctrl+C ก่อน
+
+### ยังไม่ทำ (ไม่ overclaim)
+
+- **E1** — ยังไม่มีมนุษย์ภายนอกติดตั้งเอง (Owner ติด D1 จึงไม่นับ)
+- F04 guard ในโค้ด · F06 ชื่อไฟล์ไทย · F09 test ทิ้ง artifact · F10 build anchor · F11 `/responses` gateway
+- provider ที่ทดสอบ 1 ราย · independent app-shell D3/D4
+
+---

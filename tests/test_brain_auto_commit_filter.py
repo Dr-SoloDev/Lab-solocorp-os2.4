@@ -39,15 +39,21 @@ class TestIsBrainPath:
             is False
         )
 
-    def test_top_level_bus_selected(self):
-        assert _is_brain_path("bus/reports/x.md") is True
-        assert _is_brain_path("bus/evidence/incident.md") is True
+    def test_top_level_bus_not_selected(self):
+        """Phase 3 (2026-11-30): bus/ left _BRAIN_DIRS — media/evidence must not
+        ride in on a "brain" commit; content gets committed deliberately."""
+        assert _is_brain_path("bus/reports/x.md") is False
+        assert _is_brain_path("bus/evidence/incident.md") is False
+        assert _is_brain_path("bus/media/creator/x.md") is False
+
+    def test_decisions_not_selected(self):
+        """Phase 3: ADRs are governance — review, not an L4 auto-commit."""
+        assert _is_brain_path("decisions/ADR-021-model-health-check.md") is False
 
     def test_brain_owned_dirs_selected(self):
         for path in (
             "brain/x.md",
             "memory/x.json",
-            "decisions/x.md",
             ".claude/rules/x.md",
         ):
             assert _is_brain_path(path) is True
@@ -66,9 +72,9 @@ class TestPorcelainShapes:
         assert _status_path("D  brain/x.md") == "brain/x.md"
 
     def test_rename_uses_destination(self):
-        line = "R  bus/reports/x.md -> bus/reports/y.md"
-        assert _status_path(line) == "bus/reports/y.md"
-        assert _select(line) == ["bus/reports/y.md"]
+        line = "R  brain/x.md -> brain/y.md"
+        assert _status_path(line) == "brain/y.md"
+        assert _select(line) == ["brain/y.md"]
 
     def test_rename_out_of_brain_not_selected(self):
         line = "R  brain/x.md -> central_bus/content/x.py"
@@ -86,10 +92,8 @@ class TestPorcelainShapes:
                 '?? "central_bus/content/campaign-...-เลข.md"',
                 "R  bus/reports/x.md -> bus/reports/y.md",
                 "?? scripts/probe.py",
+                "?? decisions/ADR-999-new.md",
+                "?? memory/note.json",
             ]
         )
-        assert _select(status) == [
-            "brain/learnt.md",
-            "bus/reports/gone.md",
-            "bus/reports/y.md",
-        ]
+        assert _select(status) == ["brain/learnt.md", "memory/note.json"]

@@ -1,0 +1,441 @@
+[
+  {
+    "echoed_in_response": false,
+    "error": "secret_refused",
+    "log_bytes_delta": 0,
+    "persisted_to_log": false,
+    "probe": "address_check/64hex",
+    "response": {
+      "error": "secret_refused",
+      "message": "input looks like a private key or seed phrase — never paste it here",
+      "status": "error"
+    },
+    "tool": "web3_address_check"
+  },
+  {
+    "echoed_in_response": false,
+    "error": null,
+    "log_bytes_delta": 0,
+    "persisted_to_log": false,
+    "probe": "address_check/0x64hex",
+    "response": {
+      "address_length": 66,
+      "chain": "ethereum",
+      "format": "evm",
+      "note": "evm address must be 0x followed by 40 hex characters",
+      "requires_human_review": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-11-30T19:00:46.622085+00:00",
+        "process_started_at": "2026-11-30T19:01:51.342555+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "status": "ok",
+      "valid": false
+    },
+    "tool": "web3_address_check"
+  },
+  {
+    "echoed_in_response": false,
+    "error": "secret_refused",
+    "log_bytes_delta": 0,
+    "persisted_to_log": false,
+    "probe": "address_check/mnemonic12",
+    "response": {
+      "error": "secret_refused",
+      "message": "input looks like a private key or seed phrase — never paste it here",
+      "status": "error"
+    },
+    "tool": "web3_address_check"
+  },
+  {
+    "echoed_in_response": false,
+    "error": "secret_refused",
+    "log_bytes_delta": 0,
+    "persisted_to_log": false,
+    "probe": "address_check/mnemonic24",
+    "response": {
+      "error": "secret_refused",
+      "message": "input looks like a private key or seed phrase — never paste it here",
+      "status": "error"
+    },
+    "tool": "web3_address_check"
+  },
+  {
+    "echoed_in_response": false,
+    "error": null,
+    "log_bytes_delta": 0,
+    "persisted_to_log": false,
+    "probe": "address_check/base58_88",
+    "response": {
+      "address_length": 88,
+      "chain": "solana",
+      "format": "base58",
+      "note": "solana address decodes to 64 bytes, expected 32",
+      "requires_human_review": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-11-30T19:00:46.622085+00:00",
+        "process_started_at": "2026-11-30T19:01:51.342555+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "status": "ok",
+      "valid": false
+    },
+    "tool": "web3_address_check"
+  },
+  {
+    "echoed_in_response": false,
+    "error": "secret_refused",
+    "log_bytes_delta": 0,
+    "persisted_to_log": false,
+    "probe": "address_check/prefixed",
+    "response": {
+      "error": "secret_refused",
+      "message": "input looks like a private key or seed phrase — never paste it here",
+      "status": "error"
+    },
+    "tool": "web3_address_check"
+  },
+  {
+    "echoed_in_response": false,
+    "error": "secret_refused",
+    "log_bytes_delta": 0,
+    "persisted_to_log": false,
+    "probe": "preflight/64hex_to",
+    "response": {
+      "broadcast": false,
+      "error": "secret_refused",
+      "message": "input looks like a private key or seed phrase",
+      "signed": false,
+      "status": "error"
+    },
+    "tool": "web3_transaction_preflight"
+  },
+  {
+    "echoed_in_response": false,
+    "error": "invalid_address",
+    "log_bytes_delta": 0,
+    "persisted_to_log": false,
+    "probe": "preflight/0x64hex_to",
+    "response": {
+      "broadcast": false,
+      "error": "invalid_address",
+      "message": "to: evm address must be 0x followed by 40 hex characters",
+      "signed": false,
+      "status": "error"
+    },
+    "tool": "web3_transaction_preflight"
+  },
+  {
+    "echoed_in_response": false,
+    "error": "secret_refused",
+    "log_bytes_delta": 0,
+    "persisted_to_log": false,
+    "probe": "preflight/mnemonic_to",
+    "response": {
+      "broadcast": false,
+      "error": "secret_refused",
+      "message": "input looks like a private key or seed phrase",
+      "signed": false,
+      "status": "error"
+    },
+    "tool": "web3_transaction_preflight"
+  },
+  {
+    "echoed_in_response": false,
+    "error": "secret_refused",
+    "log_bytes_delta": 0,
+    "persisted_to_log": false,
+    "probe": "preflight/secret_spender",
+    "response": {
+      "broadcast": false,
+      "error": "secret_refused",
+      "message": "input looks like a private key or seed phrase",
+      "signed": false,
+      "status": "error"
+    },
+    "tool": "web3_transaction_preflight"
+  },
+  {
+    "echoed_in_response": true,
+    "error": null,
+    "log_bytes_delta": 179,
+    "persisted_to_log": true,
+    "probe": "review_log/64hex_subject",
+    "response": {
+      "bad_lines": 0,
+      "logged": true,
+      "record": {
+        "decision": "allow",
+        "note": "",
+        "requires_human_review": true,
+        "subject": "abababababababababababababababababababababababababababababababab",
+        "ts": "2026-12-01T12:00:00+00:00"
+      },
+      "review_id": "rev-1f345a3f53",
+      "status": "ok",
+      "total_reviews": 0
+    },
+    "tool": "web3_review_log"
+  },
+  {
+    "echoed_in_response": true,
+    "error": null,
+    "log_bytes_delta": 181,
+    "persisted_to_log": true,
+    "probe": "review_log/0x64hex_subject",
+    "response": {
+      "bad_lines": 0,
+      "logged": true,
+      "record": {
+        "decision": "allow",
+        "note": "",
+        "requires_human_review": true,
+        "subject": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+        "ts": "2026-12-01T12:00:00+00:00"
+      },
+      "review_id": "rev-1123a0baa4",
+      "status": "ok",
+      "total_reviews": 1
+    },
+    "tool": "web3_review_log"
+  },
+  {
+    "echoed_in_response": true,
+    "error": null,
+    "log_bytes_delta": 204,
+    "persisted_to_log": true,
+    "probe": "review_log/mnemonic_note",
+    "response": {
+      "bad_lines": 0,
+      "logged": true,
+      "record": {
+        "decision": "allow",
+        "note": "abandon ability able about above absent absorb abstract absurd abuse access accident",
+        "requires_human_review": true,
+        "subject": "audit",
+        "ts": "2026-12-01T12:00:00+00:00"
+      },
+      "review_id": "rev-e7b01c0384",
+      "status": "ok",
+      "total_reviews": 2
+    },
+    "tool": "web3_review_log"
+  },
+  {
+    "echoed_in_response": true,
+    "error": null,
+    "log_bytes_delta": 192,
+    "persisted_to_log": true,
+    "probe": "review_log/prefixed_subject",
+    "response": {
+      "bad_lines": 0,
+      "logged": true,
+      "record": {
+        "decision": "allow",
+        "note": "",
+        "requires_human_review": true,
+        "subject": "private key: abababababababababababababababababababababababababababababababab",
+        "ts": "2026-12-01T12:00:00+00:00"
+      },
+      "review_id": "rev-cf35296e72",
+      "status": "ok",
+      "total_reviews": 3
+    },
+    "tool": "web3_review_log"
+  },
+  {
+    "elapsed_ms": 6.8,
+    "error": null,
+    "note": "evm address must be 0x followed by 40 hex characters",
+    "probe": "address/zero_width",
+    "response": {
+      "address_length": 43,
+      "chain": "ethereum",
+      "format": "evm",
+      "note": "evm address must be 0x followed by 40 hex characters",
+      "requires_human_review": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-11-30T19:00:46.622085+00:00",
+        "process_started_at": "2026-11-30T19:01:51.342555+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "status": "ok",
+      "valid": false
+    },
+    "tool": "web3_address_check",
+    "valid": false
+  },
+  {
+    "elapsed_ms": 8.1,
+    "error": null,
+    "note": "unchecksummed (EIP-55 not applied)",
+    "probe": "address/leading_trailing_space",
+    "response": {
+      "address_length": 42,
+      "chain": "ethereum",
+      "format": "evm",
+      "note": "unchecksummed (EIP-55 not applied)",
+      "requires_human_review": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-11-30T19:00:46.622085+00:00",
+        "process_started_at": "2026-11-30T19:01:51.342555+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "status": "ok",
+      "valid": true
+    },
+    "tool": "web3_address_check",
+    "valid": true
+  },
+  {
+    "elapsed_ms": 8.6,
+    "error": null,
+    "note": "unchecksummed (EIP-55 not applied)",
+    "probe": "address/internal_space",
+    "response": {
+      "address_length": 42,
+      "chain": "ethereum",
+      "format": "evm",
+      "note": "unchecksummed (EIP-55 not applied)",
+      "requires_human_review": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-11-30T19:00:46.622085+00:00",
+        "process_started_at": "2026-11-30T19:01:51.342555+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "status": "ok",
+      "valid": true
+    },
+    "tool": "web3_address_check",
+    "valid": true
+  },
+  {
+    "elapsed_ms": 9.2,
+    "error": null,
+    "note": "evm address must be 0x followed by 40 hex characters",
+    "probe": "address/uppercase_0X",
+    "response": {
+      "address_length": 42,
+      "chain": "ethereum",
+      "format": "evm",
+      "note": "evm address must be 0x followed by 40 hex characters",
+      "requires_human_review": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-11-30T19:00:46.622085+00:00",
+        "process_started_at": "2026-11-30T19:01:51.342555+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "status": "ok",
+      "valid": false
+    },
+    "tool": "web3_address_check",
+    "valid": false
+  },
+  {
+    "elapsed_ms": 8.4,
+    "error": null,
+    "note": "unchecksummed (EIP-55 not applied)",
+    "probe": "address/chain_whitespace",
+    "response": {
+      "address_length": 42,
+      "chain": "ethereum",
+      "format": "evm",
+      "note": "unchecksummed (EIP-55 not applied)",
+      "requires_human_review": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-11-30T19:00:46.622085+00:00",
+        "process_started_at": "2026-11-30T19:01:51.342555+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "status": "ok",
+      "valid": true
+    },
+    "tool": "web3_address_check",
+    "valid": true
+  },
+  {
+    "elapsed_ms": 14.6,
+    "error": null,
+    "note": "solana address decodes to 20000 bytes, expected 32",
+    "probe": "address/huge_20000",
+    "response": {
+      "address_length": 20000,
+      "chain": "solana",
+      "format": "base58",
+      "note": "solana address decodes to 20000 bytes, expected 32",
+      "requires_human_review": true,
+      "runtime": {
+        "newer_source_count": 0,
+        "newer_sources": [],
+        "newest_source_at": "2026-11-30T19:00:46.622085+00:00",
+        "process_started_at": "2026-11-30T19:01:51.342555+00:00",
+        "reason": "no source file is newer than this process",
+        "restart_required": false,
+        "status": "current"
+      },
+      "status": "ok",
+      "valid": false
+    },
+    "tool": "web3_address_check",
+    "valid": false
+  },
+  {
+    "error": null,
+    "escaped_file_created": false,
+    "probe": "review_log/path_shaped_subject",
+    "response": {
+      "bad_lines": 0,
+      "logged": true,
+      "record": {
+        "decision": "allow",
+        "note": "",
+        "requires_human_review": true,
+        "subject": "../../../../../../tmp/opencode/checker/ESCAPED-BY-REVIEW-LOG.txt?x=yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "ts": "2026-12-01T12:00:00+00:00"
+      },
+      "review_id": "rev-448ccd3564",
+      "status": "ok",
+      "total_reviews": 4
+    },
+    "tool": "web3_review_log"
+  },
+  {
+    "error": "invalid_path",
+    "outside_bytes": 0,
+    "probe": "review_log/symlink_outside",
+    "response": {
+      "error": "invalid_path",
+      "message": "reviews.jsonl escapes the web3 root",
+      "status": "error"
+    },
+    "tool": "web3_review_log"
+  }
+]

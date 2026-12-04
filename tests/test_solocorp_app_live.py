@@ -87,6 +87,19 @@ def shell(tmp_path: Path):
     live_module.clear_live_cache()
 
 
+def _declared_module_count() -> int:
+    """Module count from the tracked registry config (not a hardcoded 5)."""
+
+    import json
+    from pathlib import Path
+
+    repo = Path(__file__).resolve().parent.parent
+    document = json.loads(
+        (repo / "config" / "module-registry.json").read_text(encoding="utf-8")
+    )
+    return len([key for key in document if key != "_meta"])
+
+
 def _payload_keys(payload: object) -> set[str]:
     found: set[str] = set()
 
@@ -164,7 +177,7 @@ def test_api_live_status_matches_pr21_contract_v10(shell):
     assert isinstance(payload["degraded"], bool)
     # tasks_source เก่าต้องหายจาก contract v1.0
     assert "tasks_source" not in payload
-    assert payload["modules"]["total"] == 5
+    assert payload["modules"]["total"] == _declared_module_count()
     assert payload["provider_state"] in (
         "configured",
         "unconfigured",
@@ -212,8 +225,11 @@ def test_live_payload_has_no_secrets(shell):
             "outcome",
             "time",
         }
-    # TaskTracker brief ต้องไม่รั่วผ่าน tasks_summary.by_status/keys
-    assert "brief" not in json.dumps(payload)
+    # TaskTracker brief ต้องไม่รั่วผ่าน tasks_summary.by_status/keys.
+    # Walk keys, not the whole JSON: a *session title* may legitimately contain
+    # the word "brief" (seen 2026-11-30), and a substring match reported that
+    # as a leak.
+    assert "brief" not in {key.lower() for key in _payload_keys(payload)}
 
 
 # ------------------------------------------------------------------ unit

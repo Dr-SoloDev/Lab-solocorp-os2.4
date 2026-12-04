@@ -1,0 +1,58 @@
+[
+  {
+    "case": "prose/500chars_note",
+    "echoed": true,
+    "error": null,
+    "intent": "accept",
+    "length": 483,
+    "persisted": true
+  },
+  {
+    "case": "prose/500words_note",
+    "echoed": false,
+    "error": "note_too_long",
+    "intent": "accept",
+    "length": 2464,
+    "persisted": false
+  },
+  {
+    "case": "prose/200chars_subject",
+    "echoed": false,
+    "error": null,
+    "intent": "accept",
+    "length": 200,
+    "persisted": false
+  },
+  {
+    "case": "fp/tx_hash_sentence",
+    "echoed": false,
+    "error": "secret_refused",
+    "intent": "refuse",
+    "length": 98,
+    "persisted": false
+  },
+  {
+    "case": "fp/tx_hash_40hex",
+    "echoed": true,
+    "error": null,
+    "intent": "accept",
+    "length": 74,
+    "persisted": true
+  },
+  {
+    "case": "fp/hash_alone",
+    "echoed": false,
+    "error": "secret_refused",
+    "intent": "refuse",
+    "length": 66,
+    "persisted": false
+  },
+  {
+    "case": "prose/thai_300",
+    "echoed": true,
+    "error": null,
+    "intent": "accept",
+    "length": 300,
+    "persisted": true
+  }
+]

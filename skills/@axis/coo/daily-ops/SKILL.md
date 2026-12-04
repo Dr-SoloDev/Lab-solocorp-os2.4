@@ -1,5 +1,6 @@
 ---
 name: "@axis/coo/daily-ops"
+description: Run daily L1-L3 operations and escalate correctly without involving the Owner.
 version: 0.1.0
 category: coo
 platforms: [opencode, grok]

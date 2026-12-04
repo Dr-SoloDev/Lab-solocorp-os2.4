@@ -1,0 +1,57 @@
+{
+  "baseline_sha256": "a1b24d3aa9519efd9a848335aaddbe5a673bcf9c017e5583b56b7850d282cb98",
+  "final_sha256": "a1b24d3aa9519efd9a848335aaddbe5a673bcf9c017e5583b56b7850d282cb98",
+  "mutations": [
+    {
+      "defect": "mnemonic word-count detection removed",
+      "expect_flip": [
+        "L8",
+        "L9"
+      ],
+      "failed_cases": {
+        "A8": "FAIL",
+        "L8": "FAIL",
+        "L9": "FAIL",
+        "X1": "FAIL"
+      },
+      "id": "O1",
+      "observed": {
+        "L8": "FAIL",
+        "L9": "FAIL"
+      },
+      "restored": true
+    },
+    {
+      "defect": "note length cap raised",
+      "expect_flip": [
+        "L4"
+      ],
+      "failed_cases": {
+        "L4": "FAIL",
+        "X1": "FAIL"
+      },
+      "id": "O2",
+      "observed": {
+        "L4": "FAIL"
+      },
+      "restored": true
+    },
+    {
+      "defect": "the JSON-array branch never fires",
+      "expect_flip": [],
+      "failed_cases": {},
+      "id": "O3",
+      "observed": {},
+      "restored": true
+    },
+    {
+      "defect": "protocol risk drops the human-review flag",
+      "expect_flip": [],
+      "failed_cases": {},
+      "id": "O4",
+      "observed": {},
+      "restored": true
+    }
+  ],
+  "restored": true
+}

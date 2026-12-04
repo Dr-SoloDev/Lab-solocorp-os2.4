@@ -285,13 +285,13 @@
         { "action": "read", "resource": "finance/**", "effect": "deny" },
         { "action": "edit", "resource": "legal_vault/**", "effect": "deny" },
         { "action": "edit", "resource": "finance/**", "effect": "deny" },
-        { "action": "bash", "resource": "rm -rf *", "effect": "deny" },
-        { "action": "bash", "resource": "sudo *", "effect": "deny" },
-        { "action": "bash", "resource": "chown *", "effect": "deny" },
-        { "action": "bash", "resource": "git push *", "effect": "deny" },
-        { "action": "bash", "resource": "git rebase *", "effect": "deny" },
-        { "action": "bash", "resource": "git reset *", "effect": "deny" },
-        { "action": "bash", "resource": "git branch -D *", "effect": "deny" }
+        { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+        { "action": "shell", "resource": "sudo *", "effect": "deny" },
+        { "action": "shell", "resource": "chown *", "effect": "deny" },
+        { "action": "shell", "resource": "git push *", "effect": "deny" },
+        { "action": "shell", "resource": "git rebase *", "effect": "deny" },
+        { "action": "shell", "resource": "git reset *", "effect": "deny" },
+        { "action": "shell", "resource": "git branch -D *", "effect": "deny" }
       ]
     },
     "plan": {
@@ -301,7 +301,7 @@
       "color": "#6B8E23",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
-        { "action": "bash", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
         { "action": "subagent", "resource": "*", "effect": "deny" }
       ]
     },
@@ -312,7 +312,7 @@
       "color": "#708090",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
-        { "action": "bash", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" },
         { "action": "subagent", "resource": "*", "effect": "deny" }
       ]
     }
@@ -342,34 +342,29 @@
     { "action": "edit", "resource": "opencode.jsonc", "effect": "ask" },
     { "action": "edit", "resource": "opencode.json", "effect": "ask" },
 
-    // Shell commands — confirmation required for most, only safe commands allowed
-    { "action": "bash", "resource": "*", "effect": "ask" },
-    { "action": "bash", "resource": "git status *", "effect": "allow" },
-    { "action": "bash", "resource": "git diff *", "effect": "allow" },
-    { "action": "bash", "resource": "ls *", "effect": "allow" },
-    { "action": "bash", "resource": "pwd", "effect": "allow" },
-    { "action": "bash", "resource": "whoami", "effect": "allow" },
-    { "action": "bash", "resource": "echo *", "effect": "allow" },
-    { "action": "bash", "resource": "date *", "effect": "allow" },
-    { "action": "bash", "resource": "git push *", "effect": "deny" },
-    { "action": "bash", "resource": "git commit *", "effect": "ask" },
-    { "action": "bash", "resource": "git merge *", "effect": "ask" },
-    { "action": "bash", "resource": "git rebase *", "effect": "deny" },
-    { "action": "bash", "resource": "git reset *", "effect": "deny" },
-    { "action": "bash", "resource": "git branch -D *", "effect": "deny" },
-    { "action": "bash", "resource": "rm *", "effect": "ask" },
-    { "action": "bash", "resource": "rm -rf *", "effect": "deny" },
-    { "action": "bash", "resource": "sudo *", "effect": "deny" },
-    { "action": "bash", "resource": "chown *", "effect": "deny" },
-    { "action": "bash", "resource": "docker *", "effect": "ask" },
-    { "action": "bash", "resource": "npm *", "effect": "ask" },
-    { "action": "bash", "resource": "pip *", "effect": "ask" },
-    { "action": "bash", "resource": "python*", "effect": "ask" },
-    { "action": "bash", "resource": "node*", "effect": "ask" },
-    { "action": "bash", "resource": "curl *", "effect": "ask" },
-    { "action": "bash", "resource": "wget *", "effect": "ask" },
-    { "action": "bash", "resource": "gh *", "effect": "ask" },
-    { "action": "bash", "resource": "jj *", "effect": "ask" },
+    // Shell commands (V2 action: `shell`, not V1 `bash`).
+    // 2026-11-30: every rule here used `bash`, so none of it was enforced.
+    // Routine work is allowed; the destructive set is a hard stop (deny) and
+    // a few high-risk tools ask first. Denies come last: the last match wins.
+    { "action": "shell", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "rm *", "effect": "ask" },
+    { "action": "shell", "resource": "docker *", "effect": "ask" },
+    { "action": "shell", "resource": "npm *", "effect": "ask" },
+    { "action": "shell", "resource": "pip *", "effect": "ask" },
+    { "action": "shell", "resource": "curl *", "effect": "ask" },
+    { "action": "shell", "resource": "wget *", "effect": "ask" },
+    { "action": "shell", "resource": "git push --force*", "effect": "deny" },
+    { "action": "shell", "resource": "git push -f *", "effect": "deny" },
+    { "action": "shell", "resource": "git push --force-with-lease*", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard *", "effect": "deny" },
+    { "action": "shell", "resource": "git rebase *", "effect": "deny" },
+    { "action": "shell", "resource": "git branch -D *", "effect": "deny" },
+    { "action": "shell", "resource": "git clean -f*", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+    { "action": "shell", "resource": "sudo *", "effect": "deny" },
+    { "action": "shell", "resource": "chown *", "effect": "deny" },
+    { "action": "shell", "resource": "shutdown *", "effect": "deny" },
+    { "action": "shell", "resource": "reboot *", "effect": "deny" },
 
     // Task / subagent — confirmation required before cross-department task
     { "action": "subagent", "resource": "*", "effect": "ask" },
@@ -385,8 +380,6 @@
     // อนุญาตทั่วไป
     { "action": "glob", "resource": "*", "effect": "allow" },
     { "action": "grep", "resource": "*", "effect": "allow" },
-    { "action": "list", "resource": "*", "effect": "allow" },
-    { "action": "todowrite", "resource": "*", "effect": "allow" },
     { "action": "question", "resource": "*", "effect": "allow" },
     { "action": "webfetch", "resource": "*", "effect": "allow" },
     { "action": "websearch", "resource": "*", "effect": "allow" },
@@ -471,6 +464,78 @@
           "execution": 1800000
         },
         "description": "AXIS Content Creator MCP — Content production, video, audio, campaign artifacts (includes Concat + Earshot)"
+      },
+      "departments": {
+        "type": "local",
+        "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.department_mcp"],
+        "cwd": ".",
+        "disabled": false,
+        "timeout": {
+          "startup": 120000,
+          "catalog": 120000,
+          "execution": 120000
+        },
+        "description": "AXIS Departments (generic runtime) — identity/roster/module+bus status and own-channel bus I/O for the 12 departments without a dedicated MCP. Verified by scripts/verify-runtime-proof.py --departments"
+      },
+      "sales": {
+        "type": "local",
+        "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.sales_mcp"],
+        "cwd": ".",
+        "disabled": false,
+        "timeout": {
+          "startup": 120000,
+          "catalog": 120000,
+          "execution": 120000
+        },
+        "description": "AXIS Sales (เซลส์) — read-only pipeline, deal health, stale, forecast, advisory pre-send gate (never sends) and signal catalog. D1-D4; runbook docs/runbooks/SALES-MCP.md"
+      },
+      "cmo": {
+        "type": "local",
+        "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.cmo_mcp"],
+        "cwd": ".",
+        "disabled": false,
+        "timeout": {
+          "startup": 120000,
+          "catalog": 120000,
+          "execution": 120000
+        },
+        "description": "AXIS CMO (มาร์ค) — brand guide, content brief (four audience-insight fields required), campaign plan, channel health, SEO checklist and append-only experiment log. Never produces media, sends, or approves budget. D1-D4; runbook docs/runbooks/CMO-MCP.md"
+      },
+      "web3": {
+        "type": "local",
+        "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.web3_mcp"],
+        "cwd": ".",
+        "disabled": false,
+        "timeout": {
+          "startup": 120000,
+          "catalog": 120000,
+          "execution": 120000
+        },
+        "description": "AXIS Web3 (อัยวา) — offline on-chain review: address check EVM/Solana with secret refusal, approval review, advisory transaction preflight (never signs or broadcasts), contract checklist, protocol risk and append-only review log. D1-D4; runbook docs/runbooks/WEB3-MCP.md"
+      },
+      "cfo": {
+        "type": "local",
+        "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.departments.cfo_mcp"],
+        "cwd": ".",
+        "disabled": false,
+        "timeout": {
+          "startup": 120000,
+          "catalog": 120000,
+          "execution": 120000
+        },
+        "description": "AXIS CFO (มีตู๋) — read-only finance from finance/budget.json, expenses.jsonl, subscriptions.json and the token ledger. Never moves money or stores credentials; spend requests are advice. D1-D4; runbook docs/runbooks/CFO-MCP.md"
+      },
+      "coo": {
+        "type": "local",
+        "command": ["/data/projects/Lab-solocorp-os2.4/.venv/bin/python3", "-m", "axis_mcp.coo"],
+        "cwd": ".",
+        "disabled": false,
+        "timeout": {
+          "startup": 120000,
+          "catalog": 120000,
+          "execution": 120000
+        },
+        "description": "AXIS COO (กิจ) — L3 gatekeeper on the Control Layer. Handoff rules are enforced by busd (/v1/handoff); this server carries no artifact bytes and can be down without stopping work. Verified D1-D4; runbook docs/runbooks/COO-MCP.md"
       },
       "axis-status": {
         "type": "local",
@@ -589,37 +654,18 @@
 
   // ------------------------------------------------------------
   // 8. Skills — SoloCorp OS department skills
-  //    Source roots only (OpenCode: a dir with SKILL.md is one skill;
-  //    grouping dirs nest up to 6 levels below a source root).
-  //    NOTE 2026-11-23 (Wave 2):
-  //      • removed `skills/@axis/design` + `skills/@axis/marketing` — dirs
-  //        ไม่มีบนดิสก์ (path ตาย = skill โหลดไม่ได้โดยไม่มีใครรู้)
-  //      • added `skills/@axis/cto` — มีจริง แต่ไม่อยู่ใน paths
-  //      • added `skills/@axis` — source root เดียวที่ครอบ handoff-protocol
-  //        (SKILL.md อยู่ที่ root ของโฟลเดอร์เอง) และกัน drift ชั้นนี้ในอนาคต;
-  //        granular paths ด้านล่างคงไว้เพื่อความเข้ากันได้กับ loader รุ่นเก่า
-  //    Gate: scripts/validate-opencode-config.py (CI job `config-lint`)
+  //    V2 shape: an ARRAY of source roots (the V1 `{paths: []}` object still
+  //    loads but is deprecated). A directory containing SKILL.md is one skill;
+  //    grouping directories nest up to six levels below a source root.
+  //    2026-11-30 (P1): migrated to the V2 array. The duplicate IDs `deploy`
+  //    and `smoke-test` were removed by renaming the CTO shadow shims to
+  //    `cto-deploy` / `cto-smoke-test`, so no source has to "win" silently.
+  //    Gate: scripts/validate-opencode-config.py (CI job `config-lint`).
   // ------------------------------------------------------------
-  //    ORDER MATTERS: OpenCode selects skills by ID and the LAST source wins.
-  //    `skills/@axis/cto` must stay BEFORE engineering/qa — its shadow shims
-  //    (cto/deploy, cto/smoke-test) forward to the canonical skills, so the
-  //    canonical ones must win. Loading the shims requires renaming their
-  //    directories first (Wave 4 / CTO). Gate: `skill-id-collisions`.
-  "skills": {
-    "paths": [
-      ".opencode/skills",
-      "skills/@axis",
-      "skills/@axis/cto",
-      "skills/@axis/cross-dept",
-      "skills/@axis/ceo",
-      "skills/@axis/coo",
-      "skills/@axis/engineering",
-      "skills/@axis/cfo",
-      "skills/@axis/qa",
-      "skills/@axis/governance",
-      "skills/@axis/content-creator"
-    ]
-  },
+  "skills": [
+    ".opencode/skills",
+    "skills/@axis"
+  ],
 
   // ------------------------------------------------------------
   // 9. Certification Ladder — Enforced at config level (D1 → D4)

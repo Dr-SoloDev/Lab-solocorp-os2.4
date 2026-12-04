@@ -1,0 +1,11 @@
+tool_count: 12
+has_build_backend: True
+inputSchema: {"properties": {"spec": {"title": "Spec", "type": "string"}, "project_id": {"title": "Project Id", "type": "string"}, "trace_id": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null, "title": "Trace Id"}}, "required": ["spec", "project_id"], "title": "engineering_build_backendArguments", "type": "object"}
+isError: True
+text: Error executing tool engineering_build_backend: 2 validation errors for engineering_build_backendArguments
+spec
+  Field required [type=missing, input_value={}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.13/v/missing
+project_id
+  Field required [type=missing, input_value={}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.13/v/missing

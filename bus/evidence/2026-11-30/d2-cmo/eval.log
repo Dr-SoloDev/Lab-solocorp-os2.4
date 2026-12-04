@@ -1,0 +1,14 @@
+[ok  ] tools_advertised: ['cmo_brand_guide', 'cmo_campaign_plan', 'cmo_channel_health', 'cmo_content_brief', 'cmo_department_info', 'cmo_experiment_log', 'cmo_seo_checklist']
+[ok  ] eight_specialists: 8
+[ok  ] brand_configured: AI-run organization
+[ok  ] brief_written: {'path': '/tmp/opencode/cmo-d2-ts6tr7kb/marketing/briefs/brief-launch-teaser-9c87e6b4.md', 'sha': True}
+[ok  ] missing_insight_refused: ['state']
+[ok  ] invalid_format_refused: invalid_format
+[ok  ] campaign_plan_channels: ['seo', 'paid']
+[ok  ] channel_ratios: {'cpl': 5.0, 'roi': 2.0}
+[ok  ] seo_sections: ['cannibalization', 'content', 'links', 'technical']
+[ok  ] experiment_appended: 1
+[ok  ] invalid_decision_refused: invalid_decision
+[ok  ] missing_brand_reported: missing_data
+
+result: PASS

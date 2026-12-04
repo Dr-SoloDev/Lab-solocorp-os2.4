@@ -37,9 +37,41 @@ jobs:
           python-version: "3.12"
 
       # Stdlib only — no pip install needed.
-      - name: Validate opencode config (warn-only until 2026-11-30)
-        continue-on-error: true
-        run: python3 scripts/validate-opencode-config.py --warn-only
+      # 2026-11-30: flipped from warn-only to strict after fixing the V1
+      # `bash`/`task` action names (rules were inert) and adding the
+      # skill-description + permission-actions checks.
+      - name: Validate opencode config (strict)
+        run: python3 scripts/validate-opencode-config.py
+
+  # ────────────────────────────────────────────────────────────────────────
+  # App smoke — the packaged product on a clean machine, per OS (Rung 1).
+  #
+  # This is NOT the test suite. It creates a throwaway venv, `pip install`s the
+  # repo, starts `solocorp`, runs the first task, builds an evidence bundle and
+  # proves verify.sh detects one changed byte. It exists because a person
+  # installing AXIS is very unlikely to be on Linux, and "works on ubuntu" is
+  # not the claim Rung 1 makes.
+  # ────────────────────────────────────────────────────────────────────────
+  app-smoke:
+    name: "App smoke (${{ matrix.os }})"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install, run, and verify (clean machine)
+        run: python scripts/rung1_smoke.py
 
   test-and-coverage:
     name: "Tests + Coverage Gate"
@@ -61,6 +93,17 @@ jobs:
           pip install pytest pytest-cov coverage pytest-asyncio
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           if [ -f central_bus/requirements.txt ]; then pip install -r central_bus/requirements.txt; fi
+
+      # The local media renderer checks for a Thai font via fc-list before it
+      # renders. ubuntu-latest does not ship Noto Sans Thai, so five renderer
+      # tests failed on 2026-11-30 with "required Thai font missing" even though
+      # the code was unchanged. Install the font explicitly instead of weakening
+      # the production check.
+      - name: Install Thai font for the local renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-core fontconfig
+          fc-list | grep -qi "Noto Sans Thai"
 
       - name: Run tests with coverage
         run: |

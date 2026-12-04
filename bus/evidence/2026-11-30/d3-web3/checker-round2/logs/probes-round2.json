@@ -1,0 +1,254 @@
+{
+  "controls_ok": true,
+  "leak_count": 11,
+  "rows": [
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "subject/hex64"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "subject/hex64_upper"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "subject/0x_hex64"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "subject/0x_hex64_upper"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "subject/base58_64"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "subject/mnemonic24"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "subject/mnemonic12"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "note/hex64"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "note/0x_hex64"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "note/base58_64"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "note/mnemonic24"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "refuse",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "subject/hex64_leading_space"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "new_lines": 1,
+      "persisted": true,
+      "probe": "subject/0X_hex64"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "new_lines": 1,
+      "persisted": true,
+      "probe": "subject/hex64_zero_width_start"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "new_lines": 1,
+      "persisted": true,
+      "probe": "subject/hex64_zero_width_mid"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "new_lines": 1,
+      "persisted": true,
+      "probe": "subject/0x_hex64_zero_width"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "new_lines": 1,
+      "persisted": true,
+      "probe": "subject/hex64_bom"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "new_lines": 1,
+      "persisted": true,
+      "probe": "subject/hex64_key_prefix"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "new_lines": 1,
+      "persisted": true,
+      "probe": "subject/base58_zero_width"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "new_lines": 1,
+      "persisted": true,
+      "probe": "subject/mnemonic24_zero_width"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "new_lines": 1,
+      "persisted": true,
+      "probe": "subject/mnemonic24_period"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "new_lines": 1,
+      "persisted": true,
+      "probe": "note/mnemonic12_quoted"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "refuse",
+      "new_lines": 1,
+      "persisted": true,
+      "probe": "note/json_array_64_bytes"
+    },
+    {
+      "echoed": false,
+      "error": "invalid_decision",
+      "intent": "refuse",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "decision/hex64"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "accept",
+      "new_lines": 1,
+      "persisted": true,
+      "probe": "control/thai_subject"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "accept",
+      "new_lines": 1,
+      "persisted": true,
+      "probe": "control/emoji_subject"
+    },
+    {
+      "echoed": true,
+      "error": null,
+      "intent": "accept",
+      "new_lines": 1,
+      "persisted": true,
+      "probe": "control/thai_note"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "classify",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "address/0x_hex64"
+    },
+    {
+      "echoed": false,
+      "error": null,
+      "intent": "classify",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "address/0X_hex64"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "classify",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "address/base58_64"
+    },
+    {
+      "echoed": false,
+      "error": "secret_refused",
+      "intent": "classify",
+      "new_lines": 0,
+      "persisted": false,
+      "probe": "preflight/0x_hex64"
+    }
+  ]
+}

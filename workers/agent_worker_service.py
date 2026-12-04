@@ -68,6 +68,9 @@ AGENT_IDS = (
 )
 
 
+from solocorp_secrets import admin_key
+
+
 class AgentWorkerService:
     """Agent Worker Service — หัวใจของ Agent Activation
 
@@ -85,8 +88,10 @@ class AgentWorkerService:
         max_concurrent: int = 3,
     ):
         self.bus_url = bus_url.rstrip("/")
-        self.api_key = api_key or os.environ.get(
-            "SOLOCORP_API_KEY", "sk-solocorp-admin-local-dev-001"
+        self.api_key = (
+            api_key
+            or os.environ.get("SOLOCORP_API_KEY")
+            or admin_key()
         )
         self.poll_interval = poll_interval
         self.max_concurrent = max_concurrent

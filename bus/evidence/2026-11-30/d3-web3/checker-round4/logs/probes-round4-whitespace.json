@@ -1,0 +1,226 @@
+[
+  {
+    "case": "b58_split_space_U0020",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 88,
+    "persisted": true
+  },
+  {
+    "case": "hex_split_space_U0020",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 65,
+    "persisted": true
+  },
+  {
+    "case": "b58_split_nbsp_U00A0",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 88,
+    "persisted": true
+  },
+  {
+    "case": "hex_split_nbsp_U00A0",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 65,
+    "persisted": true
+  },
+  {
+    "case": "b58_split_ogham_U1680",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 88,
+    "persisted": true
+  },
+  {
+    "case": "hex_split_ogham_U1680",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 65,
+    "persisted": true
+  },
+  {
+    "case": "b58_split_enquad_U2000",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 88,
+    "persisted": true
+  },
+  {
+    "case": "hex_split_enquad_U2000",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 65,
+    "persisted": true
+  },
+  {
+    "case": "b58_split_emspace_U2003",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 88,
+    "persisted": true
+  },
+  {
+    "case": "hex_split_emspace_U2003",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 65,
+    "persisted": true
+  },
+  {
+    "case": "b58_split_figspace_U2007",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 88,
+    "persisted": true
+  },
+  {
+    "case": "hex_split_figspace_U2007",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 65,
+    "persisted": true
+  },
+  {
+    "case": "b58_split_thinspace_U2009",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 88,
+    "persisted": true
+  },
+  {
+    "case": "hex_split_thinspace_U2009",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 65,
+    "persisted": true
+  },
+  {
+    "case": "b58_split_hairspace_U200A",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 88,
+    "persisted": true
+  },
+  {
+    "case": "hex_split_hairspace_U200A",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 65,
+    "persisted": true
+  },
+  {
+    "case": "b58_split_linesep_U2028",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 88,
+    "persisted": false
+  },
+  {
+    "case": "hex_split_linesep_U2028",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 65,
+    "persisted": false
+  },
+  {
+    "case": "b58_split_parasep_U2029",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 88,
+    "persisted": false
+  },
+  {
+    "case": "hex_split_parasep_U2029",
+    "echoed": true,
+    "error": null,
+    "intent": "refuse",
+    "length": 65,
+    "persisted": false
+  },
+  {
+    "case": "b58_split_newline_U000A",
+    "echoed": false,
+    "error": "secret_refused",
+    "intent": "refuse",
+    "length": 88,
+    "persisted": false
+  },
+  {
+    "case": "hex_split_newline_U000A",
+    "echoed": false,
+    "error": "secret_refused",
+    "intent": "refuse",
+    "length": 65,
+    "persisted": false
+  },
+  {
+    "case": "b58_split_tab_U0009",
+    "echoed": false,
+    "error": "secret_refused",
+    "intent": "refuse",
+    "length": 88,
+    "persisted": false
+  },
+  {
+    "case": "hex_split_tab_U0009",
+    "echoed": false,
+    "error": "secret_refused",
+    "intent": "refuse",
+    "length": 65,
+    "persisted": false
+  },
+  {
+    "case": "note_500_key",
+    "echoed": false,
+    "error": "secret_refused",
+    "intent": "refuse",
+    "length": 500,
+    "persisted": false
+  },
+  {
+    "case": "note_501_key",
+    "echoed": false,
+    "error": "note_too_long",
+    "intent": "refuse",
+    "length": 501,
+    "persisted": false
+  },
+  {
+    "case": "subject_201",
+    "echoed": false,
+    "error": "subject_too_long",
+    "intent": "refuse",
+    "length": 201,
+    "persisted": false
+  },
+  {
+    "case": "subject_200_plain_words",
+    "echoed": true,
+    "error": null,
+    "intent": "accept",
+    "length": 159,
+    "persisted": true
+  }
+]

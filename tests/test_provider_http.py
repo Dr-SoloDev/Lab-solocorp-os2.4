@@ -1,0 +1,420 @@
+"""Provider turn against a local stub — no network, real HTTP semantics.
+
+Rung 1 blocker F2: the app must use the operator's own key against an
+OpenAI-compatible endpoint, report ``unconfigured`` when there is no key, and
+turn a provider error into a readable message instead of a crash. The stub
+keeps the suite offline and lets us assert exactly which key was sent.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from fastapi.testclient import TestClient
+
+from axis_mcp.module_host import ModuleHost
+from axis_mcp.module_registry import ModuleRegistry
+from axis_mcp.task_tracking import TaskTracker
+from solocorp_app.app import create_app
+from solocorp_app.llm import ProviderClient, resolve_endpoint
+from solocorp_app.provider import ProviderError, ProviderStore
+from solocorp_app.runtime import AppRuntime
+
+BASE_URL = "http://127.0.0.1:8766"
+
+
+class StubHandler(BaseHTTPRequestHandler):
+    server: "StubServer"
+
+    def do_POST(self):  # noqa: N802 - http.server API
+        length = int(self.headers.get("Content-Length", "0"))
+        body = json.loads(self.rfile.read(length) or b"{}")
+        self.server.requests.append(
+            {
+                "path": self.path,
+                "authorization": self.headers.get("Authorization"),
+                "body": body,
+            }
+        )
+        status, payload = self.server.response
+        encoded = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(encoded)))
+        self.end_headers()
+        self.wfile.write(encoded)
+
+    def log_message(self, *args):  # silence the test output
+        return
+
+
+class StubServer(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def __init__(self) -> None:
+        super().__init__(("127.0.0.1", 0), StubHandler)
+        self.requests: list[dict] = []
+        self.response: tuple[int, dict] = (200, {})
+
+
+@pytest.fixture
+def stub():
+    server = StubServer()
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield server
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def _configured_store(
+    tmp_path: Path, base_url: str, key: str = "sk-user-key-123456"
+) -> ProviderStore:
+    store = ProviderStore(
+        config_path=tmp_path / "config" / "provider.json",
+        credentials_path=tmp_path / "config" / "provider.credentials.json",
+        env={},
+    )
+    store.save(provider="openai", model="stub-model-1", base_url=base_url, api_key=key)
+    return store
+
+
+def _ok_response(text: str = "นี่คือร่างที่เขียนจากโมเดล") -> tuple[int, dict]:
+    return (
+        200,
+        {
+            "choices": [{"message": {"role": "assistant", "content": text}}],
+            "usage": {"prompt_tokens": 12, "completion_tokens": 34, "total_tokens": 46},
+        },
+    )
+
+
+# ── the client ─────────────────────────────────────────────────────────────
+
+
+def test_complete_sends_user_key_and_parses_reply(
+    stub, tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    stub.response = _ok_response()
+    base_url = f"http://127.0.0.1:{stub.server_address[1]}/v1"
+    client = ProviderClient(_configured_store(tmp_path, base_url))
+
+    result = client.complete("เขียนโพสต์สั้น ๆ")
+
+    assert result["state"] == "configured"
+    assert result["text"] == "นี่คือร่างที่เขียนจากโมเดล"
+    assert result["usage"]["total_tokens"] == 46
+    assert result["error"] is None
+
+    assert len(stub.requests) == 1
+    sent = stub.requests[0]
+    assert sent["path"] == "/v1/chat/completions"
+    assert sent["authorization"] == "Bearer sk-user-key-123456"
+    assert sent["body"]["model"] == "stub-model-1"
+    assert sent["body"]["messages"][-1]["content"] == "เขียนโพสต์สั้น ๆ"
+
+    usage_log = tmp_path / "data" / "central_bus" / "content" / "llm-usage.jsonl"
+    assert usage_log.is_file()
+    entry = json.loads(usage_log.read_text(encoding="utf-8").strip())
+    assert entry["ok"] is True
+    assert entry["usage"]["total_tokens"] == 46
+
+
+def test_env_credential_wins_over_file(stub, tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    stub.response = _ok_response()
+    base_url = f"http://127.0.0.1:{stub.server_address[1]}/v1"
+    store = ProviderStore(
+        config_path=tmp_path / "config" / "provider.json",
+        credentials_path=tmp_path / "config" / "provider.credentials.json",
+        env={"SOLOCORP_PROVIDER_API_KEY": "sk-env-key-999999"},
+    )
+    store.save(
+        provider="openai",
+        model="stub-model-1",
+        base_url=base_url,
+        api_key="sk-file-key-000000",
+    )
+
+    result = ProviderClient(store).complete("brief")
+
+    assert result["state"] == "configured"
+    assert stub.requests[0]["authorization"] == "Bearer sk-env-key-999999"
+
+
+def test_no_credential_is_unconfigured_without_calling_out(
+    stub, tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    base_url = f"http://127.0.0.1:{stub.server_address[1]}/v1"
+    store = _configured_store(tmp_path, base_url)
+    store.clear_credential()
+
+    result = ProviderClient(store).complete("brief")
+
+    assert result["state"] == "unconfigured"
+    assert result["error"]["code"] == "PROVIDER_UNCONFIGURED"
+    assert "API key" in result["error"]["hint"]
+    assert stub.requests == []
+
+
+def test_401_is_readable_and_not_an_exception(
+    stub, tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    stub.response = (401, {"error": {"message": "invalid api key"}})
+    base_url = f"http://127.0.0.1:{stub.server_address[1]}/v1"
+
+    key = "sk-user-key-123456"
+    result = ProviderClient(_configured_store(tmp_path, base_url, key=key)).complete("brief")
+
+    assert result["state"] == "failed"
+    assert result["error"]["code"] == "PROVIDER_UNAUTHORIZED"
+    assert "401" in result["error"]["message"]
+    assert result["error"]["hint"]
+    # P1-C: the message names the URL that was actually called …
+    assert f"{base_url}/chat/completions" in result["error"]["message"]
+    # … and never leaks the credential.
+    dumped = json.dumps(result, ensure_ascii=False)
+    assert key not in dumped
+
+
+def test_plain_http_is_refused_for_a_remote_host() -> None:
+    """A stored key must never travel in clear text off the machine.
+
+    Save refuses ``http://`` for remote hosts now; this keeps the call-time
+    guard too, for a config file copied from another machine.
+    """
+
+    from solocorp_app.llm import ProviderTransportError
+    from solocorp_app.provider import ProviderSettings
+
+    settings = ProviderSettings(
+        provider="openai",
+        model="stub-model-1",
+        base_url="http://api.example.com/v1",
+    )
+    with pytest.raises(ProviderTransportError):
+        resolve_endpoint(settings)
+
+
+def test_provider_without_known_base_url_requires_explicit_base(tmp_path: Path) -> None:
+    store = ProviderStore(
+        config_path=tmp_path / "config" / "provider.json",
+        credentials_path=tmp_path / "config" / "provider.credentials.json",
+        env={},
+    )
+    store.save(provider="custom-vendor", model="m1", api_key="sk-user-key-123456")
+
+    from solocorp_app.llm import ProviderTransportError
+
+    with pytest.raises(ProviderTransportError):
+        resolve_endpoint(store.load())
+
+
+def test_save_rejects_non_http_base_url(tmp_path: Path) -> None:
+    store = ProviderStore(
+        config_path=tmp_path / "config" / "provider.json",
+        credentials_path=tmp_path / "config" / "provider.credentials.json",
+        env={},
+    )
+    with pytest.raises(ProviderError):
+        store.save(
+            provider="openai",
+            model="m",
+            base_url="ftp://x",
+            api_key="sk-user-key-123456",
+        )
+
+
+# ── the turn + UI ──────────────────────────────────────────────────────────
+
+
+class _FakeClient:
+    def __init__(self, artifact_dir: Path) -> None:
+        self.artifact_dir = artifact_dir
+
+    def request(self, method, params, *, timeout):
+        return {"tools": [{"name": "create_content_draft"}]}
+
+    def call_tool(self, name, arguments, *, timeout):
+        artifact = self.artifact_dir / "provider-turn.md"
+        artifact.parent.mkdir(parents=True, exist_ok=True)
+        artifact.write_text("# draft\n", encoding="utf-8")
+        return {
+            "result": json.dumps(
+                {
+                    "status": "created",
+                    "filename": artifact.name,
+                    "path": f"content/{artifact.name}",
+                    "bytes": artifact.stat().st_size,
+                }
+            )
+        }
+
+    def close(self) -> None:
+        pass
+
+
+@pytest.fixture
+def app_shell(tmp_path: Path, monkeypatch, stub):
+    data_root = tmp_path / "data"
+    artifact_dir = data_root / "central_bus" / "content"
+    artifact_dir.mkdir(parents=True)
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(data_root))
+    stub.response = _ok_response("ข้อความจาก provider")
+
+    registry = ModuleRegistry(
+        registry_path=tmp_path / "config" / "module-registry.json",
+        state_path=tmp_path / "state" / "module-registry.state.json",
+    )
+    host = ModuleHost(
+        registry, client_factory=lambda command, **kwargs: _FakeClient(artifact_dir)
+    )
+    provider = _configured_store(
+        tmp_path, f"http://127.0.0.1:{stub.server_address[1]}/v1"
+    )
+    runtime = AppRuntime(
+        registry=registry,
+        host=host,
+        provider=provider,
+        tracker=TaskTracker(tmp_path / "tasks"),
+        health_interval=0,
+    )
+    app = create_app(runtime)
+    with TestClient(app, base_url=BASE_URL) as client:
+        yield SimpleNamespace(
+            client=client, runtime=runtime, data_root=data_root, stub=stub
+        )
+    runtime.close()
+
+
+def _csrf(client: TestClient) -> str:
+    token = client.cookies.get("solocorp_csrf")
+    if not token:
+        client.get("/chat")
+        token = client.cookies.get("solocorp_csrf")
+    return token
+
+
+def test_chat_turn_calls_provider_and_returns_artifact(app_shell) -> None:
+    response = app_shell.client.post(
+        "/chat",
+        json={"brief": "เขียนโพสต์ LinkedIn เรื่อง Rung 1 packaging"},
+        headers={"X-CSRF-Token": _csrf(app_shell.client)},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "completed"
+    assert payload["provider"]["state"] == "configured"
+    assert payload["provider"]["text"] == "ข้อความจาก provider"
+    assert payload["provider"]["usage"]["total_tokens"] == 46
+    assert payload["artifacts"] and Path(payload["artifacts"][0]["path"]).is_file()
+    assert (
+        app_shell.stub.requests
+        and app_shell.stub.requests[0]["body"]["model"] == "stub-model-1"
+    )
+
+
+def test_chat_html_shows_model_reply_and_artifact(app_shell) -> None:
+    response = app_shell.client.post(
+        "/chat",
+        data={"csrf_token": _csrf(app_shell.client), "brief": "เขียนโพสต์ LinkedIn"},
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 200
+    html = response.text
+    assert "ข้อความจาก provider" in html
+    assert "sha256" in html
+    assert "no artifact" not in html.lower()
+
+
+def test_unconfigured_provider_still_produces_artifact(app_shell) -> None:
+    app_shell.runtime.provider.clear_credential()
+
+    response = app_shell.client.post(
+        "/chat",
+        json={"brief": "เขียนโพสต์ LinkedIn"},
+        headers={"X-CSRF-Token": _csrf(app_shell.client)},
+    )
+
+    payload = response.json()
+    assert payload["status"] == "completed"
+    assert payload["provider"]["state"] == "unconfigured"
+    assert payload["provider"]["error"]["code"] == "PROVIDER_UNCONFIGURED"
+    assert payload["artifacts"]
+    assert app_shell.stub.requests == [] or all(
+        request["path"] != "/v1/chat/completions" for request in app_shell.stub.requests
+    )
+
+
+class _NoArtifactClient(_FakeClient):
+    def call_tool(self, name, arguments, *, timeout):
+        return {"result": json.dumps({"status": "created", "ok": True})}
+
+
+def test_no_provider_call_when_task_has_no_artifact(tmp_path: Path, monkeypatch, stub) -> None:
+    """A failed/empty turn must not spend the operator's provider budget."""
+
+    data_root = tmp_path / "data"
+    (data_root / "central_bus" / "content").mkdir(parents=True)
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(data_root))
+    stub.response = _ok_response()
+
+    registry = ModuleRegistry(
+        registry_path=tmp_path / "config" / "module-registry.json",
+        state_path=tmp_path / "state" / "module-registry.state.json",
+    )
+    host = ModuleHost(
+        registry, client_factory=lambda command, **kwargs: _NoArtifactClient(tmp_path)
+    )
+    provider = _configured_store(
+        tmp_path, f"http://127.0.0.1:{stub.server_address[1]}/v1"
+    )
+    runtime = AppRuntime(
+        registry=registry,
+        host=host,
+        provider=provider,
+        tracker=TaskTracker(tmp_path / "tasks"),
+        health_interval=0,
+    )
+    try:
+        turn = runtime.run_ceo_turn("เขียนโพสต์ LinkedIn")
+    finally:
+        runtime.close()
+
+    assert turn["task"]["status"] == "failed"
+    assert turn["error"]["code"] == "NO_ARTIFACT"
+    assert stub.requests == [], "provider must not be called for a doomed task"
+
+
+def test_gateway_error_names_the_url_and_status_without_the_key(
+    stub, tmp_path: Path, monkeypatch
+) -> None:
+    """P1-C: an opaque 502 must say where it was called and what came back."""
+
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    stub.response = (502, {"error": {"message": "bad gateway"}})
+    base_url = f"http://127.0.0.1:{stub.server_address[1]}/v1"
+    key = "sk-user-key-123456"
+
+    result = ProviderClient(_configured_store(tmp_path, base_url, key=key)).complete("brief")
+
+    assert result["state"] == "failed"
+    message = result["error"]["message"]
+    assert result["error"]["code"] == "PROVIDER_ERROR"
+    assert f"{base_url}/chat/completions" in message
+    assert "502" in message
+    assert "base_url" in result["error"]["hint"]
+    dumped = json.dumps(result, ensure_ascii=False)
+    assert key not in dumped

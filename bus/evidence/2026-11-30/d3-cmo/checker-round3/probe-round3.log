@@ -1,0 +1,27 @@
+
+### separators on objective
+{"all_invalid_text": true, "files_written": 0, "results": {"BEL": "invalid_text", "CR": "invalid_text", "CRLF": "invalid_text", "ESC": "invalid_text", "FF": "invalid_text", "FS": "invalid_text", "GS": "invalid_text", "LF": "invalid_text", "NEL": "invalid_text", "NUL": "invalid_text", "RS": "invalid_text", "TAB": "invalid_text", "U2028": "invalid_text", "U2029": "invalid_text", "VT": "invalid_text"}}
+
+### U+2028 on each field
+{"all_invalid_text": true, "results": {"angle": "invalid_text", "audience": "invalid_text", "deadline": "invalid_text", "objective": "invalid_text", "proof": "invalid_text", "resistance": "invalid_text", "state": "invalid_text"}}
+
+### brand attributes newline
+{"brief_error": "invalid_text", "files": 0, "guide_status": "ok", "guide_voice": ["clear\n## Guardrails"]}
+
+### brand avoid newline
+{"brief_error": "invalid_text", "files": 0, "guide_status": "ok", "guide_voice": ["hype\n## Guardrails"]}
+
+### brand attributes U+2028
+{"brief_error": "invalid_text", "files": 0, "guide_status": "ok", "guide_voice": ["clear ## Guardrails"]}
+
+### brand avoid tab
+{"brief_error": "invalid_text", "files": 0, "guide_status": "ok", "guide_voice": ["hype\t## Guardrails"]}
+
+### brand attributes NUL
+{"brief_error": "invalid_text", "files": 0, "guide_status": "ok", "guide_voice": ["clear\u0000## Guardrails"]}
+
+### regressions
+{"brand_status": "ok", "brief_status": "error", "deadline_not_set": false, "emoji_in_body": false, "metrics_status": "ok", "paid_cpl": 5.0, "paid_roi": 2.0, "thai_in_body": false}
+
+### brand_guide vs brief
+{"brief_error": "invalid_text", "guide_attributes": ["clear\n## Guardrails"], "guide_status": "ok"}

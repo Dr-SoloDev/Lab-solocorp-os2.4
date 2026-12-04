@@ -8,6 +8,7 @@ never dirty a tracked file. Config (what a human decided) lives in git; state
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -102,30 +103,67 @@ def test_status_merges_config_and_state(registry: ModuleRegistry) -> None:
 
 def test_update_enabled_disable_goes_to_config(registry: ModuleRegistry) -> None:
     before = json.loads(Path(registry.path).read_text(encoding="utf-8"))
-    assert before["qa"]["status"] == "enabled"
+    assert before["product"]["status"] == "enabled"
 
-    registry.update("qa", "disabled", description="paused for maintenance")
+    registry.update("product", "disabled", description="paused for maintenance")
 
     after = json.loads(Path(registry.path).read_text(encoding="utf-8"))
-    assert after["qa"]["status"] == "disabled"
-    assert after["qa"]["description"] == "paused for maintenance"
+    assert after["product"]["status"] == "disabled"
+    assert after["product"]["description"] == "paused for maintenance"
     assert not Path(registry.state_path).exists()
 
 
 def test_update_with_runtime_status_goes_to_state(registry: ModuleRegistry) -> None:
     config_before = _config_bytes(registry)
-    registry.update("qa", "connected")
+    registry.update("product", "connected")
 
     assert _config_bytes(registry) == config_before
     state = json.loads(Path(registry.state_path).read_text(encoding="utf-8"))
-    assert state["qa"]["status"] == "connected"
+    assert state["product"]["status"] == "connected"
 
 
 def test_update_rejects_unknown_status(registry: ModuleRegistry) -> None:
     with pytest.raises(ValueError, match="status must be one of"):
-        registry.update("qa", "banana")
+        registry.update("product", "banana")
 
 
 def test_update_unknown_module_runtime_status_raises(registry: ModuleRegistry) -> None:
     with pytest.raises(ValueError, match="not found in registry"):
         registry.update("does-not-exist", "connected")
+
+
+def test_registry_lock_path_matches_helper(registry: ModuleRegistry) -> None:
+    assert registry.lock_path == module_registry.config_lock_path(registry.path)
+    assert registry.lock_path.name == ".module-registry.json.lock"
+
+
+def test_default_lock_file_is_git_ignored() -> None:
+    """The advisory lock is runtime-only and must never dirty the tree.
+
+    ``flock`` locks an inode, so the lock file is created once and never
+    unlinked: without a matching ``.gitignore`` entry, seeding the real config
+    leaves an untracked ``config/.module-registry.json.lock`` behind (observed
+    2026-11-29). This test is the guard — it fails if the lock name and the
+    ignore rule drift apart again.
+    """
+
+    lock_path = module_registry.config_lock_path(module_registry.DEFAULT_CONFIG_PATH)
+    assert lock_path.name == ".module-registry.json.lock"
+
+    repo_root = Path(__file__).resolve().parents[1]
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(repo_root), "check-ignore", "-q", str(lock_path)],
+            capture_output=True,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):  # pragma: no cover - no git
+        pytest.skip("git is unavailable")
+
+    if completed.returncode not in (0, 1):  # pragma: no cover - not a checkout
+        pytest.skip("not a git checkout")
+
+    assert completed.returncode == 0, (
+        "config/.module-registry.json.lock must stay in .gitignore — flock never "
+        "unlinks the lock file, so an unignored entry dirties the tree"
+    )

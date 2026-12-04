@@ -122,7 +122,8 @@ def read_config(shell) -> dict:
 @pytest.mark.parametrize(
     ("path", "marker"),
     [
-        ("/chat", "Phase 2"),
+        ("/", "สวัสดีครับ Owner"),
+        ("/chat", "CEO Chat"),
         ("/modules", "Modules"),
         ("/tasks", "Task History"),
         ("/settings", "Configure provider"),
@@ -136,11 +137,36 @@ def test_phase1_pages_render(shell, path, marker):
     assert response.headers["content-security-policy"].startswith("default-src 'self'")
 
 
-def test_root_redirects_to_chat(shell):
-    response = shell.client.get("/", follow_redirects=False)
+def test_home_page_includes_static_assets(shell):
+    response = shell.client.get("/")
 
-    assert response.status_code == 303
-    assert response.headers["location"] == "/chat"
+    assert response.status_code == 200
+    assert "/static/home.css" in response.text
+    assert "/static/home.js" in response.text
+    assert 'name="csrf_token"' in response.text
+    assert 'action="/chat"' in response.text
+    assert "style=" not in response.text
+
+
+def test_home_summary_api(shell):
+    response = shell.client.get("/api/home/summary")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status_tone"] in {"ok", "warn", "bad"}
+    assert set(payload["counts"]) >= {"total", "enabled", "connected", "error"}
+    assert "latest_task" in payload
+    assert "generated_at" in payload
+
+
+def test_home_terminal_api(shell):
+    response = shell.client.get("/api/home/terminal")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["lines"]
+    assert payload["lines"][0]["kind"] == "cmd"
+    assert payload["lines"][0]["text"].startswith("$ axis status")
 
 
 def test_modules_page_lists_declared_capabilities(shell):
@@ -161,8 +187,16 @@ def test_modules_page_counts_are_rendered_and_refreshable(shell):
 
     html = shell.client.get("/modules").text
 
-    # Server-rendered truth first...
-    assert 'data-count="enabled">4 enabled' in html
+    # Server-rendered truth first... (the enabled count is derived, never
+    # hardcoded: the registry grew from 5 to 9 modules on 2026-11-30)
+    enabled = len(
+        [
+            key
+            for key, entry in read_config(shell).items()
+            if key != "_meta" and entry.get("status") == "enabled"
+        ]
+    )
+    assert f'data-count="enabled">{enabled} enabled' in html
     assert 'data-count="connected">0 connected' in html
     # ...and the hooks the poller rewrites, so a connected card can never sit
     # next to a stale "0 connected" chip (the page contradicting itself reads
@@ -251,14 +285,11 @@ def test_toggle_rejects_an_unknown_module_with_a_notice(shell):
 
     assert response.status_code == 303
     assert "notice=module-unknown" in response.headers["location"]
-    assert set(read_config(shell)) == {
-        "solocorp",
-        "central-bus",
-        "content-creator",
-        "engineering",
-        "qa",
-        "_meta",
+    declared = {
+        key for key, entry in read_config(shell).items() if key != "_meta"
     }
+    assert {"solocorp", "central-bus", "content-creator"} <= declared
+    assert "not-a-module" not in declared
 
 
 def test_toggle_rejects_a_traversal_style_module_id(shell):
@@ -310,7 +341,7 @@ def test_check_health_connects_an_enabled_idle_module(shell):
 
 
 def test_check_all_probes_only_live_connections(shell):
-    shell.host.connect("qa")
+    shell.host.connect("product")
     shell.clients[0].fail = True
 
     response = shell.client.post(
@@ -320,8 +351,8 @@ def test_check_all_probes_only_live_connections(shell):
     )
 
     assert response.status_code == 303
-    assert module_state(shell, "qa")["status_text"] == "error"
-    assert "module process exited" in (module_state(shell, "qa")["last_error"] or "")
+    assert module_state(shell, "product")["status_text"] == "error"
+    assert "module process exited" in (module_state(shell, "product")["last_error"] or "")
 
 
 # ------------------------------------------------------------------- api/health
@@ -331,8 +362,16 @@ def test_api_modules_returns_one_view_per_declared_module(shell):
     payload = shell.client.get("/api/modules").json()
 
     assert set(payload) == {"modules", "counts", "registry"}
-    assert payload["counts"]["total"] == 5
-    assert payload["counts"]["enabled"] == 5
+    assert payload["counts"]["total"] == len(read_config(shell)) - 1
+    config = read_config(shell)
+    expected_enabled = len(
+        [
+            key
+            for key, entry in config.items()
+            if key != "_meta" and entry.get("status") == "enabled"
+        ]
+    )
+    assert payload["counts"]["enabled"] == expected_enabled
     assert payload["registry"]["valid"] is True
     module = payload["modules"][0]
     assert {
@@ -355,7 +394,7 @@ def test_healthz_reports_registry_and_provider_state(shell):
     assert payload["status"] == "ok"
     assert payload["registry_valid"] is True
     assert payload["provider_state"] == "unconfigured"
-    assert payload["modules"]["total"] == 5
+    assert payload["modules"]["total"] == len(read_config(shell)) - 1
 
 
 # ---------------------------------------------------------------------- tasks
@@ -403,7 +442,7 @@ def test_start_clears_observations_left_by_a_previous_process(tmp_path: Path):
     registry.state_path.write_text(
         json.dumps(
             {
-                "qa": {
+                "product": {
                     "status": "connected",
                     "last_checked": "2026-11-02T03:59:09.498370+00:00",
                     "response_time_ms": 1338.36,
@@ -431,11 +470,11 @@ def test_start_clears_observations_left_by_a_previous_process(tmp_path: Path):
     with TestClient(create_app(runtime), base_url=BASE_URL) as client:
         modules = client.get("/api/modules").json()["modules"]
 
-    qa = next(module for module in modules if module["id"] == "qa")
+    qa = next(module for module in modules if module["id"] == "product")
     assert qa["observation"] is None
     assert qa["status_text"] == "enabled"
     assert qa["last_error"] is None
-    assert "qa" not in json.loads(registry.state_path.read_text(encoding="utf-8"))
+    assert "product" not in json.loads(registry.state_path.read_text(encoding="utf-8"))
     runtime.close()
 
 

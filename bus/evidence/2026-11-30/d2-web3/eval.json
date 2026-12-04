@@ -1,0 +1,101 @@
+{
+  "check_count": 12,
+  "checks": [
+    {
+      "check": "tools_advertised",
+      "detail": [
+        "web3_address_check",
+        "web3_approval_review",
+        "web3_contract_checklist",
+        "web3_department_info",
+        "web3_protocol_risk",
+        "web3_review_log",
+        "web3_transaction_preflight"
+      ],
+      "ok": true
+    },
+    {
+      "check": "four_specialists",
+      "detail": 4,
+      "ok": true
+    },
+    {
+      "check": "evm_valid",
+      "detail": "unchecksummed (EIP-55 not applied)",
+      "ok": true
+    },
+    {
+      "check": "solana_valid_and_invalid",
+      "detail": {
+        "invalid": false,
+        "valid": true
+      },
+      "ok": true
+    },
+    {
+      "check": "secret_refused_without_echo",
+      "detail": "secret_refused",
+      "ok": true
+    },
+    {
+      "check": "approval_flags",
+      "detail": {
+        "approvals": 1,
+        "stale": 0,
+        "unknown_spender": 0,
+        "unlimited": 1,
+        "zero": 0
+      },
+      "ok": true
+    },
+    {
+      "check": "preflight_decisions",
+      "detail": {
+        "allow": "allow",
+        "cap": "block",
+        "selector": "block"
+      },
+      "ok": true
+    },
+    {
+      "check": "checklist_sections",
+      "detail": [
+        "access",
+        "audit",
+        "immutability",
+        "upgrade"
+      ],
+      "ok": true
+    },
+    {
+      "check": "protocol_risk_levels",
+      "detail": {
+        "Clean": "low",
+        "Risky": "high"
+      },
+      "ok": true
+    },
+    {
+      "check": "review_appended",
+      "detail": 1,
+      "ok": true
+    },
+    {
+      "check": "invalid_decision_refused",
+      "detail": "invalid_decision",
+      "ok": true
+    },
+    {
+      "check": "missing_config_reported",
+      "detail": "missing_data",
+      "ok": true
+    }
+  ],
+  "failed": [],
+  "generated_at": "2026-11-30T18:49:35.445576+00:00",
+  "passed": true,
+  "repo_head": "50fbe70",
+  "schema_version": 1,
+  "stamp": "20261130T184934Z",
+  "workdir": "/tmp/opencode/web3-d2-tkko9gvi"
+}

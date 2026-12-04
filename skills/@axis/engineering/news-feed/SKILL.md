@@ -1,5 +1,6 @@
 ---
 name: "@axis/engineering/news-feed"
+description: Pull per-department news from the watchlist into the facts store and inbox each morning.
 version: 0.1.0
 category: engineering
 platforms: [opencode, grok]

@@ -14,12 +14,15 @@ it and is probed while a connection exists.
 
 from __future__ import annotations
 
+import hashlib
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
+from axis_mcp import paths
 from axis_mcp.module_host import ModuleHost, ModuleHostError
 from axis_mcp.module_registry import ModuleRegistry
 from axis_mcp.module_registry_schema import RUNTIME_STATUSES
@@ -28,8 +31,10 @@ from axis_mcp.task_tracking import TaskTracker
 from . import APP_VERSION
 from .ceo_loop import (
     CEO_TURN_BUDGET_S,
-    artifact_refs_from_result,
+    artifact_candidates,
     map_error,
+    no_artifact_error,
+    payload_error,
     redact_brief_for_api,
     route_brief,
     timeout_for_tool,
@@ -211,18 +216,28 @@ class AppRuntime:
 
         return self.host.call_tool(module_id, tool_name, arguments, timeout=timeout)
 
-    def run_ceo_turn(self, brief: str) -> dict[str, Any]:
-        """One synchronous CEO turn: brief → route → record → call → terminal.
+    def run_ceo_turn(
+        self, brief: str, *, draft_args: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        """One synchronous CEO turn: brief → route → tool → artifact → provider.
 
-        D7 sync only: no worker, no queue, no retry. ``ValueError`` means the
-        brief itself is unusable (caller returns 400 without a task);
-        ``OSError`` from the tracker means storage failed (caller returns 500).
-        Every other failure becomes a ``failed`` task with a PRD §2.4 code.
+        D7 sync only: no worker, no queue, no retry.
+
+        Fail-closed (Rung 1 F1): a task becomes ``completed`` only when the tool
+        returned a path that resolves to a real file under the data root. The
+        file's sha256 and size are recorded with the task, so the UI and any
+        checker can re-verify the result. A successful tool call with no file is
+        a ``failed`` task with ``NO_ARTIFACT`` — never a placeholder ref.
+
+        ``draft_args`` lets the CLI pass explicit title/topic/audience instead
+        of the values derived from the brief text.
         """
 
         trimmed = validate_brief(brief)
         modules_view = self.modules()
         module_id, tool_name, args, route_reason = route_brief(trimmed, modules_view)
+        if draft_args:
+            args = {**args, **{k: v for k, v in draft_args.items() if v is not None}}
         observation: str | None = None
         for module in modules_view:
             if isinstance(module, dict) and module.get("id") == module_id:
@@ -242,24 +257,27 @@ class AppRuntime:
         tracker.update_status(task_id, "running")
 
         deadline = time.monotonic() + CEO_TURN_BUDGET_S
+
+        # The provider is called only after the module produced a verified
+        # artifact: a failed or empty turn must not spend the operator's money.
+        provider_turn: dict[str, Any] | None = None
+
         remaining = deadline - time.monotonic()
         timeout = timeout_for_tool(tool_name, remaining)
-        try:
-            result = self.host.call_tool(module_id, tool_name, args, timeout=timeout)
-            if isinstance(result, dict) and result.get("isError"):
-                raise ModuleHostError(str(result.get("message", "tool failed"))[:200])
-            artifacts = artifact_refs_from_result(result)
-            if not artifacts:
-                artifacts = [f"{module_id}/{tool_name}"]
-            final = tracker.update_status(task_id, "completed", artifact_refs=artifacts)
-            # P2-08: raw stays on disk for debug; API echo gets redacted brief.
-            # Envelope v2 untouched (route_reason/artifact_refs/app_version/error).
+
+        def failed(error: dict[str, Any]) -> dict[str, Any]:
+            final = tracker.update_status(task_id, "failed", error=error)
             return {
                 "task": _redacted_task_for_api(final),
                 "route_reason": route_reason,
-                "result": result,
-                "error": None,
+                "result": None,
+                "error": error,
+                "artifacts": [],
+                "provider": provider_turn,
             }
+
+        try:
+            result = self.host.call_tool(module_id, tool_name, args, timeout=timeout)
         except Exception as exc:  # noqa: BLE001 - every failure is a failed task
             low = str(exc).lower()
             if (
@@ -272,14 +290,132 @@ class AppRuntime:
                     self.host.disconnect(module_id)
                 except Exception:  # noqa: BLE001 - disconnect is best-effort
                     pass
-            err = map_error(exc, module_id, observation)
-            final = tracker.update_status(task_id, "failed", error_detail=err)
+            return failed(map_error(exc, module_id, observation))
+
+        if isinstance(result, dict) and result.get("isError"):
+            return failed(
+                map_error(
+                    ModuleHostError(str(result.get("message", "tool failed"))[:200]),
+                    module_id,
+                    observation,
+                )
+            )
+
+        reported = payload_error(result)
+        if reported is not None:
+            return failed(
+                map_error(ModuleHostError(reported), module_id, observation)
+            )
+
+        artifacts = self._resolve_artifacts(result)
+        if not artifacts:
+            return failed(no_artifact_error(module_id, tool_name))
+
+        provider_turn = self._provider_turn(
+            trimmed, remaining=deadline - time.monotonic()
+        )
+
+        artifact_refs = [artifact["path"] for artifact in artifacts]
+        final = tracker.update_status(
+            task_id,
+            "completed",
+            artifact_refs=artifact_refs,
+            artifacts=artifacts,
+            provider=_provider_summary(provider_turn),
+        )
+        # P2-08: raw stays on disk for debug; API echo gets redacted brief.
+        return {
+            "task": _redacted_task_for_api(final),
+            "route_reason": route_reason,
+            "result": result,
+            "error": None,
+            "artifacts": artifacts,
+            "provider": provider_turn,
+        }
+
+    def _provider_turn(self, brief: str, *, remaining: float) -> dict[str, Any]:
+        """One provider completion, best effort. Never raises.
+
+        The pre-run estimate (E7) is computed first from the same configured
+        provider and passed along, so the usage log and the task record can
+        compare estimate vs actual without a second code path.
+        """
+
+        estimate: dict[str, Any] | None = None
+        try:
+            from .cost import estimate_from_store
+
+            estimate = estimate_from_store(self.provider, brief)
+        except Exception:  # noqa: BLE001 - an estimate must never break a turn
+            estimate = None
+
+        try:
+            from .llm import ProviderClient
+
+            return ProviderClient(self.provider).complete(
+                brief, remaining_budget=remaining, estimate=estimate
+            )
+        except Exception as exc:  # noqa: BLE001 - a turn must not crash on this
             return {
-                "task": _redacted_task_for_api(final),
-                "route_reason": route_reason,
-                "result": None,
-                "error": err,
+                "state": "failed",
+                "provider": None,
+                "model": None,
+                "text": None,
+                "error": {
+                    "code": "PROVIDER_ERROR",
+                    "message": f"{type(exc).__name__}: {exc}"[:300],
+                    "hint": "ตรวจ provider ใน /settings แล้วลองใหม่",
+                },
+                "usage": None,
+                "estimate": estimate,
+                "duration_ms": 0.0,
             }
+
+    def _resolve_artifacts(self, result: Any) -> list[dict[str, Any]]:
+        """Verify every candidate path: must exist under the data root.
+
+        Returns ``[{"path", "sha256", "bytes"}]``; an empty list is the
+        fail-closed signal for the caller.
+        """
+
+        roots = []
+        for root in (paths.data_root(), paths.central_bus_dir()):
+            try:
+                roots.append(Path(root).resolve())
+            except OSError:  # pragma: no cover - unresolvable root
+                continue
+
+        resolved: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for raw in artifact_candidates(result):
+            candidate = Path(raw)
+            options = [candidate] if candidate.is_absolute() else [
+                Path(root) / candidate for root in roots
+            ]
+            for option in options:
+                try:
+                    path = option.resolve()
+                except OSError:
+                    continue
+                if not path.is_file():
+                    continue
+                if not any(_is_within(path, root) for root in roots):
+                    # A module must not turn an arbitrary host file into an
+                    # "artifact"; only the app's data root is writable truth.
+                    continue
+                key = str(path)
+                if key in seen:
+                    break
+                seen.add(key)
+                resolved.append(
+                    {
+                        "path": key,
+                        "sha256": _sha256(path),
+                        "bytes": path.stat().st_size,
+                    }
+                )
+                break
+        return resolved
 
     def _observation(self, module_id: str) -> str | None:
         for module in self.modules():
@@ -397,6 +533,43 @@ class AppRuntime:
             self.host.close_all()
         finally:
             self._connect_pool.shutdown(wait=False, cancel_futures=True)
+
+
+
+
+def _provider_summary(turn: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The provider facts worth keeping on the task record (no prompt/reply)."""
+
+    if not isinstance(turn, dict):
+        return None
+    return {
+        "state": turn.get("state"),
+        "provider": turn.get("provider"),
+        "model": turn.get("model"),
+        "base_url": turn.get("base_url"),
+        "provider_mode": turn.get("provider_mode"),
+        "local_stub": turn.get("local_stub"),
+        "credential_source": turn.get("credential_source"),
+        "usage": turn.get("usage"),
+        "estimate": turn.get("estimate"),
+        "error": turn.get("error"),
+    }
+
+
+def _is_within(path: Path, root: Path) -> bool:
+    try:
+        return path.is_relative_to(root)
+    except ValueError:  # pragma: no cover - python < 3.9 fallback
+        return False
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
 
 
 def _redacted_task_for_api(task: dict[str, Any] | None) -> dict[str, Any] | None:

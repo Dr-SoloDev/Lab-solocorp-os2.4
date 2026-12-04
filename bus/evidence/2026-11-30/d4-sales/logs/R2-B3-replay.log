@@ -1,0 +1,33 @@
+[PASS] B1  pipeline summary counts and weighted value                       0ms
+[PASS] B2  summary counts email verification states                         0ms
+[PASS] B3  summary splits value by stage                                    0ms
+[PASS] H1  health flags a missing next step                                 0ms
+[PASS] H2  health flags a stale deal                                        0ms
+[PASS] H3  health flags a zero amount                                       0ms
+[PASS] H4  an unknown deal is refused                                       0ms
+[PASS] S1  stale list excludes closed deals and sorts by age                0ms
+[PASS] S2  a stricter threshold narrows the list                            0ms
+[PASS] F1  forecast uses weighted open deals and the target                 0ms
+[PASS] F2  a zero target reports null coverage, not zero                    7ms
+[PASS] P1  a clean verified email passes the gate                           0ms
+[PASS] P2  an unverified address blocks the gate                            0ms
+[PASS] P3  an unfilled merge tag blocks the gate                            0ms
+[PASS] P4  a banned phrase blocks the gate                                  0ms
+[PASS] P5  more than two links block the gate                               0ms
+[PASS] P6  a missing opt-out blocks the gate                                0ms
+[PASS] P7  an empty subject and body block the gate                         0ms
+[PASS] G1  the signal catalog reports confirmation state                    0ms
+[PASS] G2  a missing signal catalog is missing_data                         5ms
+[PASS] V1  an invalid stage is refused                                      5ms
+[PASS] V2  a duplicate deal id is refused                                   6ms
+[PASS] V3  a negative amount is refused                                     6ms
+[PASS] V4  an invalid email status is refused                               4ms
+[PASS] V5  a missing pipeline is missing_data                               5ms
+[PASS] V6  a corrupt pipeline is invalid_data                               5ms
+[PASS] L1  logging an activity appends exactly one line                     5ms
+[PASS] L2  an invalid activity kind is refused                              0ms
+[PASS] L3  an activity for an unknown deal is refused                       0ms
+[PASS] L4  an overlong note is refused                                      0ms
+[PASS] X1  contract files are untouched; exactly one activity line was added
+
+VERIFY PASSED — 31 cases reproduced with the same verdicts and identical hashes (7 files; harness excluded).

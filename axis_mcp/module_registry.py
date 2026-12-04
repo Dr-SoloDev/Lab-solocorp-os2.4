@@ -50,6 +50,7 @@ from typing import Any
 
 from solocorp_lock import LOCK_EX, LOCK_UN, flock
 
+from . import paths
 from .module_registry_schema import (
     PERSISTENT_STATUSES,
     RUNTIME_STATUSES,
@@ -64,32 +65,51 @@ from .module_registry_schema import (
     validate_state,
 )
 
-ROOT = Path(__file__).resolve().parent.parent
+# Spawn cwd for module processes. A checkout keeps the repo root (unchanged
+# developer behaviour); an installed package uses the directory that holds the
+# package, which always exists and needs no write access.
+ROOT = paths.CANDIDATE_ROOT
 
-# Tracked config — belongs in git.
-DEFAULT_CONFIG_PATH = ROOT / "config" / "module-registry.json"
+# Interpreter token: ``command[0] == "self"`` resolves to ``sys.executable`` at
+# read time. Registries are shared between machines with different interpreter
+# locations, so the config names the *contract* ("the interpreter running the
+# app") instead of a path that only exists on one host.
+SELF_PYTHON_TOKEN = "self"
 
-# Runtime observation — never in git.
-DEFAULT_STATE_PATH = ROOT / "central_bus" / "module-registry.state.json"
+# Config — what the operator chose. Tracked in a checkout (``config/``), written
+# under the data root when the package is installed.
+DEFAULT_CONFIG_PATH = paths.config_dir() / "module-registry.json"
+
+# Runtime observation — never in git, always under the data root.
+DEFAULT_STATE_PATH = paths.central_bus_dir() / "module-registry.state.json"
 
 # Backwards-compatible alias: the registry file used before the split.
-LEGACY_REGISTRY_PATH = ROOT / "central_bus" / "content" / "module-registry.json"
+LEGACY_REGISTRY_PATH = paths.central_bus_dir() / "content" / "module-registry.json"
 
 
 def portable_command(command: Any) -> Any:
     """Return ``command`` using a Python interpreter that exists here.
 
-    A registry is shared between Linux and Windows checkouts, so a stored
-    ``.venv/bin/python3`` cannot be spawned on Windows (and ``.venv\\Scripts``
-    cannot be spawned on Linux). Only the interpreter is rewritten — to the
-    interpreter running this process — and only when the configured path does
-    not exist locally. Every other argument is preserved.
+    Two cases are resolved, and only the interpreter is ever rewritten — every
+    other argument is preserved:
+
+    * ``command[0] == "self"`` (the shipped default) — always resolved to
+      ``sys.executable``. This is the contract an installed package needs: the
+      module must run under the same interpreter as the app that spawned it,
+      whichever venv or pipx environment that happens to be.
+    * A stored interpreter path (``.venv/bin/python3``) — rewritten only when
+      the configured path does not exist locally. A registry is shared between
+      Linux and Windows checkouts, so a path from another host must not become
+      FileNotFoundError; an absolute path that *does* exist is respected as the
+      operator configured it (backward compatible).
     """
 
     if not isinstance(command, list) or not command:
         return command
 
     first = str(command[0])
+    if first == SELF_PYTHON_TOKEN:
+        return [sys.executable, *map(str, command[1:])]
     normalized = first.replace("\\", "/")
     python_like = normalized in {
         "python",
@@ -123,7 +143,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
     "solocorp": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.server"],
+        "command": ["self", "-m", "axis_mcp.server"],
         "name": "Core MCP — Organization & Routing",
         "version": "0.1.0",
         "capabilities": ["tools", "resources"],
@@ -135,7 +155,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
     "central-bus": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.bus_mcp"],
+        "command": ["self", "-m", "axis_mcp.bus_mcp"],
         "name": "Central Bus — Storage & Queue",
         "version": "0.1.0",
         "capabilities": ["tools"],
@@ -147,7 +167,7 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
     "content-creator": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.content_mcp"],
+        "command": ["self", "-m", "axis_mcp.departments.content_mcp"],
         "name": "Content Creator",
         "version": "0.1.0",
         "capabilities": ["tools", "resources"],
@@ -158,29 +178,141 @@ DEFAULT_MODULES: dict[str, dict[str, Any]] = {
         "entry_repo": "internal",
         "description": "Content Creator Department",
     },
-    "engineering": {
+    "product": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.engineering_mcp"],
-        "name": "Engineering",
+        "command": ["self", "-m", "axis_mcp.departments.product_mcp"],
+        "name": "Product",
         "version": "0.1.0",
         "capabilities": ["tools"],
         "dependencies": [],
         "permissions": ["public"],
         "entry_repo": "internal",
-        "description": "Engineering Department",
+        "description": "Product department MCP: identity, roadmap features, PRD drafts (no LLM, no publish)",
     },
-    "qa": {
+    "legal": {
         "status": "enabled",
         "transport": "stdio",
-        "command": [".venv/bin/python3", "-m", "axis_mcp.departments.qa_mcp"],
-        "name": "QA",
+        "command": ["self", "-m", "axis_mcp.departments.legal_mcp"],
+        "name": "Legal",
         "version": "0.1.0",
         "capabilities": ["tools"],
         "dependencies": [],
         "permissions": ["public"],
         "entry_repo": "internal",
-        "description": "QA Department",
+        "description": "Legal department MCP: identity, matters, review requests — every output requires human review",
+    },
+    "cto": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": ["self", "-m", "axis_mcp.cto.server"],
+        "name": "CTO — Architect + Engineering + QA",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "CTO MCP: architect routing/pipelines, engineering artifact "
+            "registration, QA pytest execution with evidence (records tool_calls)"
+        ),
+    },
+    "coo": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": ["self", "-m", "axis_mcp.coo"],
+        "name": "COO — L3 gatekeeper",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "COO control layer: handoff policy/digest/inbox/ack/SLA/escalate. "
+            "Rules are enforced by busd; this server carries no artifact bytes."
+        ),
+    },
+    "cfo": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": ["self", "-m", "axis_mcp.departments.cfo_mcp"],
+        "name": "CFO — finance",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "CFO read-only finance: budget/spend advice/runway/subscriptions/LLM "
+            "cost/monthly report from finance/, never moves money or stores credentials."
+        ),
+    },
+    "sales": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": ["self", "-m", "axis_mcp.departments.sales_mcp"],
+        "name": "Sales",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "Sales read-only pipeline: summary/health/stale/forecast, advisory "
+            "pre-send gate (never sends), signal catalog, append-only activity."
+        ),
+    },
+    "cmo": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": ["self", "-m", "axis_mcp.departments.cmo_mcp"],
+        "name": "CMO",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "CMO direction and briefs: brand guide, content brief (four audience-insight "
+            "fields required), campaign plan, channel health, SEO checklist, append-only "
+            "experiment log. Never produces media, sends, or approves budget."
+        ),
+    },
+    "web3": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": ["self", "-m", "axis_mcp.departments.web3_mcp"],
+        "name": "Web3",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "Web3 offline review: address check (EVM/Solana, secret refusal), approval "
+            "review, advisory transaction preflight (never signs or broadcasts), contract "
+            "checklist, protocol risk and append-only review log."
+        ),
+    },
+    "departments": {
+        "status": "enabled",
+        "transport": "stdio",
+        "command": [
+            "self",
+            "-m",
+            "axis_mcp.departments.department_mcp",
+        ],
+        "name": "Departments — generic runtime",
+        "version": "0.1.0",
+        "capabilities": ["tools"],
+        "dependencies": [],
+        "permissions": ["public"],
+        "entry_repo": "internal",
+        "description": (
+            "Org directory (read-only bridge, expires 2027-01-31) — identity and "
+            "status for planned departments. This is NOT a department and not a "
+            "department runtime: 1 MCP = 1 department (ADR-041)."
+        ),
     },
 }
 
@@ -240,6 +372,20 @@ class _FlockContext:
             os.close(self._fd)
 
 
+def config_lock_path(config_path: Path) -> Path:
+    """Advisory-lock file that serialises writes to ``config_path``.
+
+    ``flock`` locks an inode, so the lock file is created once and never
+    unlinked — it stays behind empty. It is runtime-only and must never enter
+    git: ``.gitignore`` lists the exact name, and
+    ``tests/test_module_registry.py::test_default_lock_file_is_git_ignored``
+    fails if the two drift apart.
+    """
+
+    path = Path(config_path)
+    return path.with_name(f".{path.name}.lock")
+
+
 class ModuleRegistry:
     """Read/write module config and connection state from two separate files."""
 
@@ -250,8 +396,16 @@ class ModuleRegistry:
         *,
         seed_module_ids: Iterable[str] | None = None,
     ) -> None:
-        self.path = Path(registry_path) if registry_path else DEFAULT_CONFIG_PATH
-        self.state_path = Path(state_path) if state_path else DEFAULT_STATE_PATH
+        self.path = (
+            Path(registry_path)
+            if registry_path
+            else paths.config_dir() / "module-registry.json"
+        )
+        self.state_path = (
+            Path(state_path)
+            if state_path
+            else paths.central_bus_dir() / "module-registry.state.json"
+        )
         self.seed_module_ids = (
             tuple(seed_module_ids) if seed_module_ids is not None else None
         )
@@ -310,6 +464,12 @@ class ModuleRegistry:
             module_id: DEFAULT_MODULES[module_id] for module_id in self.seed_module_ids
         }
 
+    @property
+    def lock_path(self) -> Path:
+        """Advisory-lock file for this registry's tracked config (runtime only)."""
+
+        return config_lock_path(self.path)
+
     def _config_lock(self) -> AbstractContextManager[None]:
         """Serialise seeding across threads and processes (POSIX advisory lock).
 
@@ -319,7 +479,7 @@ class ModuleRegistry:
         rather than failing a read-only install.
         """
 
-        lock_path = self.path.with_name(f".{self.path.name}.lock")
+        lock_path = self.lock_path
         try:
             lock_path.parent.mkdir(parents=True, exist_ok=True)
             fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o644)
@@ -416,9 +576,7 @@ class ModuleRegistry:
     def _save_config(self, modules: dict[str, Any]) -> None:
         errors = validate_config(modules)
         if errors:
-            raise RegistrySchemaError(
-                f"config violates schema: {'; '.join(errors)}"
-            )
+            raise RegistrySchemaError(f"config violates schema: {'; '.join(errors)}")
         data = self._config_document(modules)
         self._snapshot_config()
         self._atomic_write_json(self.path, data)
@@ -460,9 +618,7 @@ class ModuleRegistry:
         }
         errors = validate_state(pruned, config_ids)
         if errors:
-            raise RegistrySchemaError(
-                f"state violates schema: {'; '.join(errors)}"
-            )
+            raise RegistrySchemaError(f"state violates schema: {'; '.join(errors)}")
         data = dict(pruned)
         data["_meta"] = {
             "last_updated": self._now(),
@@ -503,11 +659,7 @@ class ModuleRegistry:
 
     def _load_config(self) -> dict[str, Any]:
         data = load_and_validate_config(self.path)
-        return {
-            key: value
-            for key, value in data.items()
-            if key != "_meta"
-        }
+        return {key: value for key, value in data.items() if key != "_meta"}
 
     def _config_meta(self) -> dict[str, Any]:
         """Best-effort ``_meta`` read for status; never raises."""
@@ -564,9 +716,7 @@ class ModuleRegistry:
         """Strip runtime observations so they never reach the tracked file."""
 
         return {
-            key: value
-            for key, value in entry.items()
-            if key not in RUNTIME_ONLY_FIELDS
+            key: value for key, value in entry.items() if key not in RUNTIME_ONLY_FIELDS
         }
 
     def _merged(
@@ -633,9 +783,7 @@ class ModuleRegistry:
         warnings = [] if errors else _state_warnings(state)
 
         def count(status: str) -> int:
-            return sum(
-                1 for value in modules.values() if value.get("status") == status
-            )
+            return sum(1 for value in modules.values() if value.get("status") == status)
 
         return {
             "registry_path": str(self.path),
@@ -855,7 +1003,14 @@ class ModuleRegistry:
         # The config schema requires a non-empty command list for stdio, so
         # there is no "missing command" branch here. ModuleHost keeps that
         # guard for callers that pass their own config dict.
-        command = entry["command"]
+        #
+        # A registry is shared between checkouts while `.venv` is per-checkout
+        # (and git-ignored), so a stored `.venv/bin/python3` may not exist where
+        # the heartbeat runs. portable_command() rewrites only the interpreter,
+        # and only when the configured path is missing — without it every
+        # heartbeat on a fresh worktree failed with FileNotFoundError and the
+        # registry looked broken instead of unbuilt.
+        command = portable_command(entry["command"])
 
         self._record_state(module_id, status="connecting")
 
@@ -866,6 +1021,7 @@ class ModuleRegistry:
                 command,
                 cwd=str(ROOT),
                 startup_timeout=timeout,
+                env=paths.child_env(),
             )
             # Call list_tools as a lightweight connectivity check
             client.request("tools/list", {}, timeout=timeout)
@@ -914,9 +1070,9 @@ class ModuleRegistry:
             "status": status,
             "connected": connected,
             "error": error,
-            "response_time_ms": self._load_state().get(module_id, {}).get(
-                "response_time_ms"
-            ),
+            "response_time_ms": self._load_state()
+            .get(module_id, {})
+            .get("response_time_ms"),
         }
 
     def _record_state(

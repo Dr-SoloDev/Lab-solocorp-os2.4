@@ -1,5 +1,12 @@
 # AXIS — Profile Index (Powered by SoloCorp OS Architecture)
 
+> ⚠️ **Org model (2026-11-30, ADR-041):** a *department* is a unit that owns an MCP.
+> Today that is **4**: CTO · Content · Product · Legal. Everything below is a **role/identity record**;
+> `05-architect`, `07-engineering`, `08-design`, `09-ui-designer`, `10-qa`, `16-neteng`, `17-cybersec`
+> are **functions inside CTO**, not separate departments. Source of truth:
+> [`config/departments.json`](../config/departments.json) + [`ADR-041`](../decisions/ADR-041-one-mcp-one-department.md).
+> If this file and the map disagree, the map wins.
+
 > Master index of all profiles in AXIS.
 > Sorted by hierarchy: Owner → R&D Lab → CEO → CFO → CMO → Orchestrator → Architect → Product
 > → Engineering → Design → UI-Designer → QA → Sales → Support → Legal
@@ -22,7 +29,7 @@
 | # | Profile | Name | Responsibility | Status |
 |:-:|:--------|:-----|:--------------|:------:|
 | `01-ceo` | **CEO** | [เทอโบ ไชยศรีรัมย์ (Turbo)](01-ceo/SOUL.md) | Vision, Strategy, Final Decision | Active |
-| `02-coo` | **COO** | [กิจ (Kit)](02-coo/SOUL.md) | Daily Operations, L1-L3 Gatekeeper, Team Control | 🆕 Active |
+| `02-coo` | **COO** | [กิจ (Kit)](02-coo/SOUL.md) | Daily Operations, L1-L3 Gatekeeper, Handoff Governance | 🟢 Operational — MCP `coo`, D1–D4 (ADR-041) |
 | `02-cfo` | **CFO** | [meetoo](02-cfo/SOUL.md) | Finance, Budget, Investment | Active |
 | `03-cmo` | **CMO** | [มาร์ค](03-cmo/SOUL.md) | Marketing, Content, Brand | Active |
 
@@ -62,7 +69,7 @@
 | `08-design` | **Design** | [ครีเอท](08-design/SOUL.md) | UX Research, Brand Visual | Active |
 | `09-ui-designer` | **UI Designer** | [UI-Designer](09-ui-designer/SOUL.md) | Interface, Component Library | Active |
 | `10-qa` | **QA** | [QA-ทีม](10-qa/SOUL.md) | Testing, Quality, Evidence | Active |
-| `11-sales` | **Sales** | [เซลส์](11-sales/SOUL.md) | B2B Deal Strategy, Pipeline | Active |
+| `11-sales` | **Sales** | [เซลส์](11-sales/SOUL.md) | B2B Deal Strategy, Pipeline | 🟢 Operational — MCP `sales`, D1–D4 |
 | `12-support` | **Support** | [ซัพพอร์ต](12-support/SOUL.md) | Customer Success, Analytics | Active |
 | `13-legal` | **Legal** | [ตุลย์](13-legal/SOUL.md) | Compliance, Contracts, Law | Active |
 | `14-web3` | **Web3 & DeFi** | [อัยวา](14-web3/SOUL.md) | Blockchain, DeFi, Solana | Active |

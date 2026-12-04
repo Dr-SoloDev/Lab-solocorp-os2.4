@@ -1,0 +1,5 @@
+stale-sim url=http://127.0.0.1:53467
+snippet_exit = 0
+snippet_stdout: 'Not Found'
+snippet_stderr: (empty)
+endpoints hit: ['GET /v1/handoff/policy']

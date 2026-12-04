@@ -218,7 +218,7 @@ class TestMcpTools:
 class TestBusEndpoint:
     """Central Bus ต้องมี POST /v1/web-read"""
 
-    API_KEY = "sk-solocorp-admin-local-dev-001"
+    API_KEY = "sk-solocorp-admin-test-suite-0001"
 
     def _client(self):
         from fastapi.testclient import TestClient

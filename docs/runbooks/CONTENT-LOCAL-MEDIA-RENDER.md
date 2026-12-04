@@ -165,6 +165,18 @@ captions. The synth bed is a local placeholder, not licensed music.
   `another local render in progress; wait for it to finish and retry` —
   no queue, no partial output. Concat renders are not covered (separate
   subsystem).
+  > **P1 change (branch `feat/p1-determinism`, unmerged):** the fail-fast
+  > lock becomes a **FIFO queue** (`content_service._local_render_queue_lock`).
+  > Each caller takes a sequenced ticket under the mutex
+  > (`central_bus/content/.local_render_queue/`) and waits its turn, so N
+  > concurrent jobs all complete in request order instead of the second one
+  > erroring out. A caller that cannot start within
+  > `queue_timeout_seconds` (default 3600 s) raises
+  > `local render queue wait timed out…` instead of waiting forever, and
+  > tickets from dead processes are reaped so a crash cannot wedge the
+  > queue. Update the call chain only through
+  > `render_campaign_media_local(..., queue_timeout_seconds=…)` — the queue
+  > lives entirely in `content_service`, the renderer subprocess is unchanged.
 - **Sync report (`sync_report`, per scene):** `voice_duration_sec`,
   `padded_duration_sec`, `drift_ms`, `start_sec`/`end_sec` — proves each
   scene's voice fits its 10/15-second slot (Phase 3 evidence: drift
@@ -173,6 +185,100 @@ captions. The synth bed is a local placeholder, not licensed music.
   duration, width/height, `bitrate_bps`, integrated LUFS and true peak are
   measured from the encoded MP4 (Phase 3 evidence: `bitrate_bps: 252607`,
   `size_bytes: 2841836`, `-16.0 LUFS`, `-3.0 dBTP`).
+
+## P1 Determinism (branch `feat/p1-determinism`, unmerged)
+
+- **Job manifest (`manifest.json`, sha ทุกไฟล์):** after the atomic
+  promote, the renderer writes `manifest.json` into the job directory
+  listing **every file** (relative POSIX path, bytes, sha256, sorted) plus
+  a `manifest_sha256` self-checksum, then re-verifies it before returning.
+  Any missing/extra/tampered file fails the job. The full manifest rides
+  in the result record (`render.manifest`); the campaign asset metadata
+  carries the summary (`manifest_sha256`, `manifest_files`) so it is
+  queryable without fetching the file.
+- **PSNR vs golden (per scene, ≥ 40 dB):** pass
+  `golden_video=<reference MP4>` (+ optional `psnr_threshold_db`, default
+  `40.0`) to `render_campaign_media_local` / the MCP tool. After the audit,
+  the renderer extracts each scene's mid-frame from candidate and golden
+  and compares with the ffmpeg `psnr` filter; any scene below threshold
+  fails the job (identical renders score `inf` and always pass). The
+  per-scene table is returned as `psnr_report` (service + MCP + result
+  record) — the same gate that proves `repro 3/3 sha256` also proves
+  perceptual equality.
+- **Deterministic voice (`scripts/local_tts_piper.py`, P1 root cause):**
+  Piper's VITS backend samples duration/pitch noise by default
+  (`noise-scale 0.667` / `noise-w-scale 0.8`), so every run drifted — the
+  first 3× repro proved it (identical frames with PSNR `inf`, but different
+  voice WAVs and video SHAs). The wrapper now pins both scales to `0`
+  (bit-identical output verified 2/2, slightly flatter prosody) and records
+  `determinism: {noise_scale: 0.0, noise_w_scale: 0.0}` in the voice
+  report. Without this pin, repro 3/3 can never pass.
+- **Repro harness (`scripts/verify_render_repro.py`):** renders one 6×15
+  campaign **3× on an isolated bus** (never production), asserts video
+  sha256 identical 3/3, enforces PSNR ≥ 40 dB every scene for runs 2–3
+  against run 1 as golden, verifies all 3 manifests, and writes
+  `repro-evidence.json` + `repro-evidence.md` into the isolated root.
+  Exit 0 only when sha 3/3 + PSNR + manifest 3/3 all pass.
+  ```bash
+  P1_REPRO_ROOT=/tmp/opencode/axis-p1-repro-001 \
+    /data/projects/Lab-solocorp-os2.4/.venv/bin/python scripts/verify_render_repro.py
+  ```
+- **Unit tests (`tests/test_p1_determinism.py`, 8 tests, no engines):**
+  manifest round-trip/tamper/gap, PSNR inf-vs-finite (tiny lavfi PNGs),
+  FIFO 3-job order with no fail-fast error, queue timeout when the mutex
+  is pinned, golden/threshold validation, manifest+PSNR passthrough, MCP
+  golden rejection.
+
+## P2 Sandbox (branch `feat/p2-sandbox`, unmerged)
+
+- **Launcher chain (only production path):**
+  `content_service._execute_local_media_pipeline` wraps the worker as
+  `systemd-run --user --scope -p MemoryMax=4G -p CPUQuota=200% bwrap
+  --unshare-net --bind / / --proc /proc --dev /dev --bind /tmp /tmp --
+  <python render>`. Raw `unshare -n` alone is `EPERM/Operation not
+  permitted` on this host (verified), so the netns comes from bwrap's
+  `CLONE_NEWNET` — same isolation, unprivileged, loopback stays up, and
+  the proven Chromium flow (local server on 127.0.0.1) keeps working.
+  `SOLOCORP_SANDBOX_MODE=disable` bypasses the wrapper; the audit then
+  records `sandbox_active=False` instead of passing silently.
+- **Chromium sandbox normal + root-guard kept (P0 untouched):** no
+  `--no-sandbox` / `--disable-setuid-sandbox` reaches `chromium.launch`
+  (userns sandbox stays on); both scene scripts keep the
+  `refusing to run Chrome as root` guard, the `CHROME_BIN` version pin
+  (`158.0.8127.88`) and the sha256 pin.
+- **Egress counter in audit (zero egress = 0):** the renderer parses
+  `/proc/net/{tcp,tcp6,udp,udp6}` from inside its own netns and counts
+  sockets whose REMOTE peer is outside 127.0.0.1/`::1` (a zero remote is
+  a LISTEN with no peer — not egress). Inside the P2 netns every table
+  is empty, so the count is deterministically 0. Strict mode (default)
+  fails the `output_audit` on any external peer (fail-closed);
+  `SOLOCORP_EGRESS_STRICT=0` downgrades to an explicit warning for dev
+  runs with faked pipelines — never a silent pass.
+- **Limit verification (measured, not claimed):** the render reads its
+  own cgroup (`memory.max` = `4294967296`, `cpu.max` = `200000 100000`)
+  and records `limits_verified`. A 200M hog under a 50M+noswap scope is
+  SIGKILLed (exit 137) — the mechanism is proven, not just logged.
+  Nuance (honest): `MemoryMax` alone does not cap anonymous pages that
+  spill to swap (1G survived a 50M scope on this 2G-swap host); the
+  guard test pins `MemorySwapMax=0` to prove the kill path, while the
+  P2 evidence records the real `memory.swap.max` value.
+- **Evidence harness (`scripts/verify_p2_sandbox.py`):** 3× real
+  sandboxed renders on an isolated bus (never production), each
+  asserting launcher/netns/limits/zero-egress/≤200s (CEO P2 option A:
+  keep CPUQuota 200%, relax 180s → 200s), plus sha 3/3,
+  per-scene PSNR ≥ 40 dB vs golden run 1, and 3/3 manifest verify.
+  ```bash
+  P2_SANDBOX_ROOT=/tmp/opencode/axis-p2-sandbox-001 \
+    /data/projects/Lab-solocorp-os2.4/.venv/bin/python scripts/verify_p2_sandbox.py
+  ```
+- **Unit tests (`tests/test_p2_sandbox.py`, 14 tests, no engines):**
+  tools present + raw-unshare EPERM rationale + bwrap netns emptiness,
+  egress 0 on loopback-only / >0 on spoofed 8.8.8.8, fail-closed gate on
+  spoof (strict raises, lax warns explicitly), hex classifiers, OOM kill
+  under tiny limit, exact 4G/200% cgroup values, Chromium guards,
+  wrapper chain contents, disable passthrough, missing-tools error,
+  and a mocked-`subprocess.run` proof that the real launcher path
+  routes through the sandbox.
 
 ## Latest Render Evidence
 

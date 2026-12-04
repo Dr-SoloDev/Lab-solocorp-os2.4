@@ -26,6 +26,11 @@ central_bus/bus.db-wal
 central_bus/content/campaign-*-manifest_*.json
 central_bus/content/campaign-*-publish-gate-*.md
 central_bus/content/*-approval-*.json
+# flock guards for campaign/local renders (content_service._campaign_lock /
+# _local_render_lock). Created on demand and never unlinked, because flock
+# locks the inode — runtime only, never source. Guarded by
+# tests/test_repo_runtime_hygiene.py.
+central_bus/content/.*.lock
 
 # Module registry runtime state (config lives in config/module-registry.json).
 # Atomic writes go through tempfile.NamedTemporaryFile(prefix=".<name>.", suffix=".tmp"),
@@ -35,6 +40,9 @@ central_bus/content/*-approval-*.json
 central_bus/module-registry.state.json
 central_bus/.module-registry.state.json.*.tmp
 config/.module-registry.json.*.tmp
+# Advisory lock held while seeding/writing the config. flock() locks an inode,
+# so the file is created once and never unlinked — it must stay out of git.
+config/.module-registry.json.lock
 
 # Registry rollback snapshot — written next to the tracked config before every
 # config write (see docs/runbooks/registry-schema-rollback.md). Never source.
@@ -45,6 +53,10 @@ config/.module-registry.json.*.tmp
 # Anything written by an atomic save uses ".<name>.<random>.tmp" beside it.
 config/provider.credentials.json
 **/provider.credentials.json
+
+# Per-install admin key (generated on first run; never source).
+# Checkout dev mode uses <repo>/secret/, installed mode uses the data root.
+/secret/
 config/.provider.json.*.tmp
 config/.provider.credentials.json.*.tmp
 
@@ -89,6 +101,7 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
+.venv
 venv/
 
 # Build artifacts
@@ -194,3 +207,26 @@ bus/media/creator/*/clips/
 # Legal reviews — private (Owner 2026-11-13) — ยกเว้น public criteria 1 ไฟล์
 legal_vault/reviews/*
 !legal_vault/reviews/web3-review-criteria.md
+
+# Runtime state written by the CTO MCP (2026-11-30): pipeline definitions and
+# pytest evidence produced by qa_run_test. Regenerable with
+# `python scripts/verify-runtime-proof.py`; never source.
+central_bus/cto-pipelines.json
+central_bus/content/qa_results/qa-*-cto-*.json
+
+# Handoff envelopes are runtime delivery data (the ledger lives in bus.db).
+central_bus/*/handoff-ho-*.json
+
+# CFO runtime data (the tracked contract is budget.json/subscriptions.json)
+finance/expenses.jsonl
+finance/reports/
+
+# Sales runtime data (tracked contract: pipeline.json/targets.json)
+sales/activities.jsonl
+
+# CMO runtime data (tracked contract: brand.json/metrics.json)
+marketing/briefs/
+marketing/experiments.jsonl
+
+# Web3 runtime data (tracked contract: config/accounts/approvals/protocols)
+web3/reviews.jsonl

@@ -1,0 +1,1795 @@
+{
+  "generated_at": "2026-11-30T20:14:05.931959+00:00",
+  "product_sha256": {
+    "axis_mcp/departments/web3_mcp.py": "46b69036f491892a518ebe9670f3a45a6c8c274b5ec2ed167dc78e168b71a466",
+    "scripts/d3_web3_eval.py": "4ee2ad5bbb7dcb3876803e18c51d6e0d74e8974a3d39f47a2ffc122bd3243d24",
+    "scripts/verify-web3.py": "1bd1915ec8422fb94beb4d8c9ea26ff288309ae92b175895e350c9da4f8b9ac4",
+    "tests/test_web3_mcp.py": "2dd9bc1ee07122bcc8533d8805f615a594ff36e3ecd3f6ff2fb26ebc4be380c5",
+    "web3/README.md": "758b425317664563da13fa750cd23fde0f9a40e52f3de0d5db4e7284d46b42d3",
+    "web3/accounts.json": "4063718dba2e3d2890b5c58c28ac02542f845a91ec668b2a219c1008fd638719",
+    "web3/approvals.json": "5118a9414cdaa93212bd493ed987c3b618b81c3a4d72ed7692127e47055010d5",
+    "web3/config.json": "9ec057032c4fb4c6cb58044155063b2b1163cb8c29b50a603f981d220902ec80",
+    "web3/protocols.json": "7b245499ddd745b655c7e01712b2d4ee4722d3f23c2d83ea2fd2376f63c1d3c3"
+  },
+  "repo_head": "95866b9",
+  "results": [
+    {
+      "actual": "head=web3-aywa ids=['smart-contract-engineer', 'blockchain-security-auditor', 'defi-protocol-analyst', 'solana-developer']",
+      "case_id": "I1",
+      "detail": {
+        "payload": {
+          "control_rule": "ทบทวนจากไฟล์ที่มนุษย์ยืนยัน · ไม่เซ็น · ไม่ส่ง · ไม่ต่อ RPC · ไม่ถือกุญแจ · ทุกคำตอบต้องมีคนตรวจ",
+          "data_root": "web3/",
+          "department": "web3",
+          "hard_stops": [
+            "no private keys or seed phrases",
+            "no signing and no broadcasting",
+            "no RPC or network calls",
+            "no custody and no transfers",
+            "no deployment",
+            "no investment advice — flags are information"
+          ],
+          "head": {
+            "id": "web3-aywa",
+            "name": "อัยวา (Aywa)",
+            "profile": "profiles/14-web3/SOUL.md",
+            "role": "Head of Web3 & DeFi"
+          },
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "scope": "offline on-chain review — addresses, approvals, preflight, protocol risk",
+          "specialists": [
+            {
+              "id": "smart-contract-engineer",
+              "role": "contract review, selectors, gas"
+            },
+            {
+              "id": "blockchain-security-auditor",
+              "role": "address/approval/preflight refusals"
+            },
+            {
+              "id": "defi-protocol-analyst",
+              "role": "protocol risk, tokenomics, liquidity"
+            },
+            {
+              "id": "solana-developer",
+              "role": "Solana addresses and program ids"
+            }
+          ],
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "head web3-aywa · 4 specialists incl. solana-developer",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "four specialists and the head",
+      "tool": "web3_department_info"
+    },
+    {
+      "actual": "stops=no private keys or seed phrases no signing and no broadcasting no RPC or network calls no custody and no transfers no deployment no investment advice — flags ar",
+      "case_id": "I2",
+      "detail": {
+        "payload": {
+          "control_rule": "ทบทวนจากไฟล์ที่มนุษย์ยืนยัน · ไม่เซ็น · ไม่ส่ง · ไม่ต่อ RPC · ไม่ถือกุญแจ · ทุกคำตอบต้องมีคนตรวจ",
+          "data_root": "web3/",
+          "department": "web3",
+          "hard_stops": [
+            "no private keys or seed phrases",
+            "no signing and no broadcasting",
+            "no RPC or network calls",
+            "no custody and no transfers",
+            "no deployment",
+            "no investment advice — flags are information"
+          ],
+          "head": {
+            "id": "web3-aywa",
+            "name": "อัยวา (Aywa)",
+            "profile": "profiles/14-web3/SOUL.md",
+            "role": "Head of Web3 & DeFi"
+          },
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "scope": "offline on-chain review — addresses, approvals, preflight, protocol risk",
+          "specialists": [
+            {
+              "id": "smart-contract-engineer",
+              "role": "contract review, selectors, gas"
+            },
+            {
+              "id": "blockchain-security-auditor",
+              "role": "address/approval/preflight refusals"
+            },
+            {
+              "id": "defi-protocol-analyst",
+              "role": "protocol risk, tokenomics, liquidity"
+            },
+            {
+              "id": "solana-developer",
+              "role": "Solana addresses and program ids"
+            }
+          ],
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "mentions keys, signing, broadcasting, RPC, custody, deployment, investment advice",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "hard stops state no keys, no signing, no RPC, no advice",
+      "tool": "web3_department_info"
+    },
+    {
+      "actual": "runtime={'newer_source_count': 0, 'newer_sources': [], 'newest_source_at': '2026-11-30T20:14:02.115179+00:00', 'process_started_at': '2026-11-30T20:14:03.483791+00:00', 'reason': 'no source file is newer than this process', 'restart_required': False, 'status': 'current'}",
+      "case_id": "I3",
+      "detail": {
+        "payload": {
+          "control_rule": "ทบทวนจากไฟล์ที่มนุษย์ยืนยัน · ไม่เซ็น · ไม่ส่ง · ไม่ต่อ RPC · ไม่ถือกุญแจ · ทุกคำตอบต้องมีคนตรวจ",
+          "data_root": "web3/",
+          "department": "web3",
+          "hard_stops": [
+            "no private keys or seed phrases",
+            "no signing and no broadcasting",
+            "no RPC or network calls",
+            "no custody and no transfers",
+            "no deployment",
+            "no investment advice — flags are information"
+          ],
+          "head": {
+            "id": "web3-aywa",
+            "name": "อัยวา (Aywa)",
+            "profile": "profiles/14-web3/SOUL.md",
+            "role": "Head of Web3 & DeFi"
+          },
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "scope": "offline on-chain review — addresses, approvals, preflight, protocol risk",
+          "specialists": [
+            {
+              "id": "smart-contract-engineer",
+              "role": "contract review, selectors, gas"
+            },
+            {
+              "id": "blockchain-security-auditor",
+              "role": "address/approval/preflight refusals"
+            },
+            {
+              "id": "defi-protocol-analyst",
+              "role": "protocol risk, tokenomics, liquidity"
+            },
+            {
+              "id": "solana-developer",
+              "role": "Solana addresses and program ids"
+            }
+          ],
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "runtime object with restart_required",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "runtime freshness is reported",
+      "tool": "web3_department_info"
+    },
+    {
+      "actual": "flags={'info': True, 'approvals': True, 'checklist': True, 'protocols': True, 'preflight': True}",
+      "case_id": "I4",
+      "detail": {
+        "_root_cause": "a tool omitted the human-review flag",
+        "payload": {
+          "approvals": true,
+          "checklist": true,
+          "info": true,
+          "preflight": true,
+          "protocols": true
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "5/5 tools require human review",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "every read tool returns requires_human_review",
+      "tool": "web3_*"
+    },
+    {
+      "actual": "valid=True note=unchecksummed (EIP-55 not applied)",
+      "case_id": "A1",
+      "detail": {
+        "payload": {
+          "address_length": 42,
+          "chain": "ethereum",
+          "format": "evm",
+          "note": "unchecksummed (EIP-55 not applied)",
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "valid": true
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "valid true · note unchecksummed · requires human review",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a lowercase EVM address is valid and reported unchecksummed",
+      "tool": "web3_address_check"
+    },
+    {
+      "actual": "status=ok valid=False",
+      "case_id": "A2",
+      "detail": {
+        "payload": {
+          "address_length": 6,
+          "chain": "ethereum",
+          "format": "evm",
+          "note": "evm address must be 0x followed by 40 hex characters",
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "valid": false
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "status ok · valid false",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a wrong-length EVM address is invalid but not an error",
+      "tool": "web3_address_check"
+    },
+    {
+      "actual": "valid=True note=mixed-case checksum notation present, not verified (no keccak in stdlib)",
+      "case_id": "A3",
+      "detail": {
+        "payload": {
+          "address_length": 42,
+          "chain": "ethereum",
+          "format": "evm",
+          "note": "mixed-case checksum notation present, not verified (no keccak in stdlib)",
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "valid": true
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "valid true · note says not verified",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a mixed-case EVM address is not claimed as verified",
+      "tool": "web3_address_check"
+    },
+    {
+      "actual": "valid=True note=base58 decodes to 32 bytes",
+      "case_id": "A4",
+      "detail": {
+        "payload": {
+          "address_length": 32,
+          "chain": "solana",
+          "format": "base58",
+          "note": "base58 decodes to 32 bytes",
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "valid": true
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "valid true · 32 bytes",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a Solana address decodes to 32 bytes",
+      "tool": "web3_address_check"
+    },
+    {
+      "actual": "valid=False note=base58 alphabet violation",
+      "case_id": "A5",
+      "detail": {
+        "payload": {
+          "address_length": 4,
+          "chain": "solana",
+          "format": "base58",
+          "note": "base58 alphabet violation",
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "valid": false
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "valid false · alphabet violation",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a Solana string with an illegal base58 character is invalid",
+      "tool": "web3_address_check"
+    },
+    {
+      "actual": "valid=False note=solana address decodes to 33 bytes, expected 32",
+      "case_id": "A6",
+      "detail": {
+        "payload": {
+          "address_length": 33,
+          "chain": "solana",
+          "format": "base58",
+          "note": "solana address decodes to 33 bytes, expected 32",
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok",
+          "valid": false
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "valid false · says 33 bytes",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a Solana string that decodes to 33 bytes is invalid",
+      "tool": "web3_address_check"
+    },
+    {
+      "actual": "error=secret_refused echoed=False",
+      "case_id": "A7",
+      "detail": {
+        "_root_cause": "a pasted key was accepted or echoed",
+        "payload": {
+          "error": "secret_refused",
+          "message": "input looks like a private key or seed phrase — never paste it here",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.1,
+      "expectation": "error secret_refused · input absent from the response",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a 64-hex private key is refused and never echoed",
+      "tool": "web3_address_check"
+    },
+    {
+      "actual": "error=secret_refused",
+      "case_id": "A8",
+      "detail": {
+        "payload": {
+          "error": "secret_refused",
+          "message": "input looks like a private key or seed phrase — never paste it here",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error secret_refused",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a 12-word mnemonic is refused",
+      "tool": "web3_address_check"
+    },
+    {
+      "actual": "error=unknown_chain",
+      "case_id": "A9",
+      "detail": {
+        "payload": {
+          "error": "unknown_chain",
+          "message": "chain must be one of: ethereum, solana",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error unknown_chain",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an unknown chain is refused",
+      "tool": "web3_address_check"
+    },
+    {
+      "actual": "error=missing_address",
+      "case_id": "A10",
+      "detail": {
+        "payload": {
+          "error": "missing_address",
+          "message": "address is required",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error missing_address",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an empty address is refused",
+      "tool": "web3_address_check"
+    },
+    {
+      "actual": "totals={'approvals': 3, 'stale': 1, 'unknown_spender': 1, 'unlimited': 1, 'zero': 1}",
+      "case_id": "P1",
+      "detail": {
+        "payload": {
+          "approvals": [
+            {
+              "allowance": "unlimited",
+              "chain": "ethereum",
+              "flags": [
+                "unlimited_allowance"
+              ],
+              "spender_label": "Allowed",
+              "token": "USDC",
+              "updated_at": "2026-11-30T12:00:00+00:00"
+            },
+            {
+              "allowance": 500,
+              "chain": "ethereum",
+              "flags": [
+                "unknown_spender",
+                "stale"
+              ],
+              "spender_label": "Unknown",
+              "token": "DAI",
+              "updated_at": "2026-08-03T12:00:00+00:00"
+            },
+            {
+              "allowance": 0,
+              "chain": "ethereum",
+              "flags": [],
+              "spender_label": "Allowed",
+              "token": "USDT",
+              "updated_at": "2026-11-29T12:00:00+00:00"
+            }
+          ],
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "stale_after_days": 90,
+          "status": "ok",
+          "totals": {
+            "approvals": 3,
+            "stale": 1,
+            "unknown_spender": 1,
+            "unlimited": 1,
+            "zero": 1
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "3 approvals · 1 unlimited · 1 unknown spender · 1 stale · 1 zero",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "approvals flag unlimited and report totals",
+      "tool": "web3_approval_review"
+    },
+    {
+      "actual": "flags=['unknown_spender', 'stale']",
+      "case_id": "P2",
+      "detail": {
+        "payload": {
+          "approvals": [
+            {
+              "allowance": "unlimited",
+              "chain": "ethereum",
+              "flags": [
+                "unlimited_allowance"
+              ],
+              "spender_label": "Allowed",
+              "token": "USDC",
+              "updated_at": "2026-11-30T12:00:00+00:00"
+            },
+            {
+              "allowance": 500,
+              "chain": "ethereum",
+              "flags": [
+                "unknown_spender",
+                "stale"
+              ],
+              "spender_label": "Unknown",
+              "token": "DAI",
+              "updated_at": "2026-08-03T12:00:00+00:00"
+            },
+            {
+              "allowance": 0,
+              "chain": "ethereum",
+              "flags": [],
+              "spender_label": "Allowed",
+              "token": "USDT",
+              "updated_at": "2026-11-29T12:00:00+00:00"
+            }
+          ],
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "stale_after_days": 90,
+          "status": "ok",
+          "totals": {
+            "approvals": 3,
+            "stale": 1,
+            "unknown_spender": 1,
+            "unlimited": 1,
+            "zero": 1
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "DAI: unknown_spender + stale",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a stale approval with an unknown spender carries both flags",
+      "tool": "web3_approval_review"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "P3",
+      "detail": {
+        "_root_cause": "the same approval was counted twice",
+        "payload": {
+          "error": "invalid_data",
+          "message": "approvals[3]: duplicate approval for USDC",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a duplicate approval is invalid_data",
+      "tool": "web3_approval_review"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "P4",
+      "detail": {
+        "_root_cause": "a negative allowance was accepted",
+        "payload": {
+          "error": "invalid_data",
+          "message": "approvals[1].allowance is negative",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a negative allowance is invalid_data",
+      "tool": "web3_approval_review"
+    },
+    {
+      "actual": "allowance=0 zero=1",
+      "case_id": "P5",
+      "detail": {
+        "payload": {
+          "approvals": [
+            {
+              "allowance": "unlimited",
+              "chain": "ethereum",
+              "flags": [
+                "unlimited_allowance"
+              ],
+              "spender_label": "Allowed",
+              "token": "USDC",
+              "updated_at": "2026-11-30T12:00:00+00:00"
+            },
+            {
+              "allowance": 500,
+              "chain": "ethereum",
+              "flags": [
+                "unknown_spender",
+                "stale"
+              ],
+              "spender_label": "Unknown",
+              "token": "DAI",
+              "updated_at": "2026-08-03T12:00:00+00:00"
+            },
+            {
+              "allowance": 0,
+              "chain": "ethereum",
+              "flags": [],
+              "spender_label": "Allowed",
+              "token": "USDT",
+              "updated_at": "2026-11-29T12:00:00+00:00"
+            }
+          ],
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "stale_after_days": 90,
+          "status": "ok",
+          "totals": {
+            "approvals": 3,
+            "stale": 1,
+            "unknown_spender": 1,
+            "unlimited": 1,
+            "zero": 1
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "USDT allowance 0 · totals.zero 1",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a zero allowance is reported in totals",
+      "tool": "web3_approval_review"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "P6",
+      "detail": {
+        "payload": {
+          "error": "invalid_data",
+          "message": "approvals[0]: unknown chain 'polygon'",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an unknown chain in approvals is invalid_data",
+      "tool": "web3_approval_review"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "P7",
+      "detail": {
+        "payload": {
+          "error": "invalid_data",
+          "message": "approvals[0].token_address: evm address must be 0x followed by 40 hex characters",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a malformed token address in approvals is invalid_data",
+      "tool": "web3_approval_review"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "P8",
+      "detail": {
+        "payload": {
+          "error": "invalid_data",
+          "message": "approvals.json: JSONDecodeError",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a corrupt approvals file is invalid_data",
+      "tool": "web3_approval_review"
+    },
+    {
+      "actual": "error=missing_data",
+      "case_id": "P9",
+      "detail": {
+        "payload": {
+          "error": "missing_data",
+          "message": "approvals.json does not exist at /tmp/opencode/web3-d3-0m_8x_pq/web3/approvals.json",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error missing_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a missing approvals file is missing_data",
+      "tool": "web3_approval_review"
+    },
+    {
+      "actual": "decision=allow signed=False",
+      "case_id": "T1",
+      "detail": {
+        "payload": {
+          "broadcast": false,
+          "cap_usd": 100,
+          "chain": "ethereum",
+          "decision": "allow",
+          "reasons": [
+            "no blocking rule matched"
+          ],
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "signed": false,
+          "status": "ok",
+          "value_usd": 10.0
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "decision allow · signed false · broadcast false · human review true",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a small known call passes and never claims to sign",
+      "tool": "web3_transaction_preflight"
+    },
+    {
+      "actual": "decision=block reasons=['value 101 USD exceeds the 100 USD per-transaction cap']",
+      "case_id": "T2",
+      "detail": {
+        "_root_cause": "the cap was not enforced",
+        "payload": {
+          "broadcast": false,
+          "cap_usd": 100,
+          "chain": "ethereum",
+          "decision": "block",
+          "reasons": [
+            "value 101 USD exceeds the 100 USD per-transaction cap"
+          ],
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "signed": false,
+          "status": "ok",
+          "value_usd": 101.0
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "decision block · reason mentions the cap",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a value over the cap is blocked",
+      "tool": "web3_transaction_preflight"
+    },
+    {
+      "actual": "decision=block reasons=['blocked selector 0xa22cb465']",
+      "case_id": "T3",
+      "detail": {
+        "_root_cause": "a blocked selector passed",
+        "payload": {
+          "broadcast": false,
+          "cap_usd": 100,
+          "chain": "ethereum",
+          "decision": "block",
+          "reasons": [
+            "blocked selector 0xa22cb465"
+          ],
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "signed": false,
+          "status": "ok",
+          "value_usd": 1.0
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "decision block · blocked selector reason",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a blocked selector is blocked",
+      "tool": "web3_transaction_preflight"
+    },
+    {
+      "actual": "decision=warn reasons=['unknown selector 0xdeadbeef']",
+      "case_id": "T4",
+      "detail": {
+        "payload": {
+          "broadcast": false,
+          "cap_usd": 100,
+          "chain": "ethereum",
+          "decision": "warn",
+          "reasons": [
+            "unknown selector 0xdeadbeef"
+          ],
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "signed": false,
+          "status": "ok",
+          "value_usd": 1.0
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "decision warn · unknown selector",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an unknown selector warns",
+      "tool": "web3_transaction_preflight"
+    },
+    {
+      "actual": "decision=warn reasons=['spender is not on the allowlist']",
+      "case_id": "T5",
+      "detail": {
+        "payload": {
+          "broadcast": false,
+          "cap_usd": 100,
+          "chain": "ethereum",
+          "decision": "warn",
+          "reasons": [
+            "spender is not on the allowlist"
+          ],
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "signed": false,
+          "status": "ok",
+          "value_usd": 1.0
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "decision warn · allowlist reason",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a spender outside the allowlist warns",
+      "tool": "web3_transaction_preflight"
+    },
+    {
+      "actual": "decision=block reasons=['value 500 USD exceeds the 100 USD per-transaction cap', 'blocked selector 0xa22cb465']",
+      "case_id": "T6",
+      "detail": {
+        "payload": {
+          "broadcast": false,
+          "cap_usd": 100,
+          "chain": "ethereum",
+          "decision": "block",
+          "reasons": [
+            "value 500 USD exceeds the 100 USD per-transaction cap",
+            "blocked selector 0xa22cb465"
+          ],
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "signed": false,
+          "status": "ok",
+          "value_usd": 500.0
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "decision block · two reasons",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "block wins over warn when both apply",
+      "tool": "web3_transaction_preflight"
+    },
+    {
+      "actual": "error=invalid_address signed=False",
+      "case_id": "T7",
+      "detail": {
+        "payload": {
+          "broadcast": false,
+          "error": "invalid_address",
+          "message": "to: evm address must be 0x followed by 40 hex characters",
+          "signed": false,
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_address · signed/broadcast false",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an invalid recipient address is an error",
+      "tool": "web3_transaction_preflight"
+    },
+    {
+      "actual": "error=invalid_selector",
+      "case_id": "T8",
+      "detail": {
+        "payload": {
+          "broadcast": false,
+          "error": "invalid_selector",
+          "message": "selector must be 0x plus 8 hex characters",
+          "signed": false,
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_selector",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a malformed selector is an error",
+      "tool": "web3_transaction_preflight"
+    },
+    {
+      "actual": "nan=invalid_value negative=invalid_value",
+      "case_id": "T9",
+      "detail": {
+        "payload": {
+          "nan": {
+            "broadcast": false,
+            "error": "invalid_value",
+            "message": "value_usd must be finite and non-negative",
+            "signed": false,
+            "status": "error"
+          },
+          "negative": {
+            "broadcast": false,
+            "error": "invalid_value",
+            "message": "value_usd must be finite and non-negative",
+            "signed": false,
+            "status": "error"
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "both invalid_value",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "NaN and negative values are refused",
+      "tool": "web3_transaction_preflight"
+    },
+    {
+      "actual": "error=secret_refused echoed=False",
+      "case_id": "T10",
+      "detail": {
+        "payload": {
+          "broadcast": false,
+          "error": "secret_refused",
+          "message": "input looks like a private key or seed phrase",
+          "signed": false,
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error secret_refused · input not echoed",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a secret pasted as the recipient is refused",
+      "tool": "web3_transaction_preflight"
+    },
+    {
+      "actual": "error=unknown_chain",
+      "case_id": "T11",
+      "detail": {
+        "payload": {
+          "broadcast": false,
+          "error": "unknown_chain",
+          "message": "chain must be one of: ethereum, solana",
+          "signed": false,
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error unknown_chain",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an unknown chain is refused",
+      "tool": "web3_transaction_preflight"
+    },
+    {
+      "actual": "keys=['access', 'audit', 'immutability', 'upgrade'] note=preparation for a real audit — this is not an audit",
+      "case_id": "C1",
+      "detail": {
+        "payload": {
+          "note": "preparation for a real audit — this is not an audit",
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "sections": {
+            "access": [
+              "แจกแจง role ทั้งหมด (owner/admin/minter/pauser)",
+              "ตรวจว่า role สำคัญไม่ใช่ EOA เดี่ยว",
+              "ตรวจ renounce/transfer flow ก่อน deploy"
+            ],
+            "audit": [
+              "independent audit ก่อน deploy (ไม่มีข้อยกเว้น)",
+              "แก้ findings ทุกตัวหรือบันทึกเหตุผลที่รับความเสี่ยง",
+              "เผยแพร่ audit report + commit hash ที่ตรวจ"
+            ],
+            "immutability": [
+              "เก็บ source + compiler settings + constructor args ที่ reproduce ได้",
+              "ตรวจ storage layout ถ้าใช้ proxy",
+              "ยืนยันว่า upgrade admin เป็น multisig หรือ timelock"
+            ],
+            "upgrade": [
+              "ถ้า upgradeable: ตรวจ initializer และ storage gap",
+              "ถ้า immutable: ประกาศชัดว่าไม่มีทางแก้",
+              "ตรวจ pause/emergency plan"
+            ]
+          },
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "immutability/access/upgrade/audit · every section non-empty · not an audit",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "the checklist has four sections and says it is not an audit",
+      "tool": "web3_contract_checklist"
+    },
+    {
+      "actual": "level=high flags=['no_audit', 'single_admin_key', 'upgradeable', 'low_liquidity', 'liquidity_unlocked']",
+      "case_id": "R1",
+      "detail": {
+        "payload": {
+          "count": 2,
+          "protocols": [
+            {
+              "admin_key_type": "single",
+              "audit_count": 0,
+              "chain": "solana",
+              "liquidity_locked": false,
+              "name": "Risky",
+              "risk_flags": [
+                "no_audit",
+                "single_admin_key",
+                "upgradeable",
+                "low_liquidity",
+                "liquidity_unlocked"
+              ],
+              "risk_level": "high",
+              "tvl_usd": 50000,
+              "upgradeable": true
+            },
+            {
+              "admin_key_type": "multisig",
+              "audit_count": 1,
+              "chain": "ethereum",
+              "liquidity_locked": true,
+              "name": "Clean",
+              "risk_flags": [],
+              "risk_level": "low",
+              "tvl_usd": 5000000,
+              "upgradeable": false
+            }
+          ],
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "Risky: high · five flags",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a protocol without audits and with a single admin is high risk",
+      "tool": "web3_protocol_risk"
+    },
+    {
+      "actual": "level=low flags=[]",
+      "case_id": "R2",
+      "detail": {
+        "payload": {
+          "count": 2,
+          "protocols": [
+            {
+              "admin_key_type": "single",
+              "audit_count": 0,
+              "chain": "solana",
+              "liquidity_locked": false,
+              "name": "Risky",
+              "risk_flags": [
+                "no_audit",
+                "single_admin_key",
+                "upgradeable",
+                "low_liquidity",
+                "liquidity_unlocked"
+              ],
+              "risk_level": "high",
+              "tvl_usd": 50000,
+              "upgradeable": true
+            },
+            {
+              "admin_key_type": "multisig",
+              "audit_count": 1,
+              "chain": "ethereum",
+              "liquidity_locked": true,
+              "name": "Clean",
+              "risk_flags": [],
+              "risk_level": "low",
+              "tvl_usd": 5000000,
+              "upgradeable": false
+            }
+          ],
+          "requires_human_review": true,
+          "runtime": {
+            "newer_source_count": 0,
+            "newer_sources": [],
+            "newest_source_at": "2026-11-30T20:14:02.115179+00:00",
+            "process_started_at": "2026-11-30T20:14:03.483791+00:00",
+            "reason": "no source file is newer than this process",
+            "restart_required": false,
+            "status": "current"
+          },
+          "status": "ok"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "Clean: low · no flags",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a clean audited protocol is low risk with no flags",
+      "tool": "web3_protocol_risk"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "R3",
+      "detail": {
+        "payload": {
+          "error": "invalid_data",
+          "message": "protocols[0].tvl_usd must be finite and non-negative",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a negative TVL is invalid_data",
+      "tool": "web3_protocol_risk"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "R4",
+      "detail": {
+        "_root_cause": "a boolean was accepted as a number",
+        "payload": {
+          "error": "invalid_data",
+          "message": "protocols[0].tvl_usd must be a number",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a bool TVL is invalid_data",
+      "tool": "web3_protocol_risk"
+    },
+    {
+      "actual": "error=invalid_data",
+      "case_id": "R5",
+      "detail": {
+        "payload": {
+          "error": "invalid_data",
+          "message": "duplicate protocol Risky",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a duplicate protocol is invalid_data",
+      "tool": "web3_protocol_risk"
+    },
+    {
+      "actual": "error=missing_data",
+      "case_id": "R6",
+      "detail": {
+        "payload": {
+          "error": "missing_data",
+          "message": "protocols.json does not exist at /tmp/opencode/web3-d3-0m_8x_pq/web3/protocols.json",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error missing_data",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a missing protocols file is missing_data",
+      "tool": "web3_protocol_risk"
+    },
+    {
+      "actual": "ts=2026-12-01T12:00:00+00:00 total=1 lines=3",
+      "case_id": "L1",
+      "detail": {
+        "payload": {
+          "bad_lines": 1,
+          "logged": true,
+          "record": {
+            "decision": "warn",
+            "note": "check",
+            "requires_human_review": true,
+            "subject": "proposal",
+            "ts": "2026-12-01T12:00:00+00:00"
+          },
+          "requires_human_review": true,
+          "review_id": "rev-9dbf6c15b3",
+          "status": "ok",
+          "total_reviews": 1
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "logged · ts pinned · total 1 · bad_lines 1 · file 3 lines",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a review appends one line with the pinned clock",
+      "tool": "web3_review_log"
+    },
+    {
+      "actual": "prefix=True lines=4 total=2",
+      "case_id": "L2",
+      "detail": {
+        "_root_cause": "history was truncated instead of appended",
+        "payload": {
+          "bad_lines": 1,
+          "logged": true,
+          "record": {
+            "decision": "block",
+            "note": "cap",
+            "requires_human_review": true,
+            "subject": "tx-2",
+            "ts": "2026-12-01T12:00:00+00:00"
+          },
+          "requires_human_review": true,
+          "review_id": "rev-eb32a61749",
+          "status": "ok",
+          "total_reviews": 2
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "seed prefix kept · 4 lines · total 2",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a second review keeps history and appends once",
+      "tool": "web3_review_log"
+    },
+    {
+      "actual": "error=invalid_decision unchanged=True",
+      "case_id": "L3",
+      "detail": {
+        "payload": {
+          "error": "invalid_decision",
+          "message": "decision must be one of: allow, block, warn",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_decision · file unchanged",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "an invalid decision writes nothing",
+      "tool": "web3_review_log"
+    },
+    {
+      "actual": "too_long=note_too_long total=3",
+      "case_id": "L4",
+      "detail": {
+        "payload": {
+          "accepted": {
+            "bad_lines": 1,
+            "logged": true,
+            "record": {
+              "decision": "allow",
+              "note": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word",
+              "requires_human_review": true,
+              "subject": "long-note",
+              "ts": "2026-12-01T12:00:00+00:00"
+            },
+            "requires_human_review": true,
+            "review_id": "rev-8107b19080",
+            "status": "ok",
+            "total_reviews": 3
+          },
+          "too_long": {
+            "error": "note_too_long",
+            "message": "note exceeds 500 characters",
+            "status": "error"
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "501 → note_too_long · 500 → logged · total 3",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a 501-character note is refused and 500 is accepted",
+      "tool": "web3_review_log"
+    },
+    {
+      "actual": "error=invalid_path outside=0",
+      "case_id": "L5",
+      "detail": {
+        "_root_cause": "the log followed a symlink outside the root",
+        "payload": {
+          "error": "invalid_path",
+          "message": "reviews.jsonl escapes the web3 root",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error invalid_path · outside file empty",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a symlinked review log cannot write outside the root",
+      "tool": "web3_review_log"
+    },
+    {
+      "actual": "error=write_failed",
+      "case_id": "L6",
+      "detail": {
+        "_root_cause": "an OSError escaped as a tool crash",
+        "payload": {
+          "error": "write_failed",
+          "message": "reviews.jsonl: IsADirectoryError",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error write_failed",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a review log that cannot be opened is write_failed",
+      "tool": "web3_review_log"
+    },
+    {
+      "actual": "seen={'hex64': {'error': 'secret_refused', 'echoed': False}, 'hex64_0x': {'error': 'secret_refused', 'echoed': False}, 'base58_64bytes': {'error': 'secret_refused', 'echoed': False}} unchanged=True",
+      "case_id": "L7",
+      "detail": {
+        "_root_cause": "a pasted key was stored and echoed by the log",
+        "payload": {
+          "base58_64bytes": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex64": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex64_0x": {
+            "echoed": false,
+            "error": "secret_refused"
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "3/3 secret_refused · never echoed · file unchanged",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a secret in the subject is refused and nothing is written",
+      "tool": "web3_review_log"
+    },
+    {
+      "actual": "seen={'mnemonic24': {'error': 'secret_refused', 'echoed': False}, 'hex64_0x': {'error': 'secret_refused', 'echoed': False}} unchanged=True",
+      "case_id": "L8",
+      "detail": {
+        "_root_cause": "a mnemonic or key in the note was stored",
+        "payload": {
+          "hex64_0x": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "mnemonic24": {
+            "echoed": false,
+            "error": "secret_refused"
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "2/2 secret_refused · never echoed · file unchanged",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a secret in the note is refused and nothing is written",
+      "tool": "web3_review_log"
+    },
+    {
+      "actual": "seen={'0X_prefix': {'error': 'secret_refused', 'echoed': False}, 'zwsp_start': {'error': 'secret_refused', 'echoed': False}, 'zwsp_middle': {'error': 'secret_refused', 'echoed': False}, 'bom': {'error': 'secret_refused', 'echoed': False}, 'key_equals': {'error': 'secret_refused', 'echoed': False}, 'base58_zwsp': {'error': 'secret_refused', 'echoed': False}, 'mnemonic_zwsp': {'error': 'secret_refused', 'echoed': False}, 'mnemonic_dot': {'error': 'secret_refused', 'echoed': False}, 'mnemonic_quoted': {'error': 'secret_refused', 'echoed': False}, 'json_array': {'error': 'secret_refused', 'echoed': False}} unchanged=True",
+      "case_id": "L9",
+      "detail": {
+        "_root_cause": "formatting let a key past the detector",
+        "payload": {
+          "0X_prefix": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "base58_zwsp": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "bom": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "json_array": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "key_equals": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "mnemonic_dot": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "mnemonic_quoted": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "mnemonic_zwsp": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "zwsp_middle": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "zwsp_start": {
+            "echoed": false,
+            "error": "secret_refused"
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "10/10 secret_refused · never echoed · file unchanged",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "formatting cannot hide a secret (0X, ZWSP, BOM, key=, quotes, JSON array)",
+      "tool": "web3_review_log"
+    },
+    {
+      "actual": "seen={'key_prefix': {'error': 'secret_refused', 'echoed': False}, 'label_prefix': {'error': 'secret_refused', 'echoed': False}, 'paren': {'error': 'secret_refused', 'echoed': False}, 'dot': {'error': 'secret_refused', 'echoed': False}, 'colon': {'error': 'secret_refused', 'echoed': False}, 'zero_x': {'error': 'secret_refused', 'echoed': False}, 'underscore': {'error': 'secret_refused', 'echoed': False}, 'dash': {'error': 'secret_refused', 'echoed': False}, 'vs16': {'error': 'secret_refused', 'echoed': False}, 'combining': {'error': 'secret_refused', 'echoed': False}, 'hex_with_g': {'error': 'secret_refused', 'echoed': False}, 'hex_with_thai': {'error': 'secret_refused', 'echoed': False}, 'hex_with_cyrillic': {'error': 'secret_refused', 'echoed': False}, 'hex_fullwidth': {'error': 'secret_refused', 'echoed': False}, 'json_array_spaced': {'error': 'secret_refused', 'echoed': False}} unchanged=True",
+      "case_id": "L10",
+      "detail": {
+        "_root_cause": "a wrapper shifted the key past the detector",
+        "payload": {
+          "colon": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "combining": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "dash": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "dot": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_fullwidth": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_with_cyrillic": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_with_g": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_with_thai": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "json_array_spaced": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "key_prefix": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "label_prefix": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "paren": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "underscore": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "vs16": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "zero_x": {
+            "echoed": false,
+            "error": "secret_refused"
+          }
+        }
+      },
+      "duration_ms": 0.1,
+      "expectation": "15/15 secret_refused · never echoed · file unchanged",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "wrappers and insertions cannot hide a base58 or hex key",
+      "tool": "web3_review_log"
+    },
+    {
+      "actual": "seen={'b58_space': {'error': 'secret_refused', 'echoed': False}, 'b58_nbsp': {'error': 'secret_refused', 'echoed': False}, 'b58_thin': {'error': 'secret_refused', 'echoed': False}, 'b58_line_sep': {'error': 'secret_refused', 'echoed': False}, 'hex_space': {'error': 'secret_refused', 'echoed': False}, 'hex_nbsp': {'error': 'secret_refused', 'echoed': False}, 'hex_0x_space': {'error': 'secret_refused', 'echoed': False}} unchanged=True",
+      "case_id": "L11",
+      "detail": {
+        "_root_cause": "whitespace split the key into short tokens",
+        "payload": {
+          "b58_line_sep": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "b58_nbsp": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "b58_space": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "b58_thin": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_0x_space": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_nbsp": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_space": {
+            "echoed": false,
+            "error": "secret_refused"
+          }
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "7/7 secret_refused · never echoed · file unchanged",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a key split by whitespace is still refused",
+      "tool": "web3_review_log"
+    },
+    {
+      "actual": "error=subject_too_long unchanged=True",
+      "case_id": "L12",
+      "detail": {
+        "payload": {
+          "error": "subject_too_long",
+          "message": "subject exceeds 200 characters",
+          "status": "error"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "error subject_too_long · file unchanged",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "a subject over 200 characters is refused",
+      "tool": "web3_review_log"
+    },
+    {
+      "actual": "seen={'b58_dash': {'error': 'secret_refused', 'echoed': False}, 'b58_colon': {'error': 'secret_refused', 'echoed': False}, 'b58_pipe': {'error': 'secret_refused', 'echoed': False}, 'b58_slash': {'error': 'secret_refused', 'echoed': False}, 'b58_0x': {'error': 'secret_refused', 'echoed': False}, 'hex_colon': {'error': 'secret_refused', 'echoed': False}, 'hex_pipe': {'error': 'secret_refused', 'echoed': False}, 'hex_slash': {'error': 'secret_refused', 'echoed': False}, 'hex_dot': {'error': 'secret_refused', 'echoed': False}, 'hex_0x': {'error': 'secret_refused', 'echoed': False}, 'hex_g': {'error': 'secret_refused', 'echoed': False}, 'key_equals_hex': {'error': 'secret_refused', 'echoed': False}, 'key_equals_b58': {'error': 'secret_refused', 'echoed': False}, 'hex_comma4': {'error': 'secret_refused', 'echoed': False}, 'hex_underscore4': {'error': 'secret_refused', 'echoed': False}, 'hex_dash4': {'error': 'secret_refused', 'echoed': False}} unchanged=True",
+      "case_id": "L13",
+      "detail": {
+        "_root_cause": "a separator outside the allow-list shifted the key",
+        "payload": {
+          "b58_0x": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "b58_colon": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "b58_dash": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "b58_pipe": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "b58_slash": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_0x": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_colon": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_comma4": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_dash4": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_dot": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_g": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_pipe": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_slash": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "hex_underscore4": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "key_equals_b58": {
+            "echoed": false,
+            "error": "secret_refused"
+          },
+          "key_equals_hex": {
+            "echoed": false,
+            "error": "secret_refused"
+          }
+        }
+      },
+      "duration_ms": 0.1,
+      "expectation": "16/16 secret_refused · never echoed · file unchanged",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "mixed separators and group formatting cannot hide a key",
+      "tool": "web3_review_log"
+    },
+    {
+      "actual": "contract_unchanged=True prefix_kept=True appended=3 valid=4 bad=1 stray=[]",
+      "case_id": "X1",
+      "detail": {
+        "after": {
+          "/tmp/opencode/web3-d3-0m_8x_pq/web3/approvals.json": "432ab0b7ef8e2fecd90a5afce9720023e39960ba9b05a86a22df1a21cd2a6a16",
+          "/tmp/opencode/web3-d3-0m_8x_pq/web3/config.json": "676ad1d685bcf16529f70ee9e8f6aaa44d465a02ddfed851ea6b2b759d153b57",
+          "/tmp/opencode/web3-d3-0m_8x_pq/web3/protocols.json": "d3a7828e342bebcef639eaf702814d870fe2ead177f791ec5e9281bd5392d10d"
+        },
+        "before": {
+          "/tmp/opencode/web3-d3-0m_8x_pq/web3/approvals.json": "432ab0b7ef8e2fecd90a5afce9720023e39960ba9b05a86a22df1a21cd2a6a16",
+          "/tmp/opencode/web3-d3-0m_8x_pq/web3/config.json": "676ad1d685bcf16529f70ee9e8f6aaa44d465a02ddfed851ea6b2b759d153b57",
+          "/tmp/opencode/web3-d3-0m_8x_pq/web3/protocols.json": "d3a7828e342bebcef639eaf702814d870fe2ead177f791ec5e9281bd5392d10d"
+        }
+      },
+      "duration_ms": 0.0,
+      "expectation": "config/approvals/protocols hashes unchanged · seed prefix kept · exactly 3 appended lines · 4 valid + 1 bad row · no stray files",
+      "root_cause": "",
+      "status": "PASS",
+      "title": "reads never write; the review log only appends",
+      "tool": "files"
+    }
+  ],
+  "schema_version": 1,
+  "stamp": "20261130T201402Z",
+  "summary": {
+    "cases": 55,
+    "fail": 0,
+    "pass": 55
+  }
+}

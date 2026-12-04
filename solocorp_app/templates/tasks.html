@@ -5,8 +5,8 @@
   <h1>Task History</h1>
   <p class="lede">
     Records from the task envelope store
-    (<code>central_bus/content/tasks/</code>). Phase 1 shows whatever exists;
-    the app does not create tasks yet.
+    (<code>central_bus/content/tasks/</code>). The app creates these through the
+    CEO tracked task path; this page shows whatever exists.
   </p>
 </section>
 
@@ -34,11 +34,17 @@
         <td class="mono">{{ task.created_at | short_ts }}</td>
         <td class="mono">{{ task.completed_at | short_ts }}</td>
         <td class="mono">
-          {% if task.artifact_refs %}
-            {% for ref in task.artifact_refs %}<div>{{ ref }}</div>{% endfor %}
-          {% elif task.result_ref %}
-            {{ task.result_ref }}
-          {% else %}—{% endif %}
+          {% if task.artifacts %}
+            {% for artifact in task.artifacts %}
+            <div>{{ artifact.path }}</div>
+            <div class="muted">sha256 {{ artifact.sha256[:16] }}…</div>
+            {% endfor %}
+          {% elif task.artifact_refs %}
+            <div class="muted">legacy (no artifact on disk)</div>
+            {% for ref in task.artifact_refs %}<div class="muted">{{ ref }}</div>{% endfor %}
+          {% else %}
+            <span class="muted">no artifact</span>
+          {% endif %}
         </td>
       </tr>
       {% if task.error_detail %}
@@ -54,8 +60,8 @@
 <div class="card">
   <p><strong>No tasks yet.</strong></p>
   <p class="muted">
-    Task records appear here once the Phase 2 task path creates them. This page
-    is read-only and never invents a task.
+    Task records appear here after a CEO brief runs through the tracked task
+    path. This page is read-only and never invents a task.
   </p>
 </div>
 {% endif %}

@@ -1,0 +1,89 @@
+{
+  "baseline_sha256": "7e6631b70ae8836b75802c01c2b4f32cdd83b27fc877b9e821432cbf63b86825",
+  "final_sha256": "7e6631b70ae8836b75802c01c2b4f32cdd83b27fc877b9e821432cbf63b86825",
+  "mutations": [
+    {
+      "defect": "review log drops the human-review flag",
+      "expect_flip": [],
+      "failed_cases": {},
+      "id": "Q1",
+      "observed": {},
+      "restored": true
+    },
+    {
+      "defect": "subject cap removed",
+      "expect_flip": [],
+      "failed_cases": {},
+      "id": "Q2",
+      "observed": {},
+      "restored": true
+    },
+    {
+      "defect": "sliding window replaced by a full-run-only check",
+      "expect_flip": [],
+      "failed_cases": {
+        "L10": "FAIL",
+        "X1": "FAIL"
+      },
+      "id": "Q3",
+      "observed": {},
+      "restored": true
+    },
+    {
+      "defect": "note length check removed",
+      "expect_flip": [
+        "L4"
+      ],
+      "failed_cases": {
+        "L4": "FAIL",
+        "X1": "FAIL"
+      },
+      "id": "Q4",
+      "observed": {
+        "L4": "FAIL"
+      },
+      "restored": true
+    },
+    {
+      "defect": "mnemonic detection narrowed to 24 words only",
+      "expect_flip": [
+        "A8",
+        "L9"
+      ],
+      "failed_cases": {
+        "A8": "FAIL",
+        "L9": "FAIL",
+        "X1": "FAIL"
+      },
+      "id": "Q5",
+      "observed": {
+        "A8": "FAIL",
+        "L9": "FAIL"
+      },
+      "restored": true
+    },
+    {
+      "defect": "approval review drops the human-review flag",
+      "expect_flip": [
+        "I4"
+      ],
+      "failed_cases": {
+        "I4": "FAIL"
+      },
+      "id": "Q6",
+      "observed": {
+        "I4": "FAIL"
+      },
+      "restored": true
+    },
+    {
+      "defect": "_visible_text returns the raw string",
+      "expect_flip": [],
+      "failed_cases": {},
+      "id": "Q7",
+      "observed": {},
+      "restored": true
+    }
+  ],
+  "restored": true
+}

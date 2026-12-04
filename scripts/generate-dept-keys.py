@@ -24,30 +24,15 @@ from central_bus.api_keys import create_api_key, list_api_keys
 
 # ── ข้อมูลทุก Agent ──────────────────────────────────────────────────
 ALL_AGENTS = [
-    # Phase 1 — Core
-    ("cfo-meetoo", "02-cfo", "CFO — การเงิน"),
-    ("architect-songsak", "05-architect", "Architect — สถาปัตยกรรม"),
-    ("changful", "07-engineering", "Engineering — วิศวกรรม"),
-    ("product-produck", "06-product", "Product — ผลิตภัณฑ์"),
-    ("orchestrator-wut", "04-orchestrator", "Orchestrator — ประสานงาน"),
-    # Phase 2 — Front
-    ("cmo-mark", "03-cmo", "CMO — การตลาด"),
-    ("design-kreet", "08-design", "Design — ออกแบบ"),
-    ("qa", "10-qa", "QA — ทดสอบ"),
-    ("sales", "11-sales", "Sales — ขาย"),
-    ("support", "12-support", "Support — ลูกค้า"),
-    # Phase 3 — Support
-    ("legal-tulya", "13-legal", "Legal — กฎหมาย"),
-    ("web3-aywa", "14-web3", "Web3 — บล็อกเชน"),
-    ("content-creator-sek", "15-content-creator", "Content — คอนเทนต์"),
-    ("neteng-neet", "16-neteng", "NetEng — เน็ตเวิร์ค"),
-    ("cybersec-sai", "17-cybersec", "CyberSec — ความปลอดภัย"),
-    # Phase 4 — Special
-    ("psych-jit", "18-psychology", "Psychology — จิตวิทยา"),
-    ("ui-designer", "09-ui-designer", "UI — อินเทอร์เฟซ"),
-    ("rd-lab", "19-rd-lab", "R&D Lab — วิจัย"),
-    # Admin
-    ("ceo-turbo", "01-ceo", "CEO — บริหารสูงสุด"),
+    # Org map ids (config/departments.json) — a key's department_id must match
+    # the id busd uses for handoffs, not the profile directory name.
+    ("coo-kit", "coo", "COO — control layer", "control"),
+    ("cto", "cto", "CTO — tech", "dept"),
+    ("content-creator-sek", "content-creator", "Content Creator", "dept"),
+    ("product-produck", "product", "Product", "dept"),
+    ("legal-tulya", "legal", "Legal", "dept"),
+    ("cfo-meetoo", "cfo", "CFO — finance", "dept"),
+    ("sales", "sales", "Sales", "dept"),
 ]
 
 
@@ -58,7 +43,7 @@ async def generate_all(agent_filter: str | None = None):
     print("  🔑 SoloCorp OS — Department API Keys Generator")
     print("=" * 70)
 
-    for agent_id, dept_id, desc in ALL_AGENTS:
+    for agent_id, dept_id, desc, scope in ALL_AGENTS:
         if agent_filter and agent_filter != agent_id:
             continue
 
@@ -67,7 +52,7 @@ async def generate_all(agent_filter: str | None = None):
             agent_id=agent_id,
             department_id=dept_id,
             department_name=desc,
-            scope="dept",
+            scope=scope,
             description=f"API key for {agent_id} ({desc})",
             created_by="ceo-turbo",
         )

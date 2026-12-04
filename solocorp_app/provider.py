@@ -20,6 +20,7 @@ The credential is never returned raw by this module — only ``credential_hint``
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
 import re
@@ -28,11 +29,17 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
+from urllib.parse import urlsplit
 
-ROOT = Path(__file__).resolve().parent.parent
+from axis_mcp import paths
 
-DEFAULT_CONFIG_PATH = ROOT / "config" / "provider.json"
-DEFAULT_CREDENTIALS_PATH = ROOT / "config" / "provider.credentials.json"
+ROOT = paths.CANDIDATE_ROOT
+
+# Provider choice and credential live beside the module registry: ``config/`` in
+# a checkout (git-tracked choice, ignored credential), the data root's
+# ``config/`` when installed — never inside site-packages.
+DEFAULT_CONFIG_PATH = paths.config_dir() / "provider.json"
+DEFAULT_CREDENTIALS_PATH = paths.config_dir() / "provider.credentials.json"
 
 # Name of the credential slot used when the caller does not name one. The value
 # is an environment variable name, not a key: the same slot can be satisfied by
@@ -47,6 +54,74 @@ API_KEY_REF_PATTERN = re.compile(r"^[A-Z][A-Z0-9_]{2,63}$")
 MAX_MODEL_LENGTH = 120
 MAX_BASE_URL_LENGTH = 300
 MIN_API_KEY_LENGTH = 4
+
+#: A base URL is an API root (``https://host/v1``), not an endpoint. These
+#: suffixes come from copy-pasted documentation and make the app call a doubled
+#: path (``/v1/models/chat/completions`` → an opaque 404/502).
+ENDPOINT_SUFFIXES = (
+    "/models",
+    "/chat/completions",
+    "/completions",
+    "/responses",
+)
+
+LOOPBACK_HOSTNAMES = frozenset({"127.0.0.1", "localhost", "::1"})
+
+
+def is_loopback_host(host: str | None) -> bool:
+    """True for a loopback hostname/IP (used by both save and call time)."""
+
+    if not host:
+        return False
+    if host in LOOPBACK_HOSTNAMES:
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def normalize_base_url(raw: str | None) -> str | None:
+    """Validate and normalise a base URL, or raise ``ProviderError``.
+
+    Rules:
+    * empty → ``None`` (the provider's built-in endpoint is used)
+    * must be ``http(s)`` with a host; ``http://`` only for loopback
+    * trailing ``/`` is stripped
+    * a URL that already points at an endpoint (``/models``,
+      ``/chat/completions``, ``/completions``, ``/responses``) is refused with
+      an actionable message — the app appends ``/chat/completions`` itself.
+    """
+
+    value = (raw or "").strip()
+    if not value:
+        return None
+    if len(value) > MAX_BASE_URL_LENGTH:
+        raise ProviderError(
+            f"base_url must be at most {MAX_BASE_URL_LENGTH} characters"
+        )
+    if not value.startswith(("http://", "https://")):
+        raise ProviderError("base_url must start with http:// or https://")
+    if any(character.isspace() for character in value):
+        raise ProviderError("base_url must not contain whitespace")
+
+    parsed = urlsplit(value)
+    if not parsed.hostname:
+        raise ProviderError("base_url must include a host, e.g. https://api.example.com/v1")
+    if parsed.scheme == "http" and not is_loopback_host(parsed.hostname):
+        raise ProviderError(
+            "http:// is only allowed for loopback — use https:// for a remote provider"
+        )
+
+    normalised = value.rstrip("/")
+    path = urlsplit(normalised).path.rstrip("/").lower()
+    if path.endswith(ENDPOINT_SUFFIXES):
+        raise ProviderError(
+            "base_url ควรเป็นรากของ API เช่น https://host/v1 — "
+            "ไม่ต้องใส่ /models หรือ /chat/completions"
+        )
+    return normalised
+
 
 # Provider states, one vocabulary shared with the UI and the registry status
 # model (design §5.3). No fourth word is allowed.
@@ -99,9 +174,13 @@ class ProviderStore:
         *,
         env: Mapping[str, str] | None = None,
     ) -> None:
-        self.config_path = Path(config_path) if config_path else DEFAULT_CONFIG_PATH
+        self.config_path = (
+            Path(config_path) if config_path else paths.config_dir() / "provider.json"
+        )
         self.credentials_path = (
-            Path(credentials_path) if credentials_path else DEFAULT_CREDENTIALS_PATH
+            Path(credentials_path)
+            if credentials_path
+            else paths.config_dir() / "provider.credentials.json"
         )
         self._env = os.environ if env is None else env
 
@@ -258,16 +337,7 @@ class ProviderStore:
         if any(character in clean_model for character in "\r\n\t"):
             raise ProviderError("model must not contain whitespace control characters")
 
-        clean_base_url = (base_url or "").strip() or None
-        if clean_base_url is not None:
-            if len(clean_base_url) > MAX_BASE_URL_LENGTH:
-                raise ProviderError(
-                    f"base_url must be at most {MAX_BASE_URL_LENGTH} characters"
-                )
-            if not clean_base_url.startswith(("http://", "https://")):
-                raise ProviderError("base_url must start with http:// or https://")
-            if any(character.isspace() for character in clean_base_url):
-                raise ProviderError("base_url must not contain whitespace")
+        clean_base_url = normalize_base_url(base_url)
 
         clean_ref = (api_key_ref or DEFAULT_API_KEY_REF).strip()
         if not API_KEY_REF_PATTERN.fullmatch(clean_ref):
@@ -320,11 +390,23 @@ class ProviderStore:
         else:
             state = STATE_CONFIGURED
 
+        endpoint = None
+        endpoint_error = None
+        if settings is not None:
+            try:
+                from .llm import preview_endpoint
+
+                endpoint = preview_endpoint(settings.provider, settings.base_url)
+            except Exception as exc:  # noqa: BLE001 - a preview must not break the page
+                endpoint_error = str(exc)[:200]
+
         return {
             "state": state,
             "provider": settings.provider if settings else None,
             "model": settings.model if settings else None,
             "base_url": settings.base_url if settings else None,
+            "endpoint": endpoint,
+            "endpoint_error": endpoint_error,
             "api_key_ref": (settings.api_key_ref if settings else DEFAULT_API_KEY_REF),
             "credential_present": present,
             "credential_source": source,
@@ -339,7 +421,10 @@ class ProviderStore:
 
     @staticmethod
     def _write_json(path: Path, data: dict[str, Any]) -> None:
-        _atomic_write(path, data, mode=0o644)
+        # The choice file holds no secret, but 0600 keeps it consistent with the
+        # credential file and stops a multi-user host from reading operator
+        # choices (provider, model, base URL).
+        _atomic_write(path, data, mode=0o600)
 
     @staticmethod
     def _write_private_json(path: Path, data: dict[str, Any]) -> None:

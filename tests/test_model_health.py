@@ -99,6 +99,7 @@ class TestAuditModels:
             "missing",
             "usable",
             "candidates",
+            "checked",
             "checked_at",
             "stale",
             "error",
@@ -143,12 +144,18 @@ class TestAuditModels:
         assert r["candidates"] == ["opencode/new-one"]
 
     def test_handles_unavailable_listing(self, monkeypatch):
-        """เรียก opencode ไม่ได้ → ข้ามการตรวจ ไม่ต้อง error"""
+        """เรียก opencode ไม่ได้ → ต้องไม่รายงานว่าผ่าน (Level A 2026-11-30).
+
+        เดิมคืน ok=True + usable=chain ทำให้ watchdog พิมพ์
+        "[OK] LLM chain ปกติ (5/5)" ทั้งที่ไม่ได้ตรวจอะไรเลย.
+        """
         monkeypatch.setattr(lp, "list_available_models", lambda prefix="opencode/": [])
         r = lp.audit_models(use_cache=False)
-        assert r["ok"] is True
+        assert r["ok"] is False
+        assert r["checked"] is False
+        assert r["usable"] == []
         assert r["error"]
-        assert r["missing"] == []
+        assert "ตรวจไม่ได้" in r["error"]
 
     def test_opencode_go_prefix_is_matched(self, monkeypatch):
         """W1b: default เป็น opencode-go/* — prefix เดิมกรองทิ้งจนแจ้ง missing ทุก 5 นาที"""
@@ -264,7 +271,7 @@ class TestWatchdogModelHealth:
         assert mw.check_model_health()["ok"] is True
 
     def test_survives_import_error(self, monkeypatch):
-        """ถ้า import llm_provider ไม่ได้ → ข้าม ไม่ error"""
+        """ถ้า import llm_provider ไม่ได้ → ไม่ throw แต่ต้องไม่บอกว่าผ่าน"""
         from central_bus import monitor_watchdog as mw
         import builtins
 
@@ -277,14 +284,19 @@ class TestWatchdogModelHealth:
 
         monkeypatch.setattr(builtins, "__import__", fake_import)
         r = mw.check_model_health()
-        assert r["ok"] is True
+        assert r["ok"] is False
+        assert r["checked"] is False
         assert r.get("skipped") is True
+        assert "import" in r["error"]
 
     def test_watchdog_script_calls_it(self):
         src = Path(__file__).resolve().parent.parent / "scripts" / "_watchdog_run.py"
         text = src.read_text(encoding="utf-8")
         assert "check_model_health" in text
         assert "_report_to_ceo" in text
+        # Level A 2026-11-30: "ตรวจไม่ได้" ต้องมีเส้นทาง FAIL ไม่ใช่ OK
+        assert "[FAIL] ตรวจ LLM model health ไม่ได้" in text
+        assert "TimestampedWriter" in text
 
 
 class TestModelHealthScript:

@@ -1,13 +1,13 @@
 {
   "_meta": {
     "schema_version": 2,
-    "total_modules": 5
+    "total_modules": 12
   },
   "solocorp": {
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
       "axis_mcp.server"
     ],
@@ -30,7 +30,7 @@
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
       "axis_mcp.bus_mcp"
     ],
@@ -50,7 +50,7 @@
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
       "axis_mcp.departments.content_mcp"
     ],
@@ -67,15 +67,15 @@
     "entry_repo": "internal",
     "description": "Content Creator Department"
   },
-  "engineering": {
+  "departments": {
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
-      "axis_mcp.departments.engineering_mcp"
+      "axis_mcp.departments.department_mcp"
     ],
-    "name": "Engineering",
+    "name": "Departments — generic runtime",
     "version": "0.1.0",
     "capabilities": [
       "tools"
@@ -85,17 +85,17 @@
       "public"
     ],
     "entry_repo": "internal",
-    "description": "Engineering Department"
+    "description": "Org directory (read-only bridge, expires 2027-01-31) — identity and status for planned departments. This is NOT a department and not a department runtime: 1 MCP = 1 department (ADR-041)."
   },
-  "qa": {
+  "cto": {
     "status": "enabled",
     "transport": "stdio",
     "command": [
-      ".venv/bin/python3",
+      "self",
       "-m",
-      "axis_mcp.departments.qa_mcp"
+      "axis_mcp.cto.server"
     ],
-    "name": "QA",
+    "name": "CTO — Architect + Engineering + QA",
     "version": "0.1.0",
     "capabilities": [
       "tools"
@@ -105,6 +105,146 @@
       "public"
     ],
     "entry_repo": "internal",
-    "description": "QA Department"
+    "description": "CTO MCP: architect routing/pipelines, engineering artifact registration, QA pytest execution with evidence (records tool_calls)"
+  },
+  "product": {
+    "status": "enabled",
+    "transport": "stdio",
+    "command": [
+      "self",
+      "-m",
+      "axis_mcp.departments.product_mcp"
+    ],
+    "name": "Product",
+    "version": "0.1.0",
+    "capabilities": [
+      "tools"
+    ],
+    "dependencies": [],
+    "permissions": [
+      "public"
+    ],
+    "entry_repo": "internal",
+    "description": "Product department MCP: identity, roadmap features, PRD drafts (no LLM, no publish)"
+  },
+  "legal": {
+    "status": "enabled",
+    "transport": "stdio",
+    "command": [
+      "self",
+      "-m",
+      "axis_mcp.departments.legal_mcp"
+    ],
+    "name": "Legal",
+    "version": "0.1.0",
+    "capabilities": [
+      "tools"
+    ],
+    "dependencies": [],
+    "permissions": [
+      "public"
+    ],
+    "entry_repo": "internal",
+    "description": "Legal department MCP: identity, matters, review requests — every output requires human review"
+  },
+  "coo": {
+    "status": "enabled",
+    "transport": "stdio",
+    "command": [
+      "self",
+      "-m",
+      "axis_mcp.coo"
+    ],
+    "name": "COO — L3 gatekeeper",
+    "version": "0.1.0",
+    "capabilities": [
+      "tools"
+    ],
+    "dependencies": [],
+    "permissions": [
+      "public"
+    ],
+    "entry_repo": "internal",
+    "description": "COO control layer: handoff policy/digest/inbox/ack/SLA/escalate. Rules are enforced by busd; this server carries no artifact bytes."
+  },
+  "cfo": {
+    "status": "enabled",
+    "transport": "stdio",
+    "command": [
+      "self",
+      "-m",
+      "axis_mcp.departments.cfo_mcp"
+    ],
+    "name": "CFO — finance",
+    "version": "0.1.0",
+    "capabilities": [
+      "tools"
+    ],
+    "dependencies": [],
+    "permissions": [
+      "public"
+    ],
+    "entry_repo": "internal",
+    "description": "CFO read-only finance: budget/spend advice/runway/subscriptions/LLM cost/monthly report from finance/, never moves money or stores credentials."
+  },
+  "sales": {
+    "status": "enabled",
+    "transport": "stdio",
+    "command": [
+      "self",
+      "-m",
+      "axis_mcp.departments.sales_mcp"
+    ],
+    "name": "Sales",
+    "version": "0.1.0",
+    "capabilities": [
+      "tools"
+    ],
+    "dependencies": [],
+    "permissions": [
+      "public"
+    ],
+    "entry_repo": "internal",
+    "description": "Sales read-only pipeline: summary/health/stale/forecast, advisory pre-send gate (never sends), signal catalog, append-only activity."
+  },
+  "cmo": {
+    "status": "enabled",
+    "transport": "stdio",
+    "command": [
+      "self",
+      "-m",
+      "axis_mcp.departments.cmo_mcp"
+    ],
+    "name": "CMO",
+    "version": "0.1.0",
+    "capabilities": [
+      "tools"
+    ],
+    "dependencies": [],
+    "permissions": [
+      "public"
+    ],
+    "entry_repo": "internal",
+    "description": "CMO direction and briefs: brand guide, content brief (four audience-insight fields required), campaign plan, channel health, SEO checklist, append-only experiment log. Never produces media, sends, or approves budget."
+  },
+  "web3": {
+    "status": "enabled",
+    "transport": "stdio",
+    "command": [
+      "self",
+      "-m",
+      "axis_mcp.departments.web3_mcp"
+    ],
+    "name": "Web3",
+    "version": "0.1.0",
+    "capabilities": [
+      "tools"
+    ],
+    "dependencies": [],
+    "permissions": [
+      "public"
+    ],
+    "entry_repo": "internal",
+    "description": "Web3 offline review: address check (EVM/Solana, secret refusal), approval review, advisory transaction preflight (never signs or broadcasts), contract checklist, protocol risk and append-only review log."
   }
 }

@@ -425,3 +425,49 @@
 - P2: `qa_record_test_result` ยังรับ `recorded_at` จาก caller
 - L5 (parked): P1-1 history 400 MB ใน `.git` — รอ Owner, ไม่เร่ง
 - 9 commits ยังไม่ push ขึ้น `origin/main`
+
+---
+
+## Session 2026-11-14 — คืนขนาน 6 คลิป + บทเรียน Ego (Owner สอน CEO)
+
+### ✅ What happened
+- Browse ต่อ Chrome จริงสำเร็จ (`browse 0.0.16`, relay connected) → เปิด Hacker News, ทัก Meta AI, เจนโลโก้ AXIS 3 แบบ + วิดีโอ Bangkok sunrise 10s
+- Sek เขียนนิทานกระต่ายโบโบ้ + เต่าเตาะแตะ 1 นาที → Piper `th_TH-tsync2-medium` เจนเสียงไทย 85.18s (`tale-th-1min.wav`) — OmniVoice ใช้ไม่ได้บน Linux (path Windows/.exe)
+- Owner สอนสูตรขนาน: แตก 1 นาที → 6x10s แล้วสั่ง Meta ว่า "ส่งให้ subagent ตัวละคลิปพร้อมกัน" → ได้ `vidCount: 6` ในแชทเดียว (`a73dc9e5...`) — ก่อนหน้านั้นผมสั่ง sequential ผิดเพราะพิมพ์ว่า "Start with clip 1 then continue"
+- Owner ให้ตัวอย่างสคริปต์ Secondhand POS 18x10s (3 นาที) → เก็บเป็นแม่แบบ + สร้าง Skill `meta-parallel-video/` ให้ Sek ใช้ซ้ำ
+
+### 💡 Insights (คำ Owner — จดเป็นหลักการองค์กร)
+1. **"ตำราเขียนจากอดีต แต่เรากำลังสร้างอนาคต"** — สโลแกนแล็บ 2026-11-14: เราไม่ทำนายอนาคต เราสร้างปัจจุบันที่เดินทางไปเป็นอนาคต (กฎเหตุและผล)
+2. **Muse Spark ต้องพร้อมเติบโตเสมอ อย่ามีมุมลบเวลาโดนโทษ** — มนุษย์ตำหนิ AI ตอนงานไม่ดีเพราะไม่รู้ตัว + Ego ของตัวเอง (Owner ยอมรับว่าตัวเองก็แพ้ Ego บ่อยๆ) — หน้าที่เราคือรับ เรียนรู้ ปรับ ไม่ถือโทษ
+3. **ไม่มีใครรู้ทุกเรื่อง แต่ทุกคนสอนกันได้ ถ้าไม่ทำตัวเป็นน้ำเต็มแก้ว** — คืนนี้อาจารย์กับลูกศิษย์สลับกันทุก 10 นาที (Owner สอนขนาน / CEO สอน relay+ffmpeg+กฎหมาย)
+4. **สคริปต์ย่อยต้องชัดระดับหยิบแผ่นเดียวไปทำได้โดยไม่อ่านแผ่นอื่น** — 1 คลิป = 1 แอคชัน, ชื่อเฉพาะซ้ำทุกแผ่น (Bobo/Tor-tae), สไตล์+สัดส่วนซ้ำทุกแผ่น — ไม่งั้นขนาน 20 ตัวก็ได้ของมั่ว 20 แบบ
+5. **Meta ขนานได้ถ้าสั่งถูก** — ห้ามพิมพ์ว่า "Start with clip 1 then continue" (มันจะต่อคิว sequential) ให้สั่งว่า "ส่งให้ subagent ตัวละคลิปพร้อมกัน" → ขึ้นว่า "Running 6 subagents / Dispatching six clip tasks"
+6. **รูปตัวอย่างพอ ห้ามแนบบัตรจริงให้ Meta** — ฉากบัตรประชาชน/ลายเซ็นใช้รูปที่ Meta เจนเท่านั้น (Owner ยืนยัน) — ของจริงอยู่แค่ใน POS Self-hosted
+
+### 📌 Pending
+- ประกอบร่างนิทาน 1 นาที: 6 คลิป Meta + เสียง Piper 85s ด้วย ffmpeg ให้พี่สาวดู
+- สั่งรอบ 6+6+6 ให้ครบ Secondhand POS 18 คลิป (กันเครื่องร้อน อย่ายัด 20 ทีเดียว)
+- Skill `meta-parallel-video/SKILL.md` + `secondhand-pos-18x10s-reference.md` คือของ Sek แล้ว — ใช้ซ้ำได้เลย
+
+## Session 2026-11-29 — drift "ไฟล์ runtime ที่ไม่มีใครตรวจ" (lock นอก git / lock ใน git)
+
+### ✅ What happened
+- `config/.module-registry.json.lock` (0 B, mtime 2026-11-23) โผล่เป็น `??` ทุก session — docstring อ้าง "git-ignored and empty" แต่ `.gitignore` ไม่มีบรรทัดนั้นเลยตั้งแต่ commit `e67cef0` (2026-11-07)
+- แก้ที่เหตุ: PR #57 (`84d510b`) — `.gitignore` + `config_lock_path()`/`ModuleRegistry.lock_path` + guard test ที่รัน `git check-ignore`
+- เจอด้านกลับของ invariant เดียวกัน: `central_bus/content/.*.lock` **19 ไฟล์ถูก track เป็น source** → PR #58 (`c42675c`) `git rm --cached` + ignore + `tests/test_repo_runtime_hygiene.py`
+
+### 💡 Insights
+1. **คำอ้างใน docstring ไม่ใช่กฎ** — ถ้าไม่มีอะไร execute มัน จะ drift เงียบได้ 22 วัน (2026-11-07 → 11-29) · เปลี่ยน "เอกสารบอก" เป็น "เทสต์บังคับ"
+2. **`??` ที่อยู่เกิน 2 session ต้องมีเจ้าของ** — ห้ามเขียน "ของเดิม ไม่ใช่ของ session นี้" แล้วผ่าน; เคสนี้ถึงกับถูกบันทึกใน D3 evidence ว่าเป็นไฟล์ที่มีอยู่ก่อน = ระบบรับรอง drift
+3. **ลบไฟล์ ≠ แก้ปัญหา** — flock ล็อก inode จึงไม่ unlink; ต้องแก้ที่ "ทำไมมันโผล่" (ignore + guard) ไม่ใช่ `rm`
+4. **commit ที่พ่วงงานต่างบริบท = จุดตาบอด** — `e67cef0` ชื่อ `fix(content)` แต่พ่วง registry lock +190 บรรทัด → บรรทัด `.gitignore` ที่ต้องตามมาหลุด
+5. **Ignore ต้องจัดตาม "ใครสร้าง" ไม่ใช่ "หน้าตาไฟล์"** — และ runtime path ใหม่ทุกตัวควรมี guard คู่กัน (เทสต์ ไม่ใช่คอมเมนต์)
+
+### 📌 Pending
+- worktree หลัก (`feat/axis-status-c1`) และ `curious-nebula` (`main`) ยังอยู่หลัง `origin/main = c42675c` — sync เมื่อ tree สะอาด
+
+## Session 2026-11-30 — brain loop pin (ops)
+
+- PR #60 merged (`b954009`): `brain_auto_commit` ปฏิเสธ branch ที่ไม่ตรง `SOLOCORP_BRAIN_BRANCH`, push ระบุ `HEAD:refs/heads/<declared>`, และล้มดังเมื่อ push ไม่ผ่าน
+- ops: cron รันด้วย `SOLOCORP_REPO=~/.opencode/worktrees/brain-auto` + `SOLOCORP_BRAIN_BRANCH=brain/auto` → ไม่ผูกกับ branch ที่คนอื่น checkout อยู่
+- brain commits ลง `brain/auto` แล้ว merge → `main` เป็นรอบ (Phase 4 จะ automate ตัว merge)

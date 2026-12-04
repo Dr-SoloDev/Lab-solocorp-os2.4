@@ -63,6 +63,11 @@ INFRA_DEPENDENCIES = frozenset({"busd"})
 # unconditionally required: it is required *for stdio* and forbidden for a
 # transport that does not take a command, so adding ``http`` later is an enum
 # value plus an entry field, not a breaking change (CMD-006 §3.2).
+#
+# ``command[0]`` may be the literal token ``self``: the registry resolves it to
+# the interpreter running the app (``sys.executable``), so a shipped config
+# works on any machine and under pipx/venv alike. A stored interpreter path is
+# still accepted for backward compatibility.
 TRANSPORT_ENTRY_FIELDS: dict[str, frozenset[str]] = {"stdio": frozenset({"command"})}
 TRANSPORT_ONLY_FIELDS = frozenset().union(*TRANSPORT_ENTRY_FIELDS.values())
 
@@ -366,6 +371,16 @@ def validate_config_module(module_id: str, entry: Any) -> list[str]:
         errors.append(
             f"{prefix}: command must be a non-empty list of non-empty strings"
         )
+    elif "command" in entry:
+        # ``self`` is an interpreter token, not an argument: it is meaningful
+        # only in position 0, where ModuleRegistry resolves it to
+        # ``sys.executable``. Anywhere else it would be passed to the module
+        # as a literal argument, which is always a mistake.
+        command = entry["command"]
+        if "self" in command[1:]:
+            errors.append(
+                f"{prefix}: the 'self' interpreter token is only valid as command[0]"
+            )
 
     # description.
     if "description" in entry and not isinstance(entry["description"], str):

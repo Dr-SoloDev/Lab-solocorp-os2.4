@@ -1,0 +1,59 @@
+{
+  "baseline_sha256": "d2d0ec03cda0eb9935e52b256412f21e6716e59b11d03b1831901ff08f2858bf",
+  "final_sha256": "d2d0ec03cda0eb9935e52b256412f21e6716e59b11d03b1831901ff08f2858bf",
+  "mutations": [
+    {
+      "defect": "the log checks the subject but not the note",
+      "flip": [
+        "L8"
+      ],
+      "id": "N1",
+      "observed": {
+        "L8": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 0.979,
+      "restored": true
+    },
+    {
+      "defect": "the detector forgets base58 64-byte keys",
+      "flip": [
+        "L7"
+      ],
+      "id": "N2",
+      "observed": {
+        "L7": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 0.979,
+      "restored": true
+    },
+    {
+      "defect": "preflight drops the human-review flag",
+      "flip": [
+        "T1"
+      ],
+      "id": "N3",
+      "observed": {
+        "T1": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 1.0,
+      "restored": true
+    },
+    {
+      "defect": "duplicate protocols are accepted",
+      "flip": [
+        "R5"
+      ],
+      "id": "N4",
+      "observed": {
+        "R5": "FAIL"
+      },
+      "ok": true,
+      "other_pass_ratio": 1.0,
+      "restored": true
+    }
+  ],
+  "restored": true
+}

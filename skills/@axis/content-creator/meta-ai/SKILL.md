@@ -1,5 +1,6 @@
 ---
 name: "@axis/content-creator/meta-ai"
+description: Create videos with Meta AI through the browser relay (open tab, generate, concat).
 version: 1.0.0
 category: content-creator
 platforms: [opencode]

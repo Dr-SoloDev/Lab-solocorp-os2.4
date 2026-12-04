@@ -67,7 +67,24 @@ def main() -> int:
             raise FileExistsError(f"refusing to overwrite output: {output}")
         output.parent.mkdir(parents=True, exist_ok=True)
 
-        command = [_piper_binary(), "--model", str(model), "--config", str(config), "--output_file", str(output)]
+        # P1 determinism: VITS samples duration/pitch noise by default
+        # (noise-scale 0.667 / noise-w-scale 0.8), so every run drifts.
+        # Pinning both to 0 makes synthesis bit-identical for the same
+        # text+model (verified: 2/2 sha match), at the cost of flatter
+        # prosody variation. Required for repro 3/3 sha256.
+        command = [
+            _piper_binary(),
+            "--model",
+            str(model),
+            "--config",
+            str(config),
+            "--noise-scale",
+            "0",
+            "--noise-w-scale",
+            "0",
+            "--output_file",
+            str(output),
+        ]
         result = subprocess.run(
             command,
             input=text + "\n",
@@ -94,6 +111,7 @@ def main() -> int:
             "model_sha256": hashlib.sha256(model.read_bytes()).hexdigest(),
             "model_license": args.license,
             "model_rights_status": "human_confirmation_required",
+            "determinism": {"noise_scale": 0.0, "noise_w_scale": 0.0},
             "output": str(output),
             "bytes": output.stat().st_size,
             "audio": audio,

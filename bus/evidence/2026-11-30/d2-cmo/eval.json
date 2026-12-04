@@ -1,0 +1,96 @@
+{
+  "check_count": 12,
+  "checks": [
+    {
+      "check": "tools_advertised",
+      "detail": [
+        "cmo_brand_guide",
+        "cmo_campaign_plan",
+        "cmo_channel_health",
+        "cmo_content_brief",
+        "cmo_department_info",
+        "cmo_experiment_log",
+        "cmo_seo_checklist"
+      ],
+      "ok": true
+    },
+    {
+      "check": "eight_specialists",
+      "detail": 8,
+      "ok": true
+    },
+    {
+      "check": "brand_configured",
+      "detail": "AI-run organization",
+      "ok": true
+    },
+    {
+      "check": "brief_written",
+      "detail": {
+        "path": "/tmp/opencode/cmo-d2-ts6tr7kb/marketing/briefs/brief-launch-teaser-9c87e6b4.md",
+        "sha": true
+      },
+      "ok": true
+    },
+    {
+      "check": "missing_insight_refused",
+      "detail": [
+        "state"
+      ],
+      "ok": true
+    },
+    {
+      "check": "invalid_format_refused",
+      "detail": "invalid_format",
+      "ok": true
+    },
+    {
+      "check": "campaign_plan_channels",
+      "detail": [
+        "seo",
+        "paid"
+      ],
+      "ok": true
+    },
+    {
+      "check": "channel_ratios",
+      "detail": {
+        "cpl": 5.0,
+        "roi": 2.0
+      },
+      "ok": true
+    },
+    {
+      "check": "seo_sections",
+      "detail": [
+        "cannibalization",
+        "content",
+        "links",
+        "technical"
+      ],
+      "ok": true
+    },
+    {
+      "check": "experiment_appended",
+      "detail": 1,
+      "ok": true
+    },
+    {
+      "check": "invalid_decision_refused",
+      "detail": "invalid_decision",
+      "ok": true
+    },
+    {
+      "check": "missing_brand_reported",
+      "detail": "missing_data",
+      "ok": true
+    }
+  ],
+  "failed": [],
+  "generated_at": "2026-11-30T16:54:09.487968+00:00",
+  "passed": true,
+  "repo_head": "3156bcf",
+  "schema_version": 1,
+  "stamp": "20261130T165408Z",
+  "workdir": "/tmp/opencode/cmo-d2-ts6tr7kb"
+}

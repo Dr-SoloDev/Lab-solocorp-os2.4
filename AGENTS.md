@@ -1,12 +1,32 @@
 # AXIS 2.4 — Agent Quickstart (Powered by SoloCorp OS Architecture)
 
-SoloCorp OS is an **organizational OS for AI agents and a modular MCP product**. The current repo contains docs-as-code (`profiles/*/SOUL.md`, `rules/`, `sop/`), the Central Bus service, the legacy Core MCP, and independent department MCP adapters. The approved product target is a local-first SoloCorp App with one CEO experience, a module registry, and a task queue. The target app is not implemented yet. Product direction and MVP scope live in [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md). Authoritative roster: `profiles/INDEX.md`. Auto-loaded behavior context: `opencode.json` → `instructions` (`CLAUDE.md` + `rules/INDEX.md`).
+SoloCorp OS is an **organizational OS for AI agents and a modular MCP product**. The current repo contains docs-as-code (`profiles/*/SOUL.md`, `rules/`, `sop/`), the Central Bus service, the legacy Core MCP, independent department MCP adapters, and the local-first app shell in `solocorp_app`. The approved product target is a local-first SoloCorp App with one CEO experience, a module registry, and a task queue. The app shell/home UI/registry/provider/app-level tracked task path are implemented; the real Content MCP path is verified with **one real vendor** (2026-12-04); independent app-shell certification and the external-user test (E1) are still pending. Product direction and MVP scope live in [`docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md`](docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md); current facts live in [`docs/STATUS.md`](docs/STATUS.md). Authoritative roster: `profiles/INDEX.md`. Auto-loaded behavior context: `opencode.jsonc` → `instructions` (`CLAUDE.md` + `rules/INDEX.md`).
 
 ## Start here
 
 ```
 @rules/INDEX.md   ← 30-sec behavior map (6 files: receive, work, session, safety, env, certification)
 ```
+
+## Rung 1 — current milestone (2026-12-02 →)
+
+**เป้าหมาย:** คนที่ไม่ใช่ Owner ติดตั้งเอง ใส่ key เอง สั่งงาน 1 งาน ได้ไฟล์จริง โดยเราไม่แตะเครื่องเขา
+
+```bash
+pipx install ./solocorp-0.1.0-py3-none-any.whl     # หรือจาก Releases
+solocorp                                            # → http://127.0.0.1:8766
+solocorp draft --title "…" --topic "…" --audience "…"   # ไฟล์จริง + sha256
+```
+
+| เอกสาร | ใช้ทำอะไร |
+|:--|:--|
+| [`docs/rung1/OUTSIDER-KIT.md`](docs/rung1/OUTSIDER-KIT.md) | ชุดส่งมอบให้ผู้ใช้ภายนอก (ไม่มีศัพท์เทคนิค) |
+| [`docs/rung1/E1-OUTSIDER-CRITERIA.md`](docs/rung1/E1-OUTSIDER-CRITERIA.md) | เกณฑ์ตัดสิน "คนนอก" (D1–D6 · ชั้น A/B · unaided ≤1) |
+| [`docs/rung1/OWNER-WALKTHROUGH.html`](docs/rung1/OWNER-WALKTHROUGH.html) | คู่มือ 12 checkpoints (เปิดในเบราว์เซอร์) |
+| [`docs/rung1/FINDINGS-2026-12-04.md`](docs/rung1/FINDINGS-2026-12-04.md) | 13 findings จากการติดตั้งจริงของ Owner |
+
+**สถานะ:** E2–E7 🟢 · **E1 🔴 (ยังไม่มีมนุษย์ภายนอกทดสอบ)** · Windows/macOS ผ่าน CI smoke ทุก push
+**ข้อจำกัดที่ยังจริง:** vendor ที่ทดสอบ 1 ราย · gateway ที่มีแต่ `/responses` ใช้ไม่ได้ · evidence bundle ยัง unsigned
 
 ## Current Product Direction — Owner-approved (2026-11-01)
 
@@ -15,11 +35,11 @@ SoloCorp OS is an **organizational OS for AI agents and a modular MCP product**.
 - **Runtime companion:** docs/plans/SOLOCORP-APP-LOCAL-RUNTIME-DESIGN-v0.1.md records reversible implementation defaults and the Phase 1 build order.
 - **Standalone requirement:** A department MCP remains usable by itself through an external compatible client. It must not require the CEO MCP or SoloCorp App for department-scoped capability.
 - **MVP:** Local single-user app, explicit model/provider configuration, module toggles and health state, and one Content Creator end-to-end task path. Hosted multi-user service, billing, all departments, and a full autonomous worker pool are later phases.
-- **Current implementation:** The Content Creator MCP pilot, Central Bus, and headless ModuleHost lifecycle groundwork exist. The first-party SoloCorp App shell/API, registry UI, provider flow, and product task workflow are **not implemented**. The pilot document is evidence, not proof that the app is complete.
+- **Current implementation:** The Content Creator MCP pilot, Central Bus, and ModuleHost lifecycle exist. The first-party SoloCorp App shell/home UI, module registry UI, provider settings, and app-level tracked task path are **implemented** in `solocorp_app`; real Content module E2E and independent app-shell certification are **not passed**. Do not describe the app as complete or the Content E2E as verified. See [`docs/STATUS.md`](docs/STATUS.md).
 - **Release assurance:** Production audit findings remain visible for pre-release work. They do not replace the MVP roadmap; never describe a known limitation as a passed production guarantee.
 - **Content Creator standalone strategy (2026-11-02):** ADR-030 accepts the open-core boundary (MCP adapter open / content engine closed); ADR-031 keeps Sound Designer as a Content Creator specialist and Earshot as an internal dependency. Release remains free-first behind a quality floor, with signal-triggered monetization and 3 weekly metrics reviewed after 90 days (first: 2027-02-02). Split executes at PRD Phase 3, not as parallel work. Full reference: [Content MCP strategy](docs/plans/CONTENT-MCP-STRATEGY-v1.0.md).
 
-Default agent is `ceo-turbo` (strategy + routing + final call). Owner (Dr.solodev) decides L5 only.
+Default agent is `axis-ceo` (config `default_agent`); `ceo-turbo` remains available as a primary alias. Owner (Dr.solodev) decides L5 only.
 
 ## Hierarchy + escalation (do-not-break)
 
@@ -43,7 +63,7 @@ Owner — L5: vision / org / core product ONLY
 ## Cross-department workspaces (current manual client workflow)
 
 - `/workspace [dept] [task]` (skill: `skills/@axis/cross-dept/dept-workspace/`) remains the manual OpenCode workflow for work that needs a separate agent session.
-- In the planned SoloCorp App, the CEO can call tools from already-connected department MCPs in the same user conversation. That app behavior is a target, not an implemented feature yet.
+- In the SoloCorp App, the app-level tracked task path is implemented; full CEO conversational tool-calling across department MCPs remains a target, not fully implemented.
 - Human + visiting-agent manual: `docs/OPENCODE-GUIDE.md` (one file, both audiences).
 
 ## Python prep (required before any python work)
@@ -98,7 +118,7 @@ python3 scripts/export-codex-agents.py --validate-only  # verify before commit
 python3 scripts/validate-soul-profiles.py            # validate SOUL.md edits
 ```
 
-Full flow lives in the `/deploy` command template in `opencode.json`.
+Full flow lives in the `/deploy` command template in `opencode.jsonc`.
 
 ## Safety (hard stops)
 
@@ -125,6 +145,9 @@ From `rules/06-certification.md` (incident: work reported complete with zero cod
 | `profiles/` | Department identities (`SOUL.md`); roster in `profiles/INDEX.md` |
 | `central_bus/` | FastAPI daemon (30+ modules): queue, routing, mirror |
 | `docs/prds/PRD-SOLOCORP-LOCAL-FIRST-MCP-APP-MVP-v1.0.md` | Current product direction and MVP source of truth |
+| `docs/STATUS.md` | Current implementation facts, inventory, certification snapshot |
+| `solocorp_app/` | Local-first app shell: home, chat, modules, tasks, settings, live |
+| `docs/design/` | Approved AXIS Home design spec, mockup, screenshots |
 | `axis_mcp/` | Core MCP and independent department MCP adapters |
 | `workers/agents/` | Agent workers (`BaseAgent.think()` in `base_agent.py`) |
 | `decisions/` | ADRs — check before changing architecture |

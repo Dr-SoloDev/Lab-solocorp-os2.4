@@ -1,0 +1,73 @@
+{
+  "cases": [
+    {
+      "case": "clean_0x_lower",
+      "echoed": false,
+      "error": "secret_refused",
+      "expected_leak": false,
+      "log_delta": 0,
+      "persisted": false
+    },
+    {
+      "case": "uppercase_0X_prefix",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_delta": 181,
+      "persisted": true
+    },
+    {
+      "case": "zero_width_mid",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_delta": 182,
+      "persisted": true
+    },
+    {
+      "case": "bom_prefix",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_delta": 182,
+      "persisted": true
+    },
+    {
+      "case": "key_equals_prefix",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_delta": 183,
+      "persisted": true
+    },
+    {
+      "case": "mnemonic24_trailing_period",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_delta": 307,
+      "persisted": true
+    },
+    {
+      "case": "json_array_64_bytes",
+      "echoed": true,
+      "error": null,
+      "expected_leak": true,
+      "log_delta": 298,
+      "persisted": true
+    }
+  ],
+  "clean_refused": [
+    "clean_0x_lower"
+  ],
+  "leaks": [
+    "uppercase_0X_prefix",
+    "zero_width_mid",
+    "bom_prefix",
+    "key_equals_prefix",
+    "mnemonic24_trailing_period",
+    "json_array_64_bytes"
+  ],
+  "log_bytes": 1333,
+  "log_sha256": "0f9a1e16c0ecbaff79fd4ddb79f8445d3e504c4e5aaba496a4a8a61367d7ed67"
+}
