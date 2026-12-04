@@ -50,6 +50,7 @@
     color: var(--text);
     font-family: "Noto Sans Thai", "Garuda", "Inter", system-ui, -apple-system, sans-serif;
     font-size: 14px;
+    line-height: normal; /* mockup default; app.css sets 1.55 for content pages */
     -webkit-font-smoothing: antialiased;
   }
   button, textarea { font: inherit; }
@@ -764,4 +765,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+}
+
+/* Unified shell (P1b-1): page content scrolls inside the main column. */
+.main > .page {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: auto;
 }

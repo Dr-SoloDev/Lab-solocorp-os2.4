@@ -225,3 +225,219 @@
     select.value = "custom";
   }
 })();
+
+
+// UNIFIED SHELL (P1b-1): sidebar collapse + mobile drawer + right panel toggle
+// + resizable panes + theme toggle. Loaded on every page; each block exits when
+// its elements are absent (e.g. no panel on /modules).
+(function () {
+  "use strict";
+
+  var app = document.getElementById("app");
+  if (!app) {
+    return;
+  }
+
+  var isMobile = function () {
+    return window.matchMedia("(max-width: 720px)").matches;
+  };
+
+  // ---- sidebar collapse (280 ↔ 72) with persistence ---------------------
+  var collapseBtn = document.getElementById("collapseBtn");
+  var SIDEBAR_KEY = "axis-sidebar";
+  try {
+    if (localStorage.getItem(SIDEBAR_KEY) === "collapsed") {
+      app.classList.add("sb-collapsed");
+      if (collapseBtn) collapseBtn.setAttribute("aria-expanded", "false");
+    }
+  } catch (error) {
+    /* storage disabled */
+  }
+
+  function setSidebarCollapsed(collapsed) {
+    app.classList.toggle("sb-collapsed", collapsed);
+    if (collapseBtn) collapseBtn.setAttribute("aria-expanded", String(!collapsed));
+    try {
+      localStorage.setItem(SIDEBAR_KEY, collapsed ? "collapsed" : "expanded");
+    } catch (error) {
+      /* storage disabled */
+    }
+  }
+
+  collapseBtn?.addEventListener("click", function () {
+    if (isMobile()) {
+      app.classList.remove("sb-open");
+      return;
+    }
+    setSidebarCollapsed(!app.classList.contains("sb-collapsed"));
+  });
+
+  var mobileSidebar = document.getElementById("mobileSidebar");
+  mobileSidebar?.addEventListener("click", function () {
+    if (isMobile()) {
+      var open = app.classList.toggle("sb-open");
+      if (open) app.classList.remove("sb-collapsed");
+    } else {
+      setSidebarCollapsed(!app.classList.contains("sb-collapsed"));
+    }
+  });
+
+  var backdrop = document.getElementById("sbBackdrop");
+  backdrop?.addEventListener("click", function () {
+    app.classList.remove("sb-open");
+  });
+
+  // ---- right panel toggle (only pages that render a panel) --------------
+  var panelButtons = [
+    document.getElementById("panelBtn"),
+    document.getElementById("panelBtnMobile"),
+  ].filter(Boolean);
+  function setPanelExpanded(open) {
+    panelButtons.forEach(function (btn) {
+      btn.setAttribute("aria-expanded", String(open));
+    });
+  }
+  panelButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      app.classList.toggle("rp-closed");
+      setPanelExpanded(!app.classList.contains("rp-closed"));
+    });
+  });
+
+  var mobileMq = window.matchMedia("(max-width: 720px)");
+  function closePanelOnMobile(matches) {
+    if (!matches || !panelButtons.length) return;
+    app.classList.add("rp-closed");
+    setPanelExpanded(false);
+  }
+  closePanelOnMobile(mobileMq.matches);
+  mobileMq.addEventListener?.("change", function (event) {
+    closePanelOnMobile(event.matches);
+  });
+
+  document.getElementById("rpClose")?.addEventListener("click", function () {
+    app.classList.add("rp-closed");
+    setPanelExpanded(false);
+  });
+
+  // ---- resizable panes (drag like OpenCode) -----------------------------
+  var leftHandle = document.getElementById("resizeSidebar");
+  var rightHandle = document.getElementById("resizePanel");
+  var clamp = function (value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  };
+  try {
+    var savedSidebar = Number(localStorage.getItem("axis.home.sidebarW") || 0);
+    var savedPanel = Number(localStorage.getItem("axis.home.panelW") || 0);
+    if (savedSidebar) app.style.setProperty("--sidebar-expanded-w", savedSidebar + "px");
+    if (savedPanel) app.style.setProperty("--panel-expanded-w", savedPanel + "px");
+  } catch (error) {
+    /* storage disabled */
+  }
+
+  function startResize(kind, event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    event.preventDefault();
+    var pane = kind === "sidebar"
+      ? document.querySelector(".sidebar")
+      : document.querySelector(".rightpanel");
+    if (!pane) return;
+    var startW = pane.getBoundingClientRect().width;
+    if (kind === "sidebar" && app.classList.contains("sb-collapsed")) {
+      app.classList.remove("sb-collapsed");
+      app.style.setProperty("--sidebar-expanded-w", "72px");
+      startW = 72;
+    }
+    var startX = event.clientX;
+    app.classList.add("resizing");
+    document.body.style.cursor = "col-resize";
+
+    var move = function (e) {
+      var dx = e.clientX - startX;
+      if (kind === "sidebar") {
+        var w = clamp(startW + dx, 220, 420);
+        app.style.setProperty("--sidebar-expanded-w", w + "px");
+        try { localStorage.setItem("axis.home.sidebarW", String(w)); } catch (err) {}
+      } else {
+        var pw = clamp(startW - dx, 300, 640);
+        app.style.setProperty("--panel-expanded-w", pw + "px");
+        try { localStorage.setItem("axis.home.panelW", String(pw)); } catch (err) {}
+      }
+    };
+    var stop = function () {
+      app.classList.remove("resizing");
+      document.body.style.cursor = "";
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", stop, { once: true });
+    window.addEventListener("pointercancel", stop, { once: true });
+  }
+
+  leftHandle?.addEventListener("pointerdown", function (e) { startResize("sidebar", e); });
+  rightHandle?.addEventListener("pointerdown", function (e) { startResize("panel", e); });
+
+  function nudge(kind, delta) {
+    var pane = kind === "sidebar"
+      ? document.querySelector(".sidebar")
+      : document.querySelector(".rightpanel");
+    if (!pane) return;
+    var current = pane.getBoundingClientRect().width;
+    if (kind === "sidebar") {
+      var w = clamp(current + delta, 220, 420);
+      app.classList.remove("sb-collapsed");
+      app.style.setProperty("--sidebar-expanded-w", w + "px");
+      try { localStorage.setItem("axis.home.sidebarW", String(w)); } catch (err) {}
+    } else {
+      var pw = clamp(current - delta, 300, 640);
+      app.style.setProperty("--panel-expanded-w", pw + "px");
+      try { localStorage.setItem("axis.home.panelW", String(pw)); } catch (err) {}
+    }
+  }
+  leftHandle?.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { e.preventDefault(); nudge("sidebar", -10); }
+    if (e.key === "ArrowRight") { e.preventDefault(); nudge("sidebar", 10); }
+  });
+  rightHandle?.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { e.preventDefault(); nudge("panel", 10); }
+    if (e.key === "ArrowRight") { e.preventDefault(); nudge("panel", -10); }
+  });
+
+  leftHandle?.addEventListener("dblclick", function () {
+    app.classList.remove("sb-collapsed");
+    app.style.setProperty("--sidebar-expanded-w", "280px");
+    try { localStorage.removeItem("axis.home.sidebarW"); } catch (err) {}
+  });
+  rightHandle?.addEventListener("dblclick", function () {
+    app.classList.remove("rp-closed");
+    app.style.setProperty("--panel-expanded-w", "380px");
+    try { localStorage.removeItem("axis.home.panelW"); } catch (err) {}
+    setPanelExpanded(true);
+  });
+
+  // ---- theme toggle (every page with a sidebar) -------------------------
+  var themeBtn = document.getElementById("themeBtn");
+  var themeLabel = document.getElementById("themeLabel");
+  var themeIcon = document.getElementById("themeIcon");
+  if (themeBtn && themeLabel && themeIcon) {
+    var applyThemeUi = function () {
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      themeLabel.textContent = dark ? "โหมดสว่าง" : "โหมดมืด";
+      themeIcon.querySelector("use").setAttribute("href", dark ? "#i-sun" : "#i-moon");
+    };
+    applyThemeUi();
+    themeBtn.addEventListener("click", function () {
+      var html = document.documentElement;
+      var toLight = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", toLight ? "light" : "dark");
+      try {
+        localStorage.setItem("axis-theme", toLight ? "light" : "dark");
+      } catch (error) {
+        /* storage disabled */
+      }
+      applyThemeUi();
+    });
+  }
+})();

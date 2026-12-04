@@ -70,6 +70,34 @@ NAV_ITEMS = (
 MOBILE_TAB_KEYS = ("home", "chat", "modules", "tools", "settings")
 MOBILE_TABS = tuple(item for item in NAV_ITEMS if item["key"] in MOBILE_TAB_KEYS)
 
+#: Breadcrumb label per page (sidebar/topbar shell, mockup wording).
+PAGE_LABELS: dict[str, str] = {
+    "home": "หน้าแรก / แชท",
+    "chat": "แชท",
+    "modules": "MCP",
+    "tools": "Tools",
+    "tasks": "งาน",
+    "settings": "ตั้งค่า",
+    "live": "Live",
+}
+
+#: Sidebar navigation — mockup labels, real routes. Live stays reachable from
+#: the right-panel links; the sidebar mirrors the mockup's five groups + Tools.
+SIDEBAR_LABELS: dict[str, str] = {
+    "home": "หน้าแรก",
+    "chat": "แชท",
+    "live": "Live",
+    "modules": "MCP",
+    "tools": "Tools",
+    "tasks": "งาน",
+    "settings": "ตั้งค่า",
+}
+SIDEBAR_ITEMS = tuple(
+    {**item, "label": SIDEBAR_LABELS[item["key"]]}
+    for item in NAV_ITEMS
+    if item["key"] in SIDEBAR_LABELS
+)
+
 # Fixed notice vocabulary: query strings never inject free text into a page.
 NOTICES: dict[str, dict[str, str]] = {
     "module-enabled": {
@@ -225,12 +253,20 @@ def create_app(
 
 def _base_context(request: Request, active_page: str) -> dict[str, Any]:
     runtime = getattr(request.app.state, "runtime", None)
+    shell = _shell_context(runtime)
+    shell["page_label"] = PAGE_LABELS.get(active_page, "AXIS")
     return {
         "request": request,
         "active_page": active_page,
         "nav": NAV_ITEMS,
+        "sidebar_nav": SIDEBAR_ITEMS,
         "mobile_tabs": MOBILE_TABS,
-        "mobile_status": _mobile_status(runtime),
+        "mobile_status": {
+            "tone": shell["status_tone"],
+            "label": shell["status_label"],
+        },
+        "shell": shell,
+        "panel_enabled": False,
         "app_version": APP_VERSION,
         "csrf_token": getattr(request.state, "csrf_token", "")
         or request.cookies.get(CSRF_COOKIE, ""),
@@ -346,17 +382,8 @@ def _summary_cards(runtime: AppRuntime) -> list[dict[str, str]]:
     ]
 
 
-def _home_context(runtime: AppRuntime) -> dict[str, Any]:
-    modules = runtime.modules()
-    counts = runtime.counts()
-    provider = runtime.provider.status()
-    registry = runtime.registry_health()
-    tasks = runtime.tasks()
-    tasks = sorted(
-        tasks,
-        key=lambda task: str(task.get("completed_at") or task.get("created_at") or ""),
-        reverse=True,
-    )
+def _task_groups(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Group task views by วันนี้ / เมื่อวาน / 7 วันก่อน / เก่ากว่า."""
 
     today = datetime.now().astimezone().date()
     groups: dict[str, list[dict[str, Any]]] = {}
@@ -377,11 +404,74 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
         groups.setdefault(label, []).append(view)
 
     order = ("วันนี้", "เมื่อวาน", "7 วันก่อน", "เก่ากว่า")
-    task_groups = [
+    return [
         {"label": label, "tasks": groups[label][:8]}
         for label in order
         if groups.get(label)
     ]
+
+
+def _shell_context(runtime: AppRuntime | None) -> dict[str, Any]:
+    """Sidebar + topbar data for every page (fail-open).
+
+    The shell must render even when a data source is broken: counts fall to 0,
+    history to empty, status to ``—``.
+    """
+
+    default = {
+        "status_tone": "warn",
+        "status_label": "—",
+        "mcp_label": "MCP",
+        "connected_names": [],
+        "counts": {"total": 0, "connected": 0, "error": 0},
+        "task_groups": [],
+        "page_label": "AXIS",
+    }
+    if runtime is None:
+        return default
+    try:
+        counts = runtime.counts()
+        provider_state = str(runtime.provider.status().get("state") or "unknown")
+        registry = runtime.registry_health()
+        tone, label, mcp_label = _status_copy(registry, counts, provider_state)
+        modules = runtime.modules()
+        connected_names = [
+            str(module.get("name") or module.get("id"))
+            for module in modules
+            if module.get("observation") == "connected"
+        ]
+    except Exception:  # noqa: BLE001 - shell must never break a page
+        counts = {"total": 0, "connected": 0, "error": 0}
+        tone, label, mcp_label = "warn", "—", "MCP"
+        connected_names = []
+    try:
+        task_groups = _task_groups(runtime.tasks())
+    except Exception:  # noqa: BLE001
+        task_groups = []
+    return {
+        "status_tone": tone,
+        "status_label": label,
+        "mcp_label": mcp_label,
+        "connected_names": connected_names,
+        "counts": counts,
+        "task_groups": task_groups,
+        "page_label": "AXIS",
+    }
+
+
+def _home_context(runtime: AppRuntime) -> dict[str, Any]:
+    modules = runtime.modules()
+    counts = runtime.counts()
+    provider = runtime.provider.status()
+    registry = runtime.registry_health()
+    tasks = runtime.tasks()
+    tasks = sorted(
+        tasks,
+        key=lambda task: str(task.get("completed_at") or task.get("created_at") or ""),
+        reverse=True,
+    )
+
+    task_groups = _task_groups(tasks)
 
     artifacts: list[dict[str, str]] = []
     seen: set[str] = set()
@@ -488,11 +578,13 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
 
     @reads.get("/", include_in_schema=False)
     def index(request: Request):
+        context = _home_context(runtime)
+        context["panel_enabled"] = True
         return _render(
             request,
             "home.html",
             active_page="home",
-            extra=_home_context(runtime),
+            extra=context,
         )
 
     @reads.get("/chat", include_in_schema=False)

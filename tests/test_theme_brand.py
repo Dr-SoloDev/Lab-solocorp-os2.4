@@ -116,11 +116,16 @@ def test_theme_bootstrap_reads_axis_theme_before_paint(client) -> None:
         assert 'src="/static/theme.js"' in html
 
 
-def test_home_toggle_uses_the_shared_key_and_labels() -> None:
-    js = (STATIC / "home.js").read_text(encoding="utf-8")
+def test_shell_toggle_uses_the_shared_key_and_labels(client) -> None:
+    """P1b-1 moved the toggle from home.js to the shared shell script."""
+
+    js = (STATIC / "app.js").read_text(encoding="utf-8")
     assert "axis-theme" in js
     assert "โหมดมืด" in js and "โหมดสว่าง" in js
     assert "themeBtn" in js
+    # every page with the sidebar loads the script that owns the toggle
+    for path in ("/", "/chat", "/modules"):
+        assert 'src="/static/app.js"' in client.get(path).text, path
 
 
 # ── tokens ──────────────────────────────────────────────────────────────────
@@ -182,15 +187,17 @@ def test_templates_and_other_static_files_have_no_hex_colours() -> None:
 
 def test_brand_is_axis_everywhere(client) -> None:
     home = client.get("/").text
-    assert "<title>AXIS — Home</title>" in home
+    assert "<title>Home — AXIS</title>" in home
     assert "Local workspace" in home
 
     for path in ("/chat", "/modules", "/tools", "/settings"):
         html = client.get(path).text
         assert "— AXIS</title>" in html, path
+        # P1b-1: the brand lives in the shared sidebar (mark + name)
         assert re.search(
-            r'<div class="brand"><span class="brand-dot"></span>AXIS</div>', html
+            r'<div class="brand">\s*<div class="brand-mark">A</div>', html
         ), path
+        assert "AXIS" in html and "Local workspace" in html, path
         assert "SoloCorp App" not in html, path
 
 

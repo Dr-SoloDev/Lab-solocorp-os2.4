@@ -1,0 +1,67 @@
+<aside class="sidebar" aria-label="แถบด้านข้าง">
+  <div class="sb-top">
+    <div class="sb-head">
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div class="brand-text"><b>AXIS</b><small>Local workspace</small></div>
+      </div>
+      <button class="sb-collapse" id="collapseBtn" title="ย่อ/ขยายแถบด้านข้าง" aria-label="ย่อ/ขยายแถบด้านข้าง" aria-expanded="true">
+        <svg class="ico"><use href="#i-collapse"/></svg>
+      </button>
+    </div>
+    <div class="sb-search">
+      <svg class="ico"><use href="#i-search"/></svg>
+      <input placeholder="ค้นหา MCP, งาน, ประวัติ..." aria-label="ค้นหา" />
+      <kbd>⌘K</kbd>
+    </div>
+    <nav class="nav" aria-label="หลัก">
+      {% for item in sidebar_nav %}
+      <a class="nav-item{% if item.key == active_page %} active{% endif %}" href="{{ item.href }}" title="{{ item.label }}"{% if item.key == active_page %} aria-current="page"{% endif %}>
+        <svg class="ico"><use href="#i-{{ {'home': 'home', 'chat': 'chat', 'live': 'live', 'modules': 'grid', 'tools': 'wrench', 'tasks': 'task', 'settings': 'settings'}[item.key] }}"/></svg>
+        <span class="label">{{ item.label }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+    <div class="sb-status" aria-live="polite">
+      <div class="sb-status-top"><span class="dot-{{ shell.status_tone }}" id="sbStatusDot"></span><b id="sbStatusLabel">{{ shell.mcp_label }}</b><span id="sbStatusCount">{{ shell.counts.connected }}/{{ shell.counts.total }}</span></div>
+      <p id="sbStatusNames">{% if shell.connected_names %}{{ shell.connected_names|join(' · ') }}{% else %}ยังไม่มี MCP เชื่อมต่อ{% endif %}</p>
+      <a class="sb-status-btn" href="/modules">จัดการ MCP</a>
+    </div>
+  </div>
+
+  <div class="sb-bottom">
+    <div class="history">
+      <div class="history-head">
+        <span>ประวัติงาน</span>
+        <button title="ค้นหาประวัติ" aria-label="ค้นหาประวัติ"><svg class="ico"><use href="#i-search"/></svg></button>
+      </div>
+      <input class="history-search" id="historySearch" type="search" placeholder="ค้นหางาน..." aria-label="ค้นหาประวัติงาน" />
+      {% set ns = namespace(first=true) %}
+      {% for group in shell.task_groups %}
+        <div class="group-label">{{ group.label }}</div>
+        {% for task in group.tasks %}
+          <a class="history-item{% if ns.first %} active{% endif %}" href="/tasks" title="{{ task.task_id }} · {{ task.status }}">{{ task.label }}</a>
+          {% set ns.first = false %}
+        {% endfor %}
+      {% else %}
+        <div class="history-empty">ยังไม่มีประวัติงาน<br><a href="/chat">เริ่มแชทแรก</a></div>
+      {% endfor %}
+    </div>
+
+    <div class="settings">
+      <div class="settings-row">
+        <button class="settings-item" id="themeBtn" title="สลับโหมด">
+          <svg class="ico" id="themeIcon"><use href="#i-sun"/></svg><span class="label" id="themeLabel">โหมดสว่าง</span>
+        </button>
+        <a class="settings-item icon-only" href="/settings" title="ตั้งค่า" aria-label="ตั้งค่า">
+          <svg class="ico"><use href="#i-settings"/></svg>
+        </a>
+      </div>
+      <div class="profile">
+        <div class="avatar">O</div>
+        <div class="profile-text"><b>Owner</b><small>Local · 127.0.0.1</small></div>
+      </div>
+    </div>
+  </div>
+</aside>
+<div class="sb-backdrop" id="sbBackdrop" aria-hidden="true"></div>
