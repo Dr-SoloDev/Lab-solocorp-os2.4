@@ -147,7 +147,7 @@ def test_breadcrumb_is_home_then_feature(shell, path, label) -> None:
         assert text == f"หน้าแรก / {label}"
 
 
-# ── MCP card ───────────────────────────────────────────────────────────────
+# ── MCP tools button (hub) ─────────────────────────────────────────────────
 
 
 def test_sidebar_has_mcp_tools_button_and_no_card(shell) -> None:
