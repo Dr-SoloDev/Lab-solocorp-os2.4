@@ -56,7 +56,46 @@ This repository is a **pre-release**. **v2.4.0 is the product-pack line** (CFO, 
 
 ---
 
-## Prerequisite
+## ติดตั้งแอป (Install — 30 วินาที)
+
+**ต้องมี:** Python **3.10+** · `pipx` · อินเทอร์เน็ตตอนติดตั้ง
+**ไม่ต้องมี:** OpenCode · repo · Docker · GPU · account
+
+```bash
+# A) จาก repo (ถ้ามี checkout)
+pipx install .
+solocorp                      # → http://127.0.0.1:8766  (loopback only)
+
+# B) จากไฟล์ wheel (สำหรับผู้ใช้ภายนอก — ไม่ต้องมี repo)
+pipx install ./solocorp-0.1.0-py3-none-any.whl
+```
+
+> ⚠️ **ห้ามแตกไฟล์ `.whl`** — ข้างในเป็น zip จริง แต่ต้องส่งไฟล์ให้ `pipx` ตรง ๆ
+> ถ้าแตกเองจะไม่มี dependencies และไม่มีคำสั่ง `solocorp` (ทดสอบแล้ว: `ImportError: jinja2`)
+
+**งานแรก — ได้ไฟล์จริงโดยยังไม่ต้องใช้ key:**
+
+```bash
+solocorp draft --title "ทดสอบ" --topic "ทำไมทีมเล็กต้องมีระบบ" --audience "เจ้าของธุรกิจ"
+# → JSON: status=completed · task_id · artifact path · sha256
+```
+
+จากนั้นใส่ provider key ของคุณเองที่ `http://127.0.0.1:8766/settings`
+(เก็บในเครื่องคุณ, `provider.credentials.json` mode 0600 — ไม่ผ่านเซิร์ฟเวอร์เรา)
+
+| เอกสาร | สำหรับ |
+|:--|:--|
+| [`QUICKSTART.md`](QUICKSTART.md) | ขั้นตอนเต็ม · ที่เก็บข้อมูล · ข้อจำกัด · ถอนการติดตั้ง |
+| [`docs/rung1/OUTSIDER-KIT.md`](docs/rung1/OUTSIDER-KIT.md) | ชุดส่งมอบให้ผู้ใช้ภายนอก (ไม่มีศัพท์เทคนิค) |
+| [`docs/rung1/OWNER-WALKTHROUGH.html`](docs/rung1/OWNER-WALKTHROUGH.html) | คู่มือ 12 checkpoints แบบอ่านง่าย (เปิดในเบราว์เซอร์) |
+
+**ข้อมูลอยู่ที่ไหน:** package install → `~/.local/share/solocorp/` (override ด้วย `SOLOCORP_DATA_DIR`)
+· repo checkout ยังใช้ `bus/`, `central_bus/`, `config/` เมื่อไม่ได้ตั้ง env
+
+## Prerequisite (development workflow — OpenCode)
+
+> ส่วนนี้ใช้กับ workflow ของ repo (agents/commands/skills) ที่ผูกกับ OpenCode
+> **การติดตั้งแอปด้านบนไม่ต้องใช้ OpenCode**
 
 - **OpenCode CLI on `PATH`** — the bundled client adapters are OpenCode-only (Owner direction, L5, 2026-11-08). Confirm with:
   ```bash
@@ -70,23 +109,6 @@ This repository is a **pre-release**. **v2.4.0 is the product-pack line** (CFO, 
 - **Git** for cloning. The generic MCP servers themselves speak standard stdio MCP and can be attached to any compatible client (see `axis_mcp/server.py` + `archive/multi-client/MCP_CLIENT_CONFIGS.md` for the generic contract) — but the bundled skills, agents, and commands in this repo are wired for OpenCode.
 
 > **Multi-client archives (2026-11-08 → 2026-11-22):** bundles for Hermes, Codex, Grok, Claude Code, and Copilot were retired from the active path by the L5 Owner direction. They are preserved in tag `archive/multi-client-2026-11-08` — do not treat any `.grok/`, `dist/codex/`, or Copilot path in the working tree as an active target; check that tag if you need the old multi-client material. Legacy helpers `scripts/build-profiles.py` and `scripts/export-codex-agents.py` were archived to `archive/multi-client/` on 2026-11-22 (branch `chore/archive-multi-client`, guard tag `archive/opencode-cutover-20261122`) — canonical config is `opencode.jsonc`.
-
-## Install the local app (Rung 1 — tested on a clean venv 2026-12-02)
-
-```bash
-pipx install .        # or: python3 -m venv ~/.venvs/solocorp && ~/.venvs/solocorp/bin/pip install .
-solocorp              # → http://127.0.0.1:8766 (loopback only)
-```
-
-ใส่ provider key ของคุณเองที่ `http://127.0.0.1:8766/settings` แล้วสั่งงานจริงหนึ่งงาน:
-
-```bash
-solocorp draft --title "…" --topic "…" --audience "…"
-```
-
-ขั้นตอนเต็ม (สิ่งที่ต้องมี · ที่เก็บข้อมูล · ข้อจำกัด · ถอนการติดตั้ง): [`QUICKSTART.md`](QUICKSTART.md).
-ติดตั้งแบบ package → ข้อมูลอยู่ใต้ `~/.local/share/solocorp` (override ด้วย `SOLOCORP_DATA_DIR`);
-repo checkout ยังใช้ `bus/`, `central_bus/`, `config/` เหมือนเดิมเมื่อไม่ได้ตั้ง env.
 
 ## Try it
 
