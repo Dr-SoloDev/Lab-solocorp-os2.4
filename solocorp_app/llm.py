@@ -19,7 +19,6 @@ when the provider itself returns a cost. Nothing is guessed.
 
 from __future__ import annotations
 
-import ipaddress
 import json
 import time
 import urllib.error
@@ -30,7 +29,7 @@ from typing import Any
 
 from axis_mcp import paths
 
-from .provider import ProviderSettings, ProviderStore
+from .provider import ProviderSettings, ProviderStore, is_loopback_host
 
 DEFAULT_TIMEOUT_S = 30.0
 MAX_BRIEF_CHARS = 4000
@@ -54,39 +53,40 @@ SYSTEM_PROMPT = (
     "numbers, and keep it under 400 words. Return only the content."
 )
 
-_LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 
 
 class ProviderTransportError(RuntimeError):
     """A provider call could not be completed (already user-readable)."""
 
 
-def _is_loopback_host(host: str) -> bool:
-    if host in _LOOPBACK_HOSTS:
-        return True
-    try:
-        return ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return False
+def preview_endpoint(provider: str, base_url: str | None) -> str:
+    """Return the URL the app will call, or raise ``ProviderTransportError``.
 
+    ``base_url`` is the API root; the app appends ``/chat/completions``. The
+    Settings page shows this string so the operator can see exactly where the
+    key will be sent before any request happens.
+    """
 
-def resolve_endpoint(settings: ProviderSettings) -> str:
-    """Return the chat-completions URL, or raise ``ProviderTransportError``."""
-
-    base = settings.base_url or BASE_URL_DEFAULTS.get(settings.provider.lower())
+    base = base_url or BASE_URL_DEFAULTS.get((provider or "").lower())
     if not base:
         raise ProviderTransportError(
-            f"provider '{settings.provider}' needs a base_url in Settings "
+            f"provider '{provider}' needs a base_url in Settings "
             "(no built-in endpoint is assumed)"
         )
     parsed = urllib.parse.urlsplit(base)
     if parsed.scheme not in {"http", "https"} or not parsed.hostname:
         raise ProviderTransportError("base_url must be an http(s) URL with a host")
-    if parsed.scheme == "http" and not _is_loopback_host(parsed.hostname):
+    if parsed.scheme == "http" and not is_loopback_host(parsed.hostname):
         raise ProviderTransportError(
             "http:// is only allowed for loopback; use https for a remote provider"
         )
     return base.rstrip("/") + "/chat/completions"
+
+
+def resolve_endpoint(settings: ProviderSettings) -> str:
+    """Return the chat-completions URL for stored settings."""
+
+    return preview_endpoint(settings.provider, settings.base_url)
 
 
 def _usage_from_response(document: dict[str, Any]) -> dict[str, Any] | None:
@@ -264,13 +264,16 @@ class ProviderClient:
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 raw = response.read(1_000_000)
         except urllib.error.HTTPError as exc:
-            return self._http_error(settings, exc, started, estimate=estimate)
+            return self._http_error(
+                settings, exc, started, estimate=estimate, endpoint=endpoint
+            )
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             return self._failed(
                 settings,
                 "PROVIDER_UNREACHABLE",
-                f"provider could not be reached: {type(exc).__name__}",
-                "ตรวจ base_url และการเชื่อมต่อ แล้วลองใหม่",
+                f"เรียก {endpoint} ไม่ได้: {type(exc).__name__} — "
+                "ตรวจ base_url และการเชื่อมต่อ",
+                "ตรวจ base_url ใน /settings และการเชื่อมต่อ แล้วลองใหม่",
                 started,
                 estimate=estimate,
             )
@@ -281,8 +284,9 @@ class ProviderClient:
             return self._failed(
                 settings,
                 "PROVIDER_BAD_RESPONSE",
-                "provider returned a non-JSON response",
-                "ตรวจว่า base_url เป็น OpenAI-compatible endpoint",
+                f"{endpoint} ตอบกลับไม่ใช่ JSON — ตรวจ base_url ว่าเป็น "
+                "OpenAI-compatible endpoint",
+                "ตรวจ base_url ใน /settings (ต้องเป็นราก API เช่น https://host/v1)",
                 started,
                 estimate=estimate,
             )
@@ -293,8 +297,8 @@ class ProviderClient:
             return self._failed(
                 settings,
                 "PROVIDER_BAD_RESPONSE",
-                "provider returned no message content",
-                "ตรวจ model id และ base_url แล้วลองใหม่",
+                f"{endpoint} ไม่มีข้อความใน response — ตรวจ model id",
+                "ตรวจ model id ใน /settings แล้วลองใหม่",
                 started,
                 usage=usage,
                 estimate=estimate,
@@ -332,6 +336,7 @@ class ProviderClient:
         started: float,
         *,
         estimate: dict[str, Any] | None = None,
+        endpoint: str = "",
     ) -> dict[str, Any]:
         status = getattr(exc, "code", 0)
         detail = ""
@@ -343,7 +348,8 @@ class ProviderClient:
             return self._failed(
                 settings,
                 "PROVIDER_UNAUTHORIZED",
-                f"provider rejected the credential (HTTP {status})",
+                f"เรียก {endpoint} แล้วได้ HTTP {status} — "
+                "provider ปฏิเสธ credential",
                 "ตรวจ API key ที่ /settings — key นี้ใช้ไม่ได้หรือหมดอายุ",
                 started,
                 estimate=estimate,
@@ -352,7 +358,7 @@ class ProviderClient:
             return self._failed(
                 settings,
                 "PROVIDER_NOT_FOUND",
-                "provider returned 404 (endpoint or model not found)",
+                f"เรียก {endpoint} แล้วได้ HTTP 404 — endpoint หรือ model ไม่ถูกต้อง",
                 "ตรวจ base_url และ model id ใน /settings",
                 started,
                 estimate=estimate,
@@ -361,19 +367,20 @@ class ProviderClient:
             return self._failed(
                 settings,
                 "PROVIDER_RATE_LIMITED",
-                "provider rate limit (HTTP 429)",
+                f"เรียก {endpoint} แล้วได้ HTTP 429 — ติด rate limit",
                 "รอสักครู่แล้วลองใหม่ หรือเปลี่ยน model",
                 started,
                 estimate=estimate,
             )
-        message = f"provider error (HTTP {status})"
+        message = f"เรียก {endpoint} แล้วได้ HTTP {status}"
         if detail.strip():
             message += f": {detail.strip()[:160]}"
         return self._failed(
             settings,
             "PROVIDER_ERROR",
             message,
-            "ดู log ของ provider และตรวจ model/base_url",
+            "ตรวจ base_url ใน /settings (ต้องเป็นราก API เช่น https://host/v1) "
+            "แล้วลองใหม่",
             started,
             estimate=estimate,
         )
@@ -430,7 +437,7 @@ class ProviderClient:
         local_stub = False
         if base_url:
             host = urllib.parse.urlsplit(base_url).hostname
-            local_stub = bool(host) and _is_loopback_host(host)
+            local_stub = is_loopback_host(host)
         return {
             "base_url": base_url,
             "provider_mode": "stub" if local_stub else "real",

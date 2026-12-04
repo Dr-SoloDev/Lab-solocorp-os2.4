@@ -173,23 +173,37 @@ def test_401_is_readable_and_not_an_exception(
     stub.response = (401, {"error": {"message": "invalid api key"}})
     base_url = f"http://127.0.0.1:{stub.server_address[1]}/v1"
 
-    result = ProviderClient(_configured_store(tmp_path, base_url)).complete("brief")
+    key = "sk-user-key-123456"
+    result = ProviderClient(_configured_store(tmp_path, base_url, key=key)).complete("brief")
 
     assert result["state"] == "failed"
     assert result["error"]["code"] == "PROVIDER_UNAUTHORIZED"
     assert "401" in result["error"]["message"]
     assert result["error"]["hint"]
+    # P1-C: the message names the URL that was actually called …
+    assert f"{base_url}/chat/completions" in result["error"]["message"]
+    # … and never leaks the credential.
+    dumped = json.dumps(result, ensure_ascii=False)
+    assert key not in dumped
 
 
-def test_plain_http_is_refused_for_a_remote_host(tmp_path: Path) -> None:
-    """A stored key must never travel in clear text off the machine."""
+def test_plain_http_is_refused_for_a_remote_host() -> None:
+    """A stored key must never travel in clear text off the machine.
 
-    store = _configured_store(tmp_path, "http://api.example.com/v1")
+    Save refuses ``http://`` for remote hosts now; this keeps the call-time
+    guard too, for a config file copied from another machine.
+    """
 
     from solocorp_app.llm import ProviderTransportError
+    from solocorp_app.provider import ProviderSettings
 
+    settings = ProviderSettings(
+        provider="openai",
+        model="stub-model-1",
+        base_url="http://api.example.com/v1",
+    )
     with pytest.raises(ProviderTransportError):
-        resolve_endpoint(store.load())
+        resolve_endpoint(settings)
 
 
 def test_provider_without_known_base_url_requires_explicit_base(tmp_path: Path) -> None:
@@ -382,3 +396,25 @@ def test_no_provider_call_when_task_has_no_artifact(tmp_path: Path, monkeypatch,
     assert turn["task"]["status"] == "failed"
     assert turn["error"]["code"] == "NO_ARTIFACT"
     assert stub.requests == [], "provider must not be called for a doomed task"
+
+
+def test_gateway_error_names_the_url_and_status_without_the_key(
+    stub, tmp_path: Path, monkeypatch
+) -> None:
+    """P1-C: an opaque 502 must say where it was called and what came back."""
+
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    stub.response = (502, {"error": {"message": "bad gateway"}})
+    base_url = f"http://127.0.0.1:{stub.server_address[1]}/v1"
+    key = "sk-user-key-123456"
+
+    result = ProviderClient(_configured_store(tmp_path, base_url, key=key)).complete("brief")
+
+    assert result["state"] == "failed"
+    message = result["error"]["message"]
+    assert result["error"]["code"] == "PROVIDER_ERROR"
+    assert f"{base_url}/chat/completions" in message
+    assert "502" in message
+    assert "base_url" in result["error"]["hint"]
+    dumped = json.dumps(result, ensure_ascii=False)
+    assert key not in dumped
