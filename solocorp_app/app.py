@@ -295,6 +295,52 @@ def _task_view(task: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+MCP_CARD_LABEL = "MCP พร้อมใช้งาน"
+
+
+def _mcp_card(
+    modules: list[dict[str, Any]] | None = None,
+    *,
+    counts: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Single source for the sidebar/mobile MCP card.
+
+    ``m`` is the number of enabled modules; ``n`` is the number of connected
+    modules (runtime health) clamped so ``n <= m`` always. Names are the
+    connected modules, capped at four; when ``n == 0`` the card shows its
+    fallback and no names (including the ``m == 0`` case).
+    ``counts`` exists only for legacy callers that have no module list.
+    """
+
+    if modules is not None:
+        total = sum(1 for module in modules if module.get("enabled"))
+        connected = [
+            module for module in modules if module.get("observation") == "connected"
+        ]
+        connected_count = min(len(connected), total)
+        names = (
+            [str(module.get("name") or module.get("id")) for module in connected][:4]
+            if connected_count
+            else []
+        )
+    elif counts is not None:
+        total = int(counts.get("enabled", counts.get("total", 0)) or 0)
+        connected_count = min(int(counts.get("connected", 0) or 0), total)
+        names = []
+    else:
+        total = connected_count = 0
+        names = []
+
+    return {
+        "label": MCP_CARD_LABEL,
+        "count": f"{connected_count}/{total}",
+        "connected": connected_count,
+        "enabled": total,
+        "names": names,
+        "tone": "ok" if connected_count > 0 else "warn",
+    }
+
+
 def _status_copy(
     registry: dict[str, Any], counts: dict[str, int], provider_state: str
 ) -> tuple[str, str, str]:
@@ -340,12 +386,14 @@ def _mobile_status(runtime: AppRuntime | None) -> dict[str, str]:
         return {"tone": "warn", "label": "—"}
 
 
-def _summary_cards(runtime: AppRuntime) -> list[dict[str, str]]:
+def _summary_cards(
+    runtime: AppRuntime, mcp: dict[str, Any] | None = None
+) -> list[dict[str, str]]:
     """M2 summary cards. Each source is read independently and fails to ``—``.
 
     * CEO: รอตรวจ = tasks whose stored status is exactly ``pending`` (the
       app-level queue before execution; there is no review workflow yet).
-    * MCP = connected / total from the registry view.
+    * MCP = connected / enabled from :func:`_mcp_card` (never a second formula).
     * งานค้าง = total lines across the bus queue files.
     * CI = no in-app data source → always ``—`` (the design allows hiding it;
       we keep the fourth card so the 2×2 grid is stable and honest).
@@ -359,11 +407,15 @@ def _summary_cards(runtime: AppRuntime) -> list[dict[str, str]]:
     except Exception:  # noqa: BLE001
         review_value = "—"
 
-    try:
-        counts = runtime.counts()
-        mcp_value = f"{counts['connected']}/{counts['total']}"
-    except Exception:  # noqa: BLE001
-        mcp_value = "—"
+    if mcp is None:
+        try:
+            mcp = _mcp_card(runtime.modules())
+        except Exception:  # noqa: BLE001 - legacy callers may only expose counts
+            try:
+                mcp = _mcp_card(counts=runtime.counts())
+            except Exception:  # noqa: BLE001
+                mcp = None
+    mcp_value = str(mcp["count"]) if mcp else "—"
 
     try:
         queue = queue_depths()
@@ -421,7 +473,8 @@ def _shell_context(runtime: AppRuntime | None) -> dict[str, Any]:
     default = {
         "status_tone": "warn",
         "status_label": "—",
-        "mcp_label": "MCP",
+        "mcp_label": MCP_CARD_LABEL,
+        "mcp": _mcp_card(),
         "connected_names": [],
         "counts": {"total": 0, "connected": 0, "error": 0},
         "task_groups": [],
@@ -433,16 +486,15 @@ def _shell_context(runtime: AppRuntime | None) -> dict[str, Any]:
         counts = runtime.counts()
         provider_state = str(runtime.provider.status().get("state") or "unknown")
         registry = runtime.registry_health()
-        tone, label, mcp_label = _status_copy(registry, counts, provider_state)
+        tone, label, _ = _status_copy(registry, counts, provider_state)
         modules = runtime.modules()
-        connected_names = [
-            str(module.get("name") or module.get("id"))
-            for module in modules
-            if module.get("observation") == "connected"
-        ][:4]
+        mcp = _mcp_card(modules)
+        connected_names = mcp["names"]
+        mcp_label = mcp["label"]
     except Exception:  # noqa: BLE001 - shell must never break a page
         counts = {"total": 0, "connected": 0, "error": 0}
-        tone, label, mcp_label = "warn", "—", "MCP"
+        tone, label, mcp_label = "warn", "—", MCP_CARD_LABEL
+        mcp = _mcp_card()
         connected_names = []
     try:
         groups = _task_groups(runtime.tasks())
@@ -457,6 +509,7 @@ def _shell_context(runtime: AppRuntime | None) -> dict[str, Any]:
         "status_tone": tone,
         "status_label": label,
         "mcp_label": mcp_label,
+        "mcp": mcp,
         "connected_names": connected_names,
         "counts": counts,
         "task_groups": task_groups,
@@ -491,16 +544,12 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
                 artifacts.append({"path": path, "name": Path(path).name or path})
     artifacts = artifacts[:6]
 
-    connected_names = [
-        str(module.get("name") or module.get("id"))
-        for module in modules
-        if module.get("observation") == "connected"
-    ]
+    mcp = _mcp_card(modules)
+    connected_names = mcp["names"]
     provider_state = str(provider.get("state") or "unknown")
 
-    status_tone, status_label, mcp_label = _status_copy(
-        registry, counts, provider_state
-    )
+    status_tone, status_label, _ = _status_copy(registry, counts, provider_state)
+    mcp_label = mcp["label"]
 
     latest_task = _task_view(tasks[0]) if tasks else None
     pending_count = sum(
@@ -528,6 +577,7 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
             "status_tone": status_tone,
             "status_label": status_label,
             "mcp_label": mcp_label,
+            "mcp": mcp,
             "connected_names": connected_names,
             "task_groups": task_groups,
             "latest_task": latest_task,
@@ -537,7 +587,7 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
             "review_count": review_count,
             "queue_depth": queue_depth,
             "queue_source": queue_source,
-            "summary_cards": _summary_cards(runtime),
+            "summary_cards": _summary_cards(runtime, mcp),
             "provider_state": provider_state,
             "registry_ok": bool(registry.get("valid")),
         },
@@ -888,6 +938,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 "status_tone": home["status_tone"],
                 "status_label": home["status_label"],
                 "mcp_label": home["mcp_label"],
+                "mcp": home["mcp"],
                 "connected_names": home["connected_names"],
                 "counts": context["counts"],
                 "provider_state": home["provider_state"],
