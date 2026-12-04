@@ -1,0 +1,73 @@
+
+    <div class="rp-head">
+      <b>แผงเครื่องมือ</b>
+      <button id="rpClose" title="ปิดแผง" aria-label="ปิดแผง"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="rp-tabs" role="tablist" aria-label="แผงเครื่องมือ">
+      <button class="rp-tab active" id="rp-tab-output" data-tab="output" role="tab" aria-selected="true" aria-controls="rp-view-output" tabindex="0">ผลลัพธ์</button>
+      <button class="rp-tab" id="rp-tab-files" data-tab="files" role="tab" aria-selected="false" aria-controls="rp-view-files" tabindex="-1">ไฟล์</button>
+      <button class="rp-tab" id="rp-tab-terminal" data-tab="terminal" role="tab" aria-selected="false" aria-controls="rp-view-terminal" tabindex="-1">เทอร์มินัล</button>
+      <button class="rp-tab" id="rp-tab-browser" data-tab="browser" role="tab" aria-selected="false" aria-controls="rp-view-browser" tabindex="-1">เบราว์เซอร์</button>
+      <button class="rp-tab" id="rp-tab-inspect" data-tab="inspect" role="tab" aria-selected="false" aria-controls="rp-view-inspect" tabindex="-1">ตรวจสอบ</button>
+    </div>
+    <div class="rp-body">
+      <div class="rp-view active" data-view="output" id="rp-view-output" role="tabpanel" aria-labelledby="rp-tab-output">
+        {% if home.latest_task %}
+        <div class="rp-task">
+          <div class="rp-task-head">
+            <b>{{ home.latest_task.label }}</b>
+            <span class="rp-status rp-status--{{ home.latest_task.status }}">{{ home.latest_task.status }}</span>
+          </div>
+          <p class="rp-task-meta">{{ home.latest_task.when|short_ts }}</p>
+          {% if home.latest_task.result_ref %}<div class="rp-task-ref" title="{{ home.latest_task.result_ref }}">{{ home.latest_task.result_ref }}</div>{% endif %}
+          {% if home.latest_task.error_detail %}<div class="rp-task-error">{{ home.latest_task.error_detail }}</div>{% endif %}
+          <a class="rp-link" href="/tasks">ดูงานทั้งหมด →</a>
+        </div>
+        {% else %}
+        <div class="rp-empty">
+          <div class="rp-icon"><svg class="ico"><use href="#i-chat"/></svg></div>
+          <b>ยังไม่มีผลลัพธ์</b>
+          <p>เมื่อ AXIS ทำงาน ผลลัพธ์ ไฟล์ หรือ terminal จะแสดงที่นี่</p>
+        </div>
+        {% endif %}
+      </div>
+      <div class="rp-view" data-view="files" id="rp-view-files" role="tabpanel" aria-labelledby="rp-tab-files">
+        {% for artifact in home.artifacts %}
+        <div class="file-row"><svg class="ico"><use href="#i-file"/></svg><b title="{{ artifact.path }}">{{ artifact.name }}</b><span>ผลลัพธ์</span></div>
+        {% else %}
+        <div class="rp-empty small"><b>ยังไม่มีไฟล์ผลลัพธ์</b><p>ไฟล์จากงานที่เสร็จแล้วจะแสดงที่นี่</p></div>
+        {% endfor %}
+      </div>
+      <div class="rp-view" data-view="terminal" id="rp-view-terminal" role="tabpanel" aria-labelledby="rp-tab-terminal">
+        <div class="term-toolbar">
+          <span>READ-ONLY STATUS</span>
+          <button type="button" class="term-refresh" id="termRefresh">รีเฟรช</button>
+        </div>
+        <pre class="term" id="terminalOutput" aria-live="polite">กำลังโหลดสถานะ…</pre>
+      </div>
+      <div class="rp-view" data-view="browser" id="rp-view-browser" role="tabpanel" aria-labelledby="rp-tab-browser">
+        <div class="browser-launcher">
+          <div class="browser-launcher-row">
+            <input class="browser-path" id="browserPath" value="/live" aria-label="หน้าที่ต้องการเปิด" />
+            <button type="button" class="browser-open" id="browserOpen">เปิด</button>
+          </div>
+          <p class="browser-note">เปิดได้เฉพาะหน้าในเครื่องนี้ · การฝัง iframe จะเปิดหลัง security review</p>
+          <div class="browser-links">
+            <a href="/live" target="_blank" rel="noopener">Live</a>
+            <a href="/chat" target="_blank" rel="noopener">CEO Chat</a>
+            <a href="/modules" target="_blank" rel="noopener">Modules</a>
+            <a href="/tasks" target="_blank" rel="noopener">Tasks</a>
+          </div>
+        </div>
+      </div>
+      <div class="rp-view" data-view="inspect" id="rp-view-inspect" role="tabpanel" aria-labelledby="rp-tab-inspect">
+        <div class="inspect-row" data-inspect="registry"><span class="dot-{{ 'ok' if home.registry_ok else 'bad' }}"></span>Registry<b data-val="registry">{{ 'valid' if home.registry_ok else 'invalid' }}</b></div>
+        <div class="inspect-row" data-inspect="modules"><span class="dot-ok"></span>Modules<b data-val="modules">{{ counts.total }}</b></div>
+        <div class="inspect-row" data-inspect="connected"><span class="dot-{{ 'ok' if counts.connected else 'warn' }}"></span>Connected<b data-val="connected">{{ counts.connected }}</b></div>
+        <div class="inspect-row" data-inspect="errors"><span class="dot-{{ 'bad' if counts.error else 'ok' }}"></span>Errors<b data-val="errors">{{ counts.error }}</b></div>
+        <div class="inspect-row" data-inspect="provider"><span class="dot-{{ 'ok' if home.provider_state == 'configured' else 'warn' }}"></span>Provider<b data-val="provider">{{ home.provider_state }}</b></div>
+        <div class="inspect-row" data-inspect="tasks"><span class="dot-ok"></span>Tasks<b data-val="tasks">{{ home.task_count }}</b></div>
+      </div>
+    </div>
+    <div class="rp-foot">แผงนี้พับได้ · กดปุ่มมุมขวาบนเพื่อเปิด/ปิด</div>
+  
