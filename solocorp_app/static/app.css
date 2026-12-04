@@ -5,17 +5,61 @@
   --bg-card: #fff;
   --line: #e5e9f0;
   --text: #0f172a;
-  --muted: #64748b;
+  --muted: #5e6673;
   --accent: #0ea5e9;
-  --ok: #46c17f;
-  --warn: #e3b341;
-  --bad: #f06a6a;
+  --ok: #16a34a;
+  --warn: #b45309;
+  --bad: #dc2626;
   --gradient-a: linear-gradient(135deg, #0ea5e9, #10b981);
   --radius: 10px;
 }
 
+html {
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+
 * {
   box-sizing: border-box;
+}
+
+/* skip link — C3 a11y, needed for keyboard nav; appears on focus */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 100;
+  padding: 7px 11px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: #073344;
+  font-size: 12.5px;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+  outline: 2px solid rgba(14, 165, 233, 0.45);
+  outline-offset: 2px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible,
+a:focus,
+button:focus {
+  outline: 2px solid rgba(14, 165, 233, 0.45) !important;
+  outline-offset: 2px !important;
+}
+
+img,
+video,
+iframe {
+  max-width: 100%;
 }
 
 body {
@@ -45,13 +89,24 @@ code,
 .topbar {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 12px 24px;
+  justify-content: center;
+  padding: 0;
   border-bottom: 1px solid var(--line);
   background: var(--bg-soft);
   position: sticky;
   top: 0;
   z-index: 10;
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 24px;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .brand {
@@ -113,6 +168,9 @@ code,
   display: flex;
   flex-direction: column;
   gap: 18px;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .page-head h1 {
@@ -184,6 +242,14 @@ code,
   padding: 10px 12px;
   background: var(--bg-soft);
   min-width: 0;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.tool-card__body {
+  min-width: 0;
+  flex: 1;
 }
 
 .tool-name {
@@ -412,7 +478,7 @@ code,
 }
 
 .input:focus {
-  outline: 2px solid rgba(77, 163, 255, 0.45);
+  outline: 2px solid rgba(14, 165, 233, 0.45);
   outline-offset: 1px;
   border-color: var(--accent);
 }
@@ -544,7 +610,7 @@ code,
 }
 
 @media (max-width: 640px) {
-  .topbar {
+  .topbar-inner {
     flex-wrap: wrap;
     gap: 10px;
   }
@@ -584,6 +650,10 @@ code,
   font-size: 11px;
   line-height: 1;
   border-radius: 8px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .bottom-tab a:hover {
@@ -614,9 +684,16 @@ code,
   }
 
   .page {
-    padding-bottom: 80px;
+    padding-bottom: 72px;
   }
 }
+
+/* C1 responsive 360/768/1080/1440 no h-scroll */
+@media (max-width:480px){.page{padding-left:16px;padding-right:16px;padding-top:20px}.topbar-inner{padding-left:16px;padding-right:16px}.grid--2{grid-template-columns:1fr}.module-grid{grid-template-columns:1fr}.tool-grid{grid-template-columns:1fr}.bottom-tab a{font-size:10px;padding:4px 1px}.hero{padding:20px 16px 16px}.hero h1{font-size:22px}}
+@media (min-width:481px) and (max-width:767px){.grid--2{grid-template-columns:1fr}.module-grid{grid-template-columns:1fr}}
+@media (min-width:768px) and (max-width:1024px){.grid--2{grid-template-columns:repeat(2,1fr)}.module-grid{grid-template-columns:repeat(2,1fr)}.tool-grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1080px){.page{padding-left:24px;padding-right:24px}}
+.grid,.module-grid,.tool-grid,.card,.hero,.table-wrap{min-width:0;max-width:100%}
 
 /* --------------------------------------------------------------------- hero */
 
@@ -663,6 +740,12 @@ code,
   border-color: rgba(227, 179, 65, 0.6);
   color: #92400e;
 }
+
+.hero .hero-mark,.hero-mark{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.95)!important;color:#0ea5e9!important;font-weight:800;font-size:20px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.12);margin-bottom:14px;background-image:none!important}
+.module-icon{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0;line-height:1}
+.module-icon--content-creator{background:#8b5cf6}.module-icon--central-bus{background:#0ea5e9}.module-icon--legal{background:#7c3aed}.module-icon--product{background:#f59e0b}.module-icon--cto{background:#3b82f6}.module-icon--solocorp{background:#10b981}.module-icon--cfo{background:#14b8a6}.module-icon--sales{background:#ef4444}.module-icon--cmo{background:#ec4899}.module-icon--web3{background:#6366f1}.module-icon--coo{background:#64748b}.module-icon--departments{background:#94a3b8}
+.tool-icon{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:11px;flex-shrink:0;line-height:1}
+.switch{width:44px;height:24px;border-radius:999px;border:none;background:#e5e9f0;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;padding:0}.switch.is-on{background:#0ea5e9}.switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}.switch.is-on::after{transform:translateX(20px)}.switch:focus-visible{outline:2px solid rgba(14,165,233,.45);outline-offset:2px}
 
 /* light card polish */
 .card {

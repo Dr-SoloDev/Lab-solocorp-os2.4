@@ -7,17 +7,20 @@
     <link rel="stylesheet" href="/static/app.css" />
   </head>
   <body>
+    <a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
     <header class="topbar">
-      <div class="brand"><span class="brand-dot"></span>AXIS</div>
-      <nav class="nav">
-        {% for item in nav %}
-        <a href="{{ item.href }}" class="nav-link{% if item.key == active_page %} is-active{% endif %}">{{ item.label }}</a>
-        {% endfor %}
-      </nav>
-      <span class="version">v{{ app_version }}</span>
+      <div class="topbar-inner">
+        <div class="brand"><span class="brand-dot"></span>AXIS</div>
+        <nav class="nav" aria-label="Primary desktop">
+          {% for item in nav %}
+          <a href="{{ item.href }}" class="nav-link{% if item.key == active_page %} is-active{% endif %}">{{ item.label }}</a>
+          {% endfor %}
+        </nav>
+        <span class="version">v{{ app_version }}</span>
+      </div>
     </header>
 
-    <main class="page">
+    <main id="main" class="page">
       {% if notice %}
       <div class="notice notice--{{ notice.kind }}" role="status">{{ notice.text }}</div>
       {% endif %}
@@ -31,8 +34,8 @@
     <nav class="bottom-tab" aria-label="Primary">
       {% for item in nav %}
       <a href="{{ item.href }}" class="{% if item.key == active_page %}is-active{% endif %}" {% if item.key == active_page %}aria-current="page"{% endif %}>
-        <span class="tab-icon">{% if item.key == "home" %}⌂{% elif item.key == "chat" %}◐{% elif item.key == "mcp" %}▦{% elif item.key == "tools" %}⛭{% else %}⚙{% endif %}</span>
-        <span>{{ item.label }}</span>
+        <span class="tab-icon" aria-hidden="true">{% if item.key == "home" %}⌂{% elif item.key == "chat" %}◐{% elif item.key == "mcp" %}▦{% elif item.key == "tools" %}⛭{% else %}⚙{% endif %}</span>
+        <span>{% if item.key == "mcp" %}MCP{% else %}{{ item.label }}{% endif %}</span>
       </a>
       {% endfor %}
     </nav>

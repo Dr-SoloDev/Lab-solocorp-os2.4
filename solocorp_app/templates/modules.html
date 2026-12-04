@@ -41,9 +41,12 @@
   {% for module in modules %}
   <article class="card module-card" data-module="{{ module.id }}">
     <header class="module-head">
-      <div>
-        <h2 class="card-title">{{ module.name }}</h2>
-        <p class="mono muted">{{ module.id }}{% if module.version %} · v{{ module.version }}{% endif %}</p>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <div class="module-icon module-icon--{{ module.id }}" aria-hidden="true">{{ module.name[:1] | upper }}</div>
+        <div>
+          <h2 class="card-title">{{ module.name }}</h2>
+          <p class="mono muted">{{ module.id }}{% if module.version %} · v{{ module.version }}{% endif %}</p>
+        </div>
       </div>
       <span class="status status--{{ module.status_text }}" data-status="{{ module.id }}">{{ module.status_text }}</span>
     </header>
@@ -68,11 +71,10 @@
     {% endif %}
 
     <footer class="card-actions">
-      <form method="post" action="/modules/{{ module.id }}/toggle" class="inline-form">
+      <form method="post" action="/modules/{{ module.id }}/toggle" class="inline-form" style="display:flex; align-items:center; gap:8px;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-        <button type="submit" class="btn {{ 'btn--warn' if module.enabled else 'btn--primary' }}">
-          {{ 'Disable' if module.enabled else 'Enable' }}
-        </button>
+        <button type="submit" class="switch {% if module.enabled %}is-on{% endif %}" role="switch" aria-checked="{{ 'true' if module.enabled else 'false' }}" aria-label="{{ 'Disable' if module.enabled else 'Enable' }} {{ module.name }}" title="{{ 'Disable' if module.enabled else 'Enable' }}"></button>
+        <span class="muted small">{{ 'Enabled' if module.enabled else 'Disabled' }}</span>
       </form>
       <form method="post" action="/modules/{{ module.id }}/check" class="inline-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />

@@ -22,7 +22,7 @@
   </div>
 </section>
 
-<div id="tools-empty" class="card" hidden>
+<div id="tools-empty" class="card" {% if counts.connected != 0 %}hidden{% endif %}>
   <p><strong>ยังไม่มี MCP ที่เปิด — ไปที่ MCP</strong></p>
   <p class="muted">เปิด MCP ที่ <a href="/mcp">MCP Catalog</a> ก่อน — Tools จะเห็น tool list อัตโนมัติเมื่อ MCP พร้อม</p>
   <p class="card-actions"><a class="btn btn--primary" href="/mcp">ไปเปิด MCP</a></p>
@@ -77,10 +77,10 @@
         if (visibleTools.length === 0) return;
       }
       html += '<article class="card" data-module="' + esc(mod.id) + '">';
-      html += '<header class="module-head"><div>';
+      html += '<header class="module-head"><div style="display:flex; gap:10px; align-items:center;"><div class="module-icon module-icon--' + esc(mod.id) + '" aria-hidden="true">' + esc(String(mod.name || mod.id).charAt(0).toUpperCase()) + '</div><div>';
       html += '<h2 class="card-title">' + esc(mod.name || mod.id) + '</h2>';
       html += '<p class="mono muted">' + esc(mod.id) + '</p>';
-      html += '</div>';
+      html += '</div></div>';
       html += '<span class="status status--' + esc(mod.status_text || "connected") + '">' + esc(mod.status_text || "connected") + '</span>';
       html += '</header>';
       if (mod.error) {
@@ -97,10 +97,10 @@
         visibleTools.forEach(function (t) {
           var full = String(t.description || "");
           var short = trunc(full, 120);
-          html += '<div class="tool-card">';
+          html += '<div class="tool-card"><div class="tool-icon module-icon--' + esc(mod.id) + '" aria-hidden="true">' + esc(String(t.name||"?").charAt(0).toUpperCase()) + '</div><div class="tool-card__body">';
           html += '<div class="tool-name mono">' + esc(t.name) + '</div>';
           html += '<div class="tool-desc muted small" title="' + esc(full) + '">' + esc(short) + '</div>';
-          html += '</div>';
+          html += '</div></div>';
         });
         html += '</div>';
         html += '<p class="muted small" style="margin-top:8px;">' + visibleTools.length + ' tool' + (visibleTools.length === 1 ? '' : 's') + (q ? ' (filtered)' : '') + '</p>';
