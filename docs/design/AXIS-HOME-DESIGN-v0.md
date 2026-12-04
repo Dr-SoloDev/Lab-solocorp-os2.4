@@ -1,5 +1,7 @@
 # AXIS Home — Design Spec v0
 
+> **Mobile (v1):** ดู [`AXIS-HOME-DESIGN-v1.md`](AXIS-HOME-DESIGN-v1.md) — เพิ่ม bottom tab bar, หน้า Home/Chat/MCP สำหรับ ≤720px และแก้ §9 (KPI cards) เฉพาะ mobile
+
 **Status:** **Approved v0** — Owner 2026-11-29
 **Source of truth:** `docs/design/mockups/axis-home-v0/index.html`
 **Rule:** Do not drift from this direction without Owner approval.
