@@ -44,6 +44,17 @@ STATIC_DIR = PACKAGE_DIR / "static"
 
 MODULE_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
+
+def _endpoint_preview(provider: str, base_url: str) -> str | None:
+    """Best-effort "where will this call go" for the Settings form."""
+
+    from .llm import preview_endpoint
+
+    try:
+        return preview_endpoint((provider or "").strip().lower(), (base_url or "").strip() or None)
+    except Exception:  # noqa: BLE001 - a preview must not break the page
+        return None
+
 NAV_ITEMS = (
     {"key": "home", "href": "/", "label": "Home"},
     {"key": "chat", "href": "/chat", "label": "CEO Chat"},
@@ -740,7 +751,13 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             active_page="settings",
             extra={
                 "provider": runtime.provider.status(),
-                "form": {"errors": [], "provider": "", "model": "", "base_url": ""},
+                "form": {
+                    "errors": [],
+                    "provider": "",
+                    "model": "",
+                    "base_url": "",
+                    "preview": None,
+                },
             },
         )
 
@@ -752,6 +769,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         base_url = str(form.get("base_url", ""))
         api_key = str(form.get("api_key", ""))
         api_key_ref = str(form.get("api_key_ref", "") or "")
+        preview = _endpoint_preview(provider, base_url)
 
         try:
             runtime.provider.save(
@@ -774,6 +792,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                         "provider": provider,
                         "model": model,
                         "base_url": base_url,
+                        "preview": preview,
                     },
                 },
             )
@@ -790,6 +809,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                         "provider": provider,
                         "model": model,
                         "base_url": base_url,
+                        "preview": preview,
                     },
                 },
             )

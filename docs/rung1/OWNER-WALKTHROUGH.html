@@ -245,10 +245,21 @@ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8766/</pre></div>
     <div class="cp-body">
       <div class="cmd"><button class="copy">คัดลอก</button><pre># เปิด http://127.0.0.1:8766/modules  → เห็น 12 โมดูล
 
-# terminal ที่ 2
-ps -eo pid,args | grep axis_mcp | grep -v grep | head -3</pre></div>
-      <div class="expect"><b>ต้องเห็น:</b> interpreter เป็น venv ของ pipx เช่น<br><code>~/.local/share/pipx/venvs/solocorp/bin/python</code></div>
+# terminal ที่ 2 (เชลล์เดียวกันตลอด)
+# 1) หา PID ของแอปจาก port (ไม่เดา)
+APP=$(ss -ltnp 2>/dev/null | grep ':8766' | grep -oP 'pid=\K[0-9]+' | head -1)
+# macOS: APP=$(lsof -nP -iTCP:8766 -sTCP:LISTEN -t | head -1)
+echo "APP=$APP"
+
+# 2) ลูกของแอปเท่านั้น — ว่าง = ปกติ (lazy spawn)
+ps --ppid "$APP" -o pid,args
+
+# 3) กด Check ในหน้า /modules แล้วรันซ้ำ
+ps --ppid "$APP" -o pid,args</pre></div>
+      <div class="expect"><b>ต้องเห็น (หลังกด Check):</b> interpreter เป็น venv ของ pipx เช่น<br><code>~/.local/share/pipx/venvs/solocorp/bin/python</code></div>
       <div class="proves"><b>พิสูจน์:</b> module host ทำงาน และ <b>ไม่ผูกกับ repo</b></div>
+      <div class="fails">⚠️ ถ้าเครื่องมี OpenCode — <code>ps | grep axis_mcp</code> จะเห็น process ที่ parent เป็น <code>opencode-cli</code> ซึ่ง <b>ไม่ใช่ของแอปนี้</b> ให้ยึด PID จาก port และ <code>--ppid</code> เท่านั้น</div>
+      <div class="fails">⚠️ ตัวแปร <code>APP=</code> ไม่ข้ามเชลล์ — เปิด terminal ใหม่ต้องตั้งใหม่ · ถ้า <code>ps --ppid</code> ว่างแม้กด Check แล้ว ดู <code>last_error</code> ในหน้า Modules</div>
       <div class="fails">ถ้าเห็น <code>&lt;repo&gt;/.venv/bin/python3</code> → ผิด (bug ที่แก้ไปแล้ว)</div>
     </div>
   </div>

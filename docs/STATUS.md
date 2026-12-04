@@ -17,7 +17,7 @@
 | Tracked CEO task path | **Implemented at app level** | `solocorp_app/runtime.py::run_ceo_turn`; `tests/test_solocorp_app_ceo_loop.py` (fake MCP client) |
 | Home UI Phase 1–3 | **Implemented** | `docs/design/AXIS-HOME-DESIGN-v0.md`, `solocorp_app/templates/home.html` |
 | Read-only status terminal / local page launcher / live refresh | **Implemented** | `/api/home/summary`, `/api/home/terminal`; `home.js` |
-| Real Content module end-to-end run | **Partially verified** | real Content MCP tool (`create_content_draft`) via the app path + `solocorp draft`; the LLM call is proven with a local stub — real-vendor E2E still pending |
+| Real Content module end-to-end run | **Verified (app path + CLI, 1 real vendor)** | real Content MCP tool (`create_content_draft`) + real provider `maxplus.ai / deepseek-v4-flash`; UI task `task-aa841b18c04a` → artifact + sha256 + 174 tokens · evidence `bus/evidence/2026-12-04/real-vendor-e2e/EVIDENCE.md` |
 | Installable package (Rung 1) | **Implemented** | `pyproject.toml` + `solocorp` console script; clean-venv `pip install .` verified; `QUICKSTART.md` |
 | Cost estimate before running (E7) | **Implemented** | `solocorp_app/cost.py`, `config/model-prices.json`; unknown model = `unknown`, no HTTP call |
 | Evidence bundle + verify (E6) | **Implemented** | `solocorp evidence --task <id>` → MANIFEST/task/artifact/SHA256SUMS/usage/`verify.sh`; tamper 7 ways → exit 1 |
@@ -75,7 +75,8 @@ Source: [`profiles/CERTIFICATION-REGISTRY.md`](../profiles/CERTIFICATION-REGISTR
 
 ## 4. Explicitly NOT done
 
-- Real Content module E2E with a real provider and real Content MCP (only fake-client tests so far).
+- Provider coverage beyond the one tested vendor (`maxplus.ai`); gateways that only expose `/responses` are unsupported (the app calls `/chat/completions`).
+- Independent D3/D4 certification of the real-vendor app path (operational run only).
 - CTO MCP **build** tools (`engineering_build_backend/frontend`, `engineering_code_review`)
   do not build or review anything: they return `not_implemented` with the real route.
   Only `engineering_register_artifact` (hashes an existing file) and `qa_*` are real.

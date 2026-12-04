@@ -97,19 +97,39 @@ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8766/      # 200
 
 ---
 
-### C5 — เห็น 12 โมดูล
+### C5 — เห็น 12 โมดูล + ดูว่าเป็น process ลูกของแอป
 ```
 http://127.0.0.1:8766/modules
 ```
 ✅ เห็น 12 โมดูล พร้อมสถานะ
-**พิสูจน์:** module host ทำงาน — spawn process ลูกได้
+**พิสูจน์:** module host ทำงาน — spawn process ลูกได้ (แบบ lazy: ต่อเมื่อมีการเรียกใช้)
 
-**ดูของจริงใน process list** (terminal ที่ 2):
+> ⚠️ **ถ้าเครื่องนี้ติดตั้ง OpenCode อยู่** — `opencode.jsonc` ก็สั่งรัน `axis_mcp` modules
+> อยู่แล้ว `ps | grep axis_mcp` จะเห็น process ที่ parent เป็น `opencode-cli`
+> ซึ่ง **ไม่ใช่ของแอปนี้** ให้เริ่มจาก PID ของแอป (จาก port 8766) แล้วดูเฉพาะ `--ppid`
+
+**ดูของจริงใน process list** (terminal ที่ 2 — ใช้เชลล์เดียวกันตลอด):
+
 ```bash
-ps -eo pid,args | grep axis_mcp | grep -v grep | head -3
+# 1) หา PID ของแอปจาก port (ไม่เดา)
+APP=$(ss -ltnp 2>/dev/null | grep ':8766' | grep -oP 'pid=\K[0-9]+' | head -1)
+# macOS: APP=$(lsof -nP -iTCP:8766 -sTCP:LISTEN -t | head -1)
+echo "APP=$APP"
+
+# 2) ลูกของแอปเท่านั้น — "ว่าง" คือปกติ (lazy spawn: ยังไม่มีใครเรียกโมดูล)
+ps --ppid "$APP" -o pid,args
+
+# 3) ไปที่ /modules แล้วกด "Check" (หรือ Check all) เพื่อให้แอปต่อโมดูล แล้วรันซ้ำ
+ps --ppid "$APP" -o pid,args
 ```
-✅ ต้องเห็น interpreter เป็น **venv ของ pipx** เช่น `~/.local/share/pipx/venvs/solocorp/bin/python`
+
+✅ หลังกด Check: ต้องเห็น interpreter เป็น **venv ของ pipx** เช่น
+`~/.local/share/pipx/venvs/solocorp/bin/python`
 ❌ ถ้าเห็น `<repo>/.venv/bin/python3` → ผิด (นี่คือ bug ที่เราแก้ไปแล้ว)
+❌ ถ้า `ps --ppid` ว่างแม้กด Check แล้ว → ไปดู `last_error` ในหน้า Modules
+
+> ⚠️ ตัวแปร `APP=` อยู่เฉพาะเชลล์ที่ตั้ง — เปิด terminal ใหม่ต้องตั้งใหม่
+> (คัดลอกบรรทัด `APP=...` ไปวางในเชลล์เดียวกันก่อนใช้ `$APP`)
 
 ---
 

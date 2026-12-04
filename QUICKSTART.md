@@ -240,6 +240,10 @@ ps -eo pid,args | grep "axis_mcp.departments.content_mcp" | grep -v grep
 
 ## 8. ถอนการติดตั้ง
 
+> **ปิดแอป (Ctrl+C ใน terminal ที่รัน `solocorp`) ก่อน `pipx uninstall`**
+> ถ้าถอนตอนแอปรันอยู่ จะเหลือ process ค้างถือ port 8766 — ต้องหา PID มาปิดเอง
+> (`ss -ltnp | grep 8766` หรือ `lsof -nP -iTCP:8766`)
+
 ```bash
 pipx uninstall solocorp              # ทาง A
 # หรือ
