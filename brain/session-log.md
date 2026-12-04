@@ -1529,3 +1529,47 @@ State tracking files: 0
 - provider ที่ทดสอบ 1 ราย · independent app-shell D3/D4
 
 ---
+
+## Session Addendum — 2026-12-05 (PC UI checkpoint)
+
+### ทำอะไร
+
+- Owner ยืนยันดีไซน์: **light theme + sidebar ทุกหน้า + รายการฟีเจอร์แบน 7 อัน** (จาก mockup ที่แคปไว้)
+- implement 6 PR: M1 (mobile shell) · M2 (mobile home) · P1a (theme+brand) · P1b-1 (unified shell) · P1b-2 (sidebar content) · P1c (MCP card semantics)
+- ยกเลิก summary row (P2) และพัก mobile/QR ไว้
+
+### Merged to main (2026-12-05)
+
+| PR | เรื่อง | Merge |
+|:--|:--|:--|
+| #120 | M1 mobile shell (bottom tabs + breakpoint) | `e486afd` |
+| #121 | M2 mobile home (header + 2×2 summary) | `ec1e273` |
+| #122 | P1a theme + brand (light default, AXIS) | `f5d132b` |
+| #123 | P1b-1 unified shell (sidebar ทุกหน้า) | `24911e8` |
+| #124 | P1b-2 sidebar content (nav 7 · MCP card · history · breadcrumb) | `8498a58` |
+| #125 | P1c MCP card `connected/enabled` + copy | `b81cbd6` |
+
+- `main` = **`b81cbd6`** · suite **2007 passed** · CI 3 OS เขียว · `-assert` = 0
+- checkpoint: `docs/checkpoints/2026-12-05-pc-ui.md`
+- spec v0 อัปเดต §5/§10/§11 · spec v1 ติดป้าย PARKED
+
+### Decisions ล็อก
+
+- light = default · dark toggle · persist
+- sidebar ทุกหน้า · collapse 280↔72
+- nav = รายการแบน 7 ฟีเจอร์ · ทุกอันเปิดหน้าเต็ม · ห้าม nested
+- MCP card: `n/m` = connected/enabled · สูตรเดียว
+- summary row ยกเลิก · mobile/QR พัก
+
+### Lessons
+
+- **ตีความผิดรอบใหญ่:** Owner ต้องการ "แอปมือถือเชื่อม QR" ไม่ใช่ responsive web — กว่าจะรู้ใช้เวลา 2 PR (M1/M2)
+  → บทเรียน: ก่อนสร้าง UI ใหม่ ต้องถาม **"มันรันที่ไหนและเข้าถึงอย่างไร"** ไม่ใช่แค่ "หน้าตาเป็นอย่างไร"
+- mockup เป็น source of truth: พอเอา token/โครงจาก mockup ตรง ๆ ผลออกมาตรงในรอบเดียว
+- วัดผลด้วยภาพ + diff (0 px) ทำให้แก้ shell ทั้งระบบได้โดยไม่กลัว desktop พัง
+
+### ยังไม่ทำ
+
+- Chat page: right panel content + การ์ดสรุปแผนก/audit trail
+- MCP catalog cards (PC)
+- mobile / QR / remote — PARKED

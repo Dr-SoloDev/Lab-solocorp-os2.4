@@ -16,6 +16,8 @@
 | Module registry UI (health, enable/disable) | **Implemented** | `/modules`, `/api/modules`; `tests/test_solocorp_app_runtime.py` |
 | Tracked CEO task path | **Implemented at app level** | `solocorp_app/runtime.py::run_ceo_turn`; `tests/test_solocorp_app_ceo_loop.py` (fake MCP client) |
 | Home UI Phase 1–3 | **Implemented** | `docs/design/AXIS-HOME-DESIGN-v0.md`, `solocorp_app/templates/home.html` |
+| PC UI shell (2026-12-05) | **Implemented** | light theme default + dark toggle · sidebar on all 7 routes (280↔72) · flat feature nav · MCP card `connected/enabled` · history 3 groups · breadcrumb — `docs/checkpoints/2026-12-05-pc-ui.md` |
+| Mobile shell (M1/M2) | **Implemented, parked** | bottom tab bar ≤720 + home header/summary · `docs/design/AXIS-HOME-DESIGN-v1.md` (parked) |
 | Read-only status terminal / local page launcher / live refresh | **Implemented** | `/api/home/summary`, `/api/home/terminal`; `home.js` |
 | Real Content module end-to-end run | **Verified (app path + CLI, 1 real vendor)** | real Content MCP tool (`create_content_draft`) + real provider `maxplus.ai / deepseek-v4-flash`; UI task `task-aa841b18c04a` → artifact + sha256 + 174 tokens · evidence `bus/evidence/2026-12-04/real-vendor-e2e/EVIDENCE.md` |
 | Installable package (Rung 1) | **Implemented** | `pyproject.toml` + `solocorp` console script; clean-venv `pip install .` verified; `QUICKSTART.md` |

@@ -1,5 +1,7 @@
 # AXIS Home — Design Spec v1 (Mobile)
 
+> **⏸ PARKED (2026-12-05):** Owner เปลี่ยนโฟกัสไปที่ **PC UI** — mobile (M1/M2) merge แล้ว แต่ไม่ได้ใช้งานเป็นเป้าหมายหลัก · งาน QR/remote ถูกพักไว้
+
 > **สถานะ:** ขยายจาก [`AXIS-HOME-DESIGN-v0.md`](AXIS-HOME-DESIGN-v0.md) — **desktop ไม่เปลี่ยน**
 > **ที่มา:** Owner ส่งภาพ mobile 3 หน้าจอ (2026-12-04) เป็น requirement ตั้งต้น
 > **ผลกระทบ:** แก้ §9 ของ v0 (KPI cards) และเพิ่ม breakpoint mobile ที่ v0 ยังไม่มี
