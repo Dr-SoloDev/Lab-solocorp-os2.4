@@ -26,7 +26,7 @@ from starlette.responses import Response
 from . import APP_VERSION
 from .ceo_loop import redact_brief_for_api
 from .cost import estimate_from_store
-from .live import live_status
+from .live import live_status, queue_depths
 from .provider import PROVIDER_PRESETS, ProviderError
 from .runtime import AppRuntime, UnknownModuleError
 from .security import (
@@ -224,11 +224,13 @@ def create_app(
 
 
 def _base_context(request: Request, active_page: str) -> dict[str, Any]:
+    runtime = getattr(request.app.state, "runtime", None)
     return {
         "request": request,
         "active_page": active_page,
         "nav": NAV_ITEMS,
         "mobile_tabs": MOBILE_TABS,
+        "mobile_status": _mobile_status(runtime),
         "app_version": APP_VERSION,
         "csrf_token": getattr(request.state, "csrf_token", "")
         or request.cookies.get(CSRF_COOKIE, ""),
@@ -255,6 +257,93 @@ def _task_view(task: dict[str, Any]) -> dict[str, Any]:
         "artifact_refs": list(task.get("artifact_refs") or []),
         "error_detail": task.get("error_detail"),
     }
+
+
+def _status_copy(
+    registry: dict[str, Any], counts: dict[str, int], provider_state: str
+) -> tuple[str, str, str]:
+    """One status vocabulary for the desktop home topbar and mobile header.
+
+    Returns ``(tone, label, mcp_label)``; every surface reads the same values so
+    the mobile header cannot drift from the desktop pill.
+    """
+
+    if not registry.get("valid"):
+        tone, label = "bad", "Registry ผิดพลาด"
+    elif counts["error"]:
+        tone, label = "warn", f"MCP ผิดพลาด {counts['error']}"
+    elif provider_state != "configured":
+        tone, label = "warn", "ยังไม่ตั้งค่า provider"
+    elif counts["connected"] == 0:
+        tone, label = "warn", "ยังไม่มี MCP เชื่อมต่อ"
+    else:
+        tone, label = "ok", "พร้อมใช้งาน"
+
+    if not registry.get("valid") or counts["error"]:
+        mcp_label = "MCP มีปัญหา"
+    elif counts["connected"] == 0:
+        mcp_label = "ยังไม่พร้อม"
+    else:
+        mcp_label = "MCP พร้อมใช้งาน"
+    return tone, label, mcp_label
+
+
+def _mobile_status(runtime: AppRuntime | None) -> dict[str, str]:
+    """Status pill for the mobile header (shared logic; fail-open)."""
+
+    if runtime is None:
+        return {"tone": "warn", "label": "—"}
+    try:
+        counts = runtime.counts()
+        provider_state = str(runtime.provider.status().get("state") or "unknown")
+        tone, label, _ = _status_copy(
+            runtime.registry_health(), counts, provider_state
+        )
+        return {"tone": tone, "label": label}
+    except Exception:  # noqa: BLE001 - a header must never break a page
+        return {"tone": "warn", "label": "—"}
+
+
+def _summary_cards(runtime: AppRuntime) -> list[dict[str, str]]:
+    """M2 summary cards. Each source is read independently and fails to ``—``.
+
+    * CEO: รอตรวจ = tasks whose stored status is exactly ``pending`` (the
+      app-level queue before execution; there is no review workflow yet).
+    * MCP = connected / total from the registry view.
+    * งานค้าง = total lines across the bus queue files.
+    * CI = no in-app data source → always ``—`` (the design allows hiding it;
+      we keep the fourth card so the 2×2 grid is stable and honest).
+    """
+
+    try:
+        tasks = runtime.tasks()
+        review_value = str(
+            sum(1 for task in tasks if str(task.get("status") or "") == "pending")
+        )
+    except Exception:  # noqa: BLE001
+        review_value = "—"
+
+    try:
+        counts = runtime.counts()
+        mcp_value = f"{counts['connected']}/{counts['total']}"
+    except Exception:  # noqa: BLE001
+        mcp_value = "—"
+
+    try:
+        queue = queue_depths()
+        if str(queue.get("queue_source") or "") == "unavailable":
+            queue_value = "—"
+        else:
+            queue_value = str(int(queue.get("total") or 0))
+    except Exception:  # noqa: BLE001
+        queue_value = "—"
+
+    return [
+        {"key": "ceo", "label": "CEO: รอตรวจ", "value": review_value},
+        {"key": "mcp", "label": "MCP: พร้อม", "value": mcp_value},
+        {"key": "queue", "label": "งานค้าง", "value": queue_value},
+        {"key": "ci", "label": "CI", "value": "—"},
+    ]
 
 
 def _home_context(runtime: AppRuntime) -> dict[str, Any]:
@@ -314,23 +403,9 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
     ]
     provider_state = str(provider.get("state") or "unknown")
 
-    if not registry.get("valid"):
-        status_tone, status_label = "bad", "Registry ผิดพลาด"
-    elif counts["error"]:
-        status_tone, status_label = "warn", f"MCP ผิดพลาด {counts['error']}"
-    elif provider_state != "configured":
-        status_tone, status_label = "warn", "ยังไม่ตั้งค่า provider"
-    elif counts["connected"] == 0:
-        status_tone, status_label = "warn", "ยังไม่มี MCP เชื่อมต่อ"
-    else:
-        status_tone, status_label = "ok", "พร้อมใช้งาน"
-
-    if not registry.get("valid") or counts["error"]:
-        mcp_label = "MCP มีปัญหา"
-    elif counts["connected"] == 0:
-        mcp_label = "ยังไม่พร้อม"
-    else:
-        mcp_label = "MCP พร้อมใช้งาน"
+    status_tone, status_label, mcp_label = _status_copy(
+        registry, counts, provider_state
+    )
 
     latest_task = _task_view(tasks[0]) if tasks else None
     pending_count = sum(
@@ -338,6 +413,17 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
         for task in tasks
         if str(task.get("status") or "") in {"pending", "running", "routed"}
     )
+    review_count = sum(
+        1 for task in tasks if str(task.get("status") or "") == "pending"
+    )
+    try:
+        queue = queue_depths()
+        queue_source = str(queue.get("queue_source") or "unavailable")
+        queue_depth: int | None = (
+            None if queue_source == "unavailable" else int(queue.get("total") or 0)
+        )
+    except Exception:  # noqa: BLE001 - the card shows "—" instead
+        queue_source, queue_depth = "unavailable", None
     return {
         "modules": modules,
         "counts": counts,
@@ -353,6 +439,10 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
             "artifacts": artifacts,
             "task_count": len(tasks),
             "pending_count": pending_count,
+            "review_count": review_count,
+            "queue_depth": queue_depth,
+            "queue_source": queue_source,
+            "summary_cards": _summary_cards(runtime),
             "provider_state": provider_state,
             "registry_ok": bool(registry.get("valid")),
         },
@@ -707,6 +797,9 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 "registry_ok": home["registry_ok"],
                 "task_count": home["task_count"],
                 "pending_count": home["pending_count"],
+                "review_count": home.get("review_count"),
+                "queue_depth": home.get("queue_depth"),
+                "queue_source": home.get("queue_source"),
                 "latest_task": home["latest_task"],
                 "generated_at": datetime.now(timezone.utc).isoformat(
                     timespec="seconds"

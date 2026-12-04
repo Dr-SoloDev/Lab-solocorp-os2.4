@@ -120,6 +120,8 @@
 
   <!-- ============ MAIN ============ -->
   <main class="main" id="mainContent">
+    {% set mobile_header_panel = true %}
+    {% include "_mobile_header.html" %}
     <header class="topbar">
       <button class="icon-btn" id="mobileSidebar" title="ย่อ/ขยายแถบด้านข้าง" aria-label="ย่อ/ขยายแถบด้านข้าง">
         <svg class="ico"><use href="#i-sidebar"/></svg>
@@ -138,6 +140,28 @@
         <h1>สวัสดีครับ Owner</h1>
         <p>วันนี้อยากให้ AXIS ช่วยอะไรครับ?</p>
       </div>
+
+      <section class="mobile-summary" aria-label="สรุปสถานะวันนี้">
+        {% for card in home.summary_cards %}
+        <div class="summary-card" data-card="{{ card.key }}">
+          <span class="summary-icon" aria-hidden="true">
+            {% if card.key == "ceo" %}
+            <svg class="ico"><use href="#i-chat"/></svg>
+            {% elif card.key == "mcp" %}
+            <svg class="ico"><use href="#i-plug"/></svg>
+            {% elif card.key == "queue" %}
+            <svg class="ico"><use href="#i-task"/></svg>
+            {% else %}
+            <svg class="ico"><use href="#i-terminal"/></svg>
+            {% endif %}
+          </span>
+          <span class="summary-body">
+            <span class="summary-label">{{ card.label }}</span>
+            <span class="summary-value">{{ card.value }}</span>
+          </span>
+        </div>
+        {% endfor %}
+      </section>
 
       <form class="composer" id="homeComposer" method="post" action="/chat">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />

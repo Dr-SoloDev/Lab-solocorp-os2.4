@@ -22,11 +22,18 @@
     }
   });
 
-  const panelBtn = document.getElementById('panelBtn');
-  panelBtn.addEventListener('click', () => {
-    app.classList.toggle('rp-closed');
-    const open = !app.classList.contains('rp-closed');
-    panelBtn.setAttribute('aria-expanded', String(open));
+  const panelButtons = [
+    document.getElementById('panelBtn'),
+    document.getElementById('panelBtnMobile'),
+  ].filter(Boolean);
+  const setPanelExpanded = (open) => {
+    panelButtons.forEach((btn) => btn.setAttribute('aria-expanded', String(open)));
+  };
+  panelButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      app.classList.toggle('rp-closed');
+      setPanelExpanded(!app.classList.contains('rp-closed'));
+    });
   });
 
   // M1 (AXIS-HOME-DESIGN-v1 §1): mobile is a single column — the right panel
@@ -35,13 +42,13 @@
   const closePanelOnMobile = (matches) => {
     if (!matches) return;
     app.classList.add('rp-closed');
-    panelBtn.setAttribute('aria-expanded', 'false');
+    setPanelExpanded(false);
   };
   closePanelOnMobile(mobileMq.matches);
   mobileMq.addEventListener?.('change', (e) => closePanelOnMobile(e.matches));
   document.getElementById('rpClose').addEventListener('click', () => {
     app.classList.add('rp-closed');
-    panelBtn.setAttribute('aria-expanded', 'false');
+    setPanelExpanded(false);
   });
 
   const tabs = [...document.querySelectorAll('.rp-tab')];
@@ -297,5 +304,17 @@
       refreshing = false;
     }
   }
+  // M2.3: composer autosize 1–5 lines (spec §2). No inline handlers.
+  if (brief) {
+    const lineHeight = parseFloat(getComputedStyle(brief).lineHeight) || 21;
+    const maxHeight = lineHeight * 5;
+    const autosizeBrief = () => {
+      brief.style.height = 'auto';
+      brief.style.height = Math.min(brief.scrollHeight, maxHeight) + 'px';
+    };
+    brief.addEventListener('input', autosizeBrief);
+    autosizeBrief();
+  }
+
   window.setInterval(refreshHome, 10000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshHome(); });

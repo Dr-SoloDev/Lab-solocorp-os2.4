@@ -10,6 +10,11 @@
   display: none;
 }
 
+.mobile-header,
+.mobile-summary {
+  display: none;
+}
+
 @media (max-width: 720px) {
   /* ---- bottom tab bar ---------------------------------------------------- */
   .mobile-tabs {
@@ -79,6 +84,188 @@
     outline: 2px solid var(--accent, #4da3ff);
     outline-offset: -3px;
     border-radius: 8px;
+  }
+
+  /* ---- M2.1 mobile header (all pages) ------------------------------------ */
+  .mobile-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--bg, #0d1117);
+    border-bottom: 1px solid var(--line, #263141);
+  }
+
+  .mh-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .mh-mark {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent, #4da3ff), var(--accent-2, #86efac));
+    color: var(--accent-ink, #062c3a);
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .mh-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .mh-text b {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .mh-text small {
+    font-size: 13px;
+    color: var(--muted, #93a1b3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mh-status {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 46vw;
+    padding: 6px 10px;
+    border: 1px solid var(--line, #263141);
+    border-radius: 999px;
+    background: var(--panel, var(--bg-card, #171e28));
+    color: var(--muted, #93a1b3);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .mh-status span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mh-status i {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: var(--ok, #46c17f);
+  }
+
+  .mh-status--warn i {
+    background: var(--warn, #e3b341);
+  }
+
+  .mh-status--bad i {
+    background: var(--bad, #f06a6a);
+  }
+
+  .mh-panel {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+  }
+
+  /* Desktop topbar is replaced by the mobile header at this width. */
+  .topbar {
+    display: none;
+  }
+
+  /* ---- M2.2 summary cards (Home only) ------------------------------------ */
+  .mobile-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: min(740px, 100%);
+    margin: 0 0 20px;
+  }
+
+  .summary-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--line, #263141);
+    border-radius: 14px;
+    background: var(--panel, var(--bg-card, #171e28));
+  }
+
+  .summary-icon {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--panel-2, var(--bg-soft, #141a22));
+    color: var(--accent, #4da3ff);
+  }
+
+  .summary-icon .ico {
+    width: 18px;
+    height: 18px;
+  }
+
+  .summary-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .summary-label {
+    font-size: 13px;
+    color: var(--muted, #93a1b3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .summary-value {
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  /* ---- M2.3 chips + composer -------------------------------------------- */
+  .suggestions {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+
+  .suggestion {
+    flex: 0 0 auto;
+  }
+
+  .hero {
+    margin-bottom: 24px;
+  }
+
+  #brief {
+    resize: none;
+    max-height: calc(1.5em * 5);
+    overflow-y: auto;
+  }
+
+  .send-btn {
+    width: 44px;
+    height: 44px;
   }
 
   /* ---- content never sits under the bar ---------------------------------- */
