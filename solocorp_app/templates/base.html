@@ -1,16 +1,18 @@
 <!doctype html>
-<html lang="th">
+<html lang="th" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{% block title %}SoloCorp{% endblock %} — SoloCorp App</title>
+    <meta name="color-scheme" content="light dark" />
+    <script src="/static/theme.js"></script>
+    <title>{% block title %}AXIS{% endblock %} — AXIS</title>
     <link rel="stylesheet" href="/static/app.css" />
     <link rel="stylesheet" href="/static/mobile.css" />
   </head>
   <body>
     {% include "_mobile_header.html" %}
     <header class="topbar">
-      <div class="brand"><span class="brand-dot"></span>SoloCorp <em>App</em></div>
+      <div class="brand"><span class="brand-dot"></span>AXIS</div>
       <nav class="nav">
         {% for item in nav %}
         <a href="{{ item.href }}" class="nav-link{% if item.key == active_page %} is-active{% endif %}">{{ item.label }}</a>
