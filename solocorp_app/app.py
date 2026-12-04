@@ -57,13 +57,18 @@ def _endpoint_preview(provider: str, base_url: str) -> str | None:
 
 NAV_ITEMS = (
     {"key": "home", "href": "/", "label": "Home"},
-    {"key": "chat", "href": "/chat", "label": "CEO Chat"},
+    {"key": "chat", "href": "/chat", "label": "CEO Chat", "mobile_label": "Chat"},
     {"key": "live", "href": "/live", "label": "Live"},
-    {"key": "modules", "href": "/modules", "label": "Modules"},
+    {"key": "modules", "href": "/modules", "label": "Modules", "mobile_label": "MCP"},
     {"key": "tools", "href": "/tools", "label": "Tools"},
     {"key": "tasks", "href": "/tasks", "label": "Task History"},
     {"key": "settings", "href": "/settings", "label": "Settings"},
 )
+
+#: M1 (AXIS-HOME-DESIGN-v1 §1): the five bottom tabs, selected from NAV_ITEMS so
+#: hrefs/labels have one source. ``mobile_label`` shortens a label for mobile.
+MOBILE_TAB_KEYS = ("home", "chat", "modules", "tools", "settings")
+MOBILE_TABS = tuple(item for item in NAV_ITEMS if item["key"] in MOBILE_TAB_KEYS)
 
 # Fixed notice vocabulary: query strings never inject free text into a page.
 NOTICES: dict[str, dict[str, str]] = {
@@ -223,6 +228,7 @@ def _base_context(request: Request, active_page: str) -> dict[str, Any]:
         "request": request,
         "active_page": active_page,
         "nav": NAV_ITEMS,
+        "mobile_tabs": MOBILE_TABS,
         "app_version": APP_VERSION,
         "csrf_token": getattr(request.state, "csrf_token", "")
         or request.cookies.get(CSRF_COOKIE, ""),

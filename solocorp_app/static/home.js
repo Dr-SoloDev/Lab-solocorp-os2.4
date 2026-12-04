@@ -28,6 +28,17 @@
     const open = !app.classList.contains('rp-closed');
     panelBtn.setAttribute('aria-expanded', String(open));
   });
+
+  // M1 (AXIS-HOME-DESIGN-v1 §1): mobile is a single column — the right panel
+  // starts closed (the header toggle still opens it as an overlay).
+  const mobileMq = window.matchMedia('(max-width: 720px)');
+  const closePanelOnMobile = (matches) => {
+    if (!matches) return;
+    app.classList.add('rp-closed');
+    panelBtn.setAttribute('aria-expanded', 'false');
+  };
+  closePanelOnMobile(mobileMq.matches);
+  mobileMq.addEventListener?.('change', (e) => closePanelOnMobile(e.matches));
   document.getElementById('rpClose').addEventListener('click', () => {
     app.classList.add('rp-closed');
     panelBtn.setAttribute('aria-expanded', 'false');

@@ -1,0 +1,110 @@
+/* AXIS mobile shell (M1) — bottom tab bar + breakpoint.
+ *
+ * Loaded after app.css / home.css on every page. EVERY rule is media-scoped at
+ * ≤720px (plus a hidden default), so 721–900px and >900px are exactly the v0
+ * layout. The tab bar is rendered server-side from NAV_ITEMS (see
+ * templates/_mobile_tabs.html); there is no script and no inline style.
+ */
+
+.mobile-tabs {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  /* ---- bottom tab bar ---------------------------------------------------- */
+  .mobile-tabs {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: flex;
+    align-items: stretch;
+    height: calc(56px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    /* solid fallback first; blur only where supported */
+    background: #0d1117;
+    border-top: 1px solid var(--line, #263141);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  @supports (background: color-mix(in srgb, #000 50%, transparent)) {
+    .mobile-tabs {
+      background: color-mix(in srgb, var(--bg, #0d1117) 92%, transparent);
+    }
+  }
+
+  .mobile-tab {
+    flex: 1 1 0;
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 4px;
+    color: var(--muted, #93a1b3);
+    text-decoration: none;
+    font-size: 11px;
+    line-height: 1.25;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-tab__icon {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mobile-tab__label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-tab.is-active,
+  .mobile-tab[aria-current="page"] {
+    color: var(--accent, #4da3ff);
+  }
+
+  .mobile-tab:focus-visible {
+    outline: 2px solid var(--accent, #4da3ff);
+    outline-offset: -3px;
+    border-radius: 8px;
+  }
+
+  /* ---- content never sits under the bar ---------------------------------- */
+  .page,
+  .chat-home {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 16px);
+  }
+
+  /* ---- base shell: desktop nav is replaced by the tab bar ---------------- */
+  .topbar .nav {
+    display: none;
+  }
+
+  /* ---- home shell: no sidebar / drawer on mobile (v1 §1) ----------------- */
+  .sidebar,
+  .app.sb-open .sidebar,
+  #mobileSidebar,
+  .app.sb-open .sb-backdrop {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-tabs,
+  .mobile-tab {
+    transition: none !important;
+    animation: none !important;
+  }
+}
