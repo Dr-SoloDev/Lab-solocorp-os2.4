@@ -10,7 +10,7 @@ def _isolate(tmp_path, monkeypatch):
     vault = tmp_path / "legal_vault" / "reviews"
     vault.mkdir(parents=True)
     monkeypatch.setattr(legal_mcp, "ROOT", tmp_path)
-    monkeypatch.setattr(legal_mcp, "REVIEWS_ROOT", vault)
+    monkeypatch.setattr(legal_mcp, "_reviews_root", lambda: vault)
     return vault
 
 

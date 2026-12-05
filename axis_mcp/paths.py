@@ -49,6 +49,9 @@ CANDIDATE_ROOT = PACKAGE_ROOT.parent
 #: New explicit data-root override.
 DATA_DIR_ENV = "SOLOCORP_DATA_DIR"
 
+#: Department data workspace (finance/, sales/, marketing/, web3/, legal_vault/).
+WORKSPACE_DIR_ENV = "SOLOCORP_WORKSPACE"
+
 #: Legacy overrides, kept because operators and scripts already use them.
 BUS_DIR_ENV = "SOLOCORP_BUS_DIR"
 CENTRAL_BUS_ROOT_ENV = "SOLOCORP_BUS_ROOT"
@@ -135,6 +138,100 @@ def config_dir() -> Path:
     return override if override is not None else data_root() / "config"
 
 
+WORKSPACE_READMES: dict[str, str] = {
+    "finance": """# Finance workspace
+
+Place the finance data contract files here:
+
+- `budget.json` — cash balance, per-department monthly budget, LLM cap
+- `expenses.jsonl` — append-only spend ledger (one JSON object per line)
+- `subscriptions.json` — recurring vendors
+
+A missing file is reported as `missing_data` with the expected path.
+Set `SOLOCORP_WORKSPACE` to move this workspace.
+""",
+    "sales": """# Sales workspace
+
+Place the sales data contract files here:
+
+- `pipeline.json` — deals (`deals[]`)
+- `targets.json` — monthly target
+- `signals.json` — buying signals
+- `activities.jsonl` — append-only activity log
+
+A missing file is reported as `missing_data` with the expected path.
+Set `SOLOCORP_WORKSPACE` to move this workspace.
+""",
+    "marketing": """# Marketing workspace
+
+Place the marketing data contract files here:
+
+- `brand.json` — positioning, voice, links
+- `metrics.json` — channel metrics
+- `experiments.jsonl` — append-only experiment log
+
+A missing file is reported as `missing_data` with the expected path.
+Set `SOLOCORP_WORKSPACE` to move this workspace.
+""",
+    "web3": """# Web3 workspace
+
+Place the web3 review data here:
+
+- `config.json` — chains and spender allowlist
+- `approvals.json` — approvals to review
+- `protocols.json` — protocol risk inputs
+- `reviews.jsonl` — append-only review log
+
+This workspace never holds private keys or seed phrases.
+Set `SOLOCORP_WORKSPACE` to move this workspace.
+""",
+    "legal_vault/reviews": """# Legal reviews workspace
+
+Review request markdown files are written here. Every output still requires a
+human reviewer; these files are templates, not legal advice.
+Set `SOLOCORP_WORKSPACE` to move this workspace.
+""",
+}
+
+
+def workspace_dir() -> Path:
+    """Department data workspace.
+
+    Resolution order: explicit ``SOLOCORP_WORKSPACE``, source checkout (dev
+    behaviour unchanged), then ``<data_root>/workspace`` for an installed app.
+    """
+
+    override = _env_path(WORKSPACE_DIR_ENV)
+    if override is not None:
+        return override
+    checkout = checkout_root()
+    if checkout is not None:
+        return checkout
+    return data_root() / "workspace"
+
+
+def ensure_workspace_dir(relative: str) -> Path:
+    """Create one workspace subdirectory and seed its README on first use."""
+
+    root = workspace_dir() / Path(relative)
+    root.mkdir(parents=True, exist_ok=True)
+    readme = WORKSPACE_READMES.get(relative)
+    if readme:
+        path = root / "README.md"
+        if not path.exists():
+            path.write_text(readme, encoding="utf-8")
+    return root
+
+
+def missing_data_message(path: Path) -> str:
+    """Readable missing-file error: real path + how to fix it."""
+
+    return (
+        f"{path.name} does not exist at {path} — "
+        f"วางไฟล์ที่ {path} หรือตั้ง SOLOCORP_WORKSPACE"
+    )
+
+
 def child_env() -> dict[str, str]:
     """Environment overrides every spawned module must inherit.
 
@@ -143,7 +240,11 @@ def child_env() -> dict[str, str]:
     root inside the child process.
     """
 
-    return {DATA_DIR_ENV: str(data_root().resolve())}
+    env = {DATA_DIR_ENV: str(data_root().resolve())}
+    workspace = _env_path(WORKSPACE_DIR_ENV)
+    if workspace is not None:
+        env[WORKSPACE_DIR_ENV] = str(workspace.resolve())
+    return env
 
 
 def bundled_asset(relative: str) -> Path:

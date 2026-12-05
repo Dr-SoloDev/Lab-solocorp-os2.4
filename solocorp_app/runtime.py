@@ -38,7 +38,9 @@ from .ceo_loop import (
     payload_error,
     redact_brief_for_api,
     route_brief,
+    SMALL_TALK_REPLY,
     timeout_for_tool,
+    is_small_talk,
     validate_brief,
 )
 
@@ -307,6 +309,24 @@ class AppRuntime:
         """
 
         trimmed = validate_brief(brief)
+        if is_small_talk(trimmed):
+            return {
+                "task": None,
+                "route_reason": "small_talk",
+                "result": None,
+                "error": None,
+                "artifacts": [],
+                "provider": {
+                    "state": "small_talk",
+                    "provider": None,
+                    "model": None,
+                    "text": SMALL_TALK_REPLY,
+                    "error": None,
+                    "usage": None,
+                    "estimate": None,
+                    "duration_ms": 0.0,
+                },
+            }
         modules_view = self.modules()
         dept = route_department(trimmed, modules_view, self.host)
         tracker = self.tracker or TaskTracker()

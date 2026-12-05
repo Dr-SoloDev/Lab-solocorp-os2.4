@@ -9,12 +9,15 @@ from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
 
+from .. import paths
 from ..runtime_freshness import freshness
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-REVIEWS_ROOT = ROOT / "legal_vault" / "reviews"
-REVIEWS_ROOT.mkdir(parents=True, exist_ok=True)
 _SLUG_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+def _reviews_root() -> Path:
+    return paths.ensure_workspace_dir("legal_vault/reviews")
+
 
 mcp = FastMCP(
     "legal",
@@ -78,8 +81,9 @@ def legal_create_review(title: str, brief: str = "") -> str:
                 "message": "title must slug to 1-64 [A-Za-z0-9_-]",
             }
         )
-    path = (REVIEWS_ROOT / f"REVIEW-{slug}.md").resolve()
-    if not path.is_relative_to(REVIEWS_ROOT.resolve()):
+    reviews_root = _reviews_root()
+    path = (reviews_root / f"REVIEW-{slug}.md").resolve()
+    if not path.is_relative_to(reviews_root.resolve()):
         return as_json(
             {
                 "status": "error",

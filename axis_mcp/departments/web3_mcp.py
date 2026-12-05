@@ -27,6 +27,7 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 from ..bus_store import as_json
+from .. import paths
 from ..runtime_freshness import freshness
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -81,13 +82,16 @@ def _parse_ts(value: Any) -> datetime | None:
 
 
 def _web3_dir() -> Path:
-    return Path(os.environ.get("SOLOCORP_WEB3_DIR", ROOT / "web3"))
+    override = os.environ.get("SOLOCORP_WEB3_DIR")
+    if override:
+        return Path(override)
+    return paths.ensure_workspace_dir("web3")
 
 
 def _read_json(name: str) -> dict[str, Any]:
     path = _web3_dir() / name
     if not path.is_file():
-        raise Web3Error("missing_data", f"{name} does not exist at {path}")
+        raise Web3Error("missing_data", paths.missing_data_message(path))
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, UnicodeError) as exc:

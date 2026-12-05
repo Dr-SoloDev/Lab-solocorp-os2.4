@@ -28,6 +28,7 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
+from .. import paths
 from ..bus_store import as_json
 from ..runtime_freshness import freshness
 
@@ -54,13 +55,17 @@ class CfoError(ValueError):
 
 
 def _finance_dir() -> Path:
-    return Path(os.environ.get("SOLOCORP_FINANCE_DIR", ROOT / "finance"))
+    override = os.environ.get("SOLOCORP_FINANCE_DIR")
+    if override:
+        return Path(override)
+    return paths.ensure_workspace_dir("finance")
 
 
 def _ledger_path() -> Path:
     return Path(
         os.environ.get(
-            "SOLOCORP_TOKEN_LEDGER", ROOT / "bus" / "system" / "token-ledger.jsonl"
+            "SOLOCORP_TOKEN_LEDGER",
+            paths.bus_dir() / "system" / "token-ledger.jsonl",
         )
     )
 
@@ -110,7 +115,7 @@ def _operational_departments() -> list[str]:
 
 def _read_json(path: Path) -> dict[str, Any]:
     if not path.is_file():
-        raise CfoError("missing_data", f"{path.name} does not exist at {path}")
+        raise CfoError("missing_data", paths.missing_data_message(path))
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, UnicodeError) as exc:
@@ -125,7 +130,7 @@ def _read_jsonl(
 ) -> tuple[list[dict[str, Any]], int]:
     if not path.is_file():
         if required:
-            raise CfoError("missing_data", f"{path.name} does not exist at {path}")
+            raise CfoError("missing_data", paths.missing_data_message(path))
         return [], 0
     rows: list[dict[str, Any]] = []
     bad = 0
