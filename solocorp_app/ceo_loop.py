@@ -33,7 +33,12 @@ TOOL_TIMEOUTS: dict[str, float] = {
 #: The one Content tool that produces a file artifact. Routing uses this name
 #: explicitly: the old capability scan fell back to ``content_department_info``
 #: (a status tool), which "completed" a task without producing anything.
+CONTENT_MODULE = "content-creator"
 DRAFT_TOOL = "create_content_draft"
+
+#: Routes the deterministic router actually supports. The CEO prompt renders
+#: this exact tuple, so the model cannot promise a route the app does not have.
+SUPPORTED_ROUTES: tuple[tuple[str, str], ...] = ((CONTENT_MODULE, DRAFT_TOOL),)
 
 DEFAULT_AUDIENCE = "general business audience"
 MAX_TITLE_CHARS = 80
@@ -228,20 +233,20 @@ def route_brief(
     trimmed = brief.strip() if isinstance(brief, str) else ""
     entry: dict[str, Any] | None = None
     for module in modules_view or []:
-        if isinstance(module, dict) and module.get("id") == "content-creator":
+        if isinstance(module, dict) and module.get("id") == CONTENT_MODULE:
             entry = module
             break
 
     args = derive_draft_args(trimmed)
 
     if entry is None:
-        reason = "no enabled department available; content-creator is missing"
+        reason = f"no enabled department available; {CONTENT_MODULE} is missing"
     elif not entry.get("enabled"):
-        reason = "no enabled department available; content-creator is disabled"
+        reason = f"no enabled department available; {CONTENT_MODULE} is disabled"
     else:
         observation = entry.get("observation")
         if observation == "error":
-            reason = "no enabled department available; content-creator is error"
+            reason = f"no enabled department available; {CONTENT_MODULE} is error"
         elif observation in ("connected", "connecting", None):
             reason = (
                 "Phase2 content route: brief → create_content_draft "
@@ -250,11 +255,11 @@ def route_brief(
             )
         else:
             state = observation or "disconnected"
-            reason = f"no enabled department available; content-creator is {state}"
+            reason = f"no enabled department available; {CONTENT_MODULE} is {state}"
 
     if len(reason) > 500:
         reason = reason[:500]
-    return ("content-creator", DRAFT_TOOL, args, reason)
+    return (CONTENT_MODULE, DRAFT_TOOL, args, reason)
 
 
 def tool_payload(result: Any) -> dict[str, Any]:
@@ -467,6 +472,7 @@ __all__ = [
     "BRIEF_PREVIEW_CHARS",
     "BRIEF_SECRET_HINT",
     "CEO_TURN_BUDGET_S",
+    "CONTENT_MODULE",
     "DEFAULT_AUDIENCE",
     "DRAFT_TOOL",
     "TOOL_TIMEOUTS",
@@ -479,6 +485,7 @@ __all__ = [
     "payload_error",
     "redact_brief_for_api",
     "route_brief",
+    "SUPPORTED_ROUTES",
     "timeout_for_tool",
     "tool_payload",
     "validate_brief",

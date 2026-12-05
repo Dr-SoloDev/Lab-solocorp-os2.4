@@ -21,6 +21,7 @@ from axis_mcp.module_host import ModuleHost
 from axis_mcp.module_registry import ModuleRegistry
 from axis_mcp.task_tracking import TaskTracker
 from solocorp_app.app import create_app
+from solocorp_app.ceo_loop import SUPPORTED_ROUTES, route_brief
 from solocorp_app.llm import ProviderClient, build_system_prompt, resolve_endpoint
 from solocorp_app.provider import ProviderError, ProviderStore
 from solocorp_app.runtime import AppRuntime
@@ -352,9 +353,13 @@ def test_provider_payload_uses_axis_ceo_prompt_and_turn_context(app_shell) -> No
 
     assert "AXIS CEO" in system
     assert "content writer" not in system.lower()
+    assert "route ที่ระบบรองรับจริงตอนนี้: content-creator → create_content_draft" in system
     assert "แผนกที่เปิดใช้งานตอนนี้:" in system
     assert "Content Creator" in system
     assert "provider: openai / stub-model-1" in system
+    assert "จะ route ให้" not in system
+    assert "จะส่งงานให้ CFO" not in system
+    assert "ตอนนี้ระบบยังไม่รองรับการส่งงานไปแผนกนี้" in system
     assert "[ระบบ]" in user
     assert "route: content-creator → create_content_draft" in user
     assert "task: task-" in user
@@ -373,6 +378,7 @@ def test_persona_source_has_no_content_writer_prompt() -> None:
 def test_prompt_falls_back_to_dashes_without_runtime_values() -> None:
     prompt = build_system_prompt()
 
+    assert "route ที่ระบบรองรับจริงตอนนี้: —" in prompt
     assert "แผนกที่เปิดใช้งานตอนนี้: —" in prompt
     assert "แผนกที่เชื่อมต่ออยู่: —" in prompt
     assert "provider: — / —" in prompt
@@ -399,6 +405,45 @@ def test_disabled_department_is_absent_from_prompt_and_reply_is_kept(app_shell) 
     system = app_shell.stub.requests[0]["body"]["messages"][0]["content"]
     assert "CFO — finance" not in system
     assert "content writer" not in system.lower()
+
+
+def test_unsupported_department_reply_does_not_promise_routing(app_shell) -> None:
+    app_shell.runtime.registry.update("cfo", "disabled")
+    app_shell.stub.response = _ok_response(
+        "ตอนนี้ระบบยังไม่รองรับการส่งงานไปแผนกนี้ — เปิด CFO ที่หน้า MCP ได้ "
+        "แต่จะยังไม่ถูกเรียกใช้"
+    )
+
+    response = app_shell.client.post(
+        "/chat",
+        data={
+            "csrf_token": _csrf(app_shell.client),
+            "brief": "เปิด CFO แล้วช่วยตรวจงบ",
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    thread = app_shell.client.get(response.headers["location"]).text
+    assert "ยังไม่รองรับ" in thread
+    assert "จะ route ให้" not in thread
+    assert "จะส่งงานให้ CFO" not in thread
+    system = app_shell.stub.requests[0]["body"]["messages"][0]["content"]
+    assert "route ที่ระบบรองรับจริงตอนนี้: content-creator → create_content_draft" in system
+    assert "ห้ามสัญญาว่าจะส่งงานไปแผนกที่ไม่อยู่ใน route ที่รองรับ" in system
+
+
+def test_router_route_is_exported_for_the_prompt() -> None:
+    modules = [
+        {
+            "id": "content-creator",
+            "enabled": True,
+            "observation": "connected",
+            "capabilities": ["tools"],
+        }
+    ]
+    module_id, tool_name, _args, _reason = route_brief("เขียนโพสต์", modules)
+
+    assert (module_id, tool_name) in SUPPORTED_ROUTES
 
 
 def test_unconfigured_provider_still_produces_artifact(app_shell) -> None:
