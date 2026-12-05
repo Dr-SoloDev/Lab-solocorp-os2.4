@@ -123,6 +123,8 @@ def test_budget_status_reports_remaining(finance) -> None:
     assert (cto["budget_usd"], cto["spent_usd"], cto["remaining_usd"]) == (100, 30, 70)
     assert cto["state"] == "ok"
     assert data["bad_expense_lines"] == 1
+    assert data["llm_cost_source"] == "token-ledger"
+    assert data["llm_cost_usd"] == 0.5
 
 
 def test_budget_status_flags_over_spend(finance) -> None:
@@ -142,6 +144,47 @@ def test_budget_status_zero_budget_is_no_budget(finance) -> None:
 def test_unknown_department_is_refused(finance) -> None:
     data = _payload(cfo_mcp.cfo_budget_status("marketing"))
     assert data["status"] == "error" and data["error"] == "unknown_department"
+
+
+def test_budget_status_without_ledger_uses_zero(finance, monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("SOLOCORP_TOKEN_LEDGER", str(tmp_path / "no-ledger.jsonl"))
+
+    data = _payload(cfo_mcp.cfo_budget_status("cto"))
+
+    assert data["status"] == "ok"
+    assert data["llm_cost_usd"] == 0.0
+    assert data["llm_cost_source"] == "missing"
+    assert data["llm"]["llm_cost_source"] == "missing"
+    assert data["departments"][0]["budget_usd"] == 100
+
+
+def test_llm_cost_without_ledger_is_missing_data(finance, monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("SOLOCORP_TOKEN_LEDGER", str(tmp_path / "no-ledger.jsonl"))
+
+    data = _payload(cfo_mcp.cfo_llm_cost())
+
+    assert data["status"] == "error"
+    assert data["error"] == "missing_data"
+
+
+def test_runway_without_ledger_still_succeeds(finance, monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("SOLOCORP_TOKEN_LEDGER", str(tmp_path / "no-ledger.jsonl"))
+
+    data = _payload(cfo_mcp.cfo_runway())
+
+    assert data["status"] == "ok"
+    assert data["components"]["llm_avg_usd"] == 0
+    assert data["components"]["llm_cost_source"] == "missing"
+
+
+def test_monthly_report_without_ledger_still_succeeds(finance, monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("SOLOCORP_TOKEN_LEDGER", str(tmp_path / "no-ledger.jsonl"))
+
+    data = _payload(cfo_mcp.cfo_monthly_report())
+
+    assert data["status"] == "ok"
+    assert data["llm"]["llm_cost_usd"] == 0
+    assert data["llm"]["llm_cost_source"] == "missing"
 
 
 def test_missing_budget_is_missing_data(finance) -> None:

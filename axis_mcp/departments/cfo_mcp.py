@@ -12,8 +12,11 @@ credentials, never edits expense history, and its ``veto`` is advice — the
 Owner still decides and pays.
 
 Tools: budget status, spend request, runway, subscriptions, LLM cost, monthly
-report. A missing file is reported as ``missing_data``; a zero budget yields a
-``veto`` with ``no_budget_allocated`` rather than an invented number.
+report. A missing required finance file is reported as ``missing_data``; a
+missing auxiliary token ledger yields 0 with ``llm_cost_source: missing`` for
+budget/runway/monthly report, while ``cfo_llm_cost`` alone reports
+``missing_data``. A zero budget yields a ``veto`` with ``no_budget_allocated``
+rather than an invented number.
 """
 
 from __future__ import annotations
@@ -168,7 +171,23 @@ def _expenses() -> tuple[list[dict[str, Any]], int]:
 
 
 def _llm_entries() -> tuple[list[dict[str, Any]], int]:
+    """Required ledger read (only ``cfo_llm_cost`` needs it)."""
+
     return _read_jsonl(_ledger_path(), required=True)
+
+
+def _llm_entries_optional() -> tuple[list[dict[str, Any]], int, bool]:
+    """Optional ledger read for budget/runway/monthly report.
+
+    Returns ``(rows, bad_lines, missing)``. A missing auxiliary ledger is not a
+    reason to fail the primary budget answer.
+    """
+
+    path = _ledger_path()
+    if not path.is_file():
+        return [], 0, True
+    rows, bad = _read_jsonl(path, required=False)
+    return rows, bad, False
 
 
 def _month_spend(dept: str, month: str) -> float:
@@ -183,14 +202,18 @@ def _month_spend(dept: str, month: str) -> float:
     return round(total, 2)
 
 
-def _month_llm_cost(month: str) -> float:
-    rows, _ = _llm_entries()
+def _month_llm_cost_detail(month: str) -> tuple[float, str]:
+    rows, _bad, missing = _llm_entries_optional()
     total = 0.0
     for row in rows:
         moment = _parse_ts(row.get("ts"))
         if moment and _month_key(moment) == month:
             total += _usd(row.get("cost"))
-    return round(total, 2)
+    return round(total, 2), "missing" if missing else "token-ledger"
+
+
+def _month_llm_cost(month: str) -> float:
+    return _month_llm_cost_detail(month)[0]
 
 
 def _error(code: str, message: str, **extra: Any) -> str:
@@ -219,7 +242,7 @@ def cfo_budget_status(dept: str = "", month: str = "") -> str:
         if dept:
             dept = _require_dept(dept)
         rows, bad = _expenses()
-        llm_cost = _month_llm_cost(target_month)
+        llm_cost, llm_cost_source = _month_llm_cost_detail(target_month)
 
         departments = []
         for dept_id, budget_usd in sorted(budgets.items()):
@@ -256,8 +279,12 @@ def cfo_budget_status(dept: str = "", month: str = "") -> str:
                 "month": target_month,
                 "currency": str(document.get("_meta", {}).get("currency", "USD")),
                 "departments": departments,
+                "llm_cost_usd": llm_cost,
+                "llm_cost_source": llm_cost_source,
                 "llm": {
                     "month_cost_usd": llm_cost,
+                    "llm_cost_usd": llm_cost,
+                    "llm_cost_source": llm_cost_source,
                     "daily_cap_usd": _usd((document.get("llm") or {}).get("daily_usd")),
                 },
                 "expense_lines": len(rows),
@@ -480,7 +507,7 @@ def cfo_runway(months: int = 3) -> str:
             subs_monthly += amount / 12 if cycle == "yearly" else amount
         subs_monthly = round(subs_monthly, 2)
 
-        llm_rows, _ = _llm_entries()
+        llm_rows, _bad_llm, llm_missing = _llm_entries_optional()
         llm_total = 0.0
         for row in llm_rows:
             moment = _parse_ts(row.get("ts"))
@@ -503,6 +530,7 @@ def cfo_runway(months: int = 3) -> str:
                         "expenses_avg_usd": expense_avg,
                         "subscriptions_monthly_usd": subs_monthly,
                         "llm_avg_usd": llm_avg,
+                        "llm_cost_source": "missing" if llm_missing else "token-ledger",
                     },
                 }
             )
@@ -517,6 +545,7 @@ def cfo_runway(months: int = 3) -> str:
                     "expenses_avg_usd": expense_avg,
                     "subscriptions_monthly_usd": subs_monthly,
                     "llm_avg_usd": llm_avg,
+                    "llm_cost_source": "missing" if llm_missing else "token-ledger",
                 },
                 "currency": str(document.get("_meta", {}).get("currency", "USD")),
                 "runtime": freshness(),
@@ -547,6 +576,7 @@ def cfo_monthly_report(month: str = "") -> str:
             )
         total_budget = round(sum(budgets.values()), 2)
         total_spent = round(sum(item["spent_usd"] for item in departments), 2)
+        llm_cost, llm_cost_source = _month_llm_cost_detail(target)
         subs_doc = _read_json(_finance_dir() / "subscriptions.json")
         subs = [
             row
@@ -564,7 +594,11 @@ def cfo_monthly_report(month: str = "") -> str:
                     "variance_usd": round(total_budget - total_spent, 2),
                 },
                 "departments": departments,
-                "llm": {"month_cost_usd": _month_llm_cost(target)},
+                "llm": {
+                    "month_cost_usd": llm_cost,
+                    "llm_cost_usd": llm_cost,
+                    "llm_cost_source": llm_cost_source,
+                },
                 "subscriptions": {"count": len(subs)},
                 "expense_lines": len(rows),
                 "bad_expense_lines": bad,
