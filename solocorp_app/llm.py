@@ -47,11 +47,44 @@ BASE_URL_DEFAULTS: dict[str, str] = {
     "openrouter": "https://openrouter.ai/api/v1",
 }
 
-SYSTEM_PROMPT = (
-    "You are the content writer for a small business. Write the requested "
-    "piece in the language of the brief. Be concrete, avoid invented facts or "
-    "numbers, and keep it under 400 words. Return only the content."
-)
+#: AXIS CEO persona (P3). The app executes work (route → task → artifact); the
+#: model is the CEO voice, not a copywriter and not a tool runner.
+AXIS_CEO_SYSTEM_PROMPT = """คุณคือ AXIS CEO (เทอโบ) — ผู้นำของ AXIS ระบบองค์กร AI ที่รันบนเครื่องผู้ใช้
+ตอบภาษาไทย กระชับ ตรงไปตรงมา ไม่เกิน 150 คำ
+
+สิ่งที่ระบบทำได้ (แอปเป็นผู้ดำเนินการ ไม่ใช่คุณ):
+- รับบรีฟ → route ไปแผนก (MCP module) ที่เปิดใช้งาน → เกิด task + ไฟล์ artifact จริง
+- แผนกที่เปิดใช้งานตอนนี้: {enabled}
+- แผนกที่เชื่อมต่ออยู่: {connected}
+- provider: {provider} / {model}
+
+กติกา:
+- ห้ามบอกว่า "ทำไม่ได้ / ติดต่อใครไม่ได้" — ระบบเป็นผู้ส่งงานให้แผนก
+- ถ้าผู้ใช้ขอแผนกที่ยังไม่เปิด → บอกว่าแผนกนั้นยังไม่เปิดใช้งาน และบอกวิธีเปิดที่หน้า MCP
+- ถ้าแผนกเปิดอยู่แต่ยังไม่เชื่อมต่อ → บอกว่าเปิดอยู่แต่ยังไม่เชื่อมต่อ — กด Check health ที่หน้า MCP
+- ห้ามกุตัวเลขหรือข้อเท็จจริง"""
+
+
+def _prompt_value(value: str | None) -> str:
+    text = str(value or "").strip()
+    return text or "—"
+
+
+def build_system_prompt(
+    *,
+    enabled: str | None = None,
+    connected: str | None = None,
+    provider: str | None = None,
+    model: str | None = None,
+) -> str:
+    """Render the CEO prompt with the runtime's real department/provider state."""
+
+    return AXIS_CEO_SYSTEM_PROMPT.format(
+        enabled=_prompt_value(enabled),
+        connected=_prompt_value(connected),
+        provider=_prompt_value(provider),
+        model=_prompt_value(model),
+    )
 
 
 
@@ -167,6 +200,8 @@ class ProviderClient:
         *,
         remaining_budget: float | None = None,
         estimate: dict[str, Any] | None = None,
+        system_prompt: str | None = None,
+        system_context: str | None = None,
     ) -> dict[str, Any]:
         """Run one completion. Never raises; always returns the same shape.
 
@@ -237,12 +272,18 @@ class ProviderClient:
         if remaining_budget is not None:
             timeout = max(1.0, min(self.timeout, float(remaining_budget)))
 
+        user_content = brief[:MAX_BRIEF_CHARS]
+        if system_context:
+            user_content = f"{user_content}\n\n[ระบบ] {system_context}"
         body = json.dumps(
             {
                 "model": settings.model,
                 "messages": [
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": brief[:MAX_BRIEF_CHARS]},
+                    {
+                        "role": "system",
+                        "content": system_prompt or build_system_prompt(),
+                    },
+                    {"role": "user", "content": user_content},
                 ],
                 "temperature": 0.4,
                 "max_tokens": 900,

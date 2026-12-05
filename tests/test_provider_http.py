@@ -21,7 +21,7 @@ from axis_mcp.module_host import ModuleHost
 from axis_mcp.module_registry import ModuleRegistry
 from axis_mcp.task_tracking import TaskTracker
 from solocorp_app.app import create_app
-from solocorp_app.llm import ProviderClient, resolve_endpoint
+from solocorp_app.llm import ProviderClient, build_system_prompt, resolve_endpoint
 from solocorp_app.provider import ProviderError, ProviderStore
 from solocorp_app.runtime import AppRuntime
 
@@ -336,6 +336,69 @@ def test_chat_html_shows_model_reply_and_artifact(app_shell) -> None:
     html = app_shell.client.get(response.headers["location"]).text
     assert "ข้อความจาก provider" in html
     assert "/tasks#task-" in html
+
+
+def test_provider_payload_uses_axis_ceo_prompt_and_turn_context(app_shell) -> None:
+    response = app_shell.client.post(
+        "/chat",
+        json={"brief": "เขียนโพสต์ LinkedIn เรื่อง Rung 1 packaging"},
+        headers={"X-CSRF-Token": _csrf(app_shell.client)},
+    )
+
+    assert response.status_code == 200
+    sent = app_shell.stub.requests[0]["body"]
+    system = sent["messages"][0]["content"]
+    user = sent["messages"][1]["content"]
+
+    assert "AXIS CEO" in system
+    assert "content writer" not in system.lower()
+    assert "แผนกที่เปิดใช้งานตอนนี้:" in system
+    assert "Content Creator" in system
+    assert "provider: openai / stub-model-1" in system
+    assert "[ระบบ]" in user
+    assert "route: content-creator → create_content_draft" in user
+    assert "task: task-" in user
+    assert "artifact:" in user
+    assert "สถานะ: completed" in user
+
+
+def test_persona_source_has_no_content_writer_prompt() -> None:
+    source = (Path(__file__).resolve().parents[1] / "solocorp_app" / "llm.py").read_text(
+        encoding="utf-8"
+    )
+    assert "content writer" not in source.lower()
+    assert "AXIS CEO" in source
+
+
+def test_prompt_falls_back_to_dashes_without_runtime_values() -> None:
+    prompt = build_system_prompt()
+
+    assert "แผนกที่เปิดใช้งานตอนนี้: —" in prompt
+    assert "แผนกที่เชื่อมต่ออยู่: —" in prompt
+    assert "provider: — / —" in prompt
+
+
+def test_disabled_department_is_absent_from_prompt_and_reply_is_kept(app_shell) -> None:
+    app_shell.runtime.registry.update("cfo", "disabled")
+    app_shell.stub.response = _ok_response(
+        "CFO ยังไม่เปิดใช้งาน — เปิดได้ที่หน้า MCP (/modules)"
+    )
+
+    response = app_shell.client.post(
+        "/chat",
+        data={
+            "csrf_token": _csrf(app_shell.client),
+            "brief": "เรียก CFO ขึ้นมาหน่อย",
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    thread = app_shell.client.get(response.headers["location"]).text
+    assert "CFO ยังไม่เปิดใช้งาน" in thread
+    assert "MCP" in thread
+    system = app_shell.stub.requests[0]["body"]["messages"][0]["content"]
+    assert "CFO — finance" not in system
+    assert "content writer" not in system.lower()
 
 
 def test_unconfigured_provider_still_produces_artifact(app_shell) -> None:
