@@ -340,6 +340,10 @@ def test_chat_html_shows_model_reply_and_artifact(app_shell) -> None:
 
 
 def test_provider_payload_uses_axis_ceo_prompt_and_turn_context(app_shell) -> None:
+    # Keep this persona/context test focused on the content route; dept routes
+    # are covered by test_dept_router.py.
+    for dept in ("cfo", "cmo", "sales", "legal", "web3"):
+        app_shell.runtime.registry.update(dept, "disabled")
     response = app_shell.client.post(
         "/chat",
         json={"brief": "เขียนโพสต์ LinkedIn เรื่อง Rung 1 packaging"},
@@ -409,7 +413,8 @@ def test_disabled_department_fails_without_provider_call(app_shell) -> None:
 
 
 def test_disabled_department_reply_does_not_promise_routing(app_shell) -> None:
-    app_shell.runtime.registry.update("cfo", "disabled")
+    for dept in ("cfo", "cmo", "sales", "legal", "web3"):
+        app_shell.runtime.registry.update(dept, "disabled")
 
     response = app_shell.client.post(
         "/chat",
