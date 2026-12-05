@@ -408,7 +408,10 @@ class AppRuntime:
     def _system_prompt(self) -> str:
         """CEO persona rendered with the runtime's real department/provider state."""
 
-        modules = self.modules()
+        try:
+            modules = self.modules()
+        except Exception:  # noqa: BLE001 - prompt falls back to dashes
+            modules = []
         enabled = " · ".join(
             str(module.get("name") or module.get("id"))
             for module in modules
@@ -419,7 +422,10 @@ class AppRuntime:
             for module in modules
             if module.get("enabled") and module.get("observation") == "connected"
         )
-        status = self.provider.status()
+        try:
+            status = self.provider.status()
+        except Exception:  # noqa: BLE001 - prompt falls back to dashes
+            status = {}
         return build_system_prompt(
             enabled=enabled or "—",
             connected=connected or "—",
