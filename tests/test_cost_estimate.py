@@ -264,7 +264,8 @@ def test_post_turn_html_keeps_a_real_estimate(api) -> None:
         follow_redirects=False,
     )
 
-    html = response.text
+    assert response.status_code == 303
+    html = api.client.get(response.headers["location"]).text
     assert 'id="estimate-line"' in html
     assert "≈ $" in html
     assert "≈ —" not in html

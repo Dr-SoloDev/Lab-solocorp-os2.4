@@ -17,7 +17,7 @@
     <nav class="nav" aria-label="หลัก">
       {% for item in sidebar_nav %}
       <a class="nav-item{% if item.key == active_page %} active{% endif %}" href="{{ item.href }}" title="{{ item.label }}"{% if item.key == active_page %} aria-current="page"{% endif %}>
-        <svg class="ico"><use href="#i-{{ {'home': 'home', 'chat': 'chat', 'live': 'live', 'modules': 'grid', 'tasks': 'task', 'settings': 'settings'}[item.key] }}"/></svg>
+        <svg class="ico"><use href="#i-{{ {'home': 'home', 'live': 'live', 'modules': 'grid', 'tasks': 'task', 'settings': 'settings'}[item.key] }}"/></svg>
         <span class="label">{{ item.label }}</span>
       </a>
       {% endfor %}
@@ -28,19 +28,17 @@
   <div class="sb-bottom">
     <div class="history">
       <div class="history-head">
-        <span>ประวัติงาน</span>
+        <span>ประวัติแชท</span>
         <button title="ค้นหาประวัติ" aria-label="ค้นหาประวัติ"><svg class="ico"><use href="#i-search"/></svg></button>
       </div>
-      <input class="history-search" id="historySearch" type="search" placeholder="ค้นหางาน..." aria-label="ค้นหาประวัติงาน" />
-      {% set ns = namespace(first=true) %}
-      {% for group in shell.task_groups %}
+      <input class="history-search" id="historySearch" type="search" placeholder="ค้นหาประวัติแชท..." aria-label="ค้นหาประวัติแชท" />
+      {% for group in shell.conversation_groups %}
         <div class="group-label">{{ group.label }}</div>
-        {% for task in group.tasks %}
-          <a class="history-item{% if ns.first %} active{% endif %}" href="/tasks#task-{{ task.task_id }}" title="{{ task.task_id }} · {{ task.status }}">{{ task.label[:32] }}{% if task.label|length > 32 %}…{% endif %}</a>
-          {% set ns.first = false %}
+        {% for conversation in group.conversations %}
+          <a class="history-item{% if conversation.id == active_conversation_id %} active{% endif %}" href="/?c={{ conversation.id }}" title="{{ conversation.title }} · {{ conversation.updated_at | short_ts }}">{{ conversation.title }}</a>
         {% endfor %}
       {% else %}
-        <div class="history-empty">ยังไม่มีประวัติงาน<br><a href="/chat">เริ่มแชทแรก</a></div>
+        <div class="history-empty">ยังไม่มีประวัติแชท<br><a href="/">เริ่มแชทแรก</a></div>
       {% endfor %}
     </div>
 

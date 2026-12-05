@@ -46,15 +46,14 @@ def _sidebar(html: str) -> str:
     return match.group(0)
 
 
-def test_sidebar_has_six_features_and_one_mcp_tools_button(client) -> None:
+def test_sidebar_has_five_features_and_one_mcp_tools_button(client) -> None:
     html = client.get("/").text
     sidebar = _sidebar(html)
     hrefs = re.findall(r'class="nav-item[^"]*"[^>]*href="([^"]+)"', sidebar)
 
-    assert hrefs == ["/", "/chat", "/modules", "/tasks", "/live", "/settings"]
+    assert hrefs == ["/", "/modules", "/tasks", "/live", "/settings"]
     assert [item["key"] for item in NAV_ITEMS] == [
         "home",
-        "chat",
         "modules",
         "tasks",
         "live",

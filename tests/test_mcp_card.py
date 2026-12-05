@@ -28,7 +28,7 @@ from solocorp_app.provider import ProviderStore
 from solocorp_app.runtime import AppRuntime
 
 BASE_URL = "http://127.0.0.1:8766"
-PAGES = ("/", "/chat", "/modules", "/tasks", "/live", "/settings")
+PAGES = ("/", "/modules", "/tasks", "/live", "/settings")
 
 
 @pytest.fixture

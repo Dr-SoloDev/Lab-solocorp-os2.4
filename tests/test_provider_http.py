@@ -332,11 +332,10 @@ def test_chat_html_shows_model_reply_and_artifact(app_shell) -> None:
         follow_redirects=False,
     )
 
-    assert response.status_code == 200
-    html = response.text
+    assert response.status_code == 303
+    html = app_shell.client.get(response.headers["location"]).text
     assert "ข้อความจาก provider" in html
-    assert "sha256" in html
-    assert "no artifact" not in html.lower()
+    assert "/tasks#task-" in html
 
 
 def test_unconfigured_provider_still_produces_artifact(app_shell) -> None:

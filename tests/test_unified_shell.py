@@ -26,7 +26,6 @@ STATIC = REPO / "solocorp_app" / "static"
 
 PAGES = (
     ("/", "home"),
-    ("/chat", "chat"),
     ("/modules", "modules"),
     ("/tasks", "tasks"),
     ("/settings", "settings"),
@@ -100,7 +99,6 @@ def test_sidebar_active_state_matches_page(client) -> None:
         href = {item["href"] for item in active}
         expected = {
             "home": "/",
-            "chat": "/chat",
             "modules": "/modules",
             "tasks": "/tasks",
             "settings": "/settings",
@@ -114,7 +112,6 @@ def test_sidebar_lists_the_nav_items_once(client) -> None:
     nav = _sidebar_nav(client.get("/").text)
     assert [item["href"] for item in nav] == [
         "/",
-        "/chat",
         "/modules",
         "/tasks",
         "/live",
@@ -126,7 +123,7 @@ def test_right_panel_only_on_home(client) -> None:
     home = client.get("/").text
     assert 'id="rightpanel"' in home
     assert 'id="panelBtn"' in home
-    for path in ("/chat", "/modules", "/tasks", "/settings", "/live"):
+    for path in ("/modules", "/tasks", "/settings", "/live"):
         html = client.get(path).text
         assert 'id="rightpanel"' not in html, path
         assert 'id="panelBtn"' not in html, path

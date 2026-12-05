@@ -111,7 +111,7 @@ def test_mobile_header_appears_on_home_and_other_pages(shell) -> None:
 
 def test_summary_cards_only_on_home(shell) -> None:
     assert 'class="mobile-summary"' in shell.client.get("/").text
-    for path in ("/chat", "/modules", "/settings"):
+    for path in ("/modules", "/settings"):
         assert 'class="mobile-summary"' not in shell.client.get(path).text, path
 
 
