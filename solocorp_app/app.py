@@ -864,6 +864,16 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             # P2-08: single-task echo must never carry the full brief.
             # Runtime already redacts, but re-apply here so a future
             # runtime change cannot re-open the leak. Raw stays on disk.
+            if task_id is None and turn.get("route_reason") == "small_talk":
+                return JSONResponse(
+                    {
+                        "status": "small_talk",
+                        "reply": _assistant_text(turn),
+                        "conversation_id": conversation_id,
+                        "conversation_url": f"/?c={conversation_id}",
+                    },
+                    status_code=200,
+                )
             task_payload = dict(task) if isinstance(task, dict) else {}
             if "brief" in task_payload:
                 task_payload["brief"] = redact_brief_for_api(

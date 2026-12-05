@@ -29,6 +29,7 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 from ..bus_store import as_json
+from .. import paths
 from ..runtime_freshness import freshness
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -77,12 +78,15 @@ def _parse_ts(value: Any) -> datetime | None:
 
 
 def _marketing_dir() -> Path:
-    return Path(os.environ.get("SOLOCORP_MARKETING_DIR", ROOT / "marketing"))
+    override = os.environ.get("SOLOCORP_MARKETING_DIR")
+    if override:
+        return Path(override)
+    return paths.ensure_workspace_dir("marketing")
 
 
 def _read_json(path: Path) -> dict[str, Any]:
     if not path.is_file():
-        raise CmoError("missing_data", f"{path.name} does not exist at {path}")
+        raise CmoError("missing_data", paths.missing_data_message(path))
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, UnicodeError) as exc:

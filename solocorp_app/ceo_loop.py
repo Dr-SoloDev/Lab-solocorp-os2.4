@@ -215,6 +215,111 @@ def no_artifact_error(module_id: str, tool_name: str) -> dict[str, str]:
     }
 
 
+SMALL_TALK_REPLY = "สวัสดีครับ Owner — ผม AXIS CEO พร้อมช่วยงานครับ"
+
+_GREETINGS = {
+    "สวัสดี",
+    "สวัสดีครับ",
+    "สวัสดีค่ะ",
+    "hello",
+    "hi",
+    "hey",
+    "ดีครับ",
+    "ดีค่ะ",
+    "test",
+}
+
+#: If any of these appear, the brief is treated as work even if it starts with a
+#: greeting ("สวัสดี ช่วยเขียนโพสต์..."). Keep "ceo"/"axis" out so a greeting to
+#: the CEO is still small talk.
+_WORK_KEYWORDS = (
+    "เขียน",
+    "โพสต์",
+    "บทความ",
+    "สคริปต์",
+    "สรุป",
+    "รายงาน",
+    "ตรวจ",
+    "วิเคราะห์",
+    "วางแผน",
+    "สร้าง",
+    "ทำ",
+    "ช่วย",
+    "ส่ง",
+    "เรียก",
+    "เปิด",
+    "ปิด",
+    "ตั้ง",
+    "อัปเดต",
+    "แก้",
+    "เพิ่ม",
+    "ลบ",
+    "คำนวณ",
+    "การเงิน",
+    "งบ",
+    "การตลาด",
+    "ขาย",
+    "ลูกค้า",
+    "สัญญา",
+    "กฎหมาย",
+    "content",
+    "brief",
+    "cfo",
+    "cmo",
+    "sales",
+    "legal",
+    "web3",
+    "write",
+    "create",
+    "make",
+    "check",
+    "send",
+    "report",
+    "draft",
+    "post",
+    "plan",
+    "analyze",
+    "summary",
+    "budget",
+    "forecast",
+    "pipeline",
+    "customer",
+    "contract",
+    "compliance",
+    "marketing",
+    "seo",
+    "wallet",
+    "crypto",
+    "blockchain",
+)
+
+
+def _normalize_text(value: str) -> str:
+    return re.sub(r"[\s\W_]+", "", value.lower(), flags=re.UNICODE)
+
+
+def is_small_talk(brief: str) -> bool:
+    """True for greetings/tests that should not create a task or artifact."""
+
+    raw = str(brief or "").strip()
+    if not raw:
+        return False
+    lowered = raw.lower()
+    normalized = _normalize_text(raw)
+    if any(keyword in lowered or keyword in normalized for keyword in _WORK_KEYWORDS):
+        return False
+    if normalized in _GREETINGS:
+        return True
+    if normalized.startswith("สวัสดี"):
+        return True
+    match = re.match(r"^(hello|hi|hey)\b(.*)$", lowered)
+    if match:
+        rest = re.sub(r"[^a-z0-9]+", " ", match.group(2)).split()
+        if all(word in {"there", "axis", "ceo", "owner", "team"} for word in rest):
+            return True
+    return len(normalized) < 12
+
+
 def route_brief(
     brief: str, modules_view: list[dict[str, Any]]
 ) -> tuple[str, str, dict[str, Any], str]:
@@ -485,6 +590,8 @@ __all__ = [
     "payload_error",
     "redact_brief_for_api",
     "route_brief",
+    "is_small_talk",
+    "SMALL_TALK_REPLY",
     "SUPPORTED_ROUTES",
     "timeout_for_tool",
     "tool_payload",

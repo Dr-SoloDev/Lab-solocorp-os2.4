@@ -24,6 +24,7 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 from ..bus_store import as_json
+from .. import paths
 from ..runtime_freshness import freshness
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -72,7 +73,10 @@ def _now() -> datetime:
 
 
 def _sales_dir() -> Path:
-    return Path(os.environ.get("SOLOCORP_SALES_DIR", ROOT / "sales"))
+    override = os.environ.get("SOLOCORP_SALES_DIR")
+    if override:
+        return Path(override)
+    return paths.ensure_workspace_dir("sales")
 
 
 def _parse_ts(value: Any) -> datetime | None:
@@ -93,7 +97,7 @@ def _usd(value: Any) -> float:
 
 def _read_json(path: Path) -> dict[str, Any]:
     if not path.is_file():
-        raise SalesError("missing_data", f"{path.name} does not exist at {path}")
+        raise SalesError("missing_data", paths.missing_data_message(path))
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, UnicodeError) as exc:
