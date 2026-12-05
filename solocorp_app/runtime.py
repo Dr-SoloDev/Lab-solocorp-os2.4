@@ -37,6 +37,7 @@ from .ceo_loop import (
     payload_error,
     redact_brief_for_api,
     route_brief,
+    SUPPORTED_ROUTES,
     timeout_for_tool,
     validate_brief,
 )
@@ -426,7 +427,12 @@ class AppRuntime:
             status = self.provider.status()
         except Exception:  # noqa: BLE001 - prompt falls back to dashes
             status = {}
+        routes = " · ".join(
+            f"{module_id} → {tool_name}"
+            for module_id, tool_name in SUPPORTED_ROUTES
+        )
         return build_system_prompt(
+            routes=routes or "—",
             enabled=enabled or "—",
             connected=connected or "—",
             provider=status.get("provider"),

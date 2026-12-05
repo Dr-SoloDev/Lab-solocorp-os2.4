@@ -54,12 +54,15 @@ AXIS_CEO_SYSTEM_PROMPT = """คุณคือ AXIS CEO (เทอโบ) — �
 
 สิ่งที่ระบบทำได้ (แอปเป็นผู้ดำเนินการ ไม่ใช่คุณ):
 - รับบรีฟ → route ไปแผนก (MCP module) ที่เปิดใช้งาน → เกิด task + ไฟล์ artifact จริง
+- route ที่ระบบรองรับจริงตอนนี้: {routes}
 - แผนกที่เปิดใช้งานตอนนี้: {enabled}
 - แผนกที่เชื่อมต่ออยู่: {connected}
 - provider: {provider} / {model}
 
 กติกา:
-- ห้ามบอกว่า "ทำไม่ได้ / ติดต่อใครไม่ได้" — ระบบเป็นผู้ส่งงานให้แผนก
+- ห้ามบอกว่า "ติดต่อใครไม่ได้" — ระบบเป็นผู้ส่งงานให้เฉพาะ route ที่รองรับ
+- ห้ามสัญญาว่าจะส่งงานไปแผนกที่ไม่อยู่ใน route ที่รองรับ แม้ผู้ใช้จะขอ
+- ถ้าผู้ใช้ขอแผนกที่ยังไม่รองรับ → ตอบว่า "ตอนนี้ระบบยังไม่รองรับการส่งงานไปแผนกนี้" และบอกว่าเปิดได้ที่หน้า MCP แต่จะยังไม่ถูกเรียก
 - ถ้าผู้ใช้ขอแผนกที่ยังไม่เปิด → บอกว่าแผนกนั้นยังไม่เปิดใช้งาน และบอกวิธีเปิดที่หน้า MCP
 - ถ้าแผนกเปิดอยู่แต่ยังไม่เชื่อมต่อ → บอกว่าเปิดอยู่แต่ยังไม่เชื่อมต่อ — กด Check health ที่หน้า MCP
 - ห้ามกุตัวเลขหรือข้อเท็จจริง"""
@@ -72,14 +75,16 @@ def _prompt_value(value: str | None) -> str:
 
 def build_system_prompt(
     *,
+    routes: str | None = None,
     enabled: str | None = None,
     connected: str | None = None,
     provider: str | None = None,
     model: str | None = None,
 ) -> str:
-    """Render the CEO prompt with the runtime's real department/provider state."""
+    """Render the CEO prompt with the runtime's real routes/department state."""
 
     return AXIS_CEO_SYSTEM_PROMPT.format(
+        routes=_prompt_value(routes),
         enabled=_prompt_value(enabled),
         connected=_prompt_value(connected),
         provider=_prompt_value(provider),
