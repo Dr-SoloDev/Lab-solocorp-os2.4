@@ -1,0 +1,344 @@
+"""P4 — deterministic department router (MVP) with fake MCP hosts."""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+from axis_mcp.module_host import ModuleHost
+from axis_mcp.module_registry import ModuleRegistry
+from axis_mcp.task_tracking import TaskTracker
+from solocorp_app.dept_router import (
+    DEPT_ALLOWLIST,
+    available_route_summary,
+    clear_tool_cache,
+    detect_department,
+    discover_tools,
+    discover_tools_detail,
+    route_department,
+    tool_output_text,
+    write_department_artifact,
+)
+from solocorp_app.provider import ProviderStore
+from solocorp_app.runtime import AppRuntime
+
+SAFE_CFO_TOOL = {
+    "name": "cfo_budget_status",
+    "description": "budget status",
+    "inputSchema": {"type": "object", "properties": {}},
+}
+SAFE_CFO_RUNWAY = {
+    "name": "cfo_runway",
+    "description": "runway",
+    "inputSchema": {"type": "object", "properties": {}},
+}
+ARGS_CFO_TOOL = {
+    "name": "cfo_import_budget",
+    "description": "needs a year",
+    "inputSchema": {"type": "object", "required": ["year"], "properties": {}},
+}
+
+
+class FakeClient:
+    def __init__(self, tools=None, output=None, fail_discovery=False):
+        self.tools = tools if tools is not None else [SAFE_CFO_TOOL, SAFE_CFO_RUNWAY]
+        self.output = output
+        self.fail_discovery = fail_discovery
+        self.discovery_calls = 0
+        self.calls: list[tuple[str, dict, float]] = []
+
+    def request(self, method, params, *, timeout):
+        assert method == "tools/list"
+        self.discovery_calls += 1
+        if self.fail_discovery:
+            raise RuntimeError("tools/list exploded")
+        return {"tools": self.tools}
+
+    def call_tool(self, name, arguments, *, timeout):
+        self.calls.append((name, arguments, timeout))
+        if self.output is not None:
+            return self.output
+        return {"result": json.dumps({"status": "ok", "tool": name})}
+
+    def close(self):
+        pass
+
+
+class FakeHost:
+    def __init__(self, clients):
+        self.clients = clients
+
+    def get_client(self, module_id):
+        return self.clients.get(module_id)
+
+
+@pytest.fixture(autouse=True)
+def _clear_cache():
+    clear_tool_cache()
+    yield
+    clear_tool_cache()
+
+
+def _runtime(tmp_path: Path):
+    registry = ModuleRegistry(
+        registry_path=tmp_path / "config" / "module-registry.json",
+        state_path=tmp_path / "state" / "module-registry.state.json",
+    )
+    host = ModuleHost(registry, client_factory=lambda command, **kw: FakeClient())
+    provider = ProviderStore(
+        config_path=tmp_path / "provider" / "provider.json",
+        credentials_path=tmp_path / "provider" / "provider.credentials.json",
+        env={},
+    )
+    runtime = AppRuntime(
+        registry=registry,
+        host=host,
+        provider=provider,
+        tracker=TaskTracker(tmp_path / "tasks"),
+        health_interval=0,
+    )
+    return runtime, registry, host
+
+
+def _connect(host, registry, module_id, client):
+    registry.record_runtime_state(module_id, "connected")
+    host._connections[module_id] = client
+
+
+def test_discover_tools_filters_required_args_and_caches(tmp_path: Path) -> None:
+    client = FakeClient(tools=[SAFE_CFO_TOOL, ARGS_CFO_TOOL])
+    host = FakeHost({"cfo": client})
+
+    detail = discover_tools_detail(host, "cfo")
+    assert [tool.name for tool in detail.tools] == ["cfo_budget_status"]
+    assert [tool.name for tool in detail.all_tools] == [
+        "cfo_budget_status",
+        "cfo_import_budget",
+    ]
+    assert detail.all_tools[1].requires_args is True
+    assert discover_tools(host, "cfo")[0]["name"] == "cfo_budget_status"
+    assert client.discovery_calls == 1
+
+
+def test_discovery_failure_returns_empty_and_reason(tmp_path: Path) -> None:
+    client = FakeClient(fail_discovery=True)
+    host = FakeHost({"cfo": client})
+
+    detail = discover_tools_detail(host, "cfo")
+    assert detail.tools == []
+    assert "tools/list exploded" in (detail.reason or "")
+    assert discover_tools(host, "cfo") == []
+
+
+def test_detect_department_keywords() -> None:
+    assert detect_department("ตรวจงบการเงิน") == "cfo"
+    assert detect_department("ช่วยดูการตลาดแบรนด์") == "cmo"
+    assert detect_department("ดู pipeline ลูกค้า") == "sales"
+    assert detect_department("ตรวจสัญญา compliance") == "legal"
+    assert detect_department("ดูกระเป๋า on-chain") == "web3"
+    assert detect_department("เขียนโพสต์เปิดตัวบริการ") is None
+
+
+def test_route_cfo_connected_calls_zero_arg_tool_and_writes_artifact(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    runtime, registry, host = _runtime(tmp_path)
+    client = FakeClient()
+    _connect(host, registry, "cfo", client)
+
+    turn = runtime.run_ceo_turn("ตรวจงบการเงิน")
+
+    task = turn["task"]
+    assert task["status"] == "completed"
+    assert task["module"] == "cfo"
+    assert task["dept"] == "cfo"
+    assert task["task_type"] == "department"
+    assert client.calls and client.calls[0][0] == "cfo_budget_status"
+    assert client.calls[0][1] == {}
+    artifact = turn["artifacts"][0]
+    assert artifact["sha256"]
+    text = Path(artifact["path"]).read_text(encoding="utf-8")
+    assert "# ตรวจงบการเงิน" in text
+    assert "> module: cfo · tool: cfo_budget_status · at:" in text
+    assert "## ผลลัพธ์" in text
+
+
+def test_route_cmo_connected(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    runtime, registry, host = _runtime(tmp_path)
+    client = FakeClient(
+        tools=[
+            {
+                "name": "cmo_brand_guide",
+                "description": "brand",
+                "inputSchema": {"type": "object", "properties": {}},
+            }
+        ]
+    )
+    _connect(host, registry, "cmo", client)
+
+    turn = runtime.run_ceo_turn("ช่วยดูการตลาดแบรนด์")
+
+    assert turn["task"]["status"] == "completed"
+    assert turn["task"]["module"] == "cmo"
+    assert client.calls[0][0] == "cmo_brand_guide"
+
+
+def test_route_cfo_disabled_fails_without_artifact(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    runtime, registry, host = _runtime(tmp_path)
+    registry.update("cfo", "disabled")
+
+    turn = runtime.run_ceo_turn("ตรวจงบการเงิน")
+
+    assert turn["task"]["status"] == "failed"
+    assert turn["error"]["code"] == "DEPARTMENT_DISABLED"
+    assert turn["artifacts"] == []
+    assert turn["task"]["module"] == "cfo"
+
+
+def test_route_cfo_not_connected_fails(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    runtime, _registry, _host = _runtime(tmp_path)
+
+    turn = runtime.run_ceo_turn("ตรวจงบการเงิน")
+
+    assert turn["task"]["status"] == "failed"
+    assert turn["error"]["code"] == "DEPARTMENT_NOT_CONNECTED"
+    assert turn["artifacts"] == []
+
+
+def test_general_brief_falls_back_to_content_route(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    runtime, registry, host = _runtime(tmp_path)
+    artifact_dir = tmp_path / "data" / "central_bus" / "content"
+    artifact_dir.mkdir(parents=True)
+    artifact = artifact_dir / "content.md"
+    artifact.write_text("# content\n", encoding="utf-8")
+    content_client = FakeClient(
+        output={
+            "result": json.dumps({"status": "created", "path": "content/content.md"})
+        }
+    )
+    _connect(host, registry, "content-creator", content_client)
+
+    turn = runtime.run_ceo_turn("เขียนโพสต์เปิดตัวบริการ")
+
+    assert turn["task"]["status"] == "completed"
+    assert turn["task"]["module"] == "content-creator"
+    assert turn["task"]["task_type"] == "content"
+
+
+def test_discovery_failure_falls_back_to_content(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    runtime, registry, host = _runtime(tmp_path)
+    artifact_dir = tmp_path / "data" / "central_bus" / "content"
+    artifact_dir.mkdir(parents=True)
+    artifact = artifact_dir / "content.md"
+    artifact.write_text("# content\n", encoding="utf-8")
+    _connect(host, registry, "cfo", FakeClient(fail_discovery=True))
+    _connect(
+        host,
+        registry,
+        "content-creator",
+        FakeClient(
+            output={
+                "result": json.dumps(
+                    {"status": "created", "path": "content/content.md"}
+                )
+            }
+        ),
+    )
+
+    turn = runtime.run_ceo_turn("ตรวจงบการเงิน")
+
+    assert turn["task"]["status"] == "completed"
+    assert turn["task"]["module"] == "content-creator"
+    assert "fallback" in turn["route_reason"]
+
+
+def test_tool_that_requires_arguments_is_not_called(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    runtime, registry, host = _runtime(tmp_path)
+    client = FakeClient(tools=[ARGS_CFO_TOOL])
+    _connect(host, registry, "cfo", client)
+
+    turn = runtime.run_ceo_turn("ใช้ cfo_import_budget ตรวจงบ")
+
+    assert turn["task"]["status"] == "failed"
+    assert turn["error"]["code"] == "TOOL_REQUIRES_ARGS"
+    assert client.calls == []
+
+
+def test_allowlisted_tool_with_required_args_is_not_guessed(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    runtime, registry, host = _runtime(tmp_path)
+    client = FakeClient(
+        tools=[
+            {
+                "name": "cfo_budget_status",
+                "description": "needs year",
+                "inputSchema": {"type": "object", "required": ["year"]},
+            }
+        ]
+    )
+    _connect(host, registry, "cfo", client)
+
+    turn = runtime.run_ceo_turn("ตรวจงบการเงิน")
+
+    assert turn["task"]["status"] == "failed"
+    assert turn["error"]["code"] == "TOOL_REQUIRES_ARGS"
+    assert client.calls == []
+
+
+def test_prompt_routes_are_dynamic(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    runtime, registry, host = _runtime(tmp_path)
+    cfo = FakeClient()
+    _connect(host, registry, "cfo", cfo)
+    _connect(host, registry, "content-creator", FakeClient())
+
+    routes = available_route_summary(host, runtime.modules())
+    assert "cfo → cfo_budget_status, cfo_runway" in routes
+    assert "content-creator → create_content_draft" in routes
+    prompt = runtime._system_prompt()
+    assert "route ที่ระบบรองรับจริงตอนนี้: cfo → cfo_budget_status, cfo_runway" in prompt
+
+    registry.update("cfo", "disabled")
+    routes = available_route_summary(host, runtime.modules())
+    assert "cfo →" not in routes
+    assert "content-creator → create_content_draft" in routes
+
+
+def test_artifact_writer_metadata_and_sha(tmp_path: Path) -> None:
+    root = tmp_path / "artifacts"
+    info = write_department_artifact(
+        "ตรวจงบ",
+        "cfo",
+        "cfo_budget_status",
+        "{}",
+        task_id="task-aaaaaaaaaaaa",
+        root=root,
+        at="2026-12-05T00:00:00+00:00",
+    )
+    path = Path(info["path"])
+    text = path.read_text(encoding="utf-8")
+    assert text.startswith(
+        "# ตรวจงบ\n\n> module: cfo · tool: cfo_budget_status · at: 2026-12-05T00:00:00+00:00"
+    )
+    assert "## ผลลัพธ์" in text
+    assert info["sha256"]
+    assert info["bytes"] == path.stat().st_size
+
+
+def test_allowlist_is_stable_and_zero_arg_examples() -> None:
+    assert DEPT_ALLOWLIST["cfo"][0] == "cfo_budget_status"
+    assert DEPT_ALLOWLIST["legal"][0] == "legal_list_matters"
+    assert "cfo_llm_cost" in DEPT_ALLOWLIST["cfo"]
+    assert tool_output_text({"result": '{"a": 1}'}) == '{\n  "a": 1\n}'
