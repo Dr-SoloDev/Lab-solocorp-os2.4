@@ -340,6 +340,10 @@ def test_chat_html_shows_model_reply_and_artifact(app_shell) -> None:
 
 
 def test_provider_payload_uses_axis_ceo_prompt_and_turn_context(app_shell) -> None:
+    # Keep this persona/context test focused on the content route; dept routes
+    # are covered by test_dept_router.py.
+    for dept in ("cfo", "cmo", "sales", "legal", "web3"):
+        app_shell.runtime.registry.update(dept, "disabled")
     response = app_shell.client.post(
         "/chat",
         json={"brief": "เขียนโพสต์ LinkedIn เรื่อง Rung 1 packaging"},
@@ -384,11 +388,8 @@ def test_prompt_falls_back_to_dashes_without_runtime_values() -> None:
     assert "provider: — / —" in prompt
 
 
-def test_disabled_department_is_absent_from_prompt_and_reply_is_kept(app_shell) -> None:
+def test_disabled_department_fails_without_provider_call(app_shell) -> None:
     app_shell.runtime.registry.update("cfo", "disabled")
-    app_shell.stub.response = _ok_response(
-        "CFO ยังไม่เปิดใช้งาน — เปิดได้ที่หน้า MCP (/modules)"
-    )
 
     response = app_shell.client.post(
         "/chat",
@@ -400,19 +401,20 @@ def test_disabled_department_is_absent_from_prompt_and_reply_is_kept(app_shell) 
     )
     assert response.status_code == 303
     thread = app_shell.client.get(response.headers["location"]).text
+    assert "DEPARTMENT_DISABLED" in thread
+    assert "MCP (/modules)" in thread
     assert "CFO ยังไม่เปิดใช้งาน" in thread
     assert "MCP" in thread
-    system = app_shell.stub.requests[0]["body"]["messages"][0]["content"]
+    assert "content writer" not in thread.lower()
+    assert app_shell.stub.requests == []
+    system = app_shell.runtime._system_prompt()
     assert "CFO — finance" not in system
     assert "content writer" not in system.lower()
 
 
-def test_unsupported_department_reply_does_not_promise_routing(app_shell) -> None:
-    app_shell.runtime.registry.update("cfo", "disabled")
-    app_shell.stub.response = _ok_response(
-        "ตอนนี้ระบบยังไม่รองรับการส่งงานไปแผนกนี้ — เปิด CFO ที่หน้า MCP ได้ "
-        "แต่จะยังไม่ถูกเรียกใช้"
-    )
+def test_disabled_department_reply_does_not_promise_routing(app_shell) -> None:
+    for dept in ("cfo", "cmo", "sales", "legal", "web3"):
+        app_shell.runtime.registry.update(dept, "disabled")
 
     response = app_shell.client.post(
         "/chat",
@@ -425,9 +427,12 @@ def test_unsupported_department_reply_does_not_promise_routing(app_shell) -> Non
     assert response.status_code == 303
     thread = app_shell.client.get(response.headers["location"]).text
     assert "ยังไม่รองรับ" in thread
+    assert "DEPARTMENT_DISABLED" in thread
     assert "จะ route ให้" not in thread
     assert "จะส่งงานให้ CFO" not in thread
-    system = app_shell.stub.requests[0]["body"]["messages"][0]["content"]
+    assert "MCP (/modules)" in thread
+    assert app_shell.stub.requests == []
+    system = app_shell.runtime._system_prompt()
     assert "route ที่ระบบรองรับจริงตอนนี้: content-creator → create_content_draft" in system
     assert "ห้ามสัญญาว่าจะส่งงานไปแผนกที่ไม่อยู่ใน route ที่รองรับ" in system
 

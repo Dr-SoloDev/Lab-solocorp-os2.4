@@ -514,6 +514,20 @@ def _assistant_text(turn: dict[str, Any]) -> str:
 
     error = turn.get("error")
     if isinstance(error, dict):
+        task = turn.get("task") if isinstance(turn.get("task"), dict) else {}
+        module = str(task.get("module") or "").upper()
+        code = str(error.get("code") or "")
+        if code == "DEPARTMENT_DISABLED":
+            return (
+                f"{module} ยังไม่เปิดใช้งาน — เปิดได้ที่หน้า MCP (/modules); "
+                "ยังไม่รองรับการส่งงานจนกว่าจะเปิดใช้งาน (DEPARTMENT_DISABLED)"
+            )
+        if code == "DEPARTMENT_UNAVAILABLE":
+            detail = str(error.get("message") or "").strip()
+            return (
+                f"{module} ใช้งานไม่ได้ตอนนี้ — {detail} "
+                "(ตรวจ MCP ที่หน้า MCP (/modules))"
+            )
         return _error_text(error, prefix="งานล้มเหลว")
 
     task = turn.get("task") if isinstance(turn.get("task"), dict) else {}

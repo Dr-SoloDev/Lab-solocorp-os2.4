@@ -15,6 +15,7 @@ it and is probed while a connection exists.
 from __future__ import annotations
 
 import hashlib
+import json
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -37,11 +38,17 @@ from .ceo_loop import (
     payload_error,
     redact_brief_for_api,
     route_brief,
-    SUPPORTED_ROUTES,
     timeout_for_tool,
     validate_brief,
 )
 
+from .dept_router import (
+    DEPT_TOOL_TIMEOUT_S,
+    available_route_summary,
+    route_department,
+    tool_output_text,
+    write_department_artifact,
+)
 from .llm import build_system_prompt
 from .provider import ProviderStore
 
@@ -301,21 +308,62 @@ class AppRuntime:
 
         trimmed = validate_brief(brief)
         modules_view = self.modules()
-        module_id, tool_name, args, route_reason = route_brief(trimmed, modules_view)
-        if draft_args:
-            args = {**args, **{k: v for k, v in draft_args.items() if v is not None}}
+        dept = route_department(trimmed, modules_view, self.host)
+        tracker = self.tracker or TaskTracker()
+
+        if dept is not None and dept.error is not None:
+            record = tracker.create(
+                dept=dept.module_id,
+                module=dept.module_id,
+                brief=trimmed,
+                task_type="department",
+                route_reason=dept.reason,
+                app_version=APP_VERSION,
+            )
+            task_id = record["task_id"]
+            tracker.update_status(task_id, "running")
+            final = tracker.update_status(task_id, "failed", error=dept.error)
+            return {
+                "task": _redacted_task_for_api(final),
+                "route_reason": dept.reason,
+                "result": None,
+                "error": dept.error,
+                "artifacts": [],
+                "provider": None,
+            }
+
+        if dept is not None and dept.tool_name:
+            module_id = dept.module_id
+            tool_name = dept.tool_name
+            args: dict[str, Any] = {}
+            route_reason = dept.reason
+            task_type = "department"
+            dept_name = module_id
+        else:
+            module_id, tool_name, args, route_reason = route_brief(
+                trimmed, modules_view
+            )
+            if dept is not None:
+                route_reason = f"{route_reason} (fallback: {dept.reason})"
+            if draft_args:
+                args = {
+                    **args,
+                    **{k: v for k, v in draft_args.items() if v is not None},
+                }
+            task_type = "content"
+            dept_name = "content"
+
         observation: str | None = None
         for module in modules_view:
             if isinstance(module, dict) and module.get("id") == module_id:
                 observation = module.get("observation")
                 break
 
-        tracker = self.tracker or TaskTracker()
         record = tracker.create(
-            dept="content",
+            dept=dept_name,
             module=module_id,
             brief=trimmed,
-            task_type="content",
+            task_type=task_type,
             route_reason=route_reason,
             app_version=APP_VERSION,
         )
@@ -328,8 +376,21 @@ class AppRuntime:
         # artifact: a failed or empty turn must not spend the operator's money.
         provider_turn: dict[str, Any] | None = None
 
-        remaining = deadline - time.monotonic()
-        timeout = timeout_for_tool(tool_name, remaining)
+        remaining = max(1.0, deadline - time.monotonic())
+        if task_type == "department":
+            timeout = min(DEPT_TOOL_TIMEOUT_S, remaining)
+        else:
+            timeout = timeout_for_tool(tool_name, remaining)
+
+        def dept_unavailable(detail: str) -> dict[str, str]:
+            return {
+                "code": "DEPARTMENT_UNAVAILABLE",
+                "message": detail[:300],
+                "hint": (
+                    f"เชื่อมต่อ/เรียก {module_id} ไม่ได้ — ตรวจ MCP ที่หน้า MCP "
+                    f"(/modules) ที่ {module_id} แล้วลองใหม่"
+                )[:300],
+            }
 
         def failed(error: dict[str, Any]) -> dict[str, Any]:
             final = tracker.update_status(task_id, "failed", error=error)
@@ -356,24 +417,54 @@ class AppRuntime:
                     self.host.disconnect(module_id)
                 except Exception:  # noqa: BLE001 - disconnect is best-effort
                     pass
+            if task_type == "department":
+                return failed(
+                    dept_unavailable(f"{type(exc).__name__}: {exc}")
+                )
             return failed(map_error(exc, module_id, observation))
 
         if isinstance(result, dict) and result.get("isError"):
+            detail = str(result.get("message", "tool failed"))[:200]
+            if task_type == "department":
+                return failed(dept_unavailable(detail))
             return failed(
-                map_error(
-                    ModuleHostError(str(result.get("message", "tool failed"))[:200]),
-                    module_id,
-                    observation,
-                )
+                map_error(ModuleHostError(detail), module_id, observation)
             )
 
         reported = payload_error(result)
         if reported is not None:
+            if task_type == "department":
+                return failed(dept_unavailable(reported))
             return failed(
                 map_error(ModuleHostError(reported), module_id, observation)
             )
 
-        artifacts = self._resolve_artifacts(result)
+        if task_type == "department":
+            output = tool_output_text(result)
+            if not output:
+                return failed(
+                    {
+                        "code": "NO_TOOL_OUTPUT",
+                        "message": f"{module_id} tool {tool_name} returned no output",
+                        "hint": (
+                            f"ตรวจ MCP ที่หน้า MCP (/modules) ที่ {module_id} "
+                            "แล้วลองใหม่"
+                        )[:300],
+                    }
+                )
+            artifact = write_department_artifact(
+                trimmed,
+                module_id,
+                tool_name,
+                output,
+                task_id=task_id,
+            )
+            artifacts = self._resolve_artifacts(
+                {"result": json.dumps({"path": artifact["path"]})}
+            )
+        else:
+            artifacts = self._resolve_artifacts(result)
+
         if not artifacts:
             return failed(no_artifact_error(module_id, tool_name))
 
@@ -427,10 +518,7 @@ class AppRuntime:
             status = self.provider.status()
         except Exception:  # noqa: BLE001 - prompt falls back to dashes
             status = {}
-        routes = " · ".join(
-            f"{module_id} → {tool_name}"
-            for module_id, tool_name in SUPPORTED_ROUTES
-        )
+        routes = available_route_summary(self.host, modules)
         return build_system_prompt(
             routes=routes or "—",
             enabled=enabled or "—",
