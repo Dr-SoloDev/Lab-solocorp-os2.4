@@ -41,6 +41,7 @@ from .ceo_loop import (
     validate_brief,
 )
 
+from .llm import build_system_prompt
 from .provider import ProviderStore
 
 DEFAULT_HEALTH_INTERVAL = 5.0
@@ -375,8 +376,15 @@ class AppRuntime:
         if not artifacts:
             return failed(no_artifact_error(module_id, tool_name))
 
+        system_context = (
+            f"brief: {trimmed} · route: {module_id} → {tool_name} · "
+            f"task: {task_id} · artifact: {artifacts[0]['path']} · "
+            "สถานะ: completed"
+        )
         provider_turn = self._provider_turn(
-            trimmed, remaining=deadline - time.monotonic()
+            trimmed,
+            remaining=deadline - time.monotonic(),
+            system_context=system_context,
         )
 
         artifact_refs = [artifact["path"] for artifact in artifacts]
@@ -397,7 +405,35 @@ class AppRuntime:
             "provider": provider_turn,
         }
 
-    def _provider_turn(self, brief: str, *, remaining: float) -> dict[str, Any]:
+    def _system_prompt(self) -> str:
+        """CEO persona rendered with the runtime's real department/provider state."""
+
+        modules = self.modules()
+        enabled = " · ".join(
+            str(module.get("name") or module.get("id"))
+            for module in modules
+            if module.get("enabled")
+        )
+        connected = " · ".join(
+            str(module.get("name") or module.get("id"))
+            for module in modules
+            if module.get("enabled") and module.get("observation") == "connected"
+        )
+        status = self.provider.status()
+        return build_system_prompt(
+            enabled=enabled or "—",
+            connected=connected or "—",
+            provider=status.get("provider"),
+            model=status.get("model"),
+        )
+
+    def _provider_turn(
+        self,
+        brief: str,
+        *,
+        remaining: float,
+        system_context: str | None = None,
+    ) -> dict[str, Any]:
         """One provider completion, best effort. Never raises.
 
         The pre-run estimate (E7) is computed first from the same configured
@@ -417,7 +453,11 @@ class AppRuntime:
             from .llm import ProviderClient
 
             return ProviderClient(self.provider).complete(
-                brief, remaining_budget=remaining, estimate=estimate
+                brief,
+                remaining_budget=remaining,
+                estimate=estimate,
+                system_prompt=self._system_prompt(),
+                system_context=system_context,
             )
         except Exception as exc:  # noqa: BLE001 - a turn must not crash on this
             return {
