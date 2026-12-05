@@ -382,15 +382,15 @@ class AppRuntime:
         else:
             timeout = timeout_for_tool(tool_name, remaining)
 
-        def dept_error_hint(error: dict[str, Any]) -> dict[str, Any]:
-            if task_type != "department":
-                return error
-            patched = dict(error)
-            patched["hint"] = (
-                f"กด Check health ที่หน้า MCP (/modules) ที่ {module_id} "
-                "แล้วลองใหม่"
-            )[:300]
-            return patched
+        def dept_unavailable(detail: str) -> dict[str, str]:
+            return {
+                "code": "DEPARTMENT_UNAVAILABLE",
+                "message": detail[:300],
+                "hint": (
+                    f"เชื่อมต่อ/เรียก {module_id} ไม่ได้ — ตรวจ MCP ที่หน้า MCP "
+                    f"(/modules) ที่ {module_id} แล้วลองใหม่"
+                )[:300],
+            }
 
         def failed(error: dict[str, Any]) -> dict[str, Any]:
             final = tracker.update_status(task_id, "failed", error=error)
@@ -417,29 +417,26 @@ class AppRuntime:
                     self.host.disconnect(module_id)
                 except Exception:  # noqa: BLE001 - disconnect is best-effort
                     pass
-            return failed(
-                dept_error_hint(map_error(exc, module_id, observation))
-            )
+            if task_type == "department":
+                return failed(
+                    dept_unavailable(f"{type(exc).__name__}: {exc}")
+                )
+            return failed(map_error(exc, module_id, observation))
 
         if isinstance(result, dict) and result.get("isError"):
+            detail = str(result.get("message", "tool failed"))[:200]
+            if task_type == "department":
+                return failed(dept_unavailable(detail))
             return failed(
-                dept_error_hint(
-                    map_error(
-                        ModuleHostError(
-                            str(result.get("message", "tool failed"))[:200]
-                        ),
-                        module_id,
-                        observation,
-                    )
-                )
+                map_error(ModuleHostError(detail), module_id, observation)
             )
 
         reported = payload_error(result)
         if reported is not None:
+            if task_type == "department":
+                return failed(dept_unavailable(reported))
             return failed(
-                dept_error_hint(
-                    map_error(ModuleHostError(reported), module_id, observation)
-                )
+                map_error(ModuleHostError(reported), module_id, observation)
             )
 
         if task_type == "department":

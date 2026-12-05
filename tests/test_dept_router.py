@@ -82,12 +82,15 @@ def _clear_cache():
     clear_tool_cache()
 
 
-def _runtime(tmp_path: Path):
+def _runtime(tmp_path: Path, factory=None):
     registry = ModuleRegistry(
         registry_path=tmp_path / "config" / "module-registry.json",
         state_path=tmp_path / "state" / "module-registry.state.json",
     )
-    host = ModuleHost(registry, client_factory=lambda command, **kw: FakeClient())
+    host = ModuleHost(
+        registry,
+        client_factory=factory or (lambda command, **kw: FakeClient()),
+    )
     provider = ProviderStore(
         config_path=tmp_path / "provider" / "provider.json",
         credentials_path=tmp_path / "provider" / "provider.credentials.json",
@@ -201,14 +204,34 @@ def test_route_cfo_disabled_fails_without_artifact(tmp_path: Path, monkeypatch) 
     assert turn["task"]["module"] == "cfo"
 
 
-def test_route_cfo_not_connected_fails(tmp_path: Path, monkeypatch) -> None:
+def test_route_cfo_not_connected_auto_connects_and_completes(
+    tmp_path: Path, monkeypatch
+) -> None:
     monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
     runtime, _registry, _host = _runtime(tmp_path)
 
     turn = runtime.run_ceo_turn("ตรวจงบการเงิน")
 
+    assert turn["task"]["status"] == "completed"
+    assert turn["task"]["module"] == "cfo"
+    assert turn["artifacts"]
+    assert Path(turn["artifacts"][0]["path"]).is_file()
+    assert "cfo →" in runtime._system_prompt()
+
+
+def test_route_cfo_connect_failure_maps_to_department_unavailable(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv("SOLOCORP_DATA_DIR", str(tmp_path / "data"))
+    runtime, _registry, _host = _runtime(
+        tmp_path, factory=lambda command, **kw: FakeClient(fail_discovery=True)
+    )
+
+    turn = runtime.run_ceo_turn("ตรวจงบการเงิน")
+
     assert turn["task"]["status"] == "failed"
-    assert turn["error"]["code"] == "DEPARTMENT_NOT_CONNECTED"
+    assert turn["error"]["code"] == "DEPARTMENT_UNAVAILABLE"
+    assert "tools/list exploded" in turn["error"]["message"]
     assert turn["artifacts"] == []
 
 
@@ -309,6 +332,12 @@ def test_prompt_routes_are_dynamic(tmp_path: Path, monkeypatch) -> None:
     assert "content-creator → create_content_draft" in routes
     prompt = runtime._system_prompt()
     assert "route ที่ระบบรองรับจริงตอนนี้: cfo → cfo_budget_status, cfo_runway" in prompt
+    assert "จะเชื่อมต่อเมื่อถูกเรียก" in prompt
+
+    # Enabled but not connected still appears (lazy connect on first call).
+    registry.clear_runtime_state("cfo")
+    routes = available_route_summary(host, runtime.modules())
+    assert "cfo → cfo_budget_status, cfo_runway" in routes
 
     registry.update("cfo", "disabled")
     routes = available_route_summary(host, runtime.modules())

@@ -184,9 +184,9 @@ def discover_tools_detail(
     except Exception:  # noqa: BLE001 - discovery is fail-soft
         client = None
     if client is None:
-        result = DiscoveryResult(reason=f"{module_id} is not connected")
-        _CACHE[key] = (current, result)
-        return result
+        # Do not cache "not connected": the host may lazily connect on the
+        # very next call_tool(), and the route summary must see that.
+        return DiscoveryResult(reason=f"{module_id} is not connected")
 
     try:
         response = client.request("tools/list", {}, timeout=DISCOVERY_TIMEOUT_S)
@@ -303,18 +303,27 @@ def route_department(
             ),
         )
 
-    if module.get("observation") != "connected":
+    discovery = discover_tools_detail(host, module_id)
+    if discovery.reason == f"{module_id} is not connected":
+        # Lazy connect: the host's call_tool() starts the module on first use.
+        # The stable allowlist is already zero-argument, so no args are guessed.
+        lowered = str(brief or "").lower()
+        tool_name = next(
+            (
+                name
+                for name in DEPT_ALLOWLIST[module_id]
+                if name.lower() in lowered
+            ),
+            DEPT_ALLOWLIST[module_id][0],
+        )
         return DepartmentDecision(
             module_id=module_id,
-            reason=f"department {module_id} is not connected",
-            error=_error(
-                "DEPARTMENT_NOT_CONNECTED",
-                f"{module_id} is enabled but not connected",
-                f"เปิดอยู่แต่ยังไม่เชื่อมต่อ — กด Check health ที่หน้า MCP (/modules) ที่ {module_id}",
+            tool_name=tool_name,
+            reason=(
+                f"Department route: {module_id} → {tool_name} "
+                "(lazy connect on first call)"
             ),
         )
-
-    discovery = discover_tools_detail(host, module_id)
     if discovery.reason is not None:
         return DepartmentDecision(
             module_id=module_id,
@@ -369,18 +378,23 @@ def available_route_summary(host: Any, modules: list[dict[str, Any]]) -> str:
         module = _module_view(modules, module_id)
         if not module or not module.get("enabled"):
             continue
-        if module.get("observation") != "connected":
-            continue
-        discovery = discover_tools_detail(host, module_id)
-        if discovery.reason is not None:
-            continue
-        safe_names = {tool.name for tool in discovery.tools}
-        names = [name for name in DEPT_ALLOWLIST[module_id] if name in safe_names]
+        if module.get("observation") == "connected":
+            discovery = discover_tools_detail(host, module_id)
+            if discovery.reason is not None:
+                continue
+            safe_names = {tool.name for tool in discovery.tools}
+            names = [
+                name for name in DEPT_ALLOWLIST[module_id] if name in safe_names
+            ]
+        else:
+            # Enabled but not connected yet: the allowlist is zero-arg and the
+            # host will connect lazily when the tool is called.
+            names = list(DEPT_ALLOWLIST[module_id])
         if names:
             lines.append(f"{module_id} → {', '.join(names)}")
 
     content = _module_view(modules, "content-creator")
-    if content and content.get("enabled") and content.get("observation") == "connected":
+    if content and content.get("enabled"):
         lines.append("content-creator → create_content_draft")
 
     return " · ".join(lines) or "content-creator → create_content_draft"

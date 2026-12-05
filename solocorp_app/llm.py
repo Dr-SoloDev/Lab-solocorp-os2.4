@@ -55,6 +55,7 @@ AXIS_CEO_SYSTEM_PROMPT = """คุณคือ AXIS CEO (เทอโบ) — �
 สิ่งที่ระบบทำได้ (แอปเป็นผู้ดำเนินการ ไม่ใช่คุณ):
 - รับบรีฟ → route ไปแผนก (MCP module) ที่เปิดใช้งาน → เกิด task + ไฟล์ artifact จริง
 - route ที่ระบบรองรับจริงตอนนี้: {routes}
+- หมายเหตุ: แผนกที่ enabled จะเชื่อมต่อเมื่อถูกเรียก (lazy connect)
 - แผนกที่เปิดใช้งานตอนนี้: {enabled}
 - แผนกที่เชื่อมต่ออยู่: {connected}
 - provider: {provider} / {model}

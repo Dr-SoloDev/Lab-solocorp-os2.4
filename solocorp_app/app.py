@@ -522,10 +522,11 @@ def _assistant_text(turn: dict[str, Any]) -> str:
                 f"{module} ยังไม่เปิดใช้งาน — เปิดได้ที่หน้า MCP (/modules); "
                 "ยังไม่รองรับการส่งงานจนกว่าจะเปิดใช้งาน (DEPARTMENT_DISABLED)"
             )
-        if code == "DEPARTMENT_NOT_CONNECTED":
+        if code == "DEPARTMENT_UNAVAILABLE":
+            detail = str(error.get("message") or "").strip()
             return (
-                f"{module} เปิดอยู่แต่ยังไม่เชื่อมต่อ — "
-                "กด Check health ที่หน้า MCP (/modules)"
+                f"{module} ใช้งานไม่ได้ตอนนี้ — {detail} "
+                "(ตรวจ MCP ที่หน้า MCP (/modules))"
             )
         return _error_text(error, prefix="งานล้มเหลว")
 
