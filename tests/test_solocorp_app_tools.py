@@ -207,7 +207,7 @@ def test_tools_moved_from_nav_to_the_sidebar_hub_button(tmp_path: Path) -> None:
 
     runtime, _, _ = _runtime(tmp_path)
     with _client(runtime) as client:
-        html = client.get("/chat").text
+        html = client.get("/").text
 
     assert 'href="/tools"' not in html
     assert 'class="sb-tools-link" href="/modules#tools">MCP tools</a>' in html

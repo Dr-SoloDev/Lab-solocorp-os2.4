@@ -123,7 +123,6 @@ def read_config(shell) -> dict:
     ("path", "marker"),
     [
         ("/", "สวัสดีครับ Owner"),
-        ("/chat", "CEO Chat"),
         ("/modules", "MCP hub"),
         ("/tasks", "Task History"),
         ("/settings", "Configure provider"),
@@ -135,6 +134,13 @@ def test_phase1_pages_render(shell, path, marker):
     assert response.status_code == 200
     assert marker in response.text
     assert response.headers["content-security-policy"].startswith("default-src 'self'")
+
+
+def test_chat_redirects_to_home(shell) -> None:
+    response = shell.client.get("/chat", follow_redirects=False)
+
+    assert response.status_code == 302
+    assert response.headers["location"] == "/"
 
 
 def test_home_page_includes_static_assets(shell):

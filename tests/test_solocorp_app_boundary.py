@@ -221,7 +221,7 @@ def test_csrf_header_works_for_a_scripted_client(runtime):
 def test_csrf_cookie_is_http_only_and_same_site(runtime):
     app = create_app(runtime)
     with TestClient(app, base_url=BASE_URL) as client:
-        response = client.get("/chat")
+        response = client.get("/")
 
     set_cookie = response.headers["set-cookie"].lower()
     assert "httponly" in set_cookie

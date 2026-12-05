@@ -157,8 +157,10 @@ def test_happy_path_completed_with_envelope_mirror(shell):
         follow_redirects=False,
     )
 
-    assert response.status_code == 200
-    assert "Phase 2" not in response.text or "Send to CEO loop" in response.text
+    assert response.status_code == 303
+    assert response.headers["location"].startswith("/?c=c-")
+    thread = shell.client.get(response.headers["location"])
+    assert thread.status_code == 200
     tasks = shell.runtime.tasks()
     assert len(tasks) == 1
     task = tasks[0]
@@ -171,10 +173,9 @@ def test_happy_path_completed_with_envelope_mirror(shell):
     assert task["result_ref"] == task["artifact_refs"][0]
     assert task["app_version"] == APP_VERSION
     assert task["error"] is None
-    # chat page shows the terminal task inline
-    assert task["task_id"] in response.text
-    assert "completed" in response.text
-    assert "/tasks" in response.text
+    # the thread carries the linked task id and a link to Task History
+    assert f'data-task-id="{task["task_id"]}"' in thread.text
+    assert "/tasks" in thread.text
 
 
 def test_post_json_returns_task_envelope(shell):
@@ -205,8 +206,10 @@ def test_disabled_failed_with_module_disabled_hint(shell):
         follow_redirects=False,
     )
 
-    assert response.status_code == 200
-    assert response.status_code != 500
+    assert response.status_code == 303
+    assert response.headers["location"].startswith("/?c=c-")
+    thread = shell.client.get(response.headers["location"])
+    assert thread.status_code == 200
     tasks = shell.runtime.tasks()
     assert len(tasks) == 1
     task = tasks[0]
@@ -215,6 +218,7 @@ def test_disabled_failed_with_module_disabled_hint(shell):
     assert task["error"] is not None
     assert task["error"]["code"] == "MODULE_DISABLED"
     assert "Modules" in task["error"]["hint"] or "Enable" in task["error"]["hint"]
+    assert "MODULE_DISABLED" in thread.text
     assert task["module"] == "content-creator"
     # no silent reroute to another module
     assert {t["module"] for t in tasks} == {"content-creator"}
@@ -232,7 +236,7 @@ def test_timeout_failed_and_disconnected(shell):
         follow_redirects=False,
     )
 
-    assert response.status_code == 200
+    assert response.status_code == 303
     tasks = shell.runtime.tasks()
     assert len(tasks) == 1
     task = tasks[0]
@@ -364,7 +368,7 @@ def test_no_pending_leak_and_pure_router_contract():
 
 
 def test_chat_page_has_form_and_no_inline_script(shell):
-    html = shell.client.get("/chat").text
+    html = shell.client.get("/").text
 
     assert 'method="post"' in html
     assert 'action="/chat"' in html
@@ -430,7 +434,7 @@ def test_p2_08_secret_brief_never_leaks_in_list_or_single_task(shell):
         data={"csrf_token": csrf(shell), "brief": brief},
         follow_redirects=False,
     )
-    assert form_resp.status_code == 200
+    assert form_resp.status_code == 303
     assert secret not in form_resp.text
     assert "sk-abc123" not in form_resp.text.lower()
 

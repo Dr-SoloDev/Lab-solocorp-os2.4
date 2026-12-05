@@ -25,6 +25,7 @@ from starlette.responses import Response
 
 from . import APP_VERSION
 from .ceo_loop import redact_brief_for_api
+from .conversations import ConversationStore
 from .cost import estimate_from_store
 from .live import live_status, queue_depths
 from .provider import PROVIDER_PRESETS, ProviderError
@@ -57,33 +58,30 @@ def _endpoint_preview(provider: str, base_url: str) -> str | None:
 
 NAV_ITEMS = (
     {"key": "home", "href": "/", "label": "Home"},
-    {"key": "chat", "href": "/chat", "label": "CEO Chat", "mobile_label": "Chat"},
     {"key": "modules", "href": "/modules", "label": "Modules", "mobile_label": "MCP"},
-    {"key": "tasks", "href": "/tasks", "label": "Task History"},
+    {"key": "tasks", "href": "/tasks", "label": "Task History", "mobile_label": "งาน"},
     {"key": "live", "href": "/live", "label": "Live"},
-    {"key": "settings", "href": "/settings", "label": "Settings"},
+    {"key": "settings", "href": "/settings", "label": "Settings", "mobile_label": "ตั้งค่า"},
 )
 
 #: M1 (AXIS-HOME-DESIGN-v1 §1): the four bottom tabs, selected from NAV_ITEMS so
 #: hrefs/labels have one source. ``mobile_label`` shortens a label for mobile.
-MOBILE_TAB_KEYS = ("home", "chat", "modules", "settings")
+MOBILE_TAB_KEYS = ("home", "modules", "tasks", "settings")
 MOBILE_TABS = tuple(item for item in NAV_ITEMS if item["key"] in MOBILE_TAB_KEYS)
 
 #: Breadcrumb label per page (sidebar/topbar shell, mockup wording).
 PAGE_LABELS: dict[str, str] = {
     "home": "หน้าแรก",
-    "chat": "แชท",
     "modules": "MCP",
     "tasks": "งาน",
     "live": "Live",
     "settings": "ตั้งค่า",
 }
 
-#: Sidebar navigation — flat 6 features (P1e), each a real full page. Labels
+#: Sidebar navigation — flat 5 features (P2), each a real full page. Labels
 #: follow the mockup wording; order is the Owner-approved feature order.
 SIDEBAR_LABELS: dict[str, str] = {
     "home": "หน้าแรก",
-    "chat": "แชท",
     "modules": "MCP",
     "tasks": "งาน",
     "live": "Live",
@@ -216,6 +214,8 @@ def create_app(
     """
 
     app_runtime = runtime or AppRuntime()
+    if not hasattr(app_runtime, "conversations"):
+        app_runtime.conversations = ConversationStore()
 
     lifespan = None
     if install_lifespan:
@@ -460,6 +460,69 @@ def _task_groups(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
+def _conversation_groups(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Group conversation index entries by วันนี้ / เมื่อวาน / 7 วันก่อน."""
+
+    today = datetime.now().astimezone().date()
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for entry in entries[:60]:
+        try:
+            day = datetime.fromisoformat(str(entry.get("updated_at") or "")).astimezone().date()
+        except (TypeError, ValueError):
+            day = None
+        if day == today:
+            label = "วันนี้"
+        elif day == today - timedelta(days=1):
+            label = "เมื่อวาน"
+        elif day is not None and day >= today - timedelta(days=7):
+            label = "7 วันก่อน"
+        else:
+            continue
+        groups.setdefault(label, []).append(entry)
+
+    order = ("วันนี้", "เมื่อวาน", "7 วันก่อน")
+    return [
+        {"label": label, "conversations": groups[label][:8]}
+        for label in order
+        if groups.get(label)
+    ]
+
+
+def _error_text(error: dict[str, Any], *, prefix: str) -> str:
+    code = str(error.get("code") or "ERROR")
+    message = str(error.get("message") or "").strip()
+    hint = str(error.get("hint") or "").strip()
+    text = f"{prefix}: {code}"
+    if message:
+        text += f" — {message}"
+    if hint:
+        text += f" ({hint})"
+    return text
+
+
+def _assistant_text(turn: dict[str, Any]) -> str:
+    """Readable assistant turn, including provider/task failures."""
+
+    provider = turn.get("provider")
+    if isinstance(provider, dict):
+        text = provider.get("text")
+        if isinstance(text, str) and text.strip():
+            return text.strip()
+        error = provider.get("error")
+        if isinstance(error, dict):
+            return _error_text(error, prefix="ผู้ช่วยตอบไม่ได้")
+
+    error = turn.get("error")
+    if isinstance(error, dict):
+        return _error_text(error, prefix="งานล้มเหลว")
+
+    task = turn.get("task") if isinstance(turn.get("task"), dict) else {}
+    status = str(task.get("status") or "")
+    if status == "completed":
+        return "งานเสร็จแล้ว แต่ไม่มีข้อความตอบกลับจาก provider"
+    return "ไม่ได้รับข้อความตอบกลับ"
+
+
 def _shell_context(runtime: AppRuntime | None) -> dict[str, Any]:
     """Sidebar + topbar data for every page (fail-open).
 
@@ -474,7 +537,7 @@ def _shell_context(runtime: AppRuntime | None) -> dict[str, Any]:
         "mcp": _mcp_card(),
         "connected_names": [],
         "counts": {"total": 0, "connected": 0, "error": 0},
-        "task_groups": [],
+        "conversation_groups": [],
         "page_label": "AXIS",
     }
     if runtime is None:
@@ -494,14 +557,11 @@ def _shell_context(runtime: AppRuntime | None) -> dict[str, Any]:
         mcp = _mcp_card()
         connected_names = []
     try:
-        groups = _task_groups(runtime.tasks())
-    except Exception:  # noqa: BLE001
-        groups = []
-    # Sidebar groups per Owner: วันนี้ · เมื่อวาน · 7 วันก่อน (older tasks stay
-    # on /tasks, not in the sidebar).
-    task_groups = [
-        group for group in groups if group["label"] in {"วันนี้", "เมื่อวาน", "7 วันก่อน"}
-    ]
+        store = getattr(runtime, "conversations", None)
+        entries = store.list_index() if store is not None else []
+        conversation_groups = _conversation_groups(entries)
+    except Exception:  # noqa: BLE001 - history must never break a page
+        conversation_groups = []
     return {
         "status_tone": tone,
         "status_label": label,
@@ -509,7 +569,7 @@ def _shell_context(runtime: AppRuntime | None) -> dict[str, Any]:
         "mcp": mcp,
         "connected_names": connected_names,
         "counts": counts,
-        "task_groups": task_groups,
+        "conversation_groups": conversation_groups,
         "page_label": "AXIS",
     }
 
@@ -519,6 +579,10 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
     counts = runtime.counts()
     provider = runtime.provider.status()
     registry = runtime.registry_health()
+    try:
+        estimate = estimate_from_store(runtime.provider, "")
+    except Exception:  # noqa: BLE001 - the estimate line must never break a page
+        estimate = None
     tasks = runtime.tasks()
     tasks = sorted(
         tasks,
@@ -570,6 +634,7 @@ def _home_context(runtime: AppRuntime) -> dict[str, Any]:
         "counts": counts,
         "provider": provider,
         "registry": registry,
+        "estimate": estimate,
         "home": {
             "status_tone": status_tone,
             "status_label": status_label,
@@ -630,8 +695,35 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
 
     @reads.get("/", include_in_schema=False)
     def index(request: Request):
+        store = getattr(runtime, "conversations", None)
+        conversation = None
+        conversation_id = (request.query_params.get("c") or "").strip()
+        if conversation_id and store is not None:
+            conversation = store.get(conversation_id)
         context = _home_context(runtime)
-        context["panel_enabled"] = True
+        if conversation:
+            last_user = next(
+                (
+                    turn
+                    for turn in reversed(conversation.get("turns") or [])
+                    if turn.get("role") == "user"
+                ),
+                None,
+            )
+            if last_user:
+                try:
+                    context["estimate"] = estimate_from_store(
+                        runtime.provider, str(last_user.get("text") or "")
+                    )
+                except Exception:  # noqa: BLE001
+                    pass
+        context.update(
+            {
+                "conversation": conversation,
+                "active_conversation_id": conversation["id"] if conversation else "",
+                "panel_enabled": True,
+            }
+        )
         return _render(
             request,
             "home.html",
@@ -639,23 +731,14 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             extra=context,
         )
 
-    @reads.get("/chat", include_in_schema=False)
+    @reads.api_route("/chat", methods=["GET", "HEAD"], include_in_schema=False)
     def chat_page(request: Request):
-        modules = runtime.modules()
-        return _render(
-            request,
-            "chat.html",
-            active_page="chat",
-            extra={
-                "modules": modules,
-                "counts": runtime.counts(),
-                "provider": runtime.provider.status(),
-                "estimate": estimate_from_store(runtime.provider, ""),
-                "turn": None,
-                "brief": "",
-                "chat_error": None,
-            },
-        )
+        """Backward-compatible entry point: chat is the home page now."""
+
+        target = "/"
+        if request.url.query:
+            target += "?" + request.url.query
+        return RedirectResponse(url=target, status_code=302)
 
     @writes.post("/chat", include_in_schema=False)
     async def submit_chat(request: Request):
@@ -663,6 +746,7 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
         accept = request.headers.get("accept", "")
         wants_json = "application/json" in accept and "text/html" not in accept
         brief_raw: Any = ""
+        conversation_raw: Any = ""
         if "application/json" in content_type:
             wants_json = True
             try:
@@ -671,13 +755,30 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
                 data = None
             if isinstance(data, dict):
                 brief_raw = data.get("brief", "")
+                conversation_raw = data.get("conversation_id", "")
             else:
                 brief_raw = ""
         else:
             form = await request.form()
             value = form.get("brief", "")
             brief_raw = value if isinstance(value, str) else ""
+            conversation_value = form.get("conversation_id", "")
+            conversation_raw = (
+                conversation_value if isinstance(conversation_value, str) else ""
+            )
         trimmed = brief_raw.strip() if isinstance(brief_raw, str) else ""
+        conversation_id = (
+            conversation_raw.strip() if isinstance(conversation_raw, str) else ""
+        )
+
+        store = getattr(runtime, "conversations", None)
+        if store is None:
+            store = ConversationStore()
+            runtime.conversations = store
+        conversation = (
+            store.get(conversation_id) if conversation_id else None
+        )
+
         if not trimmed or len(trimmed) > 2000:
             err = {
                 "code": "BRIEF_INVALID",
@@ -686,26 +787,29 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             }
             if wants_json:
                 return JSONResponse({"error": err}, status_code=400)
+            context = _home_context(runtime)
+            context.update(
+                {
+                    "conversation": conversation,
+                    "active_conversation_id": (
+                        conversation["id"] if conversation else ""
+                    ),
+                    "panel_enabled": True,
+                    "chat_error": "brief must be 1-2000 characters",
+                }
+            )
             return _render(
                 request,
-                "chat.html",
-                active_page="chat",
+                "home.html",
+                active_page="home",
                 status_code=status.HTTP_400_BAD_REQUEST,
-                extra={
-                    "modules": runtime.modules(),
-                    "counts": runtime.counts(),
-                    "provider": runtime.provider.status(),
-                    "estimate": estimate_from_store(runtime.provider, ""),
-                    "turn": {
-                        "task": None,
-                        "route_reason": None,
-                        "result": None,
-                        "error": err,
-                    },
-                    "brief": redact_brief_for_api(trimmed),
-                    "chat_error": "brief must be 1-2000 characters",
-                },
+                extra=context,
             )
+
+        if conversation is None:
+            conversation = store.create(trimmed)
+        conversation_id = conversation["id"]
+
         try:
             turn = runtime.run_ceo_turn(trimmed)
         except ValueError:
@@ -716,79 +820,50 @@ def _register_routes(app: FastAPI, runtime: AppRuntime) -> None:
             }
             if wants_json:
                 return JSONResponse({"error": err}, status_code=400)
-            return _render(
-                request,
-                "chat.html",
-                active_page="chat",
-                status_code=status.HTTP_400_BAD_REQUEST,
-                extra={
-                    "modules": runtime.modules(),
-                    "counts": runtime.counts(),
-                    "provider": runtime.provider.status(),
-                    "estimate": estimate_from_store(runtime.provider, ""),
-                    "turn": {
-                        "task": None,
-                        "route_reason": None,
-                        "result": None,
-                        "error": err,
-                    },
-                    "brief": redact_brief_for_api(trimmed),
-                    "chat_error": "brief must be 1-2000 characters",
-                },
-            )
+            return _redirect(f"/?c={conversation_id}")
         except OSError:
+            store.append_turn(conversation_id, "user", trimmed, None)
+            store.append_turn(
+                conversation_id,
+                "assistant",
+                "งานล้มเหลว: cannot write task record",
+                None,
+            )
             if wants_json:
                 return JSONResponse(
                     {"detail": "cannot write task record"},
                     status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 )
-            return _render(
-                request,
-                "chat.html",
-                active_page="chat",
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                extra={
-                    "modules": runtime.modules(),
-                    "counts": runtime.counts(),
-                    "provider": runtime.provider.status(),
-                    "estimate": estimate_from_store(runtime.provider, ""),
-                    "turn": None,
-                    "brief": redact_brief_for_api(trimmed),
-                    "chat_error": "cannot write task record",
-                },
-            )
+            return _redirect(f"/?c={conversation_id}")
+
+        task = turn.get("task") or {}
+        task_id = task.get("task_id") if isinstance(task, dict) else None
+        store.append_turn(conversation_id, "user", trimmed, task_id)
+        store.append_turn(
+            conversation_id,
+            "assistant",
+            _assistant_text(turn),
+            task_id,
+        )
+
         if wants_json:
             # P2-08: single-task echo must never carry the full brief.
             # Runtime already redacts, but re-apply here so a future
             # runtime change cannot re-open the leak. Raw stays on disk.
-            task = turn.get("task") or {}
-            if isinstance(task, dict) and "brief" in task:
-                task = dict(task)
-                task["brief"] = redact_brief_for_api(task.get("brief"))
-            payload = dict(task) if isinstance(task, dict) else {}
+            task_payload = dict(task) if isinstance(task, dict) else {}
+            if "brief" in task_payload:
+                task_payload["brief"] = redact_brief_for_api(
+                    task_payload.get("brief")
+                )
             # Additive: the verified artifact detail and the provider turn are
             # part of the answer, not an implementation detail.
-            payload["artifacts"] = turn.get("artifacts") or []
-            payload["provider"] = turn.get("provider")
-            payload["estimate"] = (turn.get("provider") or {}).get("estimate")
-            return JSONResponse(payload, status_code=200)
-        return _render(
-            request,
-            "chat.html",
-            active_page="chat",
-            extra={
-                "modules": runtime.modules(),
-                "counts": runtime.counts(),
-                "provider": runtime.provider.status(),
-                "estimate": (
-                    (turn.get("provider") or {}).get("estimate")
-                    or estimate_from_store(runtime.provider, "")
-                ),
-                "turn": turn,
-                "brief": redact_brief_for_api(trimmed),
-                "chat_error": None,
-            },
-        )
+            task_payload["artifacts"] = turn.get("artifacts") or []
+            task_payload["provider"] = turn.get("provider")
+            task_payload["estimate"] = (turn.get("provider") or {}).get("estimate")
+            task_payload["conversation_id"] = conversation_id
+            task_payload["conversation_url"] = f"/?c={conversation_id}"
+            return JSONResponse(task_payload, status_code=200)
+        return _redirect(f"/?c={conversation_id}")
 
     # -------------------------------------------------------------- modules
 

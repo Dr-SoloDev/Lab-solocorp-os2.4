@@ -1,4 +1,4 @@
-"""P1b-2/P1e — sidebar content: flat 6 features, MCP tools button, history.
+"""P2 — sidebar content: flat 5 features, MCP tools button, chat history.
 
 Owner interaction model: every feature is a flat sidebar link that opens its own
 full page. No nested menus, no accordions, no feature views inside the panel.
@@ -26,7 +26,6 @@ BASE_URL = "http://127.0.0.1:8766"
 STATIC = Path(__file__).resolve().parents[1] / "solocorp_app" / "static"
 PAGES = (
     ("/", "หน้าแรก"),
-    ("/chat", "แชท"),
     ("/modules", "MCP"),
     ("/tasks", "งาน"),
     ("/live", "Live"),
@@ -83,16 +82,14 @@ def test_sidebar_order_and_labels(shell) -> None:
 
     assert [href for href, _body in anchors] == [
         "/",
-        "/chat",
         "/modules",
         "/tasks",
         "/live",
         "/settings",
     ]
-    assert labels == ["หน้าแรก", "แชท", "MCP", "งาน", "Live", "ตั้งค่า"]
+    assert labels == ["หน้าแรก", "MCP", "งาน", "Live", "ตั้งค่า"]
     assert [item["key"] for item in SIDEBAR_ITEMS] == [
         "home",
-        "chat",
         "modules",
         "tasks",
         "live",
@@ -122,7 +119,6 @@ def test_every_sidebar_link_is_a_full_page(shell) -> None:
         hrefs = re.findall(r'class="nav-item[^"]*"[^>]*href="([^"]+)"', html)
         assert hrefs == [
             "/",
-            "/chat",
             "/modules",
             "/tasks",
             "/live",
@@ -165,7 +161,7 @@ def test_sidebar_button_does_not_render_connected_data(shell) -> None:
     for module_id in ("cfo", "legal", "cto", "product", "sales"):
         registry.record_runtime_state(module_id, "connected")
 
-    html = _sidebar(client.get("/chat").text)
+    html = _sidebar(client.get("/").text)
     assert 'href="/modules#tools">MCP tools</a>' in html
     assert "5/12" not in html
     assert "sbStatus" not in html
@@ -175,91 +171,119 @@ def test_sidebar_button_does_not_render_connected_data(shell) -> None:
 # ── history ────────────────────────────────────────────────────────────────
 
 
-def _write_task(
-    root: Path, task_id: str, *, when: datetime, kind: str = "content"
-) -> None:
-    record = {
-        "task_id": task_id,
-        "dept": "content",
-        "module": "content-creator",
-        "task_type": kind,
-        "status": "completed",
-        "brief": "b",
-        "route_reason": "test",
-        "artifact_refs": [],
+def _conversation(
+    conversation_id: str, title: str, *, when: datetime
+) -> dict[str, object]:
+    return {
+        "id": conversation_id,
+        "title": title,
         "created_at": when.isoformat(),
-        "completed_at": when.isoformat(),
-        "result_ref": None,
-        "error": None,
-        "error_detail": None,
-        "app_version": "0.1.0",
+        "updated_at": when.isoformat(),
+        "turns": [],
     }
-    (root / f"{task_id}.json").write_text(json.dumps(record), encoding="utf-8")
 
 
-def test_history_groups_today_yesterday_and_7_days_only(shell) -> None:
+def _write_conversations(
+    root: Path, records: list[dict[str, object]]
+) -> None:
+    root.mkdir(parents=True, exist_ok=True)
+    for record in records:
+        (root / f"{record['id']}.json").write_text(
+            json.dumps(record, ensure_ascii=False), encoding="utf-8"
+        )
+    index = [
+        {
+            "id": record["id"],
+            "title": record["title"],
+            "updated_at": record["updated_at"],
+        }
+        for record in sorted(
+            records, key=lambda item: str(item["updated_at"]), reverse=True
+        )
+    ]
+    (root / "index.json").write_text(
+        json.dumps(index, ensure_ascii=False), encoding="utf-8"
+    )
+
+
+def test_history_groups_conversations_today_yesterday_and_7_days(shell) -> None:
     client, runtime, _registry, _tmp = shell
-    root = runtime.tracker.root
+    root = runtime.conversations.root
     now = datetime.now(timezone.utc)
-    _write_task(root, "task-aaaaaaaaaaaa", when=now)
-    _write_task(root, "task-bbbbbbbbbbbb", when=now - timedelta(days=1))
-    _write_task(root, "task-cccccccccccc", when=now - timedelta(days=3))
-    _write_task(root, "task-dddddddddddd", when=now - timedelta(days=30))
+    _write_conversations(
+        root,
+        [
+            _conversation("c-aaaaaaaaaaaa", "คุยวันนี้", when=now),
+            _conversation(
+                "c-bbbbbbbbbbbb", "คุยเมื่อวาน", when=now - timedelta(days=1)
+            ),
+            _conversation(
+                "c-cccccccccccc", "คุยสามวันก่อน", when=now - timedelta(days=3)
+            ),
+            _conversation(
+                "c-dddddddddddd", "คุยเดือนก่อน", when=now - timedelta(days=30)
+            ),
+        ],
+    )
 
     html = _sidebar(client.get("/").text)
     assert "วันนี้" in html
     assert "เมื่อวาน" in html
     assert "7 วันก่อน" in html
     assert "เก่ากว่า" not in html
-    # visible label uses the short suffix; full id may live in the title tooltip
-    assert "cccccc" in html
-    assert "dddddd" not in html  # older than 7 days stays on /tasks only
+    assert "คุยวันนี้" in html
+    assert "คุยสามวันก่อน" in html
+    assert "คุยเดือนก่อน" not in html
 
 
-def test_history_item_is_truncated_at_32_chars(shell) -> None:
+def test_history_item_is_the_conversation_title(shell) -> None:
     client, runtime, _registry, _tmp = shell
-    long_kind = "x" * 40
-    _write_task(
-        runtime.tracker.root,
-        "task-eeeeeeeeeeee",
-        when=datetime.now(timezone.utc),
-        kind=long_kind,
+    long_title = "x" * 40
+    _write_conversations(
+        runtime.conversations.root,
+        [
+            _conversation(
+                "c-eeeeeeeeeeee", long_title, when=datetime.now(timezone.utc)
+            )
+        ],
     )
 
     html = _sidebar(client.get("/").text)
     item = re.search(r'<a class="history-item[^"]*"[^>]*>(.*?)</a>', html, re.S)
     assert item, "history item missing"
     text = " ".join(item.group(1).split())
-    assert text.endswith("…")
-    assert len(text) == 33  # 32 characters + ellipsis
-    assert long_kind not in html
+    assert text == long_title
+    assert len(text) == 40
 
 
 def test_history_keeps_the_search_box(shell) -> None:
     client, _runtime_, _registry, _tmp = shell
     html = _sidebar(client.get("/").text)
     assert 'id="historySearch"' in html
-    assert "ค้นหางาน" in html
+    assert "ค้นหาประวัติแชท" in html
 
-def test_history_links_to_the_task_row(shell) -> None:
+
+def test_history_links_to_the_conversation_thread(shell) -> None:
     client, runtime, _registry, _tmp = shell
-    _write_task(runtime.tracker.root, "task-ffffffffffff", when=datetime.now(timezone.utc))
+    _write_conversations(
+        runtime.conversations.root,
+        [
+            _conversation(
+                "c-ffffffffffff", "เปิดเธรดนี้", when=datetime.now(timezone.utc)
+            )
+        ],
+    )
 
     html = _sidebar(client.get("/").text)
-    assert 'href="/tasks#task-task-ffffffffffff"' in html
-    tasks_page = client.get("/tasks").text
-    assert 'id="task-task-ffffffffffff"' in tasks_page
+    assert 'href="/?c=c-ffffffffffff"' in html
+    thread = client.get("/?c=c-ffffffffffff")
+    assert thread.status_code == 200
+    assert "เปิดเธรดนี้" in thread.text
 
 
 def test_history_empty_state_hides_group_headings(shell) -> None:
     client, _runtime_, _registry, _tmp = shell
     html = _sidebar(client.get("/").text)
-    assert "ยังไม่มีประวัติงาน" in html
+    assert "ยังไม่มีประวัติแชท" in html
     for label in ("วันนี้", "เมื่อวาน", "7 วันก่อน"):
         assert f'<div class="group-label">{label}</div>' not in html
-
-def test_history_search_lives_in_the_shared_shell_js() -> None:
-    app_js = (STATIC / "app.js").read_text(encoding="utf-8")
-    home_js = (STATIC / "home.js").read_text(encoding="utf-8")
-    assert "historySearch" in app_js
-    assert "historySearch" not in home_js

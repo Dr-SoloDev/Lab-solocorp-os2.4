@@ -1,8 +1,40 @@
 {% extends "base.html" %}
-{% block title %}Home{% endblock %}
-{% block content_class %}chat-home{% endblock %}
+{% block title %}{{ conversation.title if conversation else 'Home' }}{% endblock %}
+{% block content_class %}chat-home{% if conversation %} chat-thread{% endif %}{% endblock %}
 {% block content %}
 
+{% if chat_error %}
+            <div class="notice notice--error" role="alert">{{ chat_error }}</div>
+{% endif %}
+
+{% if conversation %}
+            <div class="thread">
+              <header class="thread-head">
+                <div>
+                  <h1>{{ conversation.title }}</h1>
+                  <p class="muted small">{{ conversation.turns|length }} ข้อความ · เริ่ม {{ conversation.created_at | short_ts }}</p>
+                </div>
+                <a class="btn btn--ghost" href="/">New chat</a>
+              </header>
+
+              <div class="thread-turns" id="threadTurns">
+                {% for turn in conversation.turns %}
+                <div class="turn turn--{{ turn.role }}" data-task-id="{{ turn.task_id or '' }}">
+                  {% if turn.role == "assistant" %}<div class="turn-avatar" aria-hidden="true">A</div>{% endif %}
+                  <div class="turn-body">
+                    <div class="bubble">{{ turn.text }}</div>
+                    <div class="turn-meta">
+                      {{ turn.ts | short_ts }}
+                      {% if turn.task_id %} · <a href="/tasks#task-{{ turn.task_id }}">{{ turn.task_id[-6:] }}</a>{% endif %}
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+
+              {% include "_composer.html" %}
+            </div>
+{% else %}
             <div class="hero">
               <div class="hero-mark">A</div>
               <h1>สวัสดีครับ Owner</h1>
@@ -31,16 +63,7 @@
               {% endfor %}
             </section>
 
-            <form class="composer" id="homeComposer" method="post" action="/chat">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-              <textarea id="brief" name="brief" rows="2" maxlength="2000" required placeholder="พิมพ์ข้อความ หรือสั่งงาน AXIS..."></textarea>
-              <div class="composer-bar">
-                <button type="button" class="model-chip"><b>AXIS Core</b> · local</button>
-                <button type="button" class="icon-btn" title="แนบไฟล์" aria-label="แนบไฟล์"><svg class="ico"><use href="#i-clip"/></svg></button>
-                <button type="button" class="icon-btn" title="พูด" aria-label="พูด"><svg class="ico"><use href="#i-mic"/></svg></button>
-                <button type="submit" class="send-btn" title="ส่ง" aria-label="ส่ง"><svg class="ico"><use href="#i-send"/></svg></button>
-              </div>
-            </form>
+            {% include "_composer.html" %}
 
             <div class="suggestions">
               <button type="button" class="suggestion" data-fill="สรุปสถานะวันนี้">สรุปสถานะวันนี้</button>
@@ -48,6 +71,7 @@
               <button type="button" class="suggestion" data-fill="ดูงานค้าง">ดูงานค้าง</button>
             </div>
             <p class="hint">AXIS อาจใช้เครื่องมือ MCP ที่เปิดใช้งาน — ตรวจสอบก่อนสั่งงาน</p>
+{% endif %}
 
 {% endblock %}
 {% block panel %}{% include "_rightpanel.html" %}{% endblock %}

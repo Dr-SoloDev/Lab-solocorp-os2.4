@@ -456,6 +456,73 @@
     padding: 24px 28px 6vh;
     overflow: auto;
   }
+  .chat-home.chat-thread {
+    justify-content: flex-start;
+    align-items: stretch;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+  .thread {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: min(820px, 100%);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .thread-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 2px 2px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .thread-head h1 { margin: 0 0 3px; font-size: 20px; font-weight: 650; letter-spacing: -.01em; }
+  .thread-head p { margin: 0; }
+  .thread-turns {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 2px 20px;
+  }
+  .turn { display: flex; align-items: flex-end; gap: 10px; }
+  .turn--user { justify-content: flex-end; }
+  .turn-avatar {
+    width: 26px; height: 26px; border-radius: 9px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: var(--accent-ink); font-size: 12px; font-weight: 800;
+    flex: 0 0 26px;
+  }
+  .turn-body { max-width: min(620px, 82%); min-width: 0; }
+  .bubble {
+    white-space: pre-wrap;
+    word-break: break-word;
+    padding: 10px 13px;
+    border-radius: 15px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .turn--assistant .bubble {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 4px;
+  }
+  .turn--user .bubble {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: var(--accent-ink);
+    border-bottom-right-radius: 4px;
+  }
+  .turn-meta { margin-top: 4px; font-size: 10.5px; color: var(--faint); }
+  .turn--user .turn-meta { text-align: right; }
+  .turn-meta a { color: inherit; }
+  .chat-thread .composer { flex: 0 0 auto; margin: 0 auto 16px; }
+
   .hero { text-align: center; margin-bottom: 26px; }
   .hero-mark {
     width: 54px; height: 54px; border-radius: 16px;
@@ -498,6 +565,7 @@
     line-height: 1.55;
   }
   .composer textarea::placeholder { color: var(--faint); }
+  .composer-estimate { margin: 0 0 4px; font-size: 10.5px; }
   .composer-bar { display: flex; align-items: center; gap: 5px; padding-top: 5px; }
   .model-chip {
     border: 1px solid var(--line);
