@@ -1573,3 +1573,37 @@ State tracking files: 0
 - Chat page: right panel content + การ์ดสรุปแผนก/audit trail
 - MCP catalog cards (PC)
 - mobile / QR / remote — PARKED
+
+## Session Addendum — 2026-12-05 (evening, PC UI + routing)
+
+### Merged (afternoon → evening)
+
+| PR | เรื่อง | Merge |
+|:--|:--|:--|
+| #126 | checkpoint รอบแรก | `3e71ede` |
+| #127 | P1d sidebar fit (768px) | `94dc87b` |
+| #128 | P1e MCP hub + MCP tools button | `f4d467f` |
+| #129 | P2 Home = Chat + conversations | `4fad71f` |
+| #130 | P3 AXIS CEO persona | `6bc6776` |
+| #131 | P3.1 prompt ไม่ overclaim | `963c230` |
+| #132 | P4 generic dept router | `b5a3015` |
+| #133 | P5 workspace + small talk | `23517fe` |
+| #134 | P5.1 CFO optional data | `4a97208` |
+
+- `main` = **`4a97208`** · suite **2071 passed** · CI 3 OS เขียว · `-assert` = 0
+- app รัน build 4a97208 · workspace import จาก repo แล้ว
+
+### Lessons
+
+- **Owner เห็น bug ที่ test ไม่เจอ:** sidebar ถูกตัดที่ 768px (test/gallery ใช้ 1600×1000) → ต้องมี screenshot matrix หลายขนาด
+- **แผนกต้องมี workspace ของผู้ใช้:** ข้อมูลอยู่ที่ `<data>/workspace/*` ไม่ใช่ site-packages
+- **ข้อมูลเสริมหายห้ามลากข้อมูลหลักล้ม** (token ledger → budget)
+- **persona ผิดทำให้ทั้งผลิตภัณฑ์ดูผิด** — prompt "content writer" ทำให้ CEO กลายเป็นนักเขียน
+- **ห้ามสัญญาเกินจริง:** prompt ต้องบอก route ที่รองรับจริง และอัปเดตเมื่อเพิ่ม route
+
+### ยังไม่ทำ
+
+- Workspace template/schema ให้ผู้ใช้เริ่มข้อมูล
+- Chat cards (สรุปแผนก + audit trail)
+- Tool ที่ต้อง args (argument collection)
+- mobile/QR/remote — PARKED
