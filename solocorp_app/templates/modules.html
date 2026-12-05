@@ -1,12 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Modules{% endblock %}
+{% block title %}MCP hub{% endblock %}
 {% block content %}
 <section class="page-head">
-  <h1>Modules</h1>
+  <h1>MCP hub</h1>
   <p class="lede">
-    Enable or disable a department module. The toggle writes configured intent
-    to <code>config/module-registry.json</code>; connection status comes from the
-    runtime state file and is refreshed by the health poller.
+    โมดูลและ tools ทั้งหมดอยู่ที่เดียว — เปิด/ปิด module ที่นี่ แล้วดู tool
+    ที่แต่ละ MCP เปิดให้ใช้จากแท็บ Tools
   </p>
 </section>
 
@@ -23,6 +22,11 @@
   </form>
 </section>
 
+<nav class="hub-tabs" role="tablist" aria-label="MCP hub">
+  <a class="hub-tab is-active" href="#modules" role="tab" aria-selected="true" aria-controls="modules" data-hub-tab="modules">โมดูล</a>
+  <a class="hub-tab" href="#tools" role="tab" aria-selected="false" aria-controls="tools" data-hub-tab="tools">Tools</a>
+</nav>
+
 {% if not registry.valid %}
 <div class="notice notice--error" role="alert">
   <strong>Registry config invalid.</strong>
@@ -36,54 +40,60 @@
 </div>
 {% endif %}
 
-<section class="module-grid">
-  {% for module in modules %}
-  <article class="card module-card" data-module="{{ module.id }}">
-    <header class="module-head">
-      <div>
-        <h2 class="card-title">{{ module.name }}</h2>
-        <p class="mono muted">{{ module.id }}{% if module.version %} · v{{ module.version }}{% endif %}</p>
-      </div>
-      <span class="status status--{{ module.status_text }}" data-status="{{ module.id }}">{{ module.status_text }}</span>
-    </header>
+<section id="modules" class="hub-panel" data-hub-panel="modules" role="tabpanel" aria-label="โมดูล">
+  <section class="module-grid">
+    {% for module in modules %}
+    <article class="card module-card" data-module="{{ module.id }}">
+      <header class="module-head">
+        <div>
+          <h2 class="card-title">{{ module.name }}</h2>
+          <p class="mono muted">{{ module.id }}{% if module.version %} · v{{ module.version }}{% endif %}</p>
+        </div>
+        <span class="status status--{{ module.status_text }}" data-status="{{ module.id }}">{{ module.status_text }}</span>
+      </header>
 
-    {% if module.description %}<p class="muted">{{ module.description }}</p>{% endif %}
+      {% if module.description %}<p class="muted">{{ module.description }}</p>{% endif %}
 
-    <dl class="facts">
-      <div><dt>Intent</dt><dd data-intent="{{ module.id }}">{{ module.intent }}</dd></div>
-      <div><dt>Transport</dt><dd>{{ module.transport or '—' }}</dd></div>
-      <div><dt>Last checked</dt><dd data-checked="{{ module.id }}">{{ module.last_checked | short_ts }}</dd></div>
-      <div><dt>Response</dt><dd data-response="{{ module.id }}">{% if module.response_time_ms is not none %}{{ module.response_time_ms }} ms{% else %}—{% endif %}</dd></div>
-    </dl>
+      <dl class="facts">
+        <div><dt>Intent</dt><dd data-intent="{{ module.id }}">{{ module.intent }}</dd></div>
+        <div><dt>Transport</dt><dd>{{ module.transport or '—' }}</dd></div>
+        <div><dt>Last checked</dt><dd data-checked="{{ module.id }}">{{ module.last_checked | short_ts }}</dd></div>
+        <div><dt>Response</dt><dd data-response="{{ module.id }}">{% if module.response_time_ms is not none %}{{ module.response_time_ms }} ms{% else %}—{% endif %}</dd></div>
+      </dl>
 
-    <ul class="chips">
-      {% for capability in module.capabilities %}<li class="chip">{{ capability }}</li>{% endfor %}
-      {% for dependency in module.dependencies %}<li class="chip chip--warn">needs {{ dependency }}</li>{% endfor %}
-      {% for permission in module.permissions %}<li class="chip chip--muted">scope: {{ permission }}</li>{% endfor %}
-    </ul>
+      <ul class="chips">
+        {% for capability in module.capabilities %}<li class="chip">{{ capability }}</li>{% endfor %}
+        {% for dependency in module.dependencies %}<li class="chip chip--warn">needs {{ dependency }}</li>{% endfor %}
+        {% for permission in module.permissions %}<li class="chip chip--muted">scope: {{ permission }}</li>{% endfor %}
+      </ul>
 
-    {% if module.last_error %}
-    <p class="error-detail" data-error="{{ module.id }}">{{ module.last_error }}</p>
-    {% endif %}
+      {% if module.last_error %}
+      <p class="error-detail" data-error="{{ module.id }}">{{ module.last_error }}</p>
+      {% endif %}
 
-    <footer class="card-actions">
-      <form method="post" action="/modules/{{ module.id }}/toggle" class="inline-form">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-        <button type="submit" class="btn {{ 'btn--warn' if module.enabled else 'btn--primary' }}">
-          {{ 'Disable' if module.enabled else 'Enable' }}
-        </button>
-      </form>
-      <form method="post" action="/modules/{{ module.id }}/check" class="inline-form">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-        <button type="submit" class="btn btn--ghost" {% if not module.enabled %}disabled{% endif %}>Check health</button>
-      </form>
-    </footer>
-  </article>
-  {% endfor %}
+      <footer class="card-actions">
+        <form method="post" action="/modules/{{ module.id }}/toggle" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="btn {{ 'btn--warn' if module.enabled else 'btn--primary' }}">
+            {{ 'Disable' if module.enabled else 'Enable' }}
+          </button>
+        </form>
+        <form method="post" action="/modules/{{ module.id }}/check" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="btn btn--ghost" {% if not module.enabled %}disabled{% endif %}>Check health</button>
+        </form>
+      </footer>
+    </article>
+    {% endfor %}
+  </section>
+
+  <p class="muted small">
+    Status is polled from <code>/api/modules</code>; the runtime re-checks live
+    connections every few seconds and after every action.
+  </p>
 </section>
 
-<p class="muted small">
-  Status is polled from <code>/api/modules</code>; the runtime re-checks live
-  connections every few seconds and after every action.
-</p>
+<section id="tools" class="hub-panel" data-hub-panel="tools" role="tabpanel" aria-label="Tools">
+  {% include "_tools_panel.html" %}
+</section>
 {% endblock %}

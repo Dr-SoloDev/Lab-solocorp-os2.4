@@ -1,7 +1,8 @@
-"""P1b-2 — sidebar content: flat 7 features, MCP card, history, breadcrumb.
+"""P1b-2/P1e — sidebar content: flat 6 features, MCP tools button, history.
 
 Owner interaction model: every feature is a flat sidebar link that opens its own
 full page. No nested menus, no accordions, no feature views inside the panel.
+Tools lives inside the MCP hub; the sidebar carries a single button for it.
 """
 
 from __future__ import annotations
@@ -27,7 +28,6 @@ PAGES = (
     ("/", "หน้าแรก"),
     ("/chat", "แชท"),
     ("/modules", "MCP"),
-    ("/tools", "Tools"),
     ("/tasks", "งาน"),
     ("/live", "Live"),
     ("/settings", "ตั้งค่า"),
@@ -67,7 +67,7 @@ def _sidebar(html: str) -> str:
     return match.group(0)
 
 
-# ── flat 7 features ────────────────────────────────────────────────────────
+# ── flat 6 features + MCP tools button ─────────────────────────────────────
 
 
 def test_sidebar_order_and_labels(shell) -> None:
@@ -85,17 +85,15 @@ def test_sidebar_order_and_labels(shell) -> None:
         "/",
         "/chat",
         "/modules",
-        "/tools",
         "/tasks",
         "/live",
         "/settings",
     ]
-    assert labels == ["หน้าแรก", "แชท", "MCP", "Tools", "งาน", "Live", "ตั้งค่า"]
+    assert labels == ["หน้าแรก", "แชท", "MCP", "งาน", "Live", "ตั้งค่า"]
     assert [item["key"] for item in SIDEBAR_ITEMS] == [
         "home",
         "chat",
         "modules",
-        "tools",
         "tasks",
         "live",
         "settings",
@@ -126,11 +124,11 @@ def test_every_sidebar_link_is_a_full_page(shell) -> None:
             "/",
             "/chat",
             "/modules",
-            "/tools",
             "/tasks",
             "/live",
             "/settings",
         ]
+        assert 'class="sb-tools-link" href="/modules#tools">MCP tools</a>' in html
 
 
 # ── breadcrumb ─────────────────────────────────────────────────────────────
@@ -149,38 +147,29 @@ def test_breadcrumb_is_home_then_feature(shell, path, label) -> None:
         assert text == f"หน้าแรก / {label}"
 
 
-# ── MCP card ───────────────────────────────────────────────────────────────
+# ── MCP tools button (hub) ─────────────────────────────────────────────────
 
 
-def test_mcp_card_without_connections(shell) -> None:
+def test_sidebar_has_mcp_tools_button_and_no_card(shell) -> None:
     client, _runtime_, _registry, _tmp = shell
     html = _sidebar(client.get("/").text)
-    assert "0/12" in html
-    assert "ยังไม่มี MCP เชื่อมต่อ" in html
-    assert 'href="/modules"' in html  # manage button opens the full page
+
+    assert 'class="sb-tools-link" href="/modules#tools">MCP tools</a>' in html
+    # the old status card is gone: no counter, names, dot or manage button
+    for stale in ("sb-status", "sbStatus", "0/12", "ยังไม่มี MCP เชื่อมต่อ", "จัดการ MCP"):
+        assert stale not in html, stale
 
 
-def test_mcp_card_shows_real_connected_names_capped_at_four(shell) -> None:
-    client, runtime, registry, _tmp = shell
-    selected = ["cfo", "legal", "cto", "product", "sales"]
-    for module_id in selected:
+def test_sidebar_button_does_not_render_connected_data(shell) -> None:
+    client, _runtime_, registry, _tmp = shell
+    for module_id in ("cfo", "legal", "cto", "product", "sales"):
         registry.record_runtime_state(module_id, "connected")
 
     html = _sidebar(client.get("/chat").text)
-    assert "5/12" in html
-    connected = runtime.modules()
-    names = [
-        str(module["name"])
-        for module in connected
-        if module["observation"] == "connected"
-    ]
-    assert len(names) == 5
-    shown = [name for name in names if name in html]
-    assert len(shown) <= 4
-    for name in shown:
-        assert name in html
-    # the dropped fifth name must not be rendered in the card
-    assert names[-1] not in html or len(shown) < 4
+    assert 'href="/modules#tools">MCP tools</a>' in html
+    assert "5/12" not in html
+    assert "sbStatus" not in html
+    assert "ยังไม่มี MCP เชื่อมต่อ" not in html
 
 
 # ── history ────────────────────────────────────────────────────────────────

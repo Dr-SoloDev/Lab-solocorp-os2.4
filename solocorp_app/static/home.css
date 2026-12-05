@@ -210,41 +210,20 @@
     border-radius: 4px;
     padding: 1px 4px;
   }
-  .sb-status {
-    margin: 8px 10px 0;
-    padding: 10px;
-    border: 1px solid var(--line);
-    background: var(--panel);
-    border-radius: 10px;
-  }
-  .sb-status-top {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    color: var(--muted);
-  }
-  .sb-status-top b { color: var(--text); font-weight: 550; }
-  .sb-status-top span:last-child { margin-left: auto; color: var(--faint); }
-  .sb-status p {
-    margin: 7px 0 8px;
-    font-size: 10.5px;
-    line-height: 1.45;
-    color: var(--faint);
-  }
-  .sb-status-btn {
+  .sb-tools-link {
     display: block;
-    width: 100%;
+    margin: 8px 10px 10px;
+    padding: 8px 10px;
     border: 1px solid var(--line);
     background: var(--panel-2);
     color: var(--muted);
-    border-radius: 7px;
-    padding: 6px;
-    font-size: 11px;
+    border-radius: 8px;
+    font-size: 12px;
     text-align: center;
     text-decoration: none;
+    flex: 0 0 auto;
   }
-  .sb-status-btn:hover { background: var(--hover); color: var(--text); }
+  .sb-tools-link:hover { background: var(--hover); color: var(--text); }
   .nav {
     padding: 4px 8px 10px;
     display: flex;
@@ -392,7 +371,7 @@
   .app.sb-collapsed .badge,
   .app.sb-collapsed .history,
   .app.sb-collapsed .sb-search,
-  .app.sb-collapsed .sb-status,
+  .app.sb-collapsed .sb-tools-link,
   .app.sb-collapsed .settings-item .label,
   .app.sb-collapsed .profile-text { display: none; }
   .app.sb-collapsed .sb-collapse .ico { transform: rotate(180deg); }

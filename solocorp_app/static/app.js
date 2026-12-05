@@ -91,6 +91,74 @@
   window.setInterval(refresh, POLL_INTERVAL_MS);
 })();
 
+// MCP hub tabs (#modules / #tools). Both panels are server-rendered; without
+// JS they stay visible stacked and the tabs are plain anchors. With JS the
+// selected panel is shown and the hash stays shareable.
+(function () {
+  "use strict";
+
+  var tabs = Array.prototype.slice.call(
+    document.querySelectorAll("[data-hub-tab]")
+  );
+  var panels = Array.prototype.slice.call(
+    document.querySelectorAll("[data-hub-panel]")
+  );
+  if (!tabs.length || !panels.length) {
+    return;
+  }
+
+  function activate(name, scroll) {
+    var found = false;
+    panels.forEach(function (panel) {
+      var on = panel.getAttribute("data-hub-panel") === name;
+      panel.hidden = !on;
+      if (on) {
+        found = true;
+      }
+    });
+    if (!found) {
+      return false;
+    }
+    tabs.forEach(function (tab) {
+      var on = tab.getAttribute("data-hub-tab") === name;
+      tab.classList.toggle("is-active", on);
+      tab.setAttribute("aria-selected", String(on));
+    });
+    if (scroll) {
+      var panel = document.getElementById(name);
+      if (panel) {
+        panel.scrollIntoView({ block: "start" });
+      }
+    }
+    return true;
+  }
+
+  function fromHash() {
+    return window.location.hash === "#tools" ? "tools" : "modules";
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function (event) {
+      var name = tab.getAttribute("data-hub-tab");
+      if (!name) {
+        return;
+      }
+      event.preventDefault();
+      activate(name, true);
+      try {
+        window.history.replaceState(null, "", "#" + name);
+      } catch (error) {
+        window.location.hash = name;
+      }
+    });
+  });
+
+  activate(fromHash(), window.location.hash === "#tools");
+  window.addEventListener("hashchange", function () {
+    activate(fromHash(), true);
+  });
+})();
+
 // CEO Chat: pre-run cost estimate (Rung 1 E7). Cosmetic and fail-open: the
 // server-rendered line stays if the fetch fails, and nothing is sent to a
 // provider — /api/chat/estimate is a pure calculation.

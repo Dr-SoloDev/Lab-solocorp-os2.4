@@ -1,15 +1,15 @@
-"""P1c — MCP card: ``n/m`` where m = enabled modules and n = connected.
+"""P1c/P1e — MCP availability semantics (``n/m``) outside the sidebar.
 
-One formula lives in :func:`solocorp_app.app._mcp_card`; the sidebar shell, the
-Home mobile summary and ``/api/home/summary`` all consume it. These tests pin the
-semantics the Owner asked for: 4/5 for 12 configured, 5 enabled, 4 connected;
-0/5 fallback; 0/0 when nothing is enabled; and n never exceeds m.
+One formula lives in :func:`solocorp_app.app._mcp_card`; the Home mobile summary
+and ``/api/home/summary`` consume it. P1e moved the sidebar's MCP card into the
+``MCP tools`` button, so these tests pin the semantics on the surfaces that
+remain: 4/5 for 12 configured / 5 enabled / 4 connected, 0/5 fallback, 0/0 when
+nothing is enabled, and n never exceeding m.
 """
 
 from __future__ import annotations
 
 import re
-from html import unescape
 from pathlib import Path
 
 import pytest
@@ -28,7 +28,7 @@ from solocorp_app.provider import ProviderStore
 from solocorp_app.runtime import AppRuntime
 
 BASE_URL = "http://127.0.0.1:8766"
-PAGES = ("/", "/chat", "/modules", "/tools", "/tasks", "/live", "/settings")
+PAGES = ("/", "/chat", "/modules", "/tasks", "/live", "/settings")
 
 
 @pytest.fixture
@@ -57,16 +57,6 @@ def _sidebar(html: str) -> str:
     match = re.search(r'<aside class="sidebar".*?</aside>', html, re.S)
     assert match, "sidebar missing"
     return match.group(0)
-
-
-def _card(html: str) -> dict[str, str | None]:
-    block = _sidebar(html)
-    return {
-        "label": re.search(r'id="sbStatusLabel">([^<]*)<', block).group(1),
-        "count": re.search(r'id="sbStatusCount">([^<]*)<', block).group(1),
-        "names": re.search(r'id="sbStatusNames">([^<]*)<', block).group(1),
-        "dot": re.search(r'class="(dot-[a-z]+)" id="sbStatusDot"', block).group(1),
-    }
 
 
 def _mobile_mcp_value(html: str) -> str:
@@ -98,22 +88,22 @@ def test_four_of_five_semantics(shell) -> None:
     for module_id in connected_ids:
         registry.record_runtime_state(module_id, "connected")
 
-    html = client.get("/").text
-    card = _card(html)
-    assert card["label"] == "MCP พร้อมใช้งาน"
-    assert card["count"] == "4/5"
-    assert card["dot"] == "dot-ok"
+    mcp = _mcp_card(runtime.modules())
+    assert mcp["label"] == "MCP พร้อมใช้งาน"
+    assert mcp["count"] == "4/5"
+    assert mcp["tone"] == "ok"
 
     expected_names = [
         module["name"] for module in runtime.modules() if module["id"] in connected_ids
     ]
-    shown = unescape(card["names"])
-    assert [name for name in expected_names if name in shown] == expected_names
-    assert len(shown.split(" · ")) == 4
+    assert mcp["names"] == expected_names
 
-    # Home mobile card uses the same value from the same helper.
+    html = client.get("/").text
     assert _mobile_mcp_value(html) == "4/5"
-    # The configured total is still 12 — the card denominator is enabled, not all.
+    # The sidebar no longer shows the card/counter — only the hub button.
+    assert "4/5" not in _sidebar(html)
+    assert "sbStatus" not in html
+    # The configured total is still 12 — the denominator is enabled, not all.
     assert runtime.counts()["total"] == 12
 
 
@@ -121,38 +111,40 @@ def test_zero_connected_fallback(shell) -> None:
     client, runtime, registry = shell
     _configure(registry, runtime, enabled=5, connected=[])
 
+    mcp = _mcp_card(runtime.modules())
+    assert mcp["label"] == "MCP พร้อมใช้งาน"
+    assert mcp["count"] == "0/5"
+    assert mcp["names"] == []
+    assert mcp["tone"] == "warn"
+
     html = client.get("/").text
-    card = _card(html)
-    assert card["label"] == "MCP พร้อมใช้งาน"
-    assert card["count"] == "0/5"
-    assert card["names"] == "ยังไม่มี MCP เชื่อมต่อ"
-    assert card["dot"] == "dot-warn"
     assert _mobile_mcp_value(html) == "0/5"
+    assert "ยังไม่มี MCP เชื่อมต่อ" not in _sidebar(html)
 
 
 def test_zero_enabled_is_zero_over_zero(shell) -> None:
     client, runtime, registry = shell
     _configure(registry, runtime, enabled=0, connected=[])
 
+    mcp = _mcp_card(runtime.modules())
+    assert mcp["label"] == "MCP พร้อมใช้งาน"
+    assert mcp["count"] == "0/0"
+    assert mcp["names"] == []
+
     html = client.get("/").text
-    card = _card(html)
-    assert card["label"] == "MCP พร้อมใช้งาน"
-    assert card["count"] == "0/0"
-    assert card["names"] == "ยังไม่มี MCP เชื่อมต่อ"
     assert _mobile_mcp_value(html) == "0/0"
 
 
 def test_connected_never_exceeds_enabled(shell) -> None:
     client, runtime, registry = shell
     module_ids = _configure(registry, runtime, enabled=5, connected=[])
-    # Five enabled connected + two disabled modules with a stale connected state.
+    # Five enabled connected + seven disabled modules with a stale connected state.
     for module_id in module_ids:
         registry.record_runtime_state(module_id, "connected")
 
-    html = client.get("/").text
-    card = _card(html)
-    assert card["count"] == "5/5"
-    assert "7/5" not in html
+    mcp = _mcp_card(runtime.modules())
+    assert mcp["count"] == "5/5"
+    assert "7/5" not in client.get("/").text
 
     # The legacy counts path clamps too (direct helper contract).
     clamped = _mcp_card(counts={"enabled": 5, "total": 12, "connected": 7})
@@ -178,6 +170,7 @@ def test_no_online_copy_or_old_denominator_in_rendered_ui(shell) -> None:
         assert "ออนไลน์" not in html, path
         assert "0/12" not in html, path
 
+
 def test_home_summary_api_exposes_the_same_card(shell) -> None:
     client, runtime, registry = shell
     _configure(registry, runtime, enabled=5, connected=[])
@@ -187,3 +180,13 @@ def test_home_summary_api_exposes_the_same_card(shell) -> None:
     assert payload["mcp"]["count"] == "0/5"
     assert payload["mcp"]["tone"] == "warn"
     assert payload["counts"]["total"] == 12
+
+def test_connected_names_are_capped_at_four(shell) -> None:
+    _client, runtime, registry = shell
+    module_ids = _configure(registry, runtime, enabled=6, connected=[])
+    for module_id in module_ids[:5]:
+        registry.record_runtime_state(module_id, "connected")
+
+    mcp = _mcp_card(runtime.modules())
+    assert mcp["count"] == "5/6"
+    assert len(mcp["names"]) == 4

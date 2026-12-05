@@ -571,6 +571,32 @@ code,
   margin: 0;
 }
 
+/* MCP hub (P1e): overview tabs + modules/tools panels. */
+.hub-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 14px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.hub-tab {
+  padding: 8px 12px;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  font-size: 13px;
+}
+
+.hub-tab:hover { color: var(--text); }
+.hub-tab.is-active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.hub-panel { scroll-margin-top: 72px; }
+.hub-panel-head h2 { margin: 4px 0 4px; font-size: 18px; }
+.hub-panel-head p { margin: 0 0 12px; }
+
 /* Tools page (Phase B): server-rendered catalog + client-side filter. */
 [hidden] {
   display: none !important;
@@ -600,4 +626,13 @@ code,
 .tool-desc {
   margin-top: 3px;
   word-break: break-word;
+}
+
+.tool-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
 }

@@ -1,4 +1,4 @@
-"""P1d — sidebar must not clip the 7 nav items on short desktop viewports.
+"""P1d — sidebar must not clip the nav items on short desktop viewports.
 
 The browser is the real judge (screenshots in
 ``bus/evidence/2026-12-05/p1d-sidebar-fit``); these tests pin the markup contract
@@ -46,7 +46,7 @@ def client(tmp_path: Path, monkeypatch):
         yield test_client
 
 
-def test_sidebar_has_all_seven_links_in_order(client) -> None:
+def test_sidebar_has_all_six_links_in_order(client) -> None:
     html = client.get("/").text
     nav = re.search(r'<nav class="nav"[^>]*>(.*?)</nav>', html, re.S)
     assert nav, "sidebar nav missing"
@@ -55,7 +55,6 @@ def test_sidebar_has_all_seven_links_in_order(client) -> None:
         "/",
         "/chat",
         "/modules",
-        "/tools",
         "/tasks",
         "/live",
         "/settings",
