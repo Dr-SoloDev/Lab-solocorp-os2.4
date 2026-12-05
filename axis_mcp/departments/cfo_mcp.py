@@ -173,7 +173,14 @@ def _expenses() -> tuple[list[dict[str, Any]], int]:
 def _llm_entries() -> tuple[list[dict[str, Any]], int]:
     """Required ledger read (only ``cfo_llm_cost`` needs it)."""
 
-    return _read_jsonl(_ledger_path(), required=True)
+    path = _ledger_path()
+    if not path.is_file():
+        raise CfoError(
+            "missing_data",
+            f"{path.name} does not exist at {path} — "
+            "สร้าง ledger ที่ path นี้ หรือตั้ง SOLOCORP_TOKEN_LEDGER",
+        )
+    return _read_jsonl(path, required=False)
 
 
 def _llm_entries_optional() -> tuple[list[dict[str, Any]], int, bool]:
